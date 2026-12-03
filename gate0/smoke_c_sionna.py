@@ -39,7 +39,7 @@ def mitsuba_variants():
     mitsuba.set_variant("cuda_ad_mono_polarized")
     import drjit as dr
     return {"variants_cuda": variants, "set": "cuda_ad_mono_polarized",
-            "dr_backend": dr.backend(type(dr.ray_t()) if hasattr(dr, "ray_t") else None) if False else "cuda",
+            "dr_backend": "cuda" if "cuda" in mitsuba.variant() else mitsuba.variant(),
             "dr_version": dr.__version__}
 
 
@@ -51,7 +51,6 @@ def cuda_ray_intersect():
         "box": {"type": "cube"},
     })
     spp = 8
-    params = mi.TraverseContext(),  # noqa: F841 (占位，说明意图)
     ray = mi.Ray3f(o=mi.Point3f(0, 0, 5), d=mi.Vector3f(0, 0, -1))
     si = scene.ray_intersect_preliminary(ray, 0)
     t = float(si.t)
