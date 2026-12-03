@@ -16,7 +16,7 @@ cd "$SMOKE_DIR"
   --image_path ./images \
   --ImageReader.camera_model OPENCV \
   --ImageReader.single_camera 1 \
-  --SiftExtraction.use_gpu 0 \
+  --FeatureExtraction.use_gpu 0 \
   --SiftExtraction.max_image_size 3200 \
   > "$SMOKE_DIR/smoke_c_colmap.log" 2>&1
 RC=$?

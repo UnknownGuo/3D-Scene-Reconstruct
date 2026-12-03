@@ -53,7 +53,8 @@ def cuda_ray_intersect():
     spp = 8
     ray = mi.Ray3f(o=mi.Point3f(0, 0, 5), d=mi.Vector3f(0, 0, -1))
     si = scene.ray_intersect_preliminary(ray)
-    t = float(si.t)
+    import numpy as _np
+t = float(_np.asarray(si.t))
     return {"cube_ray_hit_t": t, "spp_ref": spp}
 
 
