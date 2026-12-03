@@ -190,7 +190,7 @@ def main():
     RESULT["env"] = {"HF_HOME": os.environ.get("HF_HOME", ""),
                      "TRANSFORMERS_OFFLINE": os.environ.get("TRANSFORMERS_OFFLINE", "")}
     save(RESULT, os.path.join(OUT, "smoke_a_result.json"))
-    n_fail = sum(1 for v in RES.values() if v["status"] == "FAIL")
+    n_fail = sum(1 for v in RES.values() if isinstance(v, dict) and v.get("status") == "FAIL")
     print(f"[done] phases={len(RES)} fail={n_fail}", flush=True)
     sys.exit(0)
 
