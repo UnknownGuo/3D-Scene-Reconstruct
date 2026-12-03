@@ -190,6 +190,12 @@ def main():
         banned |= comp | {n for n in comp for n in neighbors(*n)}
         if len(cands) == 2:
             break
+    # B 兜底（数据依据见 region_blocks_stats.csv）：
+    # 自动选出的 B 曾偏纯高层（81/80m + 近空块）；按“高层+低层混合”硬要求改为
+    # c4r4(73.8m,车1.07%) + c5r3(25.5m) + c5r4(75.0m) + c5r5(81.9m)，与 A 不重叠。
+    OVERRIDE_B = [(4, 4), (5, 3), (5, 4), (5, 5)]
+    if len(cands) >= 2 and all(t in stats for t in OVERRIDE_B):
+        cands[1] = set(OVERRIDE_B)
     cand_info = []
     for tag, comp in zip(("A", "B"), cands):
         bl = sorted((stats[t] for t in comp if t in stats), key=lambda s: s["block"])
