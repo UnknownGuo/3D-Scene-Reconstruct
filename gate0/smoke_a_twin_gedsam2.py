@@ -23,7 +23,7 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run_meta import collect, module_versions, save  # noqa: E402
 
-OUT = "/tmp/smoke_test"
+OUT = os.environ.get("SMOKE_OUT", "/tmp/smoke_test")
 os.makedirs(OUT, exist_ok=True)
 RESULT = {}
 RES = {}
