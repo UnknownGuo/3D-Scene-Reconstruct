@@ -17,7 +17,7 @@ cd "$SMOKE_DIR"
   --ImageReader.camera_model OPENCV \
   --ImageReader.single_camera 1 \
   --FeatureExtraction.use_gpu 0 \
-  --SiftExtraction.max_image_size 3200 \
+  --FeatureExtraction.max_image_size 3200 \
   > "$SMOKE_DIR/smoke_c_colmap.log" 2>&1
 RC=$?
 T1=$(date +%s)
