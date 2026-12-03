@@ -69,8 +69,10 @@ def o3d_test():
     mesh = o3d.geometry.TriangleMesh.create_box(width=2.0, height=1.0, depth=1.0)
     scene = o3d.t.geometry.RaycastingScene()
     scene.add_triangles(o3d.t.geometry.TriangleMesh.from_legacy(mesh))
+    T = o3d.core.Tensor
     rays = o3d.t.geometry.RaycastingScene.create_rays_pinhole(
-        [0, 0, 1], [1, 0, 0.5], 30.0, 64, 64)
+        fov_deg=30.0, center=T([1.0, 0.0, 0.5]), eye=T([0.0, 0.0, 3.0]),
+        up=T([0.0, 0.0, 1.0]), width_px=64, height_px=64)
     ans = scene.cast_rays(rays)
     hit_ratio = float((ans.t_hit.float().numpy() < np.inf).mean())
     return {"open3d": o3d.__version__, "hit_ratio": hit_ratio}
@@ -137,7 +139,7 @@ def sam2_hf():
                                              local_files_only=True)
         img = Image.open(os.path.join(OUT, "sample_2048.jpg")).convert("RGB")
         # 用上一个阶段记下的 box
-        box = RES.get("grounding_dino_inference", {}).get("_last_box")
+        box = RES.get("_gdino_last_box")
         if box is None:
             return {**info, "mask_test": "SKIPPED(no box)"}
         inputs = proc(images=img, input_boxes=[[box]], return_tensors="pt").to("cuda")
@@ -174,8 +176,7 @@ def main():
         res = proc.post_process_grounded_object_detection(
             outp, input_ids=inputs.input_ids, threshold=0.30, text_threshold=0.25)[0]
         if len(res["boxes"]) > 0:
-            RES.setdefault("grounding_dino_inference", {})["_last_box"] = [
-                round(float(x), 1) for x in res["boxes"][0].tolist()]
+            RES["_gdino_last_box"] = [round(float(x), 1) for x in res["boxes"][0].tolist()]
         del model, inputs, outp
         torch.cuda.empty_cache()
     except Exception as e:  # noqa: BLE001

@@ -175,7 +175,7 @@ def main():
             break
     cand_info = []
     for tag, comp in zip(("A", "B"), cands):
-        bl = sorted(stats[t] for t in comp if t in stats)
+        bl = sorted((stats[t] for t in comp if t in stats), key=lambda s: s["block"])
         bbox = [min(block_bbox(*t)[0] for t in comp), min(block_bbox(*t)[1] for t in comp),
                 max(block_bbox(*t)[2] for t in comp), max(block_bbox(*t)[3] for t in comp)]
         hps = [s["height_proxy_m"] for s in bl if s.get("height_proxy_m", "") != ""]
