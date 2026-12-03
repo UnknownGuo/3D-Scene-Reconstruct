@@ -243,15 +243,17 @@ def main():
     rng = np.random.default_rng(0)
     for bid, v in builds.items():
         col = plt.cm.tab20(int(bid) % 20)
-        ax.add_patch(Circle((v["ctr"][0], v["ctr"][1]), v["r"], fill=False, edgecolor=col, lw=1.4, zorder=7))
+        ax.add_patch(Circle((v["ctr"][0], v["ctr"][1]), v["r"], fill=False, edgecolor=col, lw=0.9, alpha=0.85, zorder=7))
         ax.text(v["ctr"][0], v["ctr"][1], bid, ha="center", va="center", fontsize=8, fontweight="bold", color=col, zorder=8)
     # 候选框
     for info, col in zip(cand_info, ("#e67700", "#7a1fa2")):
         x0, y0, x1, y1 = info["bbox_utm_local"]
         ax.add_patch(Rectangle((x0 - 12, y0 - 12), x1 - x0 + 24, y1 - y0 + 24, fill=False,
                                edgecolor=col, lw=3.5, zorder=9))
-        ax.text(x0 + (x1 - x0) / 2, y1 + 30, f"候选{info['tag']}: {len(info['blocks'])} 块 {info['blocks']}",
-                color=col, fontsize=10, fontweight="bold", zorder=10)
+        short = info["blocks"][0].replace("Block_", "") + " 等"
+        ax.text(x0 + (x1 - x0) / 2, y1 + 28, f"候选{info['tag']}（{len(info['blocks'])} 块: {short}）",
+                color=col, fontsize=11, fontweight="bold", zorder=10,
+                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=col, alpha=0.9))
     ax.set_xlim(-620, 520); ax.set_ylim(-500, 390)
     ax.set_aspect("equal"); ax.grid(False)
     ax.set_xlabel("local x / m (东)"); ax.set_ylabel("local y / m (北)")
@@ -265,9 +267,9 @@ def main():
         axz.set_facecolor("#f2efe9")
         axz.scatter(C[:, 0], C[:, 1], s=2, c="#4a7fb5", alpha=0.35, zorder=3)
         for bid, v in builds.items():
-            if x0 - pad <= v["ctr"][0] <= x1 + pad and y0 - pad <= v["ctr"][1] <= y1 + pad:
+            if x0 - 40 <= v["ctr"][0] <= x1 + 40 and y0 - 40 <= v["ctr"][1] <= y1 + 40:
                 colb = plt.cm.tab20(int(bid) % 20)
-                axz.add_patch(Circle((v["ctr"][0], v["ctr"][1]), v["r"], fill=False, edgecolor=colb, lw=1.6, zorder=7))
+                axz.add_patch(Circle((v["ctr"][0], v["ctr"][1]), v["r"], fill=False, edgecolor=colb, lw=1.3, alpha=0.8, zorder=7))
                 axz.text(v["ctr"][0], v["ctr"][1], bid, ha="center", va="center", fontsize=9, fontweight="bold", color=colb, zorder=8)
         for t in info["colrow"]:
             cx0, cy0, cx1, cy1 = block_bbox(*t)
@@ -275,10 +277,13 @@ def main():
             axz.add_patch(Rectangle((cx0, cy0), 100, 100, fill=False, edgecolor=col, lw=1.2, zorder=6))
             h = s.get("height_proxy_m", "")
             hv = float(h) if h != "" else 0
+            oldl = s["old_colmap_buildings"] or "-"
+            if len(oldl) > 24:
+                oldl = ",".join(oldl.split(",")[:6]) + f"...({len(oldl.split(','))}栋)"
             axz.text((cx0 + cx1) / 2, (cy0 + cy1) / 2,
-                     f"{s['block']}\n楼{hv:.0f}m 树{s['pct_tree']:.0f}% 车{s['pct_car']:.1f}%\n旧COLMAP楼:{s['old_colmap_buildings'] or '-'}",
-                     ha="center", va="center", fontsize=7.5, zorder=8,
-                     bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=col, alpha=0.85))
+                     f"{s['block']}\n楼{hv:.0f}m 树{s['pct_tree']:.0f}% 车{s['pct_car']:.1f}%\n旧COLMAP:{oldl}",
+                     ha="center", va="center", fontsize=6.8, zorder=8,
+                     bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=col, alpha=0.88))
         axz.set_xlim(x0 - pad, x1 + pad); axz.set_ylim(y0 - pad, y1 + pad)
         axz.set_aspect("equal"); axz.grid(False)
         axz.set_title(f"候选{info['tag']} 放大：{len(info['colrow'])} 个连续 Block", fontsize=11, color=col)
