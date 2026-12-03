@@ -52,16 +52,22 @@ def cuda_ray_intersect():
     })
     spp = 8
     ray = mi.Ray3f(o=mi.Point3f(0, 0, 5), d=mi.Vector3f(0, 0, -1))
-    si = scene.ray_intersect_preliminary(ray, 0)
+    si = scene.ray_intersect_preliminary(ray)
     t = float(si.t)
     return {"cube_ray_hit_t": t, "spp_ref": spp}
 
 
 def sionna_rt_import():
     import sionna.rt as srt
-    import sionna
+    from importlib.metadata import version as _v
+    ver = {}
+    for pkg in ("sionna-rt", "sionna"):
+        try:
+            ver[pkg] = _v(pkg)
+        except Exception:
+            pass
     attrs = [a for a in ("load_scene", "PathSolver", "RadioMaterial", "SceneObject") if hasattr(srt, a)]
-    return {"sionna_version": sionna.__version__, "sionna.rt_api": attrs}
+    return {"sionna_versions": ver, "sionna.rt_api": attrs}
 
 
 def main():

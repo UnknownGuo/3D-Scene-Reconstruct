@@ -11,7 +11,7 @@ cp "${PHOTOS[0]}" "$SMOKE_DIR/images/a.jpg"
 cp "${PHOTOS[1]}" "$SMOKE_DIR/images/b.jpg"
 T0=$(date +%s)
 cd "$SMOKE_DIR"
-/home/guo/bin/lab-colmap feature_extractor \
+/home/guo/bin/lab-colmap colmap feature_extractor \
   --database_path ./uid_test.db \
   --image_path ./images \
   --ImageReader.camera_model OPENCV \
