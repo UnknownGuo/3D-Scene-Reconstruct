@@ -74,7 +74,8 @@ def o3d_test():
         fov_deg=30.0, center=T([1.0, 0.0, 0.5]), eye=T([0.0, 0.0, 3.0]),
         up=T([0.0, 0.0, 1.0]), width_px=64, height_px=64)
     ans = scene.cast_rays(rays)
-    hit_ratio = float((ans.t_hit.float().numpy() < np.inf).mean())
+    t_hit = ans["t_hit"] if isinstance(ans, dict) else ans.t_hit
+    hit_ratio = float((t_hit.float().numpy() < np.inf).mean())
     return {"open3d": o3d.__version__, "hit_ratio": hit_ratio}
 
 

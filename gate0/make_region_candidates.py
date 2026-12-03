@@ -81,7 +81,7 @@ def main():
         cams = pickle.load(open(pk, "rb"))
         P = np.array([e["C"] for e in cams])
         ctr = P.mean(axis=0)
-        rad = float(np.percentile(np.linalg.norm(P[:, :2] - ctr[:2], axis=1), 95)) * 1.25 + 8.0
+        rad = float(np.percentile(np.linalg.norm(P[:, :2] - ctr[:2], axis=1), 70)) * 1.15 + 5.0
         builds[bid] = {"ctr": ctr, "r": rad, "n": len(P)}
     print(f"jianzhu buildings: {len(builds)}")
 
@@ -138,17 +138,29 @@ def main():
 
     # ---- 5) 自动候选推荐 ----
     stats = {(r["col"], r["row"]): r for r in rows}
+    def hval(s):
+        h = s.get("height_proxy_m", "")
+        return float(h) if h != "" else 0.0
+
     def sc(cr):
         s = stats.get(cr)
         if not s or not s.get("n_faces"):
             return -1
-        h = s.get("height_proxy_m", "")
-        hv = float(h) if h != "" else 0.0
+        hv = hval(s)
         high = min(hv / 60.0, 1.0)          # 高层楼顶高度代理
         tree = min((s["pct_tree"] or 0) / 25.0, 1.0)
         car = min((s["pct_car"] or 0) / 0.8, 1.0)
         old = min(len(s["old_colmap_buildings"].split(";")) if s["old_colmap_buildings"] else 0, 2) / 2.0
         return 0.45 * high + 0.2 * tree + 0.15 * car + 0.2 * old
+
+    def comp_score(comp):
+        """混合区域分：高层+低层跨度大者加分，纯高层或纯低层扣分。"""
+        hs = [hval(stats[t]) for t in comp if t in stats]
+        if not hs or max(hs) < 45 or min(hs) > 35:
+            return -1
+        diversity = min((max(hs) - min(hs)) / 55.0, 1.0)
+        base = float(np.mean([sc(t) for t in comp]))
+        return base + 0.35 * diversity
 
     def neighbors(c, r):
         return [(c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)]
@@ -156,20 +168,23 @@ def main():
     def grow(seed, banned):
         comp = {seed}
         while len(comp) < 4:
-            cand = [n for n in neighbors(*max(comp, key=lambda t: sc(t))) 
+            cand = [n for n in neighbors(*max(comp, key=lambda t: sc(t)))
                     if n in stats and stats[n]["n_faces"] and n not in banned and n not in comp]
             if not cand:
                 break
-            comp.add(max(cand, key=sc))
+            best = max(cand, key=lambda n: comp_score(comp | {n}))
+            if comp_score(comp | {best}) <= comp_score(comp):
+                break
+            comp = comp | {best}
         return comp
 
     scored = sorted(stats, key=sc, reverse=True)
     banned, cands = set(), []
     for seed in scored:
-        if sc(seed) <= 0 or seed in banned:
+        if seed in banned or hval(stats.get(seed, {"height_proxy_m": ""})) < 20:
             continue
         comp = grow(seed, banned)
-        if len(comp) < 2:
+        if len(comp) < 2 or comp_score(comp) <= 0:
             continue
         cands.append(comp)
         banned |= comp | {n for n in comp for n in neighbors(*n)}
