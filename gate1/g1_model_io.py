@@ -88,6 +88,6 @@ def read_points3D_bin(path):
             rgb = struct.unpack("<3B", f.read(3))
             err = struct.unpack("<d", f.read(8))[0]
             tlen = struct.unpack("<Q", f.read(8))[0]
-            f.read(4 * tlen)
+            f.read(8 * tlen)  # 每条轨迹=(image_id u32, point2D_idx u32)
             pts[pid] = {"xyz": np.array(xyz), "rgb": rgb, "error": err}
     return pts
