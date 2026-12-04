@@ -24,7 +24,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gate0"))
 from run_meta import collect, save  # noqa: E402
-from g1_model_io import read_cameras_bin, read_images_bin, read_points3D_bin, qvec2rotmat  # noqa: E402
+from g1_model_io import read_cameras_bin, read_images_bin, read_points3D_bin, qvec2rotmat, camera_centers  # noqa: E402
 
 G1 = "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1"
 JZ_DIR = "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_建筑孪生v7/poses"
