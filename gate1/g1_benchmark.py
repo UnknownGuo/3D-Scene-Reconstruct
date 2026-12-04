@@ -110,15 +110,18 @@ def main():
     if args.lidar:
         import glob as _g
         lidar_cache = {}
-        for fp in _g.glob(os.path.join(args.lidar, "*.ply")):
-            with open(fp, "rb") as f:
-                h = b""
-                while b"end_header" not in h:
-                    h += f.readline()
-                nv = int([l for l in h.split(b"\n") if b"element vertex" in l][0].split()[-1])
-                hl = len(h)
-            mm = np.memmap(fp, dtype=np.uint8, mode="r", offset=hl, shape=(nv, 15))
-            xyz = mm[:, :12].copy().view(np.float32).reshape(-1, 3)
+        for fp in sorted(_g.glob(os.path.join(args.lidar, "*.npy"))) + sorted(_g.glob(os.path.join(args.lidar, "*.ply"))):
+            if fp.endswith(".npy"):
+                xyz = np.load(fp).astype(np.float64)
+            else:
+                with open(fp, "rb") as f:
+                    h = b""
+                    while b"end_header" not in h:
+                        h += f.readline()
+                    nv = int([l for l in h.split(b"\n") if b"element vertex" in l][0].split()[-1])
+                    hl = len(h)
+                mm = np.memmap(fp, dtype=np.uint8, mode="r", offset=hl, shape=(nv, 15))
+                xyz = mm[:, :12].copy().view(np.float32).reshape(-1, 3)
             lidar_cache[os.path.basename(fp)] = xyz
         print(f"lidar clouds loaded: {len(lidar_cache)}, total pts {sum(len(v) for v in lidar_cache.values())}", flush=True)
 
