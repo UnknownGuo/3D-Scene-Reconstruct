@@ -44,8 +44,8 @@ def project_opencv(C, R, K3, dist, xyz):
     xn, yn = x[0] / z, x[1] / z
     r2 = xn * xn + yn * yn
     r4 = r2 * r2
-    k1, k2, p1, p2, k3 = dist
-    rad = 1 + k1 * r2 + k2 * r4 + k3 * r4 * r2
+    k1, k2, p1, p2 = dist[4], dist[5], dist[6], dist[7]
+    rad = 1 + k1 * r2 + k2 * r4
     xd = xn * rad + 2 * p1 * xn * yn + p2 * (r2 + 2 * xn * xn)
     yd = yn * rad + p1 * (r2 + 2 * yn * yn) + 2 * p2 * xn * yn
     u = K3[0, 0] * xd + K3[0, 2]
