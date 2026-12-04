@@ -67,7 +67,8 @@ def main():
     with open(args.priors_csv) as f:
         for r in csv.DictReader(f):
             if r.get("xmp_lat"):
-                priors[r["file"]] = (float(r["xmp_lat"]), float(r["xmp_lon"]), float(r["xmp_alt_abs"]))
+                key = os.path.basename(r["file"])  # 库内 image name 只有文件名
+                priors[key] = (float(r["xmp_lat"]), float(r["xmp_lon"]), float(r["xmp_alt_abs"]))
     con = create_schema(args.dst, args.schema_ref)
     src = sqlite3.connect(args.src)
     n = {}
