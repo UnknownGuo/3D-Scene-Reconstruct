@@ -254,7 +254,7 @@ def main():
                         sample_keys = [keys[i] for i in rng.choice(len(keys), min(3000, len(keys)), replace=False)]
                         pd = []
                         for k in sample_keys:
-                            p3 = pts3d[k]["xyz"]
+                            p3 = R @ pts3d[k]["xyz"] + t  # 坐标链变换到局部系
                             ci, cj = int(np.floor(p3[0] / cell)), int(np.floor(p3[1] / cell))
                             cand = []
                             for di in (-1, 0, 1):
