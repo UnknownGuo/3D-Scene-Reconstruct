@@ -32,7 +32,9 @@ IMG_COLS_41 = ["image_id", "name", "camera_id"]
 def create_schema(dst, schema_ref):
     con = sqlite3.connect(dst)
     ref = sqlite3.connect(schema_ref)
-    for (sql,) in ref.execute("select sql from sqlite_master where type='table' and sql is not null"):
+    for (name, sql) in ref.execute("select name, sql from sqlite_master where type='table' and sql is not null"):
+        if name.startswith("sqlite_"):
+            continue  # 内部表不能手动建
         con.execute(sql)
     for (sql,) in ref.execute("select sql from sqlite_master where type='index' and sql is not null"):
         con.execute(sql)
