@@ -94,10 +94,18 @@ def main():
         src_cols = [d[1] for d in src.execute(f"PRAGMA table_info({t})")]
         dst_cols = [d[1] for d in con.execute(f"PRAGMA table_info({t})")]
         use = [c for c in src_cols if c in dst_cols]
+        missing = [c for c in dst_cols if c not in use and c not in ("image_id",)]
+        if t == "descriptors" and "type" in missing:
+            missing.remove("type")
+            add_type = True
+        else:
+            add_type = False
         rows = src.execute(f"select {','.join(use)} from {t}").fetchall()
-        ph = ",".join("?" * len(use))
+        out_cols = use + (["type"] if add_type else [])
+        ph = ",".join("?" * len(out_cols))
         for r in rows:
-            con.execute(f"insert into {t} ({','.join(use)}) values ({ph})", r)
+            vals = list(r) + ([0] if add_type else [])
+            con.execute(f"insert into {t} ({','.join(out_cols)}) values ({ph})", vals)
         n[t] = len(rows)
     src.close()
     con.commit()
