@@ -268,6 +268,10 @@ def main():
                             pd.append(float(dd.min()))
                         d["lidar_pts3D_dist_P50_m"] = pct(pd, 50)
                         d["lidar_pts3D_dist_P90_m"] = pct(pd, 90)
+                        arr = np.array(pd)
+                        d["lidar_pts3D_support_ratio_0p5m"] = round(float((arr <= 0.5).mean()), 3)
+                        d["lidar_pts3D_support_ratio_2m"] = round(float((arr <= 2.0).mean()), 3)
+                        d["lidar_pts3D_sampled"] = len(arr)
             rows.append(d)
             detail[tag][route] = d
             print(json.dumps(d, ensure_ascii=False), flush=True)
