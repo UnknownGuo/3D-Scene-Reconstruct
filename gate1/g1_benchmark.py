@@ -94,13 +94,16 @@ def main():
     prior = pickle.load(open("/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_建筑孪生v7/poses/prior_cams_all.pkl", "rb"))
     priors_all = {e["file"].split("/")[-1]: np.array(e["C"]) for e in prior}
     cp = json.load(open(CP_JSON))
-    # 每张图属于哪个 region（audit csv）
+    # 每张图属于哪个 region（audit csv；同名照片可同属两区的缓冲带）
     region_of = {}
+    n_db_of = {}
     for tag in REGIONS:
+        n_db_of[tag] = 0
         with open(os.path.join(G1, tag, "01_rtk_audit.csv")) as f:
             for r in csv.DictReader(f):
                 if r["in_sfm"] == "1":
-                    region_of[r["file"].split("/")[-1]] = tag
+                    n_db_of[tag] += 1
+                    region_of.setdefault(r["file"].split("/")[-1], set()).add(tag)
     lidar_cache = None
     if args.lidar:
         import glob as _g
@@ -126,7 +129,7 @@ def main():
             C_m, imgs = camera_centers(mdir)
             cams = read_cameras_bin(os.path.join(mdir, "cameras.bin"))
             pts3d = read_points3D_bin(os.path.join(mdir, "points3D.bin"))
-            n_db = sum(1 for v in region_of.values() if v == tag)
+            n_db = n_db_of[tag]
             # 坐标链对齐
             sub = {n: c for n, c in C_m.items() if n in priors_all}
             (R, t), (ang, trans), res = camera_prior_residual(C_m, priors_all)
@@ -202,8 +205,10 @@ def main():
                 if im is None:
                     continue
                 xyz = np.array(cp["control_points"][ob["cp"]])
-                Rcam = qvec2rotmat(im["qvec"])
-                Ccam = -Rcam.T @ im["tvec"]
+                Rcam0 = qvec2rotmat(im["qvec"])
+                Ccam0 = -Rcam0.T @ im["tvec"]
+                Rcam = R @ Rcam0          # 坐标链旋转同样作用于姿态
+                Ccam = R @ Ccam0 + t
                 uv = project_opencv(Ccam, Rcam, K3, dist, xyz)
                 if uv is None:
                     continue
