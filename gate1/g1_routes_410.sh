@@ -44,7 +44,6 @@ echo "global_mapper rc=$?"
 rm -rf "$G1/out${TAG}_global"; mkdir -p "$G1/out${TAG}_global"
 $LC colmap model_aligner \
   --input_path "$G1/out${TAG}_global_raw/0" --output_path "$G1/out${TAG}_global/0" \
-  --use_position_priors 1 \
   >> "$G1/${TAG}_routeB.log" 2>&1
 rm -f "$G1/.lock_global_${TAG}"
 echo "model_aligner rc=$? (模型已转存 out${TAG}_global/0)"
