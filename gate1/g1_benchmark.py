@@ -142,7 +142,7 @@ def main():
             d["cam_vs_rtk_P90_m"] = pct(res, 90)
             # 内部重投影误差（三角化点对其观测像素）
             K = cams[1]["params"]
-            dist = K[4:9]
+            dist = K
             K3 = np.array([[K[0], 0, K[2]], [0, K[1], K[3]], [0, 0, 1]])
             errs = []
             for iid, im in imgs.items():
@@ -188,7 +188,7 @@ def main():
                 xyz = np.array(cp["control_points"][ob["cp"]])
                 cam = cams[1]
                 Kp = cam["params"]
-                distv = Kp[4:9]
+                distv = Kp
                 K3p = np.array([[Kp[0], 0, Kp[2]], [0, Kp[1], Kp[3]], [0, 0, 1]])
                 Rcam = qvec2rotmat(imgs[[i for i, im in imgs.items() if im["name"] == nm][0]]["qvec"]) if False else None
                 # imgs keys are ids; build name->im
