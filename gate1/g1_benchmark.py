@@ -220,12 +220,30 @@ def main():
                        and v[:, 1].min() <= by1 + 50 and v[:, 1].max() >= by0 - 50]
                 if sel:
                     L = np.vstack(sel)
+                    # 2m 网格索引，避免 O(N*M) 暴力最近邻
+                    cell = 2.0
+                    gx = np.floor(L[:, 0] / cell).astype(np.int64)
+                    gy = np.floor(L[:, 1] / cell).astype(np.int64)
+                    from collections import defaultdict
+                    grid = defaultdict(list)
+                    for i in range(len(L)):
+                        grid[(int(gx[i]), int(gy[i]))].append(i)
+                    grid = {k: np.array(v) for k, v in grid.items()}
                     dh = []
                     for n, c in C_local.items():
-                        d2 = (L[:, 0] - c[0]) ** 2 + (L[:, 1] - c[1]) ** 2
+                        ci, cj = int(np.floor(c[0] / cell)), int(np.floor(c[1] / cell))
+                        cand = []
+                        for di in (-1, 0, 1):
+                            for dj in (-1, 0, 1):
+                                cand.append(grid.get((ci + di, cj + dj)))
+                        cand = [a for a in cand if a is not None]
+                        if not cand:
+                            continue
+                        idx = np.concatenate(cand)
+                        d2 = (L[idx, 0] - c[0]) ** 2 + (L[idx, 1] - c[1]) ** 2
                         j = int(np.argmin(d2))
                         if d2[j] < 4.0:  # 水平 2m 内
-                            dh.append(c[2] - L[j, 2])
+                            dh.append(c[2] - L[idx[j], 2])
                     d["lidar_cams_height_P50_m"] = pct(dh, 50)
                     d["lidar_cams_height_P90_m"] = pct(dh, 90)
                     d["lidar_pts_used"] = len(L)
