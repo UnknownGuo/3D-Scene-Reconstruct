@@ -23,11 +23,24 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--title", default="")
     ap.add_argument("--limit", type=int, default=150000)
+    ap.add_argument("--chain-to-local", action="store_true",
+                    help="用 RTK 先验 Kabsch 把模型变换到冻结局部系再渲染（ECEF 模型用）")
     args = ap.parse_args()
     meta = collect("g1_sparse_render", extra={"args": vars(args)})
     pts = read_points3D_bin(os.path.join(args.model, "points3D.bin"))
     C, _ = camera_centers(args.model)
+    if args.chain_to_local:
+        import pickle, csv
+        from g1_benchmark import kabsch
+        prior = pickle.load(open("/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_建筑孪生v7/poses/prior_cams_all.pkl", "rb"))
+        priors = {e["file"].split("/")[-1]: np.array(e["C"]) for e in prior}
+        names = [n for n in C if n in priors]
+        M = np.array([C[n] for n in names]); P = np.array([priors[n] for n in names])
+        R, t = kabsch(M, P)
+        C = {n: R @ c + t for n, c in C.items()}
     xyz = np.array([p["xyz"] for p in pts.values()])
+    if args.chain_to_local:
+        xyz = (R @ xyz.T).T + t
     rgb = np.array([p["rgb"] for p in pts.values()]) / 255.0
     if len(xyz) > args.limit:
         idx = np.random.default_rng(0).choice(len(xyz), args.limit, replace=False)
