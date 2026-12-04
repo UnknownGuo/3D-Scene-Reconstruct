@@ -5,6 +5,11 @@
 # 产物: gate1/out{A|B}_prior/  与  gate1/out{A|B}_global/
 set -uo pipefail
 TAG="${1:?usage: g1_routes_410.sh A|B}"
+G1_CHK=/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1
+if [ -f "$G1_CHK/.skip_${TAG}" ]; then
+  echo "skip tag $TAG（已由外部并行任务接管，见 B_pipeline_status.log）"
+  exit 0
+fi
 G1=/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1
 DB="$G1/${TAG}_colmap410.db"
 IMG="$G1/${TAG}_images"
