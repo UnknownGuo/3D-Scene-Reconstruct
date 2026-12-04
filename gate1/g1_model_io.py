@@ -19,14 +19,20 @@ def _read_null_terminated(f):
     return bs.decode("utf-8")
 
 
+CAM_MODEL_DIMS = {0: 3, 1: 4, 2: 4, 3: 5, 4: 8, 5: 8, 6: 12, 7: 5, 8: 4, 9: 6, 10: 12, 11: 15}
+
+
 def read_cameras_bin(path):
+    """COLMAP 4.1: n(u64), [cid(u32) mid(u32) width(u64) height(u64) params(定长)]*n"""
     cams = {}
     with open(path, "rb") as f:
         n = struct.unpack("<Q", f.read(8))[0]
         for _ in range(n):
-            cid, mid, w, h = struct.unpack("<IIII", f.read(16))
-            flen = struct.unpack("<Q", f.read(8))[0]
-            params = struct.unpack("<%dd" % (flen // 8), f.read(flen))
+            cid, mid = struct.unpack("<II", f.read(8))
+            w = struct.unpack("<Q", f.read(8))[0]
+            h = struct.unpack("<Q", f.read(8))[0]
+            nd = CAM_MODEL_DIMS.get(mid, 8)
+            params = struct.unpack("<%dd" % nd, f.read(8 * nd))
             cams[cid] = {"model_id": mid, "width": w, "height": h, "params": params}
     return cams
 
