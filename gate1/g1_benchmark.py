@@ -247,6 +247,27 @@ def main():
                     d["lidar_cams_height_P50_m"] = pct(dh, 50)
                     d["lidar_cams_height_P90_m"] = pct(dh, 90)
                     d["lidar_pts_used"] = len(L)
+                    # 三角化点 vs LiDAR 表面距离（抽样 3000 点，网格最近邻）
+                    if len(pts3d) > 0:
+                        keys = list(pts3d.keys())
+                        rng = np.random.default_rng(0)
+                        sample_keys = [keys[i] for i in rng.choice(len(keys), min(3000, len(keys)), replace=False)]
+                        pd = []
+                        for k in sample_keys:
+                            p3 = pts3d[k]["xyz"]
+                            ci, cj = int(np.floor(p3[0] / cell)), int(np.floor(p3[1] / cell))
+                            cand = []
+                            for di in (-1, 0, 1):
+                                for dj in (-1, 0, 1):
+                                    cand.append(grid.get((ci + di, cj + dj)))
+                            cand = [a for a in cand if a is not None]
+                            if not cand:
+                                continue
+                            idx = np.concatenate(cand)
+                            dd = np.linalg.norm(L[idx] - p3, axis=1)
+                            pd.append(float(dd.min()))
+                        d["lidar_pts3D_dist_P50_m"] = pct(pd, 50)
+                        d["lidar_pts3D_dist_P90_m"] = pct(pd, 90)
             rows.append(d)
             detail[tag][route] = d
             print(json.dumps(d, ensure_ascii=False), flush=True)
