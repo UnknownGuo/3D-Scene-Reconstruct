@@ -54,9 +54,11 @@ def project_opencv(C, R, K3, dist, xyz):
 
 
 def kabsch(M, P):
-    Pc, Mc = P - P.mean(0), M - M.mean(0)
-    U, S, Vt = np.linalg.svd(Mc.T @ Pc)
-    d = np.sign(np.linalg.det(U @ Vt))
+    """标准 Umeyama（尺度固定 1）：H=(P-mP).T@(M-mM)，R=U diag(1,1,d) Vt，d=det(R)。"""
+    Mc, Pc = M - M.mean(0), P - P.mean(0)
+    H = Pc.T @ Mc
+    U, S, Vt = np.linalg.svd(H)
+    d = np.sign(np.linalg.det(Vt.T @ U.T))
     R = U @ np.diag([1, 1, d]) @ Vt
     t = P.mean(0) - R @ M.mean(0)
     return R, t
