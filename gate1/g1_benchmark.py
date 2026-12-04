@@ -181,25 +181,10 @@ def main():
             # 基准2：控制点重投影（独立检查点，从未进空三）
             cp_errs = []
             obs_used = 0
-            for ob in cp["observations"]:
-                nm = ob["photo"].split("/")[-1]
-                if nm not in C_local:
-                    continue
-                tagp = region_of.get(nm)
-                if tagp != tag:
-                    continue
-                xyz = np.array(cp["control_points"][ob["cp"]])
-                cam = cams[1]
-                Kp = cam["params"]
-                distv = Kp
-                K3p = np.array([[Kp[0], 0, Kp[2]], [0, Kp[1], Kp[3]], [0, 0, 1]])
-                Rcam = qvec2rotmat(imgs[[i for i, im in imgs.items() if im["name"] == nm][0]]["qvec"]) if False else None
-                # imgs keys are ids; build name->im
-                pass
             name2im = {im["name"]: im for im in imgs.values()}
             for ob in cp["observations"]:
                 nm = ob["photo"].split("/")[-1]
-                if nm not in C_local or region_of.get(nm) != tag:
+                if nm not in C_local or tag not in region_of.get(nm, set()):
                     continue
                 im = name2im.get(nm)
                 if im is None:
