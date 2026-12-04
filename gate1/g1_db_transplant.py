@@ -91,10 +91,13 @@ def main():
                         (iid, iid, 1, 0, pos, covb, grav))
     n["images"] = len(imgs)
     for t in COPY_TABLES[2:]:
-        rows = src.execute(f"select * from {t}").fetchall()
-        ph = ",".join("?" * len(rows[0])) if rows else None
+        src_cols = [d[1] for d in src.execute(f"PRAGMA table_info({t})")]
+        dst_cols = [d[1] for d in con.execute(f"PRAGMA table_info({t})")]
+        use = [c for c in src_cols if c in dst_cols]
+        rows = src.execute(f"select {','.join(use)} from {t}").fetchall()
+        ph = ",".join("?" * len(use))
         for r in rows:
-            con.execute(f"insert into {t} values ({ph})", r)
+            con.execute(f"insert into {t} ({','.join(use)}) values ({ph})", r)
         n[t] = len(rows)
     src.close()
     con.commit()
