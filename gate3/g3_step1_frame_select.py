@@ -146,7 +146,7 @@ def main():
                 lst = cov[int(i)]
                 if len(lst) < TARGET_VIEWS and all(abs((a - x + 180) % 360 - 180) >= MIN_ANGLE for x in lst):
                     ang_gain += 1
-            if new_v >= NEW_VOXEL_GAIN or ang_gain >= ANGLE_GAIN:
+            if len(new_v) >= NEW_VOXEL_GAIN or ang_gain >= ANGLE_GAIN:
                 selected.append((name, r, len(new_v), ang_gain, sh[name]))
                 for i, a in zip(idx, az):
                     i = int(i)
