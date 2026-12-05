@@ -80,9 +80,8 @@ def main():
     proc = AutoProcessor.from_pretrained("IDEA-Research/grounding-dino-base", local_files_only=True)
     gd = AutoModelForZeroShotObjectDetection.from_pretrained(
         "IDEA-Research/grounding-dino-base", local_files_only=True).to("cuda").eval()
-    DTYPE = torch.float16 if os.environ.get("SEG_DTYPE", "fp32") == "fp16" else torch.float32
-    if DTYPE == torch.float16:
-        gd = gd.half()
+    DTYPE = os.environ.get("SEG_DTYPE", "fp32")
+    AUTOCAST = DTYPE == "fp16"
     sam = SAM2ImagePredictor(build_sam2(os.environ.get("SAM2_CFG", "configs/sam2.1/sam2.1_hiera_l.yaml"),
         os.environ.get("SAM2_CKPT", "/mnt/d/guomingqi/models/sam2.1-hiera-large/sam2.1_hiera_large.pt"), device="cuda"))
     print("models loaded", flush=True)
@@ -122,10 +121,12 @@ def main():
                 prompts = [PROMPT[c] + " ." for c in chunk]
                 inputs = proc(images=[pil] * len(chunk), text=prompts, return_tensors="pt",
                               padding=True, truncation=True).to("cuda")
-                if DTYPE == torch.float16:
-                    inputs = {k: (v.half() if v.dtype == torch.float32 else v) for k, v in inputs.items()}
-                with torch.no_grad():
-                    out = gd(**inputs)
+                if AUTOCAST:
+                    with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
+                        out = gd(**inputs)
+                else:
+                    with torch.no_grad():
+                        out = gd(**inputs)
                 res_list = proc.post_process_grounded_object_detection(
                     out, input_ids=inputs.input_ids, threshold=min(BOX_TH_C[c] for c in chunk),
                     text_threshold=TXT_TH, target_sizes=[(H, W)] * len(chunk))
