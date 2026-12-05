@@ -96,6 +96,8 @@ def main():
         print(f"FPS {tag}: {len(sel)} of {len(cand)}", flush=True)
     # 拼图 6×5
     items = [("A", r) for r in sampled["A"]] + [("B", r) for r in sampled["B"]]
+    for _, r in items:
+        r["rel"] = f"{r['flight']}/{r['filename']}"
     CELL_W, CELL_H = 660, 440
     COLS = 6
     ROWS = (len(items) + COLS - 1) // COLS
@@ -107,8 +109,7 @@ def main():
         font = ImageFont.load_default()
     for k, (tag, r) in enumerate(items):
         cx, cy = (k % COLS) * CELL_W, (k // COLS) * (CELL_H + 34)
-        rel = f"{r[flight]}/{r[filename]}"
-        p = os.path.join(PHOTO_ROOT, rel)
+        p = os.path.join(PHOTO_ROOT, r["rel"])
         try:
             im = Image.open(p)
             im.thumbnail((CELL_W - 8, CELL_H - 8))
@@ -123,8 +124,7 @@ def main():
     # 单张缩略图
     thumbs = []
     for k, (tag, r) in enumerate(items):
-        rel = f"{r[flight]}/{r[filename]}"
-        p = os.path.join(PHOTO_ROOT, rel)
+        p = os.path.join(PHOTO_ROOT, r["rel"])
         im = Image.open(p)
         im.thumbnail((1024, 1024))
         tp = os.path.join(OUT, "01_sampled_views", f"thumb_{k+1:02d}_{tag}_g{r[global_index]}.jpg")
