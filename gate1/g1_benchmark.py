@@ -197,7 +197,7 @@ def main():
                 xyz = np.array(cp["control_points"][ob["cp"]])
                 Rcam0 = qvec2rotmat(im["qvec"])
                 Ccam0 = -Rcam0.T @ im["tvec"]
-                Rcam = R @ Rcam0          # 坐标链旋转同样作用于姿态
+                Rcam = Rcam0 @ R.T        # 正确合成：x_cam=Rm R^T x_local+…
                 Ccam = R @ Ccam0 + t
                 uv = project_opencv(Ccam, Rcam, K3, dist, xyz)
                 if uv is None:

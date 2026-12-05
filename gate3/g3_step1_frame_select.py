@@ -79,7 +79,7 @@ def load_region_base(tag):
     poses = {}
     for iid, im in imgs.items():
         Rm = qvec2rotmat(im["qvec"]); Cm = -Rm.T @ im["tvec"]
-        poses[im["name"]] = (R @ Rm, R @ Cm + t)  # (R_wc_local, C_local)
+        poses[im["name"]] = (Rm @ R.T, R @ Cm + t)  # (R_wc_local, C_local) 正确合成
     return pts_local, poses, man
 
 
