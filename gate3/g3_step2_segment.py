@@ -28,9 +28,9 @@ from transformers import AutoProcessor, AutoModelForZeroShotObjectDetection
 from sam2.build_sam import build_sam2
 from sam2.sam2_image_predictor import SAM2ImagePredictor
 
-GATE = "/mnt/d/guomingqi/3D-Scene-Construct"
-PHOTO_ROOT = "/home/twin/data/photos"
-OUT = "/home/twin/gate3_seg"
+GATE = os.environ.get("GATE_DIR", "/mnt/d/guomingqi/3D-Scene-Construct")
+PHOTO_ROOT = os.environ.get("PHOTO_ROOT", "/home/twin/data/photos")
+OUT = os.environ.get("SEG_OUT", "/home/twin/gate3_seg")
 VOCAB = json.load(open(f"{GATE}/gate2/01_scene_vocab.json"))
 CLASSES = [c["label"] for c in VOCAB["classes"]]
 CID = {c: i + 1 for i, c in enumerate(CLASSES)}  # 1..21
@@ -60,7 +60,7 @@ PROMPT.update({
     "pedestrian_bridge": "bridge",
     "sports_court": "sports court",
 })
-CHUNK = 4
+CHUNK = int(os.environ.get("SEG_CHUNK", 4))
 TXT_TH = 0.25
 # 按类分阈值：大尺度类提高（防"整片街区一块掩码"），水面最严（防反光屋顶误检），精细类适中
 TH_LARGE = 0.50
@@ -81,8 +81,8 @@ def main():
     proc = AutoProcessor.from_pretrained("IDEA-Research/grounding-dino-base", local_files_only=True)
     gd = AutoModelForZeroShotObjectDetection.from_pretrained(
         "IDEA-Research/grounding-dino-base", local_files_only=True).to("cuda").eval()
-    sam = SAM2ImagePredictor(build_sam2("configs/sam2.1/sam2.1_hiera_l.yaml",
-        "/mnt/d/guomingqi/models/sam2.1-hiera-large/sam2.1_hiera_large.pt", device="cuda"))
+    sam = SAM2ImagePredictor(build_sam2(os.environ.get("SAM2_CFG", "configs/sam2.1/sam2.1_hiera_l.yaml"),
+        os.environ.get("SAM2_CKPT", "/mnt/d/guomingqi/models/sam2.1-hiera-large/sam2.1_hiera_large.pt"), device="cuda"))
     print("models loaded", flush=True)
     logf = open(f"{OUT}/logs/segment_progress.log", "a")
     def log(msg):
@@ -103,7 +103,7 @@ def main():
                 log(f"{tag} {gi} MISSING {rel}")
                 continue
             h, w = img.shape[:2]
-            s = 2048.0 / max(h, w)
+            s = float(os.environ.get("SEG_IMG_SIZE", 2048)) / max(h, w)
             if s < 1.0:
                 img = cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
             rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
