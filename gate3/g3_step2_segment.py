@@ -60,7 +60,18 @@ PROMPT.update({
     "sports_court": "sports court",
 })
 CHUNK = 4
-BOX_TH, TXT_TH = 0.30, 0.25
+TXT_TH = 0.25
+# 按类分阈值：大尺度类提高（防"整片街区一块掩码"），水面最严（防反光屋顶误检），精细类适中
+TH_LARGE = 0.50
+TH_FINE = 0.34
+TH_WATER = 0.55
+LARGE_CLASSES = {"building_facade_concrete", "building_facade_glass", "asphalt_road",
+                 "bike_lane_painted", "sidewalk_pavement", "grass_lawn", "farmland_plot",
+                 "bare_soil_land", "sports_court", "shrub_hedge", "brick_compound_wall"}
+def box_th(cls):
+    if cls == "water_pond":
+        return TH_WATER
+    return TH_LARGE if cls in LARGE_CLASSES else TH_FINE
 
 
 def main():
@@ -80,7 +91,10 @@ def main():
         print(f"[{tag}] frames={len(rows)}", flush=True)
         stats = {"frames": 0, "boxes_total": 0, "masks_px": 0}
         for k, r in enumerate(rows):
-            gi = r["global_index"]
+            gi = int(r["global_index"])
+            if os.path.exists(f"{OUT}/{tag}/seg_{gi}.npz"):
+                stats["frames"] += 1
+                continue
             rel = r["flight"] + "/" + r["filename"]
             p = os.path.join(PHOTO_ROOT, rel)
             img = cv2.imread(p)
@@ -97,21 +111,25 @@ def main():
             conf_map = np.zeros((H, W), np.float16)
             score_map = np.zeros((H, W), np.float16)
             pil = Image.fromarray(rgb)
+            BOX_TH_C = {c: box_th(c) for c in cls_list}
             boxes_all, labs_all, scs_all = [], [], []
             # 分块批量 GDINO（CHUNK 个 prompt 一次前向）
             cls_list = list(CID.keys())
             for ci in range(0, len(cls_list), CHUNK):
                 chunk = cls_list[ci:ci + CHUNK]
                 prompts = [PROMPT[c] + " ." for c in chunk]
-                inputs = proc(images=[pil] * len(chunk), text=prompts, return_tensors="pt", padding=True, truncation=True).to("cuda")
+                inputs = proc(images=[pil] * len(chunk), text=prompts, return_tensors="pt",
+                              padding=True, truncation=True).to("cuda")
                 with torch.no_grad():
                     out = gd(**inputs)
                 res_list = proc.post_process_grounded_object_detection(
-                    out, input_ids=inputs.input_ids, threshold=BOX_TH, text_threshold=TXT_TH,
-                    target_sizes=[(H, W)] * len(chunk))
+                    out, input_ids=inputs.input_ids, threshold=min(BOX_TH_C[c] for c in chunk),
+                    text_threshold=TXT_TH, target_sizes=[(H, W)] * len(chunk))
                 for c, res in zip(chunk, res_list):
+                    th = BOX_TH_C[c]
                     for b, sc in zip(res["boxes"].tolist(), res["scores"].tolist()):
-                        boxes_all.append(b); labs_all.append(CID[c]); scs_all.append(float(sc))
+                        if sc >= th:
+                            boxes_all.append(b); labs_all.append(CID[c]); scs_all.append(float(sc))
             # SAM2 逐框
             if boxes_all:
                 sam.set_image(rgb)
