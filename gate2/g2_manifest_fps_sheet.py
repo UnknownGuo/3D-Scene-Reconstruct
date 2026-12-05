@@ -109,6 +109,7 @@ def main():
         font = ImageFont.load_default()
     for k, (tag, r) in enumerate(items):
         cx, cy = (k % COLS) * CELL_W, (k // COLS) * (CELL_H + 34)
+        gi = r["global_index"]; pit = r["gimbal_pitch"]
         p = os.path.join(PHOTO_ROOT, r["rel"])
         try:
             im = Image.open(p)
@@ -116,7 +117,7 @@ def main():
             sheet.paste(im, (cx + 4, cy + 30))
         except Exception as ex:  # noqa: BLE001
             print("img err", rel, ex, flush=True)
-        label = f"[{k+1:02d}] {tag}区 g{r[global_index]} 俯仰{r[gimbal_pitch]:.0f}°"
+        label = "[" + str(k+1).zfill(2) + "] " + tag + "区 g" + str(gi) + " 俯仰" + str(round(pit)) + "°"
         draw.rectangle([cx, cy, cx + CELL_W, cy + 30], fill=(30, 30, 30))
         draw.text((cx + 8, cy + 3), label, fill=(255, 220, 80), font=font)
     sheet_path = os.path.join(OUT, "01_sampled_views", "contact_sheet.jpg")
@@ -127,7 +128,7 @@ def main():
         p = os.path.join(PHOTO_ROOT, r["rel"])
         im = Image.open(p)
         im.thumbnail((1024, 1024))
-        tp = os.path.join(OUT, "01_sampled_views", f"thumb_{k+1:02d}_{tag}_g{r[global_index]}.jpg")
+        tp = os.path.join(OUT, "01_sampled_views", "thumb_" + str(k+1).zfill(2) + "_" + tag + "_g" + str(gi) + ".jpg")
         im.save(tp, quality=86)
         thumbs.append({"rank": k + 1, "region": tag, "global_index": r["global_index"],
                        "flight": r["flight"], "filename": r["filename"],
