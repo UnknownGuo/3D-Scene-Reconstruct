@@ -11,8 +11,7 @@
   {A,B}/02_voxel_coverage.json  覆盖统计（每体素视角数分布、≥25° 达标率）
   02_frames_all_sharpness.csv   全部候选帧清晰度（留痕）
 """
-位姿约定（实测校准）：COLMAP 4.1 输出按 "+z_cam 前向" 处理——中心 C=-Mᵀt（对先验 5cm），
-投影 x_cam = M(X-C) 且 z>0 为在视（内部重投影 10.5px 无畸变验证）。
+# 位姿约定（实测校准）：COLMAP 4.1 输出按 +z_cam 前向处理——中心 C=-M.T t（对先验 5cm），投影 x_cam = M(X-C) 且 z>0 为在视（内部重投影 10.5px 无畸变验证）。
 """
 import csv
 import json
