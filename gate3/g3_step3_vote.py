@@ -23,10 +23,10 @@ import numpy as np
 import open3d as o3d
 import trimesh
 
-GATE = "/mnt/d/guomingqi/3D-Scene-Construct"
+GATE = os.environ.get("GATE_DIR", "/mnt/d/guomingqi/3D-Scene-Construct")
 TERRA = os.environ.get("TERRA_DIR", "/home/twin/terra_blocks")
-OUT = "/home/twin/gate3_vote"
-SEG = "/home/twin/gate3_seg"
+OUT = os.environ.get("VOTE_OUT", "/home/twin/gate3_vote")
+SEG = os.environ.get("SEG_OUT", "/home/twin/gate3_seg")
 D0 = 80.0
 RAY_W, RAY_H = 1024, 682  # 半分辨率射线网格(2048x1365 的一半，label_map 同尺寸)
 

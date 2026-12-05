@@ -89,7 +89,7 @@ def main():
     logf = open(f"{OUT}/logs/segment_progress.log", "a")
     def log(msg):
         logf.write(msg + "\n"); logf.flush()
-    for tag in ("A", "B"):
+    for tag in os.environ.get("SEG_REGIONS", "A,B").split(","):
         rows = [r for r in csv.DictReader(open(f"{GATE}/gate3/{tag}_02_frames_selected.csv"))]
         print(f"[{tag}] frames={len(rows)}", flush=True)
         stats = {"frames": 0, "boxes_total": 0, "masks_px": 0}
