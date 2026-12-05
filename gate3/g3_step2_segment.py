@@ -137,14 +137,22 @@ def main():
                 for i, b in enumerate(boxes_all):
                     mk, iou, _ = sam.predict(box=np.array(b, dtype=np.float32), multimask_output=False)
                     m_stack[i] = mk[0] > 0
+                # 掩码面积上限：防巨块吞没（纳迪尔下 GDINO 常把半幅画面框成一个大目标）
+                HW = float(H * W)
+                keep = []
+                for i in range(len(boxes_all)):
+                    frac = float(m_stack[i].sum()) / HW
+                    cap = 0.10 if labs_all[i] in (CID["water_pond"],) or CLASSES[labs_all[i]-1] not in LARGE_CLASSES else 0.30
+                    if frac <= cap:
+                        keep.append(i)
                 # 细小前景优先：面积大先画，小后画覆盖
-                order = np.argsort([-int(m_stack[i].sum()) for i in range(len(boxes_all))])
+                order = sorted(keep, key=lambda i: -int(m_stack[i].sum()))
                 for i in order:
                     sel = m_stack[i]
                     label_map[sel] = labs_all[i]
                     conf_map[sel] = np.maximum(conf_map[sel], np.float16(scs_all[i]))
                     score_map[sel] = np.float16(scs_all[i])
-                stats["masks_px"] += int(m_stack.sum())
+                stats["masks_px"] += int(m_stack[keep].sum()) if keep else 0
             # 半分辨率落盘
             lm_s = cv2.resize(label_map, (W // 2, H // 2), interpolation=cv2.INTER_NEAREST)
             cf_s = cv2.resize(conf_map.astype(np.float32), (W // 2, H // 2), interpolation=cv2.INTER_NEAREST).astype(np.float16)
