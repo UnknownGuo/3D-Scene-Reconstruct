@@ -173,9 +173,13 @@ def main():
                 f.write(b"property list uchar int vertex_indices\n")
                 f.write(b"property uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n")
                 f.write(V.astype(np.float32).tobytes())
-                idx = F.astype(np.int32)
-                rec = np.zeros((nf, 1), np.uint8); rec[:] = 3
-                data = np.concatenate([rec, idx, colors[:, None]], axis=1)
+                idx = F.astype("<i4")
+                rec = np.full((nf, 1), 3, np.uint8)
+                dt = np.dtype([("n", "u1"), ("v", "<i4", (3,)),
+                               ("r", "u1"), ("g", "u1"), ("b", "u1")])
+                data = np.empty(nf, dt)
+                data["n"] = 3; data["v"] = idx
+                data["r"] = colors[:, 0]; data["g"] = colors[:, 1]; data["b"] = colors[:, 2]
                 f.write(data.tobytes())
         col_sem = pal[lab_best]
         col_evi = np.zeros((Nf, 3), np.uint8)
