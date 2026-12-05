@@ -24,7 +24,7 @@ import open3d as o3d
 import trimesh
 
 GATE = "/mnt/d/guomingqi/3D-Scene-Construct"
-TERRA = "/home/twin/terra_blocks"
+TERRA = os.environ.get("TERRA_DIR", "/home/twin/terra_blocks")
 OUT = "/home/twin/gate3_vote"
 SEG = "/home/twin/gate3_seg"
 D0 = 80.0
