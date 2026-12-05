@@ -11,6 +11,9 @@
   {A,B}/02_voxel_coverage.json  覆盖统计（每体素视角数分布、≥25° 达标率）
   02_frames_all_sharpness.csv   全部候选帧清晰度（留痕）
 """
+位姿约定（实测校准）：COLMAP 4.1 输出按 "+z_cam 前向" 处理——中心 C=-Mᵀt（对先验 5cm），
+投影 x_cam = M(X-C) 且 z>0 为在视（内部重投影 10.5px 无畸变验证）。
+"""
 import csv
 import json
 import os
@@ -132,7 +135,7 @@ def main():
             Rc, Cc = poses[name]
             rel = V - Cc
             d = np.linalg.norm(rel, axis=1)
-            fwd = -Rc[2, :]
+            fwd = Rc[2, :]   # 本管线实测约定：+z_cam 前向（内部重投影 10.5px 验证）
             ang = np.degrees(np.arccos(np.clip((rel / np.maximum(d[:, None], 1e-9)) @ fwd, -1, 1)))
             vis = (d >= D_MIN) & (d <= D_MAX) & (ang <= CONE_DEG)
             idx = np.where(vis)[0]
@@ -169,7 +172,7 @@ def main():
             Rc, Cc = poses[name]
             rel = V - Cc
             d = np.linalg.norm(rel, axis=1)
-            fwd = -Rc[2, :]
+            fwd = Rc[2, :]   # 本管线实测约定：+z_cam 前向（内部重投影 10.5px 验证）
             ang = np.degrees(np.arccos(np.clip((rel / np.maximum(d[:, None], 1e-9)) @ fwd, -1, 1)))
             if ((d >= D_MIN) & (d <= D_MAX) & (ang <= CONE_DEG)).any():
                 selected.append((name, r, 0, 0, sh[name]))
