@@ -28,7 +28,7 @@ def main():
     for tag in ("A", "B"):
         mdir = f"{G1}/out{tag}_prior/0"
         C_model, imgs = camera_centers(mdir)
-        cams = read_cameras_bin(mdir)
+        cams = read_cameras_bin(os.path.join(mdir, "cameras.bin"))
         K = cams[1]["params"]
         man = {r["filename"]: r for r in csv.DictReader(open(f"{G2}/photo_split_manifest.csv"))}
         names = [n for n in C_model if n in man]
