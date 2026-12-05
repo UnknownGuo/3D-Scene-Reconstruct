@@ -34,6 +34,7 @@ OUT = "/home/twin/gate3_seg"
 VOCAB = json.load(open(f"{GATE}/gate2/01_scene_vocab.json"))
 CLASSES = [c["label"] for c in VOCAB["classes"]]
 CID = {c: i + 1 for i, c in enumerate(CLASSES)}  # 1..21
+cls_list = list(CID.keys())
 PROMPT = {c["label"]: c.get("prompt", c["label"].replace("_", " ")) for c in VOCAB["classes"]}
 # 少数类给更友好的英文 prompt（词表覆盖层）
 PROMPT.update({
@@ -114,7 +115,6 @@ def main():
             BOX_TH_C = {c: box_th(c) for c in cls_list}
             boxes_all, labs_all, scs_all = [], [], []
             # 分块批量 GDINO（CHUNK 个 prompt 一次前向）
-            cls_list = list(CID.keys())
             for ci in range(0, len(cls_list), CHUNK):
                 chunk = cls_list[ci:ci + CHUNK]
                 prompts = [PROMPT[c] + " ." for c in chunk]
