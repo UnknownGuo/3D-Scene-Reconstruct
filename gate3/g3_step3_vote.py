@@ -88,7 +88,9 @@ def main():
             z = np.load(f"{SEG}/{tag}/{fr}")
             lm = z["label_map"]; cf = z["conf_map"]
             H, Wd = lm.shape
-            fx, fy, cx, cy = [poses[tag]["K"][i] / 2 for i in (0, 1, 2, 3)]
+            wh_full = poses[tag]["wh"][0]
+            scale = Wd / wh_full
+            fx, fy, cx, cy = [poses[tag]["K"][i] * scale for i in (0, 1, 2, 3)]
             fr_entry = poses[tag]["frames"].get(
                 next((n for n in poses[tag]["frames"] if poses[tag]["frames"][n]["global_index"] == gi), None), None)
             if fr_entry is None:
