@@ -47,9 +47,11 @@ def load_region(tag):
         off_v += len(m.vertices)
         off_f += len(m.faces)
         del m
+        import gc; gc.collect()
     V = np.vstack(V_list); del V_list
     F = np.vstack(F_list); del F_list
     adj_pairs = np.vstack(adj_list); del adj_list
+    import gc; gc.collect()
     return blocks, V, F, adj_pairs.astype(np.int64)
 
 
@@ -61,7 +63,15 @@ def main():
     CLASSES = [c["label"] for c in vocab["classes"]]
     CID = {c: i + 1 for i, c in enumerate(CLASSES)}
     logf = open(f"{OUT}/logs/vote_progress.log", "a")
-    def log(m):
+    def rss_mb():
+    with open("/proc/self/status") as f:
+        for l in f:
+            if l.startswith("VmRSS"):
+                return int(l.split()[1]) // 1024
+    return -1
+
+
+def log(m):
         logf.write(m + "\n"); logf.flush()
         print(m, flush=True)
     log("=== vote started ===")
@@ -69,7 +79,10 @@ def main():
         t0 = time.time()
         blocks, V, F, adj_pairs = load_region(tag)
         Nf = len(F)
-        log(f"[{tag}] blocks={len(blocks)} verts={len(V)} faces={Nf}")
+        import gc; gc.collect()
+        with open("/proc/self/status") as f:
+            rss = [l for l in f if l.startswith("VmRSS")][0].split()[1]
+        log(f"[{tag}] blocks={len(blocks)} verts={len(V)} faces={Nf} rss={int(rss)//1024}MB")
         # BVH
         mesh_o3 = o3d.t.geometry.TriangleMesh(
             o3d.core.Tensor(V.astype(np.float32)),
@@ -137,8 +150,10 @@ def main():
                     hole_cands.append({"region": tag, "global_index": gi, "pixel": [int(xx), int(yy)],
                                        "class": L, "ray_origin": [float(v) for v in Cc],
                                        "ray_dir": [float(v) for v in rd]})
-            if (k + 1) % 50 == 0:
-                log(f"[{tag}] {k+1}/{len(frames)} elapsed={round(time.time()-t0)}s holes={len(hole_cands)}")
+            if (k + 1) % 10 == 0:
+                with open("/proc/self/status") as f:
+                    rss = [l for l in f if l.startswith("VmRSS")][0].split()[1]
+                log(f"[{tag}] {k+1}/{len(frames)} rss={int(rss)//1024}MB elapsed={round(time.time()-t0)}s holes={len(hole_cands)}")
         # 汇总
         Wf = W.astype(np.float32)
         lab_best = np.argmax(Wf, axis=1)
