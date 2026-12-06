@@ -31,23 +31,52 @@ D0 = 80.0
 RAY_W, RAY_H = 1024, 682  # 半分辨率射线网格(2048x1365 的一半，label_map 同尺寸)
 
 
+
+def lean_obj(path):
+    """numpy 瘦解析器：内存占用 ~文件尺寸的 2 倍（trimesh 5.2.2 解析器会膨胀 200+ 倍）。"""
+    verts, faces = [], []
+    with open(path, "r", errors="ignore") as f:
+        for line in f:
+            t = line[:1]
+            if t == "v":
+                a = line.split()
+                verts.append((float(a[1]), float(a[2]), float(a[3])))
+            elif t == "f":
+                a = line.split()
+                f0 = a[1].split("/")[0]
+                f1 = a[2].split("/")[0]
+                f2 = a[3].split("/")[0]
+                faces.append((int(f0) - 1, int(f1) - 1, int(f2) - 1))
+    V = np.asarray(verts, np.float32); del verts
+    F = np.asarray(faces, np.int32); del faces
+    return V, F
+
+
+def face_adjacency_lean(F):
+    """边键排序法求邻接面对（仅共享整条边的面）。"""
+    e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], axis=0).astype(np.int64)
+    e.sort(axis=1)
+    key = e[:, 0] * (int(F.max()) + 1) + e[:, 1]
+    order = np.argsort(key)
+    key = key[order]; e = e[order]
+    dup = np.where(np.diff(key) == 0)[0]
+    return np.stack([e[dup, 0], e[dup + 1, 0]], axis=1).astype(np.int32)
+
+
 def load_region(tag):
     need = [l.split() for l in open(f"{GATE}/gate3/need_blocks.txt") if l.split()[0] == tag]
     blocks = [b[1] for b in need]
     V_list, F_list, adj_list = [], [], []
     off_v, off_f = 0, 0
     for b in blocks:
-        m = trimesh.load(f"{TERRA}/{b}/{b}.obj", process=False, force="mesh")
-        V_list.append(np.asarray(m.vertices, np.float32))
-        F_list.append(np.asarray(m.faces, np.int32) + off_v)
-        # 邻接按块内计算（块间无共享边），int32 省内存
-        if len(m.faces) > 0:
-            adj = np.asarray(m.face_adjacency, np.int32) + off_f
+        Vb, Fb = lean_obj(f"{TERRA}/{b}/{b}.obj")
+        V_list.append(Vb)
+        F_list.append(Fb + off_v)
+        if len(Fb) > 0:
+            adj = face_adjacency_lean(Fb) + off_f
             adj_list.append(adj)
-        off_v += len(m.vertices)
-        off_f += len(m.faces)
-        del m
-        import gc; gc.collect()
+        off_v += len(Vb)
+        off_f += len(Fb)
     V = np.vstack(V_list); del V_list
     F = np.vstack(F_list); del F_list
     adj_pairs = np.vstack(adj_list); del adj_list
