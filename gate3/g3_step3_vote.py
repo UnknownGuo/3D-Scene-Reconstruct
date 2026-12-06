@@ -119,7 +119,10 @@ def main():
         scene.add_triangles(mesh_o3)
         # 面法线/质心
     
-        fc = (V[F[:, 0]] + V[F[:, 1]] + V[F[:, 2]]) / 3.0
+        fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+fn_len = np.linalg.norm(fn, axis=1); fn_len[fn_len == 0] = 1e-12
+fn = fn / fn_len[:, None]
+fc = (V[F[:, 0]] + V[F[:, 1]] + V[F[:, 2]]) / 3.0
         # 相邻面（保边平滑用，仅同块内）
         # 投票矩阵（float16 省内存）
         W = np.zeros((Nf, len(CLASSES) + 1), np.float16)
