@@ -34,16 +34,23 @@ RAY_W, RAY_H = 1024, 682  # 半分辨率射线网格(2048x1365 的一半，label
 def load_region(tag):
     need = [l.split() for l in open(f"{GATE}/gate3/need_blocks.txt") if l.split()[0] == tag]
     blocks = [b[1] for b in need]
-    V_list, F_list = [], []
+    V_list, F_list, adj_list = [], [], []
     off_v, off_f = 0, 0
     for b in blocks:
         m = trimesh.load(f"{TERRA}/{b}/{b}.obj", process=False, force="mesh")
-        V_list.append(np.asarray(m.vertices, np.float64))
-        F_list.append(np.asarray(m.faces, np.int64) + off_v)
+        V_list.append(np.asarray(m.vertices, np.float32))
+        F_list.append(np.asarray(m.faces, np.int32) + off_v)
+        # 邻接按块内计算（块间无共享边），int32 省内存
+        if len(m.faces) > 0:
+            adj = np.asarray(m.face_adjacency, np.int32) + off_f
+            adj_list.append(adj)
         off_v += len(m.vertices)
         off_f += len(m.faces)
-    V = np.vstack(V_list); F = np.vstack(F_list)
-    return blocks, V, F
+        del m
+    V = np.vstack(V_list); del V_list
+    F = np.vstack(F_list); del F_list
+    adj_pairs = np.vstack(adj_list); del adj_list
+    return blocks, V, F, adj_pairs.astype(np.int64)
 
 
 def main():
@@ -60,7 +67,7 @@ def main():
     log("=== vote started ===")
     for tag in ("A", "B"):
         t0 = time.time()
-        blocks, V, F = load_region(tag)
+        blocks, V, F, adj_pairs = load_region(tag)
         Nf = len(F)
         log(f"[{tag}] blocks={len(blocks)} verts={len(V)} faces={Nf}")
         # BVH
@@ -70,12 +77,9 @@ def main():
         scene = o3d.t.geometry.RaycastingScene()
         scene.add_triangles(mesh_o3)
         # 面法线/质心
-        fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
-        fn_len = np.linalg.norm(fn, axis=1); fn_len[fn_len == 0] = 1e-12
-        fn = fn / fn_len[:, None]
+    
         fc = (V[F[:, 0]] + V[F[:, 1]] + V[F[:, 2]]) / 3.0
         # 相邻面（保边平滑用，仅同块内）
-        adj_pairs = trimesh.graph.face_adjacency(F)
         # 投票矩阵（float16 省内存）
         W = np.zeros((Nf, len(CLASSES) + 1), np.float16)
         frames = [f for f in os.listdir(f"{SEG}/{tag}") if f.endswith(".npz")]
