@@ -64,14 +64,13 @@ def main():
     CID = {c: i + 1 for i, c in enumerate(CLASSES)}
     logf = open(f"{OUT}/logs/vote_progress.log", "a")
     def rss_mb():
-    with open("/proc/self/status") as f:
-        for l in f:
-            if l.startswith("VmRSS"):
-                return int(l.split()[1]) // 1024
-    return -1
+        with open("/proc/self/status") as f:
+            for l in f:
+                if l.startswith("VmRSS"):
+                    return int(l.split()[1]) // 1024
+        return -1
 
-
-def log(m):
+    def log(m):
         logf.write(m + "\n"); logf.flush()
         print(m, flush=True)
     log("=== vote started ===")
