@@ -37,11 +37,11 @@ def lean_obj(path):
     verts, faces = [], []
     with open(path, "r", errors="ignore") as f:
         for line in f:
-            t = line[:1]
-            if t == "v":
+            t = line[:2]
+            if t == "v ":
                 a = line.split()
                 verts.append((float(a[1]), float(a[2]), float(a[3])))
-            elif t == "f":
+            elif t == "f ":
                 a = line.split()
                 f0 = a[1].split("/")[0]
                 f1 = a[2].split("/")[0]
@@ -170,12 +170,13 @@ def main():
             hole_lab = {CID["water_pond"], CID["building_facade_glass"]}
             miss = (~hit) & (lab > 0) & np.isin(lab, list(hole_lab))
             if miss.any():
-                ys, xs = np.where(miss)
-                step = max(1, len(ys) // 200)
-                for yy, xx in zip(ys[::step], xs[::step]):
-                    L = CLASSES[int(lm[yy, xx]) - 1]
-                    rd = dirs[yy, xx]
-                    hole_cands.append({"region": tag, "global_index": gi, "pixel": [int(xx), int(yy)],
+                flat = np.where(miss)[0]
+                step = max(1, len(flat) // 200)
+                for fi in flat[::step]:
+                    L = CLASSES[int(lab[fi]) - 1]
+                    rd = dirs.reshape(-1, 3)[fi]
+                    hole_cands.append({"region": tag, "global_index": gi,
+                                       "pixel": [int(fi % Wd), int(fi // Wd)],
                                        "class": L, "ray_origin": [float(v) for v in Cc],
                                        "ray_dir": [float(v) for v in rd]})
             if (k + 1) % 10 == 0:
