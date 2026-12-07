@@ -18,3 +18,10 @@
 - `scratch/`：一次性排查脚本
 - `gate0/ gate1/ gate2/ gate3/`：各闸门交付物与历史版本（只读归档）
 - Mac 侧：只放报告与验收包，严禁任何代码
+
+## GitHub 持续同步（长期生效）
+
+- 远程仓库：`git@github.com:UnknownGuo/3D-Scene-Reconstruct.git`（Public）。
+- **推送只能在 Mac 端执行**；严禁把 Mac 的 SSH 私钥/令牌复制到 labwire。
+- 每一次有效代码/配置更改、单测通过或阶段里程碑，必须独立 commit，并在 Mac 端 push；汇报附最新 commit hash。
+- Public 仓库红线：禁止上传 `*.npz *.ply *.obj *.glb *.blend* *.db* *.las *.laz *.pkl *.pt *.pth *.ckpt *.safetensors *.onnx images/ .env *.pem *.key __pycache__/ .venv/`；只推源码、配置、`01_scene_vocab.json`、AGENTS/DECISIONS、轻量 CSV/JSON，以及 <5MB 的必要压缩对比图。
