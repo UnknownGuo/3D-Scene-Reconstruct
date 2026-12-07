@@ -1,5 +1,7 @@
 # AGENTS.md — Agent 工作铁律（2026-12-06 立，自 Gate 2 起严格遵守）
 
+> **2026-12-07 更新**：`pipeline/` + `configs/default.yaml` 已启用；`gate0/ gate1/ gate2/ gate3/` 作为历史归档只读。Gate2 词表系统提示词在 `configs/vocab_system_prompt.md`。
+
 1. **禁止硬编码**：`pipeline/` 中禁止硬编码路径与魔法阈值；参数统一进
    `configs/default.yaml`，运行时把实际配置快照写进 run_meta.json。
 2. **临时脚本隔离**：排查/一次性脚本一律放 `scratch/`；验证有效并提纯后方可进 `pipeline/`。

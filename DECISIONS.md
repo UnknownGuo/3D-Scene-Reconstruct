@@ -65,6 +65,12 @@
 | G3-16 | 抽帧清晰度只统计不过滤；固定补最清晰 200 张 | 清晰度阈值=max(MIN_SHARP,P10)；定点补 0 视角体素 + 两两方位角<25° 体素 | 待重跑覆盖率统计 | [通用规则]（补丁2） |
 | G3-17 | 无 8K 裁剪；纳迪尔大片掩码被 30% 上限整块删 | 8K 细构件裁剪分支（可选）、2×2 重叠切片检测（可选）、按类面积上限 | 6 帧试跑：A BG 34.8%、B BG 51.8%（无切片时 81%/81%） | [通用规则]（补丁2+小目标） |
 
+| G2-4 | VLM 词表 prompt 散落在代码覆盖表；fps thumb 残留 g2467；配置硬编码 | 新增 `configs/vocab_system_prompt.md` v3.0（部件 prompt 禁 building/house/structure、禁单字泛词）；20 类写入 prompt/threshold/area_cap/priority/default_em_material/is_composite；`pipeline/gate2_vocab.py` 硬规则校验并冻结；fps 29 条 thumb 修复；配置进 `configs/default.yaml` | 校验 PASS、0 warning；词表 v3.0 冻结 | [通用规则]（开放词表 VLM） |
+| G3-18 | Gate3 代码散落 gate3/，常量硬编码 | 主流程提纯到 `pipeline/`：gate3_segment / gate3_vote / gate3_frame_select / gate3_pilot30；路径/阈值/门控/破洞参数全部读 `configs/default.yaml` | 旧 gate3/ 保留归档；pilot 用 pipeline 跑通 | [通用规则]（工程治理） |
+| G3-19 | 面积上限一刀切；建筑近景/道路被误杀 | 按用户规范：地面 0.85、建筑 0.35、玻璃 0.15、屋顶 0.06、小目标 0.10；像素归属“优先级+分数”；conf 跟随最终标签 | 2 帧试跑 A BG 38.5%；pilot 2017 道路 40.4% / BG 35.1% | [通用规则]（分割融合） |
+| G3-20 | sports_court 0.35/0.85 把道路/绿地整片标成球场 | 0.55/0.10/优先级 5；construction fence 0.40/0.10/优先级 9 | pilot 2017/3937 球场误检消失，道路/草地恢复 | [通用规则]（开放词表误检） |
+| G3-21 | 30 张代表图 + 4 个翻车视角需要独立验证 | `pipeline/gate3_pilot30.py --run`：34 图（30 FPS + g1407/g1673/g3101/g3173），2×2 切片 + 全图 + 8K 细构件裁剪；输出 summary + old/new 对比图 | 运行中；产物 `stage1_sem/pilot_30/` | [仅限本轮验收] |
+
 ## 方案级决策（用户拍板记录）
 
 | # | 决策 | 通用性 |

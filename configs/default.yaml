@@ -1,0 +1,138 @@
+project:
+  name: lishui_city_v2
+  repo_root: /home/guo/data/南航读博/19.code/3D-Scene-Construct
+  stage1_sem: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem
+  photo_root: /home/guo/data3/dji_data/溧水/倾斜摄影/小区
+  terra_dir: /home/guo/data3/mea_0910_data/丽水/1_原始数据/倾斜摄影_小区模型/models_高分辨率/pc/0/terra_obj
+  gate1_dir: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1
+  hf_home: /home/guo/data/.cache_pool/huggingface
+  sam2_cfg: configs/sam2.1/sam2.1_hiera_l.yaml
+  sam2_ckpt: /home/guo/data3/mea_0910_data/_共享/模型权重/sam2.1/sam2.1_hiera_large.pt
+paths:
+  vocab: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/gate2/01_scene_vocab.json
+  fps_json: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/01_sampled_views/fps_selection.json
+  manifest: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/photo_split_manifest.csv
+  pilot_dir: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30
+  pilot_seg: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/seg
+  pilot_vote: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/vote
+  prior_pkl: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_建筑孪生v7/poses/prior_cams_all.pkl
+gate2:
+  system_prompt: configs/vocab_system_prompt.md
+  expected_classes:
+  - building_facade_concrete
+  - building_facade_glass
+  - balcony_railing_metal
+  - asphalt_road
+  - rooftop_structures
+  - sidewalk_pavement
+  - tree_canopy
+  - shrub_hedge
+  - grass_lawn
+  - farmland_plot
+  - bare_soil_land
+  - water_pond
+  - car
+  - street_lamp
+  - traffic_utility_pole
+  - brick_compound_wall
+  - metal_fence_railing
+  - construction_site_fence
+  - pedestrian_bridge
+  - sports_court
+  required_fields:
+  - label
+  - prompt
+  - role
+  - default_em_material
+  - is_composite
+  - threshold
+  - area_cap
+  - priority
+  attached_labels:
+  - rooftop_structures
+  - building_facade_glass
+  - balcony_railing_metal
+  - street_lamp
+  - traffic_utility_pole
+  - metal_fence_railing
+  - construction_site_fence
+  forbidden_words_for_attached:
+  - building
+  - house
+  - structure
+  min_words_per_phrase: 2
+  per_region: 15
+  pitch_scale: 6.0
+  flight_order:
+  - DJI_202607300833_001_溧水
+  - DJI_202607300833_002_溧水
+  - DJI_202607300833_003_溧水
+  - DJI_202607300924_004_溧水
+  - DJI_202607300924_005_溧水小区补充
+  - DJI_202607300924_006_溧水小区补充
+  - DJI_202607300924_007_溧水小区补充
+  - DJI_202607301015_008_溧水小区补充
+gate3:
+  segment:
+    img_size: 2048
+    chunk: 3
+    dtype: fp16
+    txt_threshold: 0.25
+    tiles: 2
+    tile_frac: 0.6
+    tile_size: 1024
+    full_image: true
+    fine_crop: true
+    fine_classes:
+    - balcony_railing_metal
+    - street_lamp
+    - traffic_utility_pole
+    max_per_class: 15
+    max_boxes: 100
+  vote:
+    d0: 80.0
+    ray_w: 1024
+    ray_h: 682
+    horizontal_classes:
+    - rooftop_structures
+    - asphalt_road
+    - sidewalk_pavement
+    - grass_lawn
+    - farmland_plot
+    - bare_soil_land
+    - water_pond
+    - sports_court
+    vertical_classes:
+    - building_facade_concrete
+    - building_facade_glass
+    - brick_compound_wall
+    horizontal_abs_nz_gt: 0.5
+    vertical_abs_nz_lt: 0.5
+    observed_min_views: 3
+    observed_min_class_views: 2
+    hole_margin: 20.0
+    hole_vox: 0.5
+    hole_min_frames: 2
+    hole_max_per_frame: 500
+  pilot:
+    compare_ids:
+    - 1407
+    - 1673
+    - 3101
+    - 3173
+    summary_csv: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/pilot_30_summary.csv
+    compare_summary_csv: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/pilot_compare_summary.csv
+  frame_select:
+    voxel: 10.0
+    min_points: 30
+    target_views: 6
+    min_angle: 25.0
+    new_voxel_gain: 40
+    angle_gain: 15
+    cap: 700
+    d_min: 15.0
+    d_max: 420.0
+    cone_deg: 34.0
+    sharp_pct: 10.0
+    min_sharp: 10.0
+    max_backfill: 250
