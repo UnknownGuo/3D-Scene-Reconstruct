@@ -1,0 +1,6 @@
+source,rank,region,global_index,filename,BG,building_facade_concrete,metal_total,building_facade_glass,asphalt_road,street_lamp,balcony_railing_metal,sidewalk_pavement,rooftop_structures
+compare,0,A,1407,DJI_20260730090707_0409.JPG,28.937,27.738,2.107,0.004,19.837,0.029,1.951,0.061,0.156
+compare,0,A,1673,DJI_20260730091135_0675.JPG,8.042,43.195,0.003,0.0,3.016,0.01,0.0,0.031,0.003
+compare,0,A,3101,DJI_20260730095556_0455.JPG,41.771,24.722,0.958,0.0,13.099,0.081,0.958,4.917,0.0
+compare,0,B,3173,DJI_20260730095714_0527.JPG,53.049,16.95,0.002,0.0,17.046,0.062,0.0,1.316,0.0
+AVERAGE,,A+B,,,32.95,28.151,0.768,0.001,13.249,0.045,0.727,1.581,0.04
