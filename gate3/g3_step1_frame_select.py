@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""Gate3 Step1 — 补丁2 质量感知抽帧。
+"""Gate3 Step1 v2 — 补丁2 质量感知抽帧（labwire）。
 
-规则（v2补丁.md 补丁2）：
-  - 拉普拉斯清晰度过滤模糊帧；
-  - 用 Gate1 路线A 稀疏点建 10m 体素，贪心选帧使每个内容体素被 5~8 张、
-    且两两方位角差 ≥25° 的视角看到（多立面覆盖）；
-  - 只用全局三分清单里的 train 照片（冻结测试集绝不触碰）。
-输出（OUT/gate3/）：
-  {A,B}/02_frames_selected.csv  选中帧（global_index/sharpness/覆盖增量/位姿来源）
-  {A,B}/02_voxel_coverage.json  覆盖统计（每体素视角数分布、≥25° 达标率）
-  02_frames_all_sharpness.csv   全部候选帧清晰度（留痕）
+相对 v1 的修复（对应 Gate0-3 复核报告 G3-5/G3-6）：
+  1. 清晰度真正参与筛选：阈值 = max(MIN_SHARP, 候选清晰度 P10)，并记录
+     `sharpness_below30` 与 `sharpness_filtered_out`，不再“只统计不过滤”。
+  2. 贪心选帧后做“定点补帧”：先补 0 视角体素，再补“视角数>0 但两两方位角
+     不足 25°”的体素；不再固定补“最清晰的 200 张”。
+  3. 输出 zero_view_voxels / angle25_ok_ratio / backfill 统计，便于验收。
+  4. 仍然只用 train ∩ in_region 的照片，冻结测试集零触碰。
+
+输出：{A,B}/02_frames_selected.csv、{A,B}/02_voxel_coverage.json、
+     02_frames_all_sharpness.csv、run_meta_step1.json
+位姿约定：COLMAP 4.1 +z_cam 前向（与 g3_step3_vote 一致）。
 """
-# 位姿约定（实测校准）：COLMAP 4.1 输出按 +z_cam 前向处理——中心 C=-M.T t（对先验 5cm），投影 x_cam = M(X-C) 且 z>0 为在视（内部重投影 10.5px 无畸变验证）。
 import csv
 import json
 import os
-import pickle
 import sys
 import time
+from collections import defaultdict
 
 import numpy as np
 import cv2
@@ -42,6 +43,9 @@ ANGLE_GAIN = 15
 CAP = 700
 D_MIN, D_MAX = 15.0, 420.0
 CONE_DEG = 34.0
+SHARP_PCT = float(os.environ.get("SHARP_PCT", 10.0))
+MIN_SHARP = float(os.environ.get("MIN_SHARP", 10.0))
+MAX_BACKFILL = int(os.environ.get("MAX_BACKFILL", 250))
 
 
 def sharpness(path):
@@ -70,7 +74,6 @@ def load_region_base(tag):
             f.read(8 * tlen)
             pts3d.append(xyz)
     pts3d = np.array(pts3d)
-    # 先验（来自 manifest，局部系）
     man = {r["filename"]: r for r in csv.DictReader(open(f"{G2}/photo_split_manifest.csv"))}
     names = [n for n in C_model if n in man]
     M = np.array([C_model[n] for n in names])
@@ -80,123 +83,184 @@ def load_region_base(tag):
     poses = {}
     for iid, im in imgs.items():
         Rm = qvec2rotmat(im["qvec"]); Cm = -Rm.T @ im["tvec"]
-        poses[im["name"]] = (Rm @ R.T, R @ Cm + t)  # (R_wc_local, C_local) 正确合成
+        poses[im["name"]] = (Rm @ R.T, R @ Cm + t)
     return pts_local, poses, man
 
 
 def main():
-    meta = collect("g3_step1_frame_select", extra={"stage": "gate3-step1"})
+    meta = collect("g3_step1_frame_select", extra={"stage": "gate3-step1-v2"})
     t0 = time.time()
     os.makedirs(f"{OUT}/gate3", exist_ok=True)
     all_rows = []
     for tag in ("A", "B"):
         pts_local, poses, man = load_region_base(tag)
-        # 内容体素
         gx = np.floor(pts_local[:, 0] / VOXEL).astype(np.int64)
         gy = np.floor(pts_local[:, 1] / VOXEL).astype(np.int64)
         gz = np.floor(pts_local[:, 2] / VOXEL).astype(np.int64)
-        from collections import defaultdict
         vox_pts = defaultdict(int)
         for k in zip(gx, gy, gz):
             vox_pts[k] += 1
-        voxels = {k: np.array([k[0] * VOXEL + VOXEL / 2, k[1] * VOXEL + VOXEL / 2,
+        voxels = {k: np.array([k[0] * VOXEL + VOXEL / 2,
+                               k[1] * VOXEL + VOXEL / 2,
                                k[2] * VOXEL + VOXEL / 2])
                   for k, c in vox_pts.items() if c >= MIN_PTS}
         vk = list(voxels.keys())
         V = np.array([voxels[k] for k in vk])
-        vid_of = {k: i for i, k in enumerate(vk)}
         print(f"{tag}: content voxels={len(V)} of {len(vox_pts)} cells", flush=True)
-        # 候选帧：train ∩ in_region ∩ 有精化位姿
-        cand = []
+
+        cand_all = []
         for name, r in man.items():
             if r["split"] != "train":
                 continue
             if r[f"in_region_{tag}"] != "1" or name not in poses:
                 continue
-            cand.append((name, r))
-        print(f"{tag}: candidates={len(cand)}", flush=True)
-        # 清晰度
+            cand_all.append((name, r))
+        print(f"{tag}: candidates={len(cand_all)}", flush=True)
+
         sh = {}
-        for name, r in cand:
+        for name, r in cand_all:
             sh[name] = sharpness(os.path.join(PHOTO_ROOT, r["flight"], r["filename"]))
             all_rows.append({"region": tag, "global_index": r["global_index"],
                              "filename": name, "sharpness": round(sh[name], 1)})
+        sh_vals = np.array([sh[n] for n, _ in cand_all], dtype=np.float64)
+        sharp_thr = max(MIN_SHARP, float(np.percentile(sh_vals, SHARP_PCT))) if len(sh_vals) else 0.0
+        below30 = int((sh_vals < 30).sum())
+        cand = [(n, r) for n, r in cand_all if sh[n] >= sharp_thr]
+        if not cand:
+            cand = [(n, r) for n, r in cand_all if sh[n] >= 0]
+            print(f"{tag}: WARNING sharpness filter removed all; fallback to all", flush=True)
         cand.sort(key=lambda x: -sh[x[0]])
-        # 贪心
-        cov = defaultdict(list)  # voxel_id -> [azimuth_deg]
-        selected = []
-        vox_views = np.zeros(len(V), int)
-        angle_ok = np.zeros(len(V), bool)
-        for pi, (name, r) in enumerate(cand):
-            if len(selected) >= CAP:
-                break
+        print(f"{tag}: sharp_thr={sharp_thr:.1f} below30={below30} kept={len(cand)}", flush=True)
+
+        # 预计算每个候选帧能看到哪些体素、方位角
+        vis_cache = {}
+        vox_cands = defaultdict(list)
+        for name, r in cand:
             Rc, Cc = poses[name]
             rel = V - Cc
             d = np.linalg.norm(rel, axis=1)
-            fwd = Rc[2, :]   # 本管线实测约定：+z_cam 前向（内部重投影 10.5px 验证）
+            fwd = Rc[2, :]
             ang = np.degrees(np.arccos(np.clip((rel / np.maximum(d[:, None], 1e-9)) @ fwd, -1, 1)))
             vis = (d >= D_MIN) & (d <= D_MAX) & (ang <= CONE_DEG)
             idx = np.where(vis)[0]
-            if len(idx) == 0:
-                continue
             az = np.degrees(np.arctan2(rel[idx, 1], rel[idx, 0]))
-            new_v = [int(i) for i in idx if vox_views[i] == 0]
+            vis_cache[name] = (idx, az)
+            for i, a in zip(idx, az):
+                vox_cands[int(i)].append((name, float(a)))
+
+        cov = defaultdict(list)
+        selected = []
+        sel_names = set()
+        vox_views = np.zeros(len(V), int)
+        angle_ok = np.zeros(len(V), bool)
+
+        def add_frame(name):
+            idx, az = vis_cache[name]
+            for i, a in zip(idx, az):
+                i = int(i)
+                if len(cov[i]) < TARGET_VIEWS:
+                    cov[i].append(float(a))
+                    vox_views[i] += 1
+                    if len(cov[i]) >= 2:
+                        aa = np.array(cov[i])
+                        dd = np.abs((aa[:, None] - aa[None, :] + 180) % 360 - 180)
+                        if (dd[np.triu_indices(len(aa), 1)] >= MIN_ANGLE).any():
+                            angle_ok[i] = True
+
+        # 第一轮：贪心选帧（保留原来的覆盖率增益逻辑）
+        for name, r in cand:
+            if len(selected) >= CAP:
+                break
+            idx, az = vis_cache[name]
+            new_v = int((vox_views[idx] == 0).sum())
             ang_gain = 0
             for i, a in zip(idx, az):
-                lst = cov[int(i)]
-                if len(lst) < TARGET_VIEWS and all(abs((a - x + 180) % 360 - 180) >= MIN_ANGLE for x in lst):
+                i = int(i)
+                if len(cov[i]) < TARGET_VIEWS and all(
+                        abs((a - x + 180) % 360 - 180) >= MIN_ANGLE for x in cov[i]):
                     ang_gain += 1
-            if len(new_v) >= NEW_VOXEL_GAIN or ang_gain >= ANGLE_GAIN:
-                selected.append((name, r, len(new_v), ang_gain, sh[name]))
-                for i, a in zip(idx, az):
-                    i = int(i)
-                    if len(cov[i]) < TARGET_VIEWS:
-                        cov[i].append(float(a))
-                        vox_views[i] += 1
-                        if len(cov[i]) >= 2:
-                            aa = np.array(cov[i])
-                            if aa.size >= 2:
-                                dd = np.abs((aa[:, None] - aa[None, :] + 180) % 360 - 180)
-                                if (dd[np.triu_indices(len(aa), 1)] >= MIN_ANGLE).any():
-                                    angle_ok[i] = True
-        sel_names = {s[0] for s in selected}
-        # 附加未过阈值的帧（保证每体素尽量有视图）：把清晰度前 200 的剩余帧补上
-        extra = 0
-        for name, r in cand:
-            if name in sel_names:
-                continue
-            if extra >= 200:
-                break
-            Rc, Cc = poses[name]
-            rel = V - Cc
-            d = np.linalg.norm(rel, axis=1)
-            fwd = Rc[2, :]   # 本管线实测约定：+z_cam 前向（内部重投影 10.5px 验证）
-            ang = np.degrees(np.arccos(np.clip((rel / np.maximum(d[:, None], 1e-9)) @ fwd, -1, 1)))
-            if ((d >= D_MIN) & (d <= D_MAX) & (ang <= CONE_DEG)).any():
-                selected.append((name, r, 0, 0, sh[name]))
+            if new_v >= NEW_VOXEL_GAIN or ang_gain >= ANGLE_GAIN:
+                selected.append((name, r, new_v, ang_gain, sh[name]))
                 sel_names.add(name)
+                add_frame(name)
+
+        # 第二轮：定点补 0 视角体素
+        extra = 0
+        for i in np.where(vox_views == 0)[0]:
+            if len(selected) >= CAP or extra >= MAX_BACKFILL:
+                break
+            best, best_key = None, None
+            for name, a in vox_cands.get(int(i), []):
+                if name in sel_names:
+                    continue
+                idx, _ = vis_cache[name]
+                gain = int((vox_views[idx] == 0).sum())
+                key = (gain, sh[name])
+                if best_key is None or key > best_key:
+                    best, best_key = name, key
+            if best is not None:
+                selected.append((best, man[best], 0, 0, sh[best]))
+                sel_names.add(best)
+                add_frame(best)
                 extra += 1
-        # 覆盖统计
+
+        # 第三轮：定点补“有视角但两两方位角不足 25°”的体素
+        for i in np.where((vox_views > 0) & (~angle_ok))[0]:
+            if len(selected) >= CAP or extra >= MAX_BACKFILL:
+                break
+            if angle_ok[int(i)]:
+                continue
+            best, best_key = None, None
+            for name, a in vox_cands.get(int(i), []):
+                if name in sel_names:
+                    continue
+                if not any(abs((a - x + 180) % 360 - 180) >= MIN_ANGLE for x in cov[int(i)]):
+                    continue
+                idx, _ = vis_cache[name]
+                gain = int((~angle_ok[idx]).sum())
+                key = (gain, sh[name])
+                if best_key is None or key > best_key:
+                    best, best_key = name, key
+            if best is not None:
+                selected.append((best, man[best], 0, 0, sh[best]))
+                sel_names.add(best)
+                add_frame(best)
+                extra += 1
+
+        # 输出
+        fieldnames = ["region", "global_index", "filename", "flight", "sharpness",
+                      "new_voxels", "angle_gain", "split"]
         rows_out = [{"region": tag, "global_index": s[1]["global_index"], "filename": s[0],
                      "flight": s[1]["flight"], "sharpness": round(s[4], 1),
                      "new_voxels": s[2], "angle_gain": s[3],
                      "split": s[1]["split"]} for s in selected]
         with open(f"{OUT}/gate3/{tag}_02_frames_selected.csv", "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows_out[0].keys()))
+            w = csv.DictWriter(f, fieldnames=fieldnames)
             w.writeheader(); w.writerows(rows_out)
+
+        zero_view = int((vox_views == 0).sum())
+        angle_ok_n = int(angle_ok.sum())
         stats = {
-            "candidates": len(cand), "selected_greedy": len(selected) - extra,
-            "selected_extra_backfill": extra, "selected_total": len(selected),
+            "candidates": len(cand_all),
+            "sharpness_threshold": round(sharp_thr, 2),
+            "sharpness_below30": below30,
+            "sharpness_filtered_out": len(cand_all) - len(cand),
+            "selected_greedy": len(selected) - extra,
+            "selected_extra_backfill": extra,
+            "selected_total": len(selected),
             "content_voxels": len(V),
             "vox_views_hist": {str(k): int(v) for k, v in
                                zip(*np.unique(np.minimum(vox_views, 8), return_counts=True))},
+            "zero_view_voxels": zero_view,
             "voxels_ge5_views": int((vox_views >= 5).sum()),
             "voxels_ge5_ratio": round(float((vox_views >= 5).mean()), 4),
+            "angle25_ok_voxels": angle_ok_n,
             "voxels_angle25_ok_ratio": round(float(angle_ok.mean()), 4),
-            "sharpness_filtered_out": int(sum(1 for v in sh.values() if v < 30)),
         }
-        json.dump(stats, open(f"{OUT}/gate3/{tag}_02_voxel_coverage.json", "w"), ensure_ascii=False, indent=2)
+        json.dump(stats, open(f"{OUT}/gate3/{tag}_02_voxel_coverage.json", "w"),
+                  ensure_ascii=False, indent=2)
         print(tag, json.dumps(stats, ensure_ascii=False), flush=True)
+
     with open(f"{OUT}/gate3/02_frames_all_sharpness.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(all_rows[0].keys()))
         w.writeheader(); w.writerows(all_rows)
