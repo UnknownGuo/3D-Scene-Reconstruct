@@ -1,0 +1,20 @@
+pilot A: 18 rows -> /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/gate3/A_02_frames_selected.csv
+pilot B: 16 rows -> /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/gate3/B_02_frames_selected.csv
+RUN /home/guo/data/rt_venvs/gt_seg/bin/python /home/guo/data/南航读博/19.code/3D-Scene-Construct/pipeline/gate3_segment.py
+models loaded
+[A] frames=18 tiles=2 fine_crop=1
+[A] 18/18 gi=3101 boxes=53 kept=53 bg=41.8% elapsed=590s
+[A] done frames=18 bg=0.3223
+[B] frames=16 tiles=2 fine_crop=1
+[B] 16/16 gi=3173 boxes=45 kept=41 bg=53.0% elapsed=1104s
+[B] done frames=16 bg=0.3252
+[done] 1104.3 s
+wrote /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/pilot_30_summary.csv 30 rows + average
+wrote /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/pilot_compare_summary.csv 4 rows + average
+compare /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/compare/compare_g1407.jpg
+compare /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/compare/compare_g1673.jpg
+compare /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/compare/compare_g3101.jpg
+compare /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/compare/compare_g3173.jpg
+wrote /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/compare/compare_grid.jpg
+PILOT30_EXIT=0
+PILOT30_DONE 2026-12-07 22:28:44
