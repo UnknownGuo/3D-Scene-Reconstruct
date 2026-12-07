@@ -1,0 +1,78 @@
+{
+  "source": "Gate0-3_问题汇总与验收复核报告.md + v3.0 pilot",
+  "pre_registered": {
+    "1407": {
+      "old_v1": {
+        "BG": 0.608,
+        "concrete": 0.015,
+        "rooftop": 0.352
+      },
+      "new_v3_0": {
+        "BG": 0.28937,
+        "concrete": 0.27738,
+        "rooftop": 0.00156,
+        "road": 0.19837
+      },
+      "red_line": {
+        "concrete_min": 0.15,
+        "rooftop_max": 0.05,
+        "BG_max": 0.45
+      },
+      "status": "PASS"
+    },
+    "1673": {
+      "old_v1": {
+        "BG": null,
+        "glass": 0.269,
+        "concrete": 0.002
+      },
+      "new_v3_0": {
+        "BG": 0.08042,
+        "concrete": 0.43195,
+        "glass": 0.0
+      },
+      "red_line": {
+        "concrete_min": 0.15,
+        "glass_max": 0.05,
+        "BG_max": 0.2
+      },
+      "status": "PASS"
+    },
+    "3101": {
+      "old_v1": {
+        "BG": 0.761,
+        "road": 0.074,
+        "building": 0.13
+      },
+      "new_v3_0": {
+        "BG": 0.41771,
+        "concrete": 0.24722,
+        "road": 0.13099
+      },
+      "red_line": {
+        "concrete_min": 0.1,
+        "BG_max": 0.55
+      },
+      "status": "PASS"
+    },
+    "3173": {
+      "old_v1": {
+        "rooftop": 0.272,
+        "concrete": 0.0,
+        "bridge": 0.024
+      },
+      "new_v3_0": {
+        "BG": 0.53049,
+        "concrete": 0.1695,
+        "rooftop": 0.0
+      },
+      "red_line": {
+        "concrete_min": 0.1,
+        "rooftop_max": 0.05,
+        "BG_max": 0.65
+      },
+      "status": "PASS"
+    }
+  },
+  "note": "old_v1 只保留审计报告数字；new_v3_0 为 2026-12-07 30图 pilot 的 flat 结果，作为层级重构前基线。"
+}

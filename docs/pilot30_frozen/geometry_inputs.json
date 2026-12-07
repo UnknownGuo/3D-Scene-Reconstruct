@@ -1,0 +1,30 @@
+{
+  "poses_local.json": {
+    "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/gate3/poses_local.json",
+    "sha1": "88807d4961514fcb60a693fe255ee803aa985bd2",
+    "bytes": 1215718
+  },
+  "vocab_v3": {
+    "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/gate2/01_scene_vocab.json",
+    "sha1": "0dd4ac19428a03e8807b2f0cb1e2b5b0bbbad8f2",
+    "bytes": 12523
+  },
+  "fps_json": {
+    "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/01_sampled_views/fps_selection.json",
+    "sha1": "53550993ee3ffdccec98841fb5156e9fccc78b46",
+    "bytes": 10214
+  },
+  "photo_split_manifest": {
+    "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/photo_split_manifest.csv",
+    "sha1": "8996ac92ef969b56e81ff7a7cc0fb573c2a94c78",
+    "bytes": 475910
+  },
+  "terra_dir": {
+    "path": "/home/guo/data3/mea_0910_data/丽水/1_原始数据/倾斜摄影_小区模型/models_高分辨率/pc/0/terra_obj",
+    "kind": "directory"
+  },
+  "photo_root": {
+    "path": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区",
+    "kind": "directory"
+  }
+}
