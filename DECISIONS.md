@@ -73,6 +73,10 @@
 
 | G3-22 | 建筑上限 0.35 + 具体 facade prompt 会漏涂料住宅，裸土误标外墙 | 单帧调试：`building` 0.50/0.80 使 g1407 building 27.7% / bare 5.8% / BG 29.0%；pilot 30 平均 BG 32.29%、building 16.28%、road 14.60%、glass 0.56%、roof 0.09%；g1673 仍有 23.4% 裸土 | 30 图 pilot 完成；building 0.80 待用户拍板 | [通用规则]（开放词表+近景） |
 
+| G3-23 | flat v3.0 冻结；v4 需要 Adapter 化 + 双层独立落盘 + 层级推理 | 新增 `pipeline/adapters/grounding_sam2.py`、`transforms.py`、`hierarchy_v4.py`、`area.py`、`render_layers.py`、`v4_smoke.py`；v4 词表 phrases/area_range；parent/part maps + part_parent_instance_map | 2 帧 smoke 完成；链路 PASS | [通用规则]（层级语义） |
+| G3-24 | `face_adjacency_lean` 用 `repeat` 导致边/面错位（tile 方向） | 改为 `np.tile(arange(nf),3)` edge-major；新增精确单测 | 9/9 单测 PASS；共享边/孤立面/指定面平滑均通过 | [通用规则]（网格邻接） |
+| G3-25 | v4 2 帧 smoke：parent BG 58.9/45.2%，比 flat v3 略升；部件层 1.18/3.94%；父实例 3881/1942 碎片化 | 记录为 PARTIAL：链路 PASS、错标改善 PARTIAL、迁移 NOT_VERIFIED；等拍板再跑 30 帧 | 未跑 30/593/3D | [仅限本轮] |
+
 ## 方案级决策（用户拍板记录）
 
 | # | 决策 | 通用性 |

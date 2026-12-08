@@ -93,7 +93,7 @@ def face_adjacency_lean(F):
     if len(F) == 0:
         return np.zeros((0, 2), np.int32)
     nf = len(F)
-    tri = np.repeat(np.arange(nf, dtype=np.int64), 3)  # 与 3N 条边一一对应
+    tri = np.tile(np.arange(nf, dtype=np.int64), 3)  # edge-major: 3 edges per face in concatenation order  # 与 3N 条边一一对应
     e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], axis=0).astype(np.int64)
     e.sort(axis=1)
     key = e[:, 0] * (int(F.max()) + 1) + e[:, 1]
