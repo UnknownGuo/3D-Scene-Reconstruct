@@ -1,0 +1,83 @@
+{
+  "frame": "3173",
+  "parent_instance_id": 2,
+  "parent_pixels_2048": 184077,
+  "parent_bbox_2048": [
+    0,
+    516,
+    273,
+    1365
+  ],
+  "rooftop_pixels_2048": 146604,
+  "rooftop_bbox_2048": [
+    0,
+    0,
+    811,
+    1365
+  ],
+  "roof_over_parent_ratio": 0.7963,
+  "part_outside_pixels_class5_instance2": 476,
+  "crops": [
+    {
+      "segment_index": 0,
+      "roi8k": [
+        0,
+        1728,
+        1200,
+        4340
+      ],
+      "roof_pixels": 1380400,
+      "parent_pixels": 1923888,
+      "roof_bbox8k": [
+        0,
+        1120,
+        1092,
+        2612
+      ],
+      "mean_part_conf": 0.4099,
+      "new_candidates": 1,
+      "backend_input_wh": [
+        1333,
+        612
+      ]
+    },
+    {
+      "segment_index": 1,
+      "roi8k": [
+        0,
+        2848,
+        1200,
+        5460
+      ],
+      "roof_pixels": 2345280,
+      "parent_pixels": 2421744,
+      "roof_bbox8k": [
+        0,
+        0,
+        1092,
+        2612
+      ],
+      "mean_part_conf": 0.4099,
+      "new_candidates": 1,
+      "backend_input_wh": [
+        1333,
+        612
+      ]
+    }
+  ],
+  "missing_intermediates": [
+    "raw GDINO detection boxes/scores per phrase/class per crop",
+    "raw SAM2 mask before parent clipping",
+    "per-candidate part masks/scores before arbitration",
+    "only new_candidates counts were persisted; raw candidate records not saved"
+  ],
+  "earliest_error": "L2 part candidate mask already covered parent instance 2 (146,580 px, 79.64% of parent) and only 476 px were outside; clipping did not create the error. Raw GDINO box and raw SAM2 mask are missing, so cannot distinguish whether box or SAM2 over-segmented; the final label arbitration accepted the weak 0.4099 mask.",
+  "rooftop_pixels_parent2_2048": 146580,
+  "rooftop_bbox_parent2_2048": [
+    0,
+    712,
+    273,
+    1365
+  ],
+  "raw_mask_estimated_pixels": 147056
+}
