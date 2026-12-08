@@ -1,0 +1,4390 @@
+{
+  "tag": "g1673_full2048",
+  "full_model_size": 2048,
+  "tile_model_size": 1024,
+  "image_wh": [
+    2048,
+    1365
+  ],
+  "raw_count": 61,
+  "dedup_count": 40,
+  "passed_count": 40,
+  "rejected": [],
+  "grass_candidates": [
+    {
+      "source": "tile",
+      "score": 0.337859,
+      "matched_text": "grass lawn",
+      "box_model": [
+        2.63,
+        129.59,
+        235.79,
+        351.63
+      ],
+      "box_2048": [
+        3.16,
+        155.54,
+        283.0,
+        422.02
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 8322,
+      "mask_bbox": [
+        0,
+        152,
+        298,
+        416
+      ],
+      "mask_frac": 0.002977,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 8322
+    },
+    {
+      "source": "tile",
+      "score": 0.331877,
+      "matched_text": "grass lawn",
+      "box_model": [
+        27.27,
+        129.36,
+        300.09,
+        355.3
+      ],
+      "box_2048": [
+        32.73,
+        155.26,
+        360.16,
+        426.43
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 34077,
+      "mask_bbox": [
+        32,
+        161,
+        361,
+        424
+      ],
+      "mask_frac": 0.01219,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "score": 0.367951,
+      "matched_text": "grass lawn grassland",
+      "box_model": [
+        381.05,
+        1.77,
+        966.81,
+        669.13
+      ],
+      "box_2048": [
+        457.34,
+        548.13,
+        1160.36,
+        1349.08
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 398595,
+      "mask_bbox": [
+        98,
+        555,
+        1169,
+        1363
+      ],
+      "mask_frac": 0.142583,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 43476
+    },
+    {
+      "source": "tile",
+      "score": 0.349311,
+      "matched_text": "grass lawn grassland",
+      "box_model": [
+        315.19,
+        1.07,
+        1022.4,
+        678.68
+      ],
+      "box_2048": [
+        1197.28,
+        547.29,
+        2046.08,
+        1360.55
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 57060,
+      "mask_bbox": [
+        1522,
+        546,
+        2048,
+        1309
+      ],
+      "mask_frac": 0.020411,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 57058
+    }
+  ],
+  "raw_candidates": [
+    {
+      "source": "full",
+      "class_id": 1,
+      "score": 0.537345,
+      "matched_text": "building",
+      "box_model": [
+        0.63,
+        416.97,
+        1074.76,
+        1362.98
+      ],
+      "box_2048": [
+        0.63,
+        416.97,
+        1074.76,
+        1362.98
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 754921,
+      "mask_bbox": [
+        0,
+        424,
+        1062,
+        1365
+      ],
+      "mask_frac": 0.270047,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "full",
+      "class_id": 1,
+      "score": 0.526875,
+      "matched_text": "building",
+      "box_model": [
+        457.95,
+        1004.46,
+        1798.24,
+        1364.07
+      ],
+      "box_2048": [
+        457.95,
+        1004.46,
+        1798.24,
+        1364.07
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 228728,
+      "mask_bbox": [
+        497,
+        1026,
+        1790,
+        1365
+      ],
+      "mask_frac": 0.081819,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 228728
+    },
+    {
+      "source": "full",
+      "class_id": 4,
+      "score": 0.46639,
+      "matched_text": "paved vehicle road",
+      "box_model": [
+        1125.2,
+        486.51,
+        1226.57,
+        1181.17
+      ],
+      "box_2048": [
+        1125.2,
+        486.51,
+        1226.57,
+        1181.17
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 43434,
+      "mask_bbox": [
+        1128,
+        493,
+        1225,
+        1180
+      ],
+      "mask_frac": 0.015537,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "full",
+      "class_id": 6,
+      "score": 0.326701,
+      "matched_text": "paved sidewalk pedestrian pavement",
+      "box_model": [
+        1123.76,
+        485.85,
+        1227.0,
+        1182.24
+      ],
+      "box_2048": [
+        1123.76,
+        485.85,
+        1227.0,
+        1182.24
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 43533,
+      "mask_bbox": [
+        1128,
+        493,
+        1225,
+        1180
+      ],
+      "mask_frac": 0.015572,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "full",
+      "class_id": 11,
+      "score": 0.403743,
+      "matched_text": "bare soil ground",
+      "box_model": [
+        6.87,
+        4.85,
+        2041.42,
+        1359.52
+      ],
+      "box_2048": [
+        6.87,
+        4.85,
+        2041.42,
+        1359.52
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 2170481,
+      "mask_bbox": [
+        0,
+        0,
+        2048,
+        1362
+      ],
+      "mask_frac": 0.776414,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 770429
+    },
+    {
+      "source": "full",
+      "class_id": 13,
+      "score": 0.48576,
+      "matched_text": "parked vehicle",
+      "box_model": [
+        1193.0,
+        1118.78,
+        1241.86,
+        1155.83
+      ],
+      "box_2048": [
+        1193.0,
+        1118.78,
+        1241.86,
+        1155.83
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 1225,
+      "mask_bbox": [
+        1191,
+        1121,
+        1243,
+        1156
+      ],
+      "mask_frac": 0.000438,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 1225
+    },
+    {
+      "source": "full",
+      "class_id": 13,
+      "score": 0.48313,
+      "matched_text": "parked vehicle",
+      "box_model": [
+        1202.37,
+        1012.27,
+        1249.06,
+        1050.4
+      ],
+      "box_2048": [
+        1202.37,
+        1012.27,
+        1249.06,
+        1050.4
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 1225,
+      "mask_bbox": [
+        1200,
+        1013,
+        1249,
+        1048
+      ],
+      "mask_frac": 0.000438,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 1225
+    },
+    {
+      "source": "full",
+      "class_id": 13,
+      "score": 0.410697,
+      "matched_text": "parked vehicle",
+      "box_model": [
+        1220.99,
+        726.71,
+        1270.07,
+        760.99
+      ],
+      "box_2048": [
+        1220.99,
+        726.71,
+        1270.07,
+        760.99
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 1428,
+      "mask_bbox": [
+        1217,
+        727,
+        1271,
+        763
+      ],
+      "mask_frac": 0.000511,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "full",
+      "class_id": 13,
+      "score": 0.341583,
+      "matched_text": "parked vehicle",
+      "box_model": [
+        1102.67,
+        778.32,
+        1127.54,
+        801.14
+      ],
+      "box_2048": [
+        1102.67,
+        778.32,
+        1127.54,
+        801.14
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 339,
+      "mask_bbox": [
+        1104,
+        781,
+        1127,
+        800
+      ],
+      "mask_frac": 0.000121,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 339
+    },
+    {
+      "source": "full",
+      "class_id": 15,
+      "score": 0.38659,
+      "matched_text": "utility pole",
+      "box_model": [
+        126.48,
+        163.55,
+        149.95,
+        232.66
+      ],
+      "box_2048": [
+        126.48,
+        163.55,
+        149.95,
+        232.66
+      ],
+      "model_wh": [
+        2048,
+        1365
+      ],
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "mask_px": 663,
+      "mask_bbox": [
+        132,
+        169,
+        150,
+        229
+      ],
+      "mask_frac": 0.000237,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 663
+    },
+    {
+      "source": "tile",
+      "class_id": 4,
+      "score": 0.38145,
+      "matched_text": "asphalt road surface paved vehicle road",
+      "box_model": [
+        1.27,
+        0.94,
+        191.19,
+        280.04
+      ],
+      "box_2048": [
+        1.52,
+        1.13,
+        229.47,
+        336.11
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 36591,
+      "mask_bbox": [
+        0,
+        0,
+        219,
+        326
+      ],
+      "mask_frac": 0.013089,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 36591
+    },
+    {
+      "source": "tile",
+      "class_id": 6,
+      "score": 0.464416,
+      "matched_text": "paved sidewalk",
+      "box_model": [
+        956.81,
+        406.7,
+        1020.7,
+        679.89
+      ],
+      "box_2048": [
+        1148.36,
+        488.12,
+        1225.03,
+        816.0
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 20243,
+      "mask_bbox": [
+        1147,
+        493,
+        1225,
+        819
+      ],
+      "mask_frac": 0.007241,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 491
+    },
+    {
+      "source": "tile",
+      "class_id": 6,
+      "score": 0.306423,
+      "matched_text": "pedestrian pavement",
+      "box_model": [
+        1.25,
+        1.19,
+        189.49,
+        280.46
+      ],
+      "box_2048": [
+        1.5,
+        1.43,
+        227.43,
+        336.61
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 27867,
+      "mask_bbox": [
+        0,
+        4,
+        215,
+        345
+      ],
+      "mask_frac": 0.009968,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 3360
+    },
+    {
+      "source": "tile",
+      "class_id": 7,
+      "score": 0.345657,
+      "matched_text": "leafy tree crown",
+      "box_model": [
+        867.37,
+        401.8,
+        932.37,
+        447.82
+      ],
+      "box_2048": [
+        1041.02,
+        482.24,
+        1119.03,
+        537.47
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 3040,
+      "mask_bbox": [
+        1043,
+        488,
+        1117,
+        537
+      ],
+      "mask_frac": 0.001087,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 3040
+    },
+    {
+      "source": "tile",
+      "class_id": 9,
+      "score": 0.337859,
+      "matched_text": "grass lawn",
+      "box_model": [
+        2.63,
+        129.59,
+        235.79,
+        351.63
+      ],
+      "box_2048": [
+        3.16,
+        155.54,
+        283.0,
+        422.02
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 8322,
+      "mask_bbox": [
+        0,
+        152,
+        298,
+        416
+      ],
+      "mask_frac": 0.002977,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 8322
+    },
+    {
+      "source": "tile",
+      "class_id": 9,
+      "score": 0.331877,
+      "matched_text": "grass lawn",
+      "box_model": [
+        27.27,
+        129.36,
+        300.09,
+        355.3
+      ],
+      "box_2048": [
+        32.73,
+        155.26,
+        360.16,
+        426.43
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 34077,
+      "mask_bbox": [
+        32,
+        161,
+        361,
+        424
+      ],
+      "mask_frac": 0.01219,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 10,
+      "score": 0.36625,
+      "matched_text": "cultivated field",
+      "box_model": [
+        27.61,
+        128.32,
+        301.51,
+        356.25
+      ],
+      "box_2048": [
+        33.13,
+        154.01,
+        361.87,
+        427.57
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 34159,
+      "mask_bbox": [
+        32,
+        161,
+        361,
+        424
+      ],
+      "mask_frac": 0.012219,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 33586
+    },
+    {
+      "source": "tile",
+      "class_id": 10,
+      "score": 0.304145,
+      "matched_text": "cultivated field",
+      "box_model": [
+        3.08,
+        129.86,
+        230.79,
+        350.03
+      ],
+      "box_2048": [
+        3.7,
+        155.86,
+        276.99,
+        420.1
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 11713,
+      "mask_bbox": [
+        0,
+        148,
+        281,
+        410
+      ],
+      "mask_frac": 0.00419,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 10,
+      "score": 0.325306,
+      "matched_text": "farmland plot",
+      "box_model": [
+        860.7,
+        403.09,
+        968.58,
+        679.97
+      ],
+      "box_2048": [
+        1033.01,
+        483.79,
+        1162.49,
+        816.1
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 36219,
+      "mask_bbox": [
+        1037,
+        488,
+        1214,
+        819
+      ],
+      "mask_frac": 0.012956,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 17274
+    },
+    {
+      "source": "tile",
+      "class_id": 11,
+      "score": 0.316686,
+      "matched_text": "bare soil ground",
+      "box_model": [
+        1.28,
+        0.76,
+        220.77,
+        344.95
+      ],
+      "box_2048": [
+        1.53,
+        0.92,
+        264.96,
+        414.01
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 28771,
+      "mask_bbox": [
+        0,
+        0,
+        247,
+        416
+      ],
+      "mask_frac": 0.010292,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 9818
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.37502,
+      "matched_text": "parked vehicle",
+      "box_model": [
+        98.77,
+        19.93,
+        117.27,
+        45.27
+      ],
+      "box_2048": [
+        118.54,
+        23.92,
+        140.74,
+        54.33
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 520,
+      "mask_bbox": [
+        119,
+        25,
+        141,
+        57
+      ],
+      "mask_frac": 0.000186,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 520
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.352647,
+      "matched_text": "parked vehicle",
+      "box_model": [
+        926.21,
+        518.5,
+        948.08,
+        534.1
+      ],
+      "box_2048": [
+        1111.63,
+        622.31,
+        1137.89,
+        641.02
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 337,
+      "mask_bbox": [
+        1113,
+        625,
+        1138,
+        643
+      ],
+      "mask_frac": 0.000121,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 14,
+      "score": 0.341802,
+      "matched_text": "street light pole",
+      "box_model": [
+        0.62,
+        70.84,
+        22.36,
+        132.5
+      ],
+      "box_2048": [
+        0.75,
+        85.02,
+        26.84,
+        159.03
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 425,
+      "mask_bbox": [
+        0,
+        85,
+        28,
+        147
+      ],
+      "mask_frac": 0.000152,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 425
+    },
+    {
+      "source": "tile",
+      "class_id": 15,
+      "score": 0.383757,
+      "matched_text": "utility pole",
+      "box_model": [
+        107.51,
+        137.79,
+        124.07,
+        192.51
+      ],
+      "box_2048": [
+        129.03,
+        165.37,
+        148.91,
+        231.05
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 602,
+      "mask_bbox": [
+        133,
+        169,
+        148,
+        230
+      ],
+      "mask_frac": 0.000215,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 1,
+      "score": 0.598957,
+      "matched_text": "building",
+      "box_model": [
+        0.03,
+        -0.4,
+        908.66,
+        681.54
+      ],
+      "box_2048": [
+        819.03,
+        -0.48,
+        1909.57,
+        817.98
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 600034,
+      "mask_bbox": [
+        819,
+        0,
+        1898,
+        817
+      ],
+      "mask_frac": 0.214641,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 540209
+    },
+    {
+      "source": "tile",
+      "class_id": 4,
+      "score": 0.6137,
+      "matched_text": "paved vehicle road",
+      "box_model": [
+        272.35,
+        406.94,
+        338.05,
+        679.04
+      ],
+      "box_2048": [
+        1145.87,
+        488.41,
+        1224.72,
+        814.98
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 20115,
+      "mask_bbox": [
+        1146,
+        493,
+        1229,
+        819
+      ],
+      "mask_frac": 0.007195,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 18178
+    },
+    {
+      "source": "tile",
+      "class_id": 4,
+      "score": 0.326701,
+      "matched_text": "asphalt road surface",
+      "box_model": [
+        276.48,
+        408.73,
+        335.92,
+        678.89
+      ],
+      "box_2048": [
+        1150.83,
+        490.56,
+        1222.17,
+        814.8
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 19342,
+      "mask_bbox": [
+        1148,
+        493,
+        1228,
+        819
+      ],
+      "mask_frac": 0.006919,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 6,
+      "score": 0.393385,
+      "matched_text": "paved sidewalk",
+      "box_model": [
+        273.31,
+        406.6,
+        338.66,
+        679.75
+      ],
+      "box_2048": [
+        1147.02,
+        487.99,
+        1225.46,
+        815.83
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 20072,
+      "mask_bbox": [
+        1146,
+        493,
+        1229,
+        819
+      ],
+      "mask_frac": 0.00718,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 6,
+      "score": 0.389488,
+      "matched_text": "pedestrian pavement",
+      "box_model": [
+        273.47,
+        406.96,
+        338.94,
+        679.74
+      ],
+      "box_2048": [
+        1147.21,
+        488.43,
+        1225.8,
+        815.82
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 20065,
+      "mask_bbox": [
+        1147,
+        493,
+        1229,
+        819
+      ],
+      "mask_frac": 0.007178,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 7,
+      "score": 0.370795,
+      "matched_text": "tree canopy leafy tree",
+      "box_model": [
+        920.5,
+        1.36,
+        1018.69,
+        182.96
+      ],
+      "box_2048": [
+        1923.79,
+        1.64,
+        2041.62,
+        219.58
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 14230,
+      "mask_bbox": [
+        1930,
+        0,
+        2039,
+        211
+      ],
+      "mask_frac": 0.00509,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 14230
+    },
+    {
+      "source": "tile",
+      "class_id": 8,
+      "score": 0.376394,
+      "matched_text": "hedge shrub low green hedge",
+      "box_model": [
+        867.5,
+        295.61,
+        988.56,
+        649.46
+      ],
+      "box_2048": [
+        1860.17,
+        354.79,
+        2005.46,
+        779.48
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 34269,
+      "mask_bbox": [
+        1878,
+        364,
+        2005,
+        775
+      ],
+      "mask_frac": 0.012259,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 34269
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.428592,
+      "matched_text": "passenger car parked vehicle",
+      "box_model": [
+        340.36,
+        511.94,
+        367.41,
+        536.05
+      ],
+      "box_2048": [
+        1227.5,
+        614.43,
+        1259.96,
+        643.36
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 728,
+      "mask_bbox": [
+        1228,
+        617,
+        1264,
+        643
+      ],
+      "mask_frac": 0.00026,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 728
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.465965,
+      "matched_text": "passenger car parked vehicle",
+      "box_model": [
+        332.43,
+        605.47,
+        375.58,
+        634.78
+      ],
+      "box_2048": [
+        1217.98,
+        726.69,
+        1269.77,
+        761.86
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 1357,
+      "mask_bbox": [
+        1214,
+        728,
+        1272,
+        762
+      ],
+      "mask_frac": 0.000485,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 1357
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.385028,
+      "matched_text": "passenger parked vehicle",
+      "box_model": [
+        243.43,
+        518.33,
+        265.21,
+        533.37
+      ],
+      "box_2048": [
+        1111.17,
+        622.1,
+        1137.3,
+        640.15
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 313,
+      "mask_bbox": [
+        1114,
+        625,
+        1139,
+        642
+      ],
+      "mask_frac": 0.000112,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 313
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.356895,
+      "matched_text": "parked vehicle",
+      "box_model": [
+        245.32,
+        533.87,
+        264.61,
+        549.22
+      ],
+      "box_2048": [
+        1113.43,
+        640.75,
+        1136.59,
+        659.17
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 322,
+      "mask_bbox": [
+        1114,
+        643,
+        1138,
+        661
+      ],
+      "mask_frac": 0.000115,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 322
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.368974,
+      "matched_text": "passenger car parked vehicle",
+      "box_model": [
+        335.15,
+        576.04,
+        374.98,
+        601.36
+      ],
+      "box_2048": [
+        1221.25,
+        691.36,
+        1269.05,
+        721.75
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 686,
+      "mask_bbox": [
+        1220,
+        693,
+        1270,
+        725
+      ],
+      "mask_frac": 0.000245,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 686
+    },
+    {
+      "source": "tile",
+      "class_id": 1,
+      "score": 0.563618,
+      "matched_text": "building",
+      "box_model": [
+        0.22,
+        0.07,
+        893.41,
+        681.03
+      ],
+      "box_2048": [
+        0.26,
+        546.08,
+        1072.27,
+        1363.37
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 679915,
+      "mask_bbox": [
+        0,
+        546,
+        1070,
+        1363
+      ],
+      "mask_frac": 0.243216,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 563888
+    },
+    {
+      "source": "tile",
+      "class_id": 4,
+      "score": 0.49035,
+      "matched_text": "asphalt road surface paved vehicle road",
+      "box_model": [
+        939.05,
+        0.66,
+        1019.43,
+        529.49
+      ],
+      "box_2048": [
+        1127.04,
+        546.79,
+        1223.52,
+        1181.49
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 38233,
+      "mask_bbox": [
+        1129,
+        546,
+        1225,
+        1179
+      ],
+      "mask_frac": 0.013677,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 6,
+      "score": 0.429908,
+      "matched_text": "paved sidewalk",
+      "box_model": [
+        381.27,
+        500.9,
+        1022.61,
+        680.09
+      ],
+      "box_2048": [
+        457.6,
+        1147.18,
+        1227.33,
+        1362.23
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 81076,
+      "mask_bbox": [
+        479,
+        1154,
+        1229,
+        1365
+      ],
+      "mask_frac": 0.029002,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 1234
+    },
+    {
+      "source": "tile",
+      "class_id": 6,
+      "score": 0.338624,
+      "matched_text": "pedestrian pavement",
+      "box_model": [
+        938.37,
+        1.34,
+        1020.0,
+        530.29
+      ],
+      "box_2048": [
+        1126.23,
+        547.6,
+        1224.2,
+        1182.45
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 38300,
+      "mask_bbox": [
+        1129,
+        546,
+        1225,
+        1179
+      ],
+      "mask_frac": 0.0137,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 9,
+      "score": 0.367951,
+      "matched_text": "grass lawn grassland",
+      "box_model": [
+        381.05,
+        1.77,
+        966.81,
+        669.13
+      ],
+      "box_2048": [
+        457.34,
+        548.13,
+        1160.36,
+        1349.08
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 398595,
+      "mask_bbox": [
+        98,
+        555,
+        1169,
+        1363
+      ],
+      "mask_frac": 0.142583,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 43476
+    },
+    {
+      "source": "tile",
+      "class_id": 10,
+      "score": 0.354433,
+      "matched_text": "cultivated field",
+      "box_model": [
+        374.82,
+        1.48,
+        968.29,
+        670.96
+      ],
+      "box_2048": [
+        449.86,
+        547.78,
+        1162.14,
+        1351.28
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 373983,
+      "mask_bbox": [
+        98,
+        554,
+        1220,
+        1365
+      ],
+      "mask_frac": 0.133779,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 3199
+    },
+    {
+      "source": "tile",
+      "class_id": 11,
+      "score": 0.312895,
+      "matched_text": "bare soil ground earth",
+      "box_model": [
+        4.96,
+        3.05,
+        1013.56,
+        677.43
+      ],
+      "box_2048": [
+        5.96,
+        549.66,
+        1216.47,
+        1359.05
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 730338,
+      "mask_bbox": [
+        0,
+        546,
+        1223,
+        1363
+      ],
+      "mask_frac": 0.261253,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 1525
+    },
+    {
+      "source": "tile",
+      "class_id": 11,
+      "score": 0.402627,
+      "matched_text": "bare soil ground",
+      "box_model": [
+        374.44,
+        2.42,
+        975.51,
+        665.56
+      ],
+      "box_2048": [
+        449.4,
+        548.91,
+        1170.8,
+        1344.8
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 447846,
+      "mask_bbox": [
+        98,
+        549,
+        1223,
+        1362
+      ],
+      "mask_frac": 0.160201,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 9805
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.425128,
+      "matched_text": "parked vehicle",
+      "box_model": [
+        1000.2,
+        388.12,
+        1023.71,
+        417.03
+      ],
+      "box_2048": [
+        1200.43,
+        1011.82,
+        1228.66,
+        1046.51
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 699,
+      "mask_bbox": [
+        1201,
+        1014,
+        1229,
+        1044
+      ],
+      "mask_frac": 0.00025,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.449,
+      "matched_text": "passenger parked vehicle",
+      "box_model": [
+        992.03,
+        477.27,
+        1023.6,
+        507.84
+      ],
+      "box_2048": [
+        1190.63,
+        1118.82,
+        1228.52,
+        1155.51
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 1054,
+      "mask_bbox": [
+        1191,
+        1121,
+        1229,
+        1157
+      ],
+      "mask_frac": 0.000377,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.361052,
+      "matched_text": "passenger parked vehicle",
+      "box_model": [
+        904.98,
+        351.05,
+        955.14,
+        390.04
+      ],
+      "box_2048": [
+        1086.16,
+        967.33,
+        1146.36,
+        1014.13
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 1904,
+      "mask_bbox": [
+        1087,
+        969,
+        1145,
+        1015
+      ],
+      "mask_frac": 0.000681,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 1,
+      "score": 0.635675,
+      "matched_text": "building",
+      "box_model": [
+        0.27,
+        1.91,
+        209.49,
+        463.29
+      ],
+      "box_2048": [
+        819.32,
+        548.3,
+        1070.43,
+        1102.04
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 117845,
+      "mask_bbox": [
+        819,
+        546,
+        1069,
+        1098
+      ],
+      "mask_frac": 0.042155,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 117845
+    },
+    {
+      "source": "tile",
+      "class_id": 4,
+      "score": 0.602237,
+      "matched_text": "paved vehicle road",
+      "box_model": [
+        255.65,
+        1.05,
+        338.68,
+        530.0
+      ],
+      "box_2048": [
+        1125.83,
+        547.26,
+        1225.49,
+        1182.1
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 36373,
+      "mask_bbox": [
+        1129,
+        546,
+        1225,
+        1181
+      ],
+      "mask_frac": 0.013011,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 20586
+    },
+    {
+      "source": "tile",
+      "class_id": 4,
+      "score": 0.323594,
+      "matched_text": "asphalt road surface",
+      "box_model": [
+        258.03,
+        1.59,
+        336.73,
+        528.62
+      ],
+      "box_2048": [
+        1128.68,
+        547.91,
+        1223.14,
+        1180.44
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 36214,
+      "mask_bbox": [
+        1129,
+        546,
+        1224,
+        1181
+      ],
+      "mask_frac": 0.012954,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 6,
+      "score": 0.40486,
+      "matched_text": "plaza paving",
+      "box_model": [
+        254.45,
+        1.11,
+        340.25,
+        530.25
+      ],
+      "box_2048": [
+        1124.39,
+        547.33,
+        1227.37,
+        1182.41
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 36444,
+      "mask_bbox": [
+        1129,
+        546,
+        1225,
+        1181
+      ],
+      "mask_frac": 0.013037,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 6,
+      "score": 0.444535,
+      "matched_text": "pedestrian pavement",
+      "box_model": [
+        255.52,
+        1.14,
+        339.4,
+        529.8
+      ],
+      "box_2048": [
+        1125.67,
+        547.37,
+        1226.35,
+        1181.87
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 36402,
+      "mask_bbox": [
+        1129,
+        546,
+        1225,
+        1181
+      ],
+      "mask_frac": 0.013022,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 13
+    },
+    {
+      "source": "tile",
+      "class_id": 9,
+      "score": 0.349311,
+      "matched_text": "grass lawn grassland",
+      "box_model": [
+        315.19,
+        1.07,
+        1022.4,
+        678.68
+      ],
+      "box_2048": [
+        1197.28,
+        547.29,
+        2046.08,
+        1360.55
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 57060,
+      "mask_bbox": [
+        1522,
+        546,
+        2048,
+        1309
+      ],
+      "mask_frac": 0.020411,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 57058
+    },
+    {
+      "source": "tile",
+      "class_id": 10,
+      "score": 0.345657,
+      "matched_text": "cultivated field",
+      "box_model": [
+        926.96,
+        0.47,
+        1023.91,
+        526.37
+      ],
+      "box_2048": [
+        1931.53,
+        546.56,
+        2047.89,
+        1177.75
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 33872,
+      "mask_bbox": [
+        1960,
+        546,
+        2048,
+        1171
+      ],
+      "mask_frac": 0.012117,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 11566
+    },
+    {
+      "source": "tile",
+      "class_id": 11,
+      "score": 0.361165,
+      "matched_text": "bare soil ground",
+      "box_model": [
+        316.01,
+        2.46,
+        1020.86,
+        675.81
+      ],
+      "box_2048": [
+        1198.28,
+        548.95,
+        2044.23,
+        1357.1
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 61420,
+      "mask_bbox": [
+        1522,
+        546,
+        2048,
+        1309
+      ],
+      "mask_frac": 0.021971,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 1836
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.464355,
+      "matched_text": "passenger car parked vehicle",
+      "box_model": [
+        309.75,
+        477.42,
+        353.63,
+        508.02
+      ],
+      "box_2048": [
+        1190.76,
+        1119.0,
+        1243.42,
+        1155.72
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 1230,
+      "mask_bbox": [
+        1192,
+        1121,
+        1244,
+        1157
+      ],
+      "mask_frac": 0.00044,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.445861,
+      "matched_text": "passenger car parked vehicle",
+      "box_model": [
+        331.51,
+        150.02,
+        375.28,
+        180.14
+      ],
+      "box_2048": [
+        1216.88,
+        726.05,
+        1269.4,
+        762.2
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 1275,
+      "mask_bbox": [
+        1216,
+        729,
+        1271,
+        761
+      ],
+      "mask_frac": 0.000456,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.390999,
+      "matched_text": "passenger car parked vehicle",
+      "box_model": [
+        340.21,
+        57.63,
+        368.54,
+        81.3
+      ],
+      "box_2048": [
+        1227.32,
+        615.16,
+        1261.33,
+        643.58
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 725,
+      "mask_bbox": [
+        1228,
+        616,
+        1264,
+        644
+      ],
+      "mask_frac": 0.000259,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.381277,
+      "matched_text": "passenger car parked vehicle",
+      "box_model": [
+        223.15,
+        350.92,
+        272.36,
+        390.31
+      ],
+      "box_2048": [
+        1086.82,
+        967.17,
+        1145.88,
+        1014.44
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 1905,
+      "mask_bbox": [
+        1087,
+        969,
+        1146,
+        1015
+      ],
+      "mask_frac": 0.000681,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 1905
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.450601,
+      "matched_text": "passenger car parked vehicle",
+      "box_model": [
+        317.6,
+        388.08,
+        359.6,
+        419.93
+      ],
+      "box_2048": [
+        1200.18,
+        1011.78,
+        1250.59,
+        1050.0
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 1088,
+      "mask_bbox": [
+        1201,
+        1015,
+        1250,
+        1046
+      ],
+      "mask_frac": 0.000389,
+      "kept_in_dedup": false,
+      "passed_area_cap": false,
+      "won_px": 0
+    },
+    {
+      "source": "tile",
+      "class_id": 13,
+      "score": 0.359701,
+      "matched_text": "passenger car",
+      "box_model": [
+        1.28,
+        396.43,
+        806.76,
+        680.45
+      ],
+      "box_2048": [
+        820.54,
+        1021.79,
+        1787.27,
+        1362.68
+      ],
+      "model_wh": [
+        1024,
+        682
+      ],
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "mask_px": 197206,
+      "mask_bbox": [
+        819,
+        1026,
+        1788,
+        1365
+      ],
+      "mask_frac": 0.070544,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 197206
+    }
+  ],
+  "all_gdino_detections": [
+    {
+      "class_id": 1,
+      "score": 0.45202186703681946,
+      "box_model": [
+        196.65570068359375,
+        -0.37747129797935486,
+        1909.267578125,
+        538.02587890625
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": false,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 1,
+      "score": 0.5373448729515076,
+      "box_model": [
+        0.63323974609375,
+        416.96551513671875,
+        1074.76123046875,
+        1362.9805908203125
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 1,
+      "score": 0.5268753170967102,
+      "box_model": [
+        457.94622802734375,
+        1004.46240234375,
+        1798.24365234375,
+        1364.072021484375
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 1,
+      "score": 0.31499800086021423,
+      "box_model": [
+        0.52239990234375,
+        -0.3712065517902374,
+        1912.026611328125,
+        1364.0596923828125
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": false,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 4,
+      "score": 0.46638989448547363,
+      "box_model": [
+        1125.2012939453125,
+        486.51055908203125,
+        1226.5723876953125,
+        1181.1656494140625
+      ],
+      "matched_text": "paved vehicle road",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 6,
+      "score": 0.326700896024704,
+      "box_model": [
+        1123.76123046875,
+        485.85003662109375,
+        1226.9990234375,
+        1182.236328125
+      ],
+      "matched_text": "paved sidewalk pedestrian pavement",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 11,
+      "score": 0.4037431478500366,
+      "box_model": [
+        6.86749267578125,
+        4.849645614624023,
+        2041.41650390625,
+        1359.5191650390625
+      ],
+      "matched_text": "bare soil ground",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 12,
+      "score": 0.31058982014656067,
+      "box_model": [
+        1577.03173828125,
+        919.9503173828125,
+        1750.03076171875,
+        1047.7821044921875
+      ],
+      "matched_text": "pond water surface water",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": false,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 13,
+      "score": 0.4857597351074219,
+      "box_model": [
+        1193.0035400390625,
+        1118.7752685546875,
+        1241.8607177734375,
+        1155.8348388671875
+      ],
+      "matched_text": "parked vehicle",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 13,
+      "score": 0.48313018679618835,
+      "box_model": [
+        1202.3709716796875,
+        1012.2669677734375,
+        1249.0621337890625,
+        1050.4029541015625
+      ],
+      "matched_text": "parked vehicle",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 13,
+      "score": 0.41069716215133667,
+      "box_model": [
+        1220.98583984375,
+        726.7130126953125,
+        1270.074951171875,
+        760.9948120117188
+      ],
+      "matched_text": "parked vehicle",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 13,
+      "score": 0.3415825068950653,
+      "box_model": [
+        1102.673828125,
+        778.3236083984375,
+        1127.53759765625,
+        801.1433715820312
+      ],
+      "matched_text": "parked vehicle",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 15,
+      "score": 0.38658976554870605,
+      "box_model": [
+        126.47557830810547,
+        163.55201721191406,
+        149.95068359375,
+        232.65843200683594
+      ],
+      "matched_text": "utility pole",
+      "backend_input_wh": [
+        800,
+        1200
+      ],
+      "above_threshold": true,
+      "source": "full",
+      "source_roi": [
+        0,
+        0,
+        2048,
+        1365
+      ],
+      "model_size_requested": 2048
+    },
+    {
+      "class_id": 1,
+      "score": 0.45856085419654846,
+      "box_model": [
+        0.490753173828125,
+        -0.2031908631324768,
+        1023.92333984375,
+        681.7081298828125
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 1,
+      "score": 0.35700687766075134,
+      "box_model": [
+        0.736785888671875,
+        347.3460998535156,
+        893.818603515625,
+        681.1215209960938
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 1,
+      "score": 0.3420218825340271,
+      "box_model": [
+        166.1507568359375,
+        -0.13656491041183472,
+        1023.7750244140625,
+        412.3835144042969
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 4,
+      "score": 0.38144996762275696,
+      "box_model": [
+        1.2650222778320312,
+        0.9410356879234314,
+        191.19143676757812,
+        280.0431823730469
+      ],
+      "matched_text": "asphalt road surface paved vehicle road",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 6,
+      "score": 0.4644157588481903,
+      "box_model": [
+        956.8123168945312,
+        406.701416015625,
+        1020.6951293945312,
+        679.8902587890625
+      ],
+      "matched_text": "paved sidewalk",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 6,
+      "score": 0.30642327666282654,
+      "box_model": [
+        1.2516250610351562,
+        1.194338321685791,
+        189.4912109375,
+        280.4595031738281
+      ],
+      "matched_text": "pedestrian pavement",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 7,
+      "score": 0.34565725922584534,
+      "box_model": [
+        867.373046875,
+        401.80169677734375,
+        932.3729248046875,
+        447.8154602050781
+      ],
+      "matched_text": "leafy tree crown",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 8,
+      "score": 0.31605255603790283,
+      "box_model": [
+        866.8756713867188,
+        403.26190185546875,
+        935.4035034179688,
+        503.2582092285156
+      ],
+      "matched_text": "hedge shrub",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 8,
+      "score": 0.3366580903530121,
+      "box_model": [
+        47.94586181640625,
+        134.00332641601562,
+        293.1141662597656,
+        353.08905029296875
+      ],
+      "matched_text": "hedge shrub low green hedge",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 8,
+      "score": 0.30404165387153625,
+      "box_model": [
+        871.77197265625,
+        562.8089599609375,
+        925.9168701171875,
+        621.4695434570312
+      ],
+      "matched_text": "hedge shrub low green hedge",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 8,
+      "score": 0.3058009743690491,
+      "box_model": [
+        861.3050537109375,
+        403.6557922363281,
+        935.9224853515625,
+        679.6355590820312
+      ],
+      "matched_text": "low green hedge",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 9,
+      "score": 0.3378586173057556,
+      "box_model": [
+        2.62921142578125,
+        129.59315490722656,
+        235.7937469482422,
+        351.62957763671875
+      ],
+      "matched_text": "grass lawn",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 9,
+      "score": 0.3318771719932556,
+      "box_model": [
+        27.269683837890625,
+        129.36216735839844,
+        300.0872497558594,
+        355.3003234863281
+      ],
+      "matched_text": "grass lawn",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 10,
+      "score": 0.36624962091445923,
+      "box_model": [
+        27.606826782226562,
+        128.3234405517578,
+        301.5087890625,
+        356.24664306640625
+      ],
+      "matched_text": "cultivated field",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 10,
+      "score": 0.3041450083255768,
+      "box_model": [
+        3.0830154418945312,
+        129.86380004882812,
+        230.79086303710938,
+        350.02593994140625
+      ],
+      "matched_text": "cultivated field",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 10,
+      "score": 0.3253061771392822,
+      "box_model": [
+        860.7046508789062,
+        403.0899963378906,
+        968.5817260742188,
+        679.9734497070312
+      ],
+      "matched_text": "farmland plot",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 11,
+      "score": 0.31668615341186523,
+      "box_model": [
+        1.2782440185546875,
+        0.7634952068328857,
+        220.7680206298828,
+        344.9506530761719
+      ],
+      "matched_text": "bare soil ground",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 12,
+      "score": 0.3260568082332611,
+      "box_model": [
+        957.2382202148438,
+        407.52642822265625,
+        1021.5581665039062,
+        679.53173828125
+      ],
+      "matched_text": "pond water surface still water",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.3750195801258087,
+      "box_model": [
+        98.7689208984375,
+        19.931955337524414,
+        117.26834106445312,
+        45.270362854003906
+      ],
+      "matched_text": "parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.35264748334884644,
+      "box_model": [
+        926.2093505859375,
+        518.5032958984375,
+        948.08447265625,
+        534.0988159179688
+      ],
+      "matched_text": "parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 14,
+      "score": 0.3418021500110626,
+      "box_model": [
+        0.6238861083984375,
+        70.83802032470703,
+        22.362537384033203,
+        132.50357055664062
+      ],
+      "matched_text": "street light pole",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 15,
+      "score": 0.38375675678253174,
+      "box_model": [
+        107.51020050048828,
+        137.78646850585938,
+        124.06739044189453,
+        192.50709533691406
+      ],
+      "matched_text": "utility pole",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        0,
+        1229,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 1,
+      "score": 0.5989574790000916,
+      "box_model": [
+        0.02777099609375,
+        -0.3991256356239319,
+        908.6630859375,
+        681.5402221679688
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 4,
+      "score": 0.6136996746063232,
+      "box_model": [
+        272.3465881347656,
+        406.94366455078125,
+        338.0480041503906,
+        679.0413818359375
+      ],
+      "matched_text": "paved vehicle road",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 4,
+      "score": 0.326700896024704,
+      "box_model": [
+        276.48248291015625,
+        408.7313232421875,
+        335.92034912109375,
+        678.8934936523438
+      ],
+      "matched_text": "asphalt road surface",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 6,
+      "score": 0.39338502287864685,
+      "box_model": [
+        273.3096618652344,
+        406.5959167480469,
+        338.6581726074219,
+        679.7498168945312
+      ],
+      "matched_text": "paved sidewalk",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 6,
+      "score": 0.38948848843574524,
+      "box_model": [
+        273.4679260253906,
+        406.95562744140625,
+        338.9446105957031,
+        679.7388916015625
+      ],
+      "matched_text": "pedestrian pavement",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 7,
+      "score": 0.37079480290412903,
+      "box_model": [
+        920.5045166015625,
+        1.3649173974990845,
+        1018.6851806640625,
+        182.95558166503906
+      ],
+      "matched_text": "tree canopy leafy tree",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 7,
+      "score": 0.32777586579322815,
+      "box_model": [
+        184.2532958984375,
+        402.1271667480469,
+        249.59112548828125,
+        447.6950988769531
+      ],
+      "matched_text": "leafy tree crown",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 8,
+      "score": 0.3763938844203949,
+      "box_model": [
+        867.5035400390625,
+        295.6104736328125,
+        988.5562744140625,
+        649.4579467773438
+      ],
+      "matched_text": "hedge shrub low green hedge",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 8,
+      "score": 0.3049723505973816,
+      "box_model": [
+        340.3418884277344,
+        570.5324096679688,
+        398.8339538574219,
+        629.38671875
+      ],
+      "matched_text": "hedge shrub",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 8,
+      "score": 0.3004375994205475,
+      "box_model": [
+        188.74468994140625,
+        563.0239868164062,
+        242.61630249023438,
+        623.00830078125
+      ],
+      "matched_text": "hedge shrub low green hedge",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 12,
+      "score": 0.3655698895454407,
+      "box_model": [
+        504.63671875,
+        489.7739562988281,
+        824.8016357421875,
+        678.9464721679688
+      ],
+      "matched_text": "pond water surface still water",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.4285920560359955,
+      "box_model": [
+        340.3592224121094,
+        511.94293212890625,
+        367.4095153808594,
+        536.0498657226562
+      ],
+      "matched_text": "passenger car parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.4659646153450012,
+      "box_model": [
+        332.42755126953125,
+        605.4744262695312,
+        375.58251953125,
+        634.7769775390625
+      ],
+      "matched_text": "passenger car parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.3850277364253998,
+      "box_model": [
+        243.4346923828125,
+        518.3335571289062,
+        265.20928955078125,
+        533.374267578125
+      ],
+      "matched_text": "passenger parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.3568948209285736,
+      "box_model": [
+        245.3164825439453,
+        533.8681640625,
+        264.6139831542969,
+        549.2212524414062
+      ],
+      "matched_text": "parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.3689739406108856,
+      "box_model": [
+        335.15313720703125,
+        576.0361938476562,
+        374.98004150390625,
+        601.3594360351562
+      ],
+      "matched_text": "passenger car parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        0,
+        2048,
+        819
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 1,
+      "score": 0.5636181831359863,
+      "box_model": [
+        0.218505859375,
+        0.06642270088195801,
+        893.4140014648438,
+        681.0332641601562
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 1,
+      "score": 0.4071565866470337,
+      "box_model": [
+        374.0230407714844,
+        501.266357421875,
+        1023.8184814453125,
+        681.5027465820312
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 4,
+      "score": 0.49035000801086426,
+      "box_model": [
+        939.0463256835938,
+        0.6606294512748718,
+        1019.4328002929688,
+        529.4872436523438
+      ],
+      "matched_text": "asphalt road surface paved vehicle road",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 6,
+      "score": 0.42990797758102417,
+      "box_model": [
+        381.268310546875,
+        500.90484619140625,
+        1022.61181640625,
+        680.0850219726562
+      ],
+      "matched_text": "paved sidewalk",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 6,
+      "score": 0.33862367272377014,
+      "box_model": [
+        938.3734130859375,
+        1.3354661464691162,
+        1020.002197265625,
+        530.2850952148438
+      ],
+      "matched_text": "pedestrian pavement",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 8,
+      "score": 0.306215763092041,
+      "box_model": [
+        847.8060302734375,
+        332.70294189453125,
+        913.5426025390625,
+        469.2769470214844
+      ],
+      "matched_text": "hedge shrub low green hedge",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 8,
+      "score": 0.31848517060279846,
+      "box_model": [
+        405.9405517578125,
+        607.0223388671875,
+        483.00262451171875,
+        669.0289306640625
+      ],
+      "matched_text": "hedge shrub low green hedge",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 9,
+      "score": 0.367951363325119,
+      "box_model": [
+        381.05120849609375,
+        1.7715227603912354,
+        966.8113403320312,
+        669.1260375976562
+      ],
+      "matched_text": "grass lawn grassland",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 10,
+      "score": 0.3544330596923828,
+      "box_model": [
+        374.8191833496094,
+        1.4805066585540771,
+        968.29150390625,
+        670.957763671875
+      ],
+      "matched_text": "cultivated field",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 11,
+      "score": 0.31289464235305786,
+      "box_model": [
+        4.96185302734375,
+        3.048919916152954,
+        1013.5630493164062,
+        677.431884765625
+      ],
+      "matched_text": "bare soil ground earth",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 11,
+      "score": 0.40262696146965027,
+      "box_model": [
+        374.4353942871094,
+        2.4242658615112305,
+        975.5111083984375,
+        665.5558471679688
+      ],
+      "matched_text": "bare soil ground",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 12,
+      "score": 0.33231040835380554,
+      "box_model": [
+        387.58392333984375,
+        447.42291259765625,
+        816.2229614257812,
+        661.6857299804688
+      ],
+      "matched_text": "pond water surface still water",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.4251278042793274,
+      "box_model": [
+        1000.1980590820312,
+        388.118408203125,
+        1023.7139282226562,
+        417.0255432128906
+      ],
+      "matched_text": "parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.4490000009536743,
+      "box_model": [
+        992.0307006835938,
+        477.2708435058594,
+        1023.6041870117188,
+        507.844482421875
+      ],
+      "matched_text": "passenger parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.3610520660877228,
+      "box_model": [
+        904.984375,
+        351.0500793457031,
+        955.1446533203125,
+        390.041748046875
+      ],
+      "matched_text": "passenger parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        0,
+        546,
+        1229,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 1,
+      "score": 0.6356748938560486,
+      "box_model": [
+        0.267181396484375,
+        1.9122135639190674,
+        209.48814392089844,
+        463.2893981933594
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 1,
+      "score": 0.4859656095504761,
+      "box_model": [
+        0.378875732421875,
+        394.6516418457031,
+        812.910888671875,
+        681.6248779296875
+      ],
+      "matched_text": "building",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": false,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 4,
+      "score": 0.6022370457649231,
+      "box_model": [
+        255.6495819091797,
+        1.04971444606781,
+        338.6837463378906,
+        529.9953002929688
+      ],
+      "matched_text": "paved vehicle road",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 4,
+      "score": 0.32359379529953003,
+      "box_model": [
+        258.0266418457031,
+        1.589754581451416,
+        336.7258605957031,
+        528.6179809570312
+      ],
+      "matched_text": "asphalt road surface",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 6,
+      "score": 0.40486031770706177,
+      "box_model": [
+        254.45314025878906,
+        1.1054054498672485,
+        340.25433349609375,
+        530.2530517578125
+      ],
+      "matched_text": "plaza paving",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 6,
+      "score": 0.4445345997810364,
+      "box_model": [
+        255.515869140625,
+        1.141563892364502,
+        339.4034423828125,
+        529.8021850585938
+      ],
+      "matched_text": "pedestrian pavement",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 9,
+      "score": 0.3493107259273529,
+      "box_model": [
+        315.1859130859375,
+        1.0718891620635986,
+        1022.3995361328125,
+        678.6824951171875
+      ],
+      "matched_text": "grass lawn grassland",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 10,
+      "score": 0.34565725922584534,
+      "box_model": [
+        926.9554443359375,
+        0.46648329496383667,
+        1023.906494140625,
+        526.3722534179688
+      ],
+      "matched_text": "cultivated field",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 11,
+      "score": 0.36116471886634827,
+      "box_model": [
+        316.0127258300781,
+        2.4584121704101562,
+        1020.86181640625,
+        675.8095703125
+      ],
+      "matched_text": "bare soil ground",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.4643549919128418,
+      "box_model": [
+        309.7525634765625,
+        477.41827392578125,
+        353.62762451171875,
+        508.01776123046875
+      ],
+      "matched_text": "passenger car parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.445861279964447,
+      "box_model": [
+        331.5147399902344,
+        150.01974487304688,
+        375.2759704589844,
+        180.13919067382812
+      ],
+      "matched_text": "passenger car parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.390998899936676,
+      "box_model": [
+        340.213134765625,
+        57.62550735473633,
+        368.54486083984375,
+        81.29984283447266
+      ],
+      "matched_text": "passenger car parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.3812771439552307,
+      "box_model": [
+        223.14654541015625,
+        350.92083740234375,
+        272.35638427734375,
+        390.30609130859375
+      ],
+      "matched_text": "passenger car parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.45060110092163086,
+      "box_model": [
+        317.5965576171875,
+        388.08453369140625,
+        359.5989990234375,
+        419.9302062988281
+      ],
+      "matched_text": "passenger car parked vehicle",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    },
+    {
+      "class_id": 13,
+      "score": 0.3597014546394348,
+      "box_model": [
+        1.282470703125,
+        396.42877197265625,
+        806.7581176757812,
+        680.4520874023438
+      ],
+      "matched_text": "passenger car",
+      "backend_input_wh": [
+        800,
+        1201
+      ],
+      "above_threshold": true,
+      "source": "tile",
+      "source_roi": [
+        819,
+        546,
+        2048,
+        1365
+      ],
+      "model_size_requested": 1024
+    }
+  ],
+  "roi_2048": [
+    1186,
+    493,
+    1956,
+    1203
+  ],
+  "roi_counts": {
+    "BG": 77128,
+    "grass": 10363,
+    "bare": 343482,
+    "building": 10428,
+    "pixels": 546700
+  },
+  "final_class_pixels": {
+    "1": 1254975,
+    "4": 75016,
+    "6": 4997,
+    "7": 17270,
+    "8": 34269,
+    "9": 108301,
+    "10": 33715,
+    "11": 786845,
+    "13": 205826,
+    "14": 425,
+    "15": 663
+  }
+}

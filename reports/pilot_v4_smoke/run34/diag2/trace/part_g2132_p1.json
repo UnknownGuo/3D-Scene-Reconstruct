@@ -1,0 +1,134 @@
+{
+  "tag": "g2132_p1",
+  "frame": "2132",
+  "region": "B",
+  "parent_instance_id": 1,
+  "parent_pixels": 728903,
+  "crop_roi8k": [
+    0,
+    0,
+    2608,
+    5460
+  ],
+  "roi_2048": [
+    0,
+    0,
+    593,
+    1365
+  ],
+  "candidates": [
+    {
+      "class_id": 5,
+      "score": 0.4409205913543701,
+      "matched_text": "roof",
+      "box_model": [
+        1.38,
+        1.03,
+        450.17,
+        1022.03
+      ],
+      "box_8k": [
+        7.35,
+        5.49,
+        2400.34,
+        5449.47
+      ],
+      "model_wh": [
+        489,
+        1024
+      ],
+      "backend_input_wh": [
+        1333,
+        637
+      ],
+      "model_box_frac": [
+        0.9178,
+        0.9971
+      ],
+      "raw_mask_px_8k": 11482356,
+      "raw_mask_bbox_crop": [
+        0,
+        0,
+        2358,
+        5460
+      ],
+      "mask_crop_frac": 0.806363,
+      "inside_parent_px": 716451,
+      "outside_parent_px": 1250,
+      "parent_coverage": 0.982917,
+      "inside_bbox_2048": [
+        0,
+        0,
+        590,
+        1365
+      ],
+      "boundary_sides": {},
+      "touches_artificial": false,
+      "won_px": 716451
+    },
+    {
+      "class_id": 5,
+      "score": 0.4420342743396759,
+      "matched_text": "solar panel",
+      "box_model": [
+        1.59,
+        0.96,
+        450.0,
+        1021.52
+      ],
+      "box_8k": [
+        8.47,
+        5.1,
+        2399.44,
+        5446.76
+      ],
+      "model_wh": [
+        489,
+        1024
+      ],
+      "backend_input_wh": [
+        1333,
+        637
+      ],
+      "model_box_frac": [
+        0.917,
+        0.9966
+      ],
+      "raw_mask_px_8k": 11481166,
+      "raw_mask_bbox_crop": [
+        0,
+        0,
+        2358,
+        5460
+      ],
+      "mask_crop_frac": 0.80628,
+      "inside_parent_px": 716381,
+      "outside_parent_px": 1246,
+      "parent_coverage": 0.982821,
+      "inside_bbox_2048": [
+        0,
+        0,
+        590,
+        1365
+      ],
+      "boundary_sides": {},
+      "touches_artificial": false,
+      "won_px": 716381
+    }
+  ],
+  "roof_final_px": 716457,
+  "roof_final_coverage_of_parent": 0.982925,
+  "roi_label_counts": {
+    "BG": 65541,
+    "building_facade_concrete": 12556,
+    "asphalt_road": 17,
+    "rooftop_structures": 716457,
+    "sidewalk_pavement": 4226,
+    "tree_canopy": 523,
+    "farmland_plot": 525,
+    "bare_soil_land": 9600
+  },
+  "roi_roof_part_px": 716457,
+  "original_parent_pixels": 728903,
+  "original_parent_roof_px": 716457
+}

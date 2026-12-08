@@ -1,0 +1,713 @@
+{
+  "freeze": {
+    "base_commit": "eb6d9dd",
+    "freeze_sha256": "2498e00132298b07791fd2833e78b9f5d28a4647aaa4426244726e422fede97b",
+    "base_commit_freeze": "0eac73d"
+  },
+  "missing_artifacts": [
+    "per-candidate parent table: box, score, matched_text, raw SAM2 mask, post-cap mask, arbitration result",
+    "per-candidate part table: box, score, matched_text, raw SAM2 mask, clipped mask, arbitration result",
+    "GDINO text_labels / matched_text for the 34-frame run",
+    "stage trace of GDINO -> threshold -> SAM2 -> area_cap -> dedup -> arbitration",
+    "raw full-image L1 2048 run for g1673 (flat v3.0 only retains final maps, not candidate trace)"
+  ],
+  "line1_g1673": {
+    "earliest_stage": "L1 GDINO full-image class-9 detection absent at both 1024 and 2048; resolution change only enlarges the full-image bare-soil candidate",
+    "resolution_check": {
+      "flat_v3_L1": "2048 full image",
+      "v4_L1": "1024 full image",
+      "v4_full_2048_trace": "single full-image 2048 replay, tiles kept at 1024"
+    },
+    "trace_1024": {
+      "roi_counts": {
+        "BG": 398452,
+        "grass": 10363,
+        "bare": 22562,
+        "building": 9994,
+        "pixels": 546700
+      },
+      "grass_final_px": 108299,
+      "raw": 60,
+      "grass_raw": 4,
+      "full_candidates": 9
+    },
+    "trace_2048": {
+      "roi_counts": {
+        "BG": 77128,
+        "grass": 10363,
+        "bare": 343482,
+        "building": 10428,
+        "pixels": 546700
+      },
+      "grass_final_px": 108301,
+      "raw": 61,
+      "grass_raw": 4,
+      "full_candidates": 10
+    },
+    "full_bare_soil_1024": {
+      "class_id": 11,
+      "matched_text": "bare soil ground",
+      "score": 0.42173,
+      "box_model": [
+        3.78,
+        2.72,
+        1020.23,
+        679.03
+      ],
+      "box_2048": [
+        7.57,
+        5.44,
+        2040.47,
+        1358.06
+      ],
+      "mask_px": 1559912,
+      "mask_frac": 0.558004,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 356977
+    },
+    "full_bare_soil_2048": {
+      "class_id": 11,
+      "matched_text": "bare soil ground",
+      "score": 0.403743,
+      "box_model": [
+        6.87,
+        4.85,
+        2041.42,
+        1359.52
+      ],
+      "box_2048": [
+        6.87,
+        4.85,
+        2041.42,
+        1359.52
+      ],
+      "mask_px": 2170481,
+      "mask_frac": 0.776414,
+      "kept_in_dedup": true,
+      "passed_area_cap": true,
+      "won_px": 770429
+    },
+    "grass_candidates_1024": [
+      {
+        "source": "tile",
+        "score": 0.337859,
+        "matched_text": "grass lawn",
+        "box_model": [
+          2.63,
+          129.59,
+          235.79,
+          351.63
+        ],
+        "box_2048": [
+          3.16,
+          155.54,
+          283.0,
+          422.02
+        ],
+        "model_wh": [
+          1024,
+          682
+        ],
+        "backend_input_wh": [
+          800,
+          1201
+        ],
+        "mask_px": 8322,
+        "mask_bbox": [
+          0,
+          152,
+          298,
+          416
+        ],
+        "mask_frac": 0.002977,
+        "kept_in_dedup": true,
+        "passed_area_cap": true,
+        "won_px": 8322
+      },
+      {
+        "source": "tile",
+        "score": 0.331877,
+        "matched_text": "grass lawn",
+        "box_model": [
+          27.27,
+          129.36,
+          300.09,
+          355.3
+        ],
+        "box_2048": [
+          32.73,
+          155.26,
+          360.16,
+          426.43
+        ],
+        "model_wh": [
+          1024,
+          682
+        ],
+        "backend_input_wh": [
+          800,
+          1201
+        ],
+        "mask_px": 34077,
+        "mask_bbox": [
+          32,
+          161,
+          361,
+          424
+        ],
+        "mask_frac": 0.01219,
+        "kept_in_dedup": false,
+        "passed_area_cap": false,
+        "won_px": 0
+      },
+      {
+        "source": "tile",
+        "score": 0.367951,
+        "matched_text": "grass lawn grassland",
+        "box_model": [
+          381.05,
+          1.77,
+          966.81,
+          669.13
+        ],
+        "box_2048": [
+          457.34,
+          548.13,
+          1160.36,
+          1349.08
+        ],
+        "model_wh": [
+          1024,
+          682
+        ],
+        "backend_input_wh": [
+          800,
+          1201
+        ],
+        "mask_px": 398595,
+        "mask_bbox": [
+          98,
+          555,
+          1169,
+          1363
+        ],
+        "mask_frac": 0.142583,
+        "kept_in_dedup": true,
+        "passed_area_cap": true,
+        "won_px": 43476
+      },
+      {
+        "source": "tile",
+        "score": 0.349311,
+        "matched_text": "grass lawn grassland",
+        "box_model": [
+          315.19,
+          1.07,
+          1022.4,
+          678.68
+        ],
+        "box_2048": [
+          1197.28,
+          547.29,
+          2046.08,
+          1360.55
+        ],
+        "model_wh": [
+          1024,
+          682
+        ],
+        "backend_input_wh": [
+          800,
+          1201
+        ],
+        "mask_px": 57060,
+        "mask_bbox": [
+          1522,
+          546,
+          2048,
+          1309
+        ],
+        "mask_frac": 0.020411,
+        "kept_in_dedup": true,
+        "passed_area_cap": true,
+        "won_px": 57058
+      }
+    ],
+    "grass_candidates_2048": [
+      {
+        "source": "tile",
+        "score": 0.337859,
+        "matched_text": "grass lawn",
+        "box_model": [
+          2.63,
+          129.59,
+          235.79,
+          351.63
+        ],
+        "box_2048": [
+          3.16,
+          155.54,
+          283.0,
+          422.02
+        ],
+        "model_wh": [
+          1024,
+          682
+        ],
+        "backend_input_wh": [
+          800,
+          1201
+        ],
+        "mask_px": 8322,
+        "mask_bbox": [
+          0,
+          152,
+          298,
+          416
+        ],
+        "mask_frac": 0.002977,
+        "kept_in_dedup": true,
+        "passed_area_cap": true,
+        "won_px": 8322
+      },
+      {
+        "source": "tile",
+        "score": 0.331877,
+        "matched_text": "grass lawn",
+        "box_model": [
+          27.27,
+          129.36,
+          300.09,
+          355.3
+        ],
+        "box_2048": [
+          32.73,
+          155.26,
+          360.16,
+          426.43
+        ],
+        "model_wh": [
+          1024,
+          682
+        ],
+        "backend_input_wh": [
+          800,
+          1201
+        ],
+        "mask_px": 34077,
+        "mask_bbox": [
+          32,
+          161,
+          361,
+          424
+        ],
+        "mask_frac": 0.01219,
+        "kept_in_dedup": false,
+        "passed_area_cap": false,
+        "won_px": 0
+      },
+      {
+        "source": "tile",
+        "score": 0.367951,
+        "matched_text": "grass lawn grassland",
+        "box_model": [
+          381.05,
+          1.77,
+          966.81,
+          669.13
+        ],
+        "box_2048": [
+          457.34,
+          548.13,
+          1160.36,
+          1349.08
+        ],
+        "model_wh": [
+          1024,
+          682
+        ],
+        "backend_input_wh": [
+          800,
+          1201
+        ],
+        "mask_px": 398595,
+        "mask_bbox": [
+          98,
+          555,
+          1169,
+          1363
+        ],
+        "mask_frac": 0.142583,
+        "kept_in_dedup": true,
+        "passed_area_cap": true,
+        "won_px": 43476
+      },
+      {
+        "source": "tile",
+        "score": 0.349311,
+        "matched_text": "grass lawn grassland",
+        "box_model": [
+          315.19,
+          1.07,
+          1022.4,
+          678.68
+        ],
+        "box_2048": [
+          1197.28,
+          547.29,
+          2046.08,
+          1360.55
+        ],
+        "model_wh": [
+          1024,
+          682
+        ],
+        "backend_input_wh": [
+          800,
+          1201
+        ],
+        "mask_px": 57060,
+        "mask_bbox": [
+          1522,
+          546,
+          2048,
+          1309
+        ],
+        "mask_frac": 0.020411,
+        "kept_in_dedup": true,
+        "passed_area_cap": true,
+        "won_px": 57058
+      }
+    ],
+    "flat_roi_grass_px": 317756,
+    "v4_roi_grass_px": 10363,
+    "actual_rejects": {
+      "total": 11,
+      "g1673": 0,
+      "grass_rejected": {
+        "frame": "3626",
+        "class_id": 9,
+        "frac": 0.9379128033424908,
+        "cap": 0.85,
+        "score": 0.49997687339782715
+      }
+    },
+    "proposed_patch": {
+      "status": "NO_GO / NOT_JUSTIFIED",
+      "text": "Do not change L1 resolution or thresholds: 2048 does not recover grass and instead turns BG into bare soil. Next minimal diagnostic is to reproduce flat v3 fine-crop/class path for this single frame to locate the upstream grass mask; if that fails, escalate to label/vocab review."
+    }
+  },
+  "line2_roof": {
+    "earliest_stage": "L1 GDINO text-label partial span plus building-scale box; SAM2, clipping and arbitration only preserve it",
+    "g1734": {
+      "parent_pixels": 925799,
+      "roof_final_px": 751199,
+      "roof_final_coverage_of_parent": 0.811406,
+      "roi_2048": [
+        1300,
+        0,
+        2048,
+        1365
+      ],
+      "crop_roi8k": [
+        4904,
+        0,
+        8192,
+        5460
+      ]
+    },
+    "g1734_candidates": [
+      {
+        "class_id": 2,
+        "score": 0.6132366061210632,
+        "matched_text": "glass curtain wall",
+        "box_model": [
+          81.53,
+          6.37,
+          614.39,
+          1020.38
+        ],
+        "box_8k": [
+          5338.75,
+          33.97,
+          8179.95,
+          5440.67
+        ],
+        "model_wh": [
+          617,
+          1024
+        ],
+        "backend_input_wh": [
+          1327,
+          800
+        ],
+        "model_box_frac": [
+          0.8636,
+          0.9902
+        ],
+        "raw_mask_px_8k": 11622109,
+        "raw_mask_bbox_crop": [
+          469,
+          0,
+          3288,
+          5460
+        ],
+        "mask_crop_frac": 0.647382,
+        "inside_parent_px": 725777,
+        "outside_parent_px": 752,
+        "parent_coverage": 0.783947,
+        "inside_bbox_2048": [
+          1344,
+          0,
+          2048,
+          1365
+        ],
+        "boundary_sides": {},
+        "touches_artificial": false,
+        "won_px": 725777
+      },
+      {
+        "class_id": 5,
+        "score": 0.4433292746543884,
+        "matched_text": "roof",
+        "box_model": [
+          77.6,
+          0.69,
+          615.54,
+          1023.09
+        ],
+        "box_8k": [
+          5317.76,
+          3.67,
+          8186.06,
+          5455.16
+        ],
+        "model_wh": [
+          617,
+          1024
+        ],
+        "backend_input_wh": [
+          1327,
+          800
+        ],
+        "model_box_frac": [
+          0.8719,
+          0.9984
+        ],
+        "raw_mask_px_8k": 12029744,
+        "raw_mask_bbox_crop": [
+          437,
+          0,
+          3288,
+          5460
+        ],
+        "mask_crop_frac": 0.670088,
+        "inside_parent_px": 751199,
+        "outside_parent_px": 759,
+        "parent_coverage": 0.811406,
+        "inside_bbox_2048": [
+          1336,
+          0,
+          2048,
+          1365
+        ],
+        "boundary_sides": {},
+        "touches_artificial": false,
+        "won_px": 751199
+      },
+      {
+        "class_id": 5,
+        "score": 0.41685599088668823,
+        "matched_text": "solar panel",
+        "box_model": [
+          79.09,
+          -0.04,
+          615.36,
+          1023.2
+        ],
+        "box_8k": [
+          5325.72,
+          -0.19,
+          8185.13,
+          5455.75
+        ],
+        "model_wh": [
+          617,
+          1024
+        ],
+        "backend_input_wh": [
+          1327,
+          800
+        ],
+        "model_box_frac": [
+          0.8692,
+          0.9993
+        ],
+        "raw_mask_px_8k": 11845079,
+        "raw_mask_bbox_crop": [
+          443,
+          0,
+          3288,
+          5460
+        ],
+        "mask_crop_frac": 0.659802,
+        "inside_parent_px": 739724,
+        "outside_parent_px": 759,
+        "parent_coverage": 0.799011,
+        "inside_bbox_2048": [
+          1337,
+          0,
+          2048,
+          1365
+        ],
+        "boundary_sides": {},
+        "touches_artificial": false,
+        "won_px": 0
+      }
+    ],
+    "g2132": {
+      "parent_pixels": 728903,
+      "roof_final_px": 716457,
+      "roof_final_coverage_of_parent": 0.982925,
+      "roi_2048": [
+        0,
+        0,
+        593,
+        1365
+      ],
+      "crop_roi8k": [
+        0,
+        0,
+        2608,
+        5460
+      ]
+    },
+    "g2132_candidates": [
+      {
+        "class_id": 5,
+        "score": 0.4409205913543701,
+        "matched_text": "roof",
+        "box_model": [
+          1.38,
+          1.03,
+          450.17,
+          1022.03
+        ],
+        "box_8k": [
+          7.35,
+          5.49,
+          2400.34,
+          5449.47
+        ],
+        "model_wh": [
+          489,
+          1024
+        ],
+        "backend_input_wh": [
+          1333,
+          637
+        ],
+        "model_box_frac": [
+          0.9178,
+          0.9971
+        ],
+        "raw_mask_px_8k": 11482356,
+        "raw_mask_bbox_crop": [
+          0,
+          0,
+          2358,
+          5460
+        ],
+        "mask_crop_frac": 0.806363,
+        "inside_parent_px": 716451,
+        "outside_parent_px": 1250,
+        "parent_coverage": 0.982917,
+        "inside_bbox_2048": [
+          0,
+          0,
+          590,
+          1365
+        ],
+        "boundary_sides": {},
+        "touches_artificial": false,
+        "won_px": 716451
+      },
+      {
+        "class_id": 5,
+        "score": 0.4420342743396759,
+        "matched_text": "solar panel",
+        "box_model": [
+          1.59,
+          0.96,
+          450.0,
+          1021.52
+        ],
+        "box_8k": [
+          8.47,
+          5.1,
+          2399.44,
+          5446.76
+        ],
+        "model_wh": [
+          489,
+          1024
+        ],
+        "backend_input_wh": [
+          1333,
+          637
+        ],
+        "model_box_frac": [
+          0.917,
+          0.9966
+        ],
+        "raw_mask_px_8k": 11481166,
+        "raw_mask_bbox_crop": [
+          0,
+          0,
+          2358,
+          5460
+        ],
+        "mask_crop_frac": 0.80628,
+        "inside_parent_px": 716381,
+        "outside_parent_px": 1246,
+        "parent_coverage": 0.982821,
+        "inside_bbox_2048": [
+          0,
+          0,
+          590,
+          1365
+        ],
+        "boundary_sides": {},
+        "touches_artificial": false,
+        "won_px": 716381
+      }
+    ],
+    "retention_control": {
+      "frame": "1734",
+      "region": "A",
+      "type": "real rooftop solar water-heater array",
+      "bbox_2048": [
+        1750,
+        0,
+        1845,
+        115
+      ],
+      "bbox_8k": [
+        7000,
+        0,
+        7380,
+        460
+      ],
+      "v4_baseline": {
+        "rooftop_structures": 97.4,
+        "building_facade_concrete": 2.5
+      },
+      "requirement": "after any proposed patch this real rooftop component must remain rooftop_structures; it is a retention control, not an overfire target"
+    },
+    "proposed_patch": {
+      "status": "CANDIDATE_ONLY / NOT INTEGRATED",
+      "text": "Adapter-level exact-span guard: reject a part detection whose matched_text is a strict sub-span of a configured multi-word phrase and whose box covers >=80% of the model crop. Current evidence has two blockers: g1734 glass curtain wall candidate (score 0.613, 78.4% parent) remains and would take over; the frozen solar-water-heater control lies inside the giant roof candidate and would be lost. Test a single-crop separate-prompt/control replay before any integration; no category area cap."
+    }
+  }
+}

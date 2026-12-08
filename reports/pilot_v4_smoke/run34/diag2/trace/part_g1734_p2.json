@@ -1,0 +1,184 @@
+{
+  "tag": "g1734_p2",
+  "frame": "1734",
+  "region": "A",
+  "parent_instance_id": 2,
+  "parent_pixels": 925799,
+  "crop_roi8k": [
+    4904,
+    0,
+    8192,
+    5460
+  ],
+  "roi_2048": [
+    1300,
+    0,
+    2048,
+    1365
+  ],
+  "candidates": [
+    {
+      "class_id": 2,
+      "score": 0.6132366061210632,
+      "matched_text": "glass curtain wall",
+      "box_model": [
+        81.53,
+        6.37,
+        614.39,
+        1020.38
+      ],
+      "box_8k": [
+        5338.75,
+        33.97,
+        8179.95,
+        5440.67
+      ],
+      "model_wh": [
+        617,
+        1024
+      ],
+      "backend_input_wh": [
+        1327,
+        800
+      ],
+      "model_box_frac": [
+        0.8636,
+        0.9902
+      ],
+      "raw_mask_px_8k": 11622109,
+      "raw_mask_bbox_crop": [
+        469,
+        0,
+        3288,
+        5460
+      ],
+      "mask_crop_frac": 0.647382,
+      "inside_parent_px": 725777,
+      "outside_parent_px": 752,
+      "parent_coverage": 0.783947,
+      "inside_bbox_2048": [
+        1344,
+        0,
+        2048,
+        1365
+      ],
+      "boundary_sides": {},
+      "touches_artificial": false,
+      "won_px": 725777
+    },
+    {
+      "class_id": 5,
+      "score": 0.4433292746543884,
+      "matched_text": "roof",
+      "box_model": [
+        77.6,
+        0.69,
+        615.54,
+        1023.09
+      ],
+      "box_8k": [
+        5317.76,
+        3.67,
+        8186.06,
+        5455.16
+      ],
+      "model_wh": [
+        617,
+        1024
+      ],
+      "backend_input_wh": [
+        1327,
+        800
+      ],
+      "model_box_frac": [
+        0.8719,
+        0.9984
+      ],
+      "raw_mask_px_8k": 12029744,
+      "raw_mask_bbox_crop": [
+        437,
+        0,
+        3288,
+        5460
+      ],
+      "mask_crop_frac": 0.670088,
+      "inside_parent_px": 751199,
+      "outside_parent_px": 759,
+      "parent_coverage": 0.811406,
+      "inside_bbox_2048": [
+        1336,
+        0,
+        2048,
+        1365
+      ],
+      "boundary_sides": {},
+      "touches_artificial": false,
+      "won_px": 751199
+    },
+    {
+      "class_id": 5,
+      "score": 0.41685599088668823,
+      "matched_text": "solar panel",
+      "box_model": [
+        79.09,
+        -0.04,
+        615.36,
+        1023.2
+      ],
+      "box_8k": [
+        5325.72,
+        -0.19,
+        8185.13,
+        5455.75
+      ],
+      "model_wh": [
+        617,
+        1024
+      ],
+      "backend_input_wh": [
+        1327,
+        800
+      ],
+      "model_box_frac": [
+        0.8692,
+        0.9993
+      ],
+      "raw_mask_px_8k": 11845079,
+      "raw_mask_bbox_crop": [
+        443,
+        0,
+        3288,
+        5460
+      ],
+      "mask_crop_frac": 0.659802,
+      "inside_parent_px": 739724,
+      "outside_parent_px": 759,
+      "parent_coverage": 0.799011,
+      "inside_bbox_2048": [
+        1337,
+        0,
+        2048,
+        1365
+      ],
+      "boundary_sides": {},
+      "touches_artificial": false,
+      "won_px": 0
+    }
+  ],
+  "roof_final_px": 751199,
+  "roof_final_coverage_of_parent": 0.811406,
+  "roi_label_counts": {
+    "BG": 51791,
+    "building_facade_concrete": 174600,
+    "asphalt_road": 854,
+    "rooftop_structures": 751199,
+    "sidewalk_pavement": 5255,
+    "shrub_hedge": 17196,
+    "farmland_plot": 19577,
+    "bare_soil_land": 17,
+    "traffic_utility_pole": 531
+  },
+  "roi_roof_part_px": 751199,
+  "original_parent_pixels": 925799,
+  "original_parent_roof_px": 751199
+}

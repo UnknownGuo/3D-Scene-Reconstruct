@@ -1,0 +1,13 @@
+{
+  "frames": [
+    "1673",
+    "1734",
+    "2132"
+  ],
+  "traces": 4,
+  "gpu_peak_mib": 6351.6,
+  "elapsed_sec": 61.5,
+  "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+  "base_commit": "0eac73d",
+  "note": "single-frame parent 1024/2048 and single-crop part replays only; no batch"
+}
