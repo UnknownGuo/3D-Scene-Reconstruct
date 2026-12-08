@@ -122,7 +122,7 @@ PASS schema_diff            四字段 schema 与现有读写端一致
 | 项 | 状态 | 理由 |
 | :--- | :--- | :--- |
 | **链路验收** | **PASS** | 11/11 单测（含非建筑双父类 Mock E2E）、Mock E2E、2 帧 smoke、独立渲染 CSV↔npz 逐类交叉校验、部件父实例硬断言、recheck 合并闭环 |
-| **错标改善** | **PARTIAL** | 两帧预登记红线通过；但同口径 label_map BG +5.4/+3.4pp，building -6.3/-0.4pp；只有 2 帧，g1407/g1673 未跑 v4 |
+| **错标改善** | **FAIL** | g3173 同口径 label_map rooftop **5.2442% > 5.00%** 预登记红线；BG 掩码相等，但屋顶红线 FAIL。只有 2 帧，g1407/g1673 未跑 v4 |
 | **迁移验证** | **NOT_VERIFIED** | 单场景 2 帧，无跨场景/跨季节数据 |
 
 **30 帧放行状态**：待人工核对；本轮未启动。
@@ -133,3 +133,37 @@ PASS schema_diff            四字段 schema 与现有读写端一致
 2. 部件召回仍偏弱（g3173 part 7.26% 主要来自 balcony/roof；glass 仍 0）；住宅窗实验版待单独评估。
 3. g1407/g1673 未跑 v4，四帧独立回归待 30 帧放行后执行。
 4. 物理面积需要深度图后才能从 UNKNOWN 转为可用；当前不阻塞 2D pilot。
+
+## 6. 只读复核（2026-12-08，补丁后两帧）
+
+### 6.1 两层 BG 掩码逐像素断言
+
+| 帧 | parent BG 整数 | label BG 整数 | 总像素 | 掩码相等 |
+| :--- | :--- | :--- | :--- | :--- |
+| g3173 B | 1,633,090 | 1,633,090 | 2,795,520 | **True** |
+| g3101 A | 1,262,682 | 1,262,682 | 2,795,520 | **True** |
+
+依据：`np.array_equal(parent_class_map == 0, label_map == 0)` 逐像素断言；两层 BG 整数计数写入 `audit/bg_equality.json`。
+
+### 6.2 g3173 rooftop_max=5% 红线重算
+
+| 项 | 值 |
+| :--- | :--- |
+| 类映射 | `class_id=5` → `rooftop_structures` |
+| ROI | 全画幅 `[0,0,2048,1365]` |
+| 分母 | 2,795,520 像素 |
+| parent / part / label rooftop 像素 | 0 / 146,604 / **146,604** |
+| 比例 | **5.2442%** |
+| 红线 | `rooftop_max=5.00%` |
+| 结果 | **FAIL** |
+| 仲裁证据 | 父层无 rooftop 类；rooftop 来自 part 层（priority 40，mean conf 0.4099）；最大连通域 146,390 px，bbox `[0,712,273,1365]`，parent instance 2；crop 由 2 段 8K ROI 组成，GDINO 入模 1333×612 |
+
+证据文件：
+
+- `deliverables/gate2-3_pilot_v4_smoke/audit/bg_equality.json`
+- `deliverables/gate2-3_pilot_v4_smoke/audit/rooftop_redline_g3173.json`
+- `deliverables/gate2-3_pilot_v4_smoke/audit/rooftop_g3173_overlay.jpg`
+
+**结论**：5.24% 与旧红线同口径（同一 20 类 label_map、全幅 ROI、同一像素分母），因此 **FAIL**；不改阈值、不调词表。
+
+**停止点不变**：基础链路 PASS、30 帧放行待核对、错标改善 FAIL、迁移 NOT_VERIFIED；本轮未跑任何 GPU 批任务。
