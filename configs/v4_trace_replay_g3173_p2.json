@@ -1,0 +1,18 @@
+{
+  "purpose": "generic trace replay input; no frame-ID business special-case",
+  "global_index": "3173",
+  "region": "B",
+  "parent_instance_id": 2,
+  "npz_path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/seg/B/seg_3173.npz",
+  "part_crop_tracking": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/part_crop_tracking.json",
+  "manifest": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/photo_split_manifest.csv",
+  "photo_root": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区",
+  "vocab_path": "/home/guo/data/南航读博/19.code/3D-Scene-Construct/configs/01_scene_vocab_v4.json",
+  "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+  "model_size": 1024,
+  "dtype": "fp16",
+  "txt_threshold": 0.25,
+  "output_dir": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay",
+  "trace": ["gdinobox","sam2_raw_mask_model","mask_crop8k","mask_full8k","mask2048","parent_clipped","cross_segment","final_arbitration"],
+  "acceptance_same_as_pipeline": "threshold filter only; no area gate; parent clip; priority+score arbitration"
+}
