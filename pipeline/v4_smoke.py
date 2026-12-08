@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import load_config  # noqa: E402
 from adapters.grounding_sam2 import GroundingSam2Adapter  # noqa: E402
-from hierarchy_v4 import load_v4, run_parent_layer, run_part_layer, frame_stats  # noqa: E402
+from hierarchy_v4 import load_v4, run_parent_layer, run_part_layer, frame_stats, recheck_original_tiles  # noqa: E402
 import render_layers  # noqa: E402
 
 V4 = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -127,9 +127,13 @@ def main():
         pm = run_parent_layer(img2048, adapter, parents, cfg.get("gate3", {}).get("segment", {}),
                               model_size=1024)
         print(f"[{region} g{gi}] parent instances {len(pm['instance_meta'])}", flush=True)
+        recheck = recheck_original_tiles(img8k, adapter, parents, model_size=1024, budget=1)
+        print(f"[{region} g{gi}] 8K recheck candidates {len(recheck)}", flush=True)
         qm = run_part_layer(img8k, pm, adapter, parts, cfg.get("gate3", {}).get("segment", {}),
                             building_cid=parent_for_parts, model_size=1024)
         stats = frame_stats(pm, qm, parents, parts, area_status="unknown")
+        stats["recheck_new_candidates"] = int(len(recheck))
+        stats["fullscreen_parent_candidates"] = int(pm.get("fullscreen_candidates", 0))
         npz = os.path.join(OUT, "seg", region, f"seg_{gi}.npz")
         np.savez_compressed(
             npz,
@@ -147,7 +151,10 @@ def main():
                 "parent_instance_meta": pm["instance_meta"],
                 "parent_rejected": pm["rejected"],
                 "part_outside": qm["outside"],
-                "part_crops": qm["crops"]}
+                "part_crops": qm["crops"],
+                "recheck_candidates": [{k: v for k, v in r.items() if k != "mask"} for r in recheck],
+                "backend_input_wh": next((c.get("backend_input_wh") for c in qm["crops"]
+                                          if c.get("backend_input_wh")), None)}
         json.dump(meta, open(os.path.join(OUT, "seg", region, f"seg_{gi}_meta.json"), "w"),
                   ensure_ascii=False, indent=2)
         render_layers.render(npz, img2048, os.path.join(OUT, "render"), f"{region}_{gi}")
@@ -162,7 +169,9 @@ def main():
                      "parent_instances": stats["total_instances"],
                      "building_instances": stats["building_instances"],
                      "part_candidates": stats["part_candidates"],
-                     "part_outside_pixels": stats["part_outside_pixels"]})
+                     "part_outside_pixels": stats["part_outside_pixels"],
+                     "recheck_new_candidates": stats["recheck_new_candidates"],
+                     "fullscreen_parent_candidates": stats["fullscreen_parent_candidates"]})
         # local diagnostics
         if gi in diag["frames"]:
             roi = diag["frames"][gi]["roi_norm"]
@@ -180,7 +189,8 @@ def main():
     # summary CSV
     cols = ["region", "global_index", "parent_BG", "part_ratio_full", "part_ratio_of_parent",
             "unknown_pixels", "area_prior_warnings", "actual_rejects", "failure_reason",
-            "parent_instances", "building_instances", "part_candidates", "part_outside_pixels"]
+            "parent_instances", "building_instances", "part_candidates", "part_outside_pixels",
+            "recheck_new_candidates", "fullscreen_parent_candidates"]
     with open(os.path.join(OUT, "pilot_v4_summary.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
     json.dump(diag, open(os.path.join(OUT, "v4_local_diagnostics.json"), "w"),

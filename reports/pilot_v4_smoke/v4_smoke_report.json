@@ -13,7 +13,9 @@
       "parent_instances": 3881,
       "building_instances": 15,
       "part_candidates": 21,
-      "part_outside_pixels": 8044
+      "part_outside_pixels": 8044,
+      "recheck_new_candidates": 5,
+      "fullscreen_parent_candidates": 0
     },
     {
       "region": "A",
@@ -28,7 +30,9 @@
       "parent_instances": 1942,
       "building_instances": 45,
       "part_candidates": 71,
-      "part_outside_pixels": 29414
+      "part_outside_pixels": 29414,
+      "recheck_new_candidates": 0,
+      "fullscreen_parent_candidates": 0
     }
   ],
   "frames_run": [

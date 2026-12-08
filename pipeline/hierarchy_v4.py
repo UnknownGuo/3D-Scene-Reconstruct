@@ -120,6 +120,7 @@ def run_parent_layer(image, adapter, parents, cfg, model_size=1024):
         "instance_meta": instance_meta,
         "deduped_count": len(deduped),
         "raw_count": len(candidates),
+        "fullscreen_candidates": int(sum(1 for c in kept if c["frac"] > 0.90)),
         "sources": [s[0] for s in sources],
     }
 
@@ -167,6 +168,7 @@ def run_part_layer(image8k, parent_maps, adapter, parts, cfg, building_cid=1, mo
             cands.append(r)
         crops.append({"parent_instance_id": int(iid), "roi8k": roi8,
                       "model_size": model_size, "transform": recs[0]["transform"] if recs else None,
+                      "backend_input_wh": recs[0].get("backend_input_wh") if recs else None,
                       "new_candidates": len(recs)})
     # part arbitration
     best_prio = np.zeros((Hp, Wp), np.uint8)
@@ -207,6 +209,23 @@ def run_part_layer(image8k, parent_maps, adapter, parts, cfg, building_cid=1, mo
         "crops": crops,
         "outside": outside,
     }
+
+
+def recheck_original_tiles(image8k, adapter, parents, model_size=1024, budget=1):
+    """Budgeted 8K tile recheck for small parent classes; returns new candidates (not merged)."""
+    H, W = image8k.shape[:2]
+    classes = {cid: c["phrases"] for cid, c in parents.items()
+               if float(c.get("area_cap", 1.0)) <= 0.10}
+    if not classes or budget <= 0:
+        return []
+    thresholds = {cid: float(parents[cid]["threshold"]) for cid in classes}
+    tiles = tile_rois(W, H, 2, 0.50)
+    recs = []
+    for roi in tiles[-budget:]:
+        for r in adapter.detect_and_segment_roi(image8k, roi, classes, thresholds, model_size):
+            r["source"] = "recheck8k"; r["source_roi8k"] = roi
+            recs.append(r)
+    return recs
 
 
 def frame_stats(parent_maps, part_maps, parents, parts, area_status="unknown"):

@@ -64,6 +64,8 @@ class RealGroundingSam2Backend(BaseBackend):
             txt = [prompts[c] for c in part]
             inputs = self.proc(images=[pil] * len(part), text=txt, return_tensors="pt",
                                padding=True, truncation=True).to("cuda")
+            self.last_input_wh = [int(inputs["pixel_values"].shape[-2]),
+                                  int(inputs["pixel_values"].shape[-1])]
             if self.autocast:
                 with self.torch.no_grad(), self.torch.autocast("cuda", dtype=self.torch.float16):
                     res = self.gd(**inputs)
@@ -96,6 +98,7 @@ class MockBackend(BaseBackend):
     """Deterministic synthetic backend for unit/E2E tests."""
     def detect(self, model_rgb, prompts, thresholds, chunk=3):
         H, W = model_rgb.shape[:2]
+        self.last_input_wh = [H, W]
         out = []
         for cid in prompts:
             if cid == 1:
@@ -150,5 +153,6 @@ class GroundingSam2Adapter:
                 "mask": tf.mask_to_orig(mk, (H, W)),
                 "transform": tf.meta(),
                 "model_wh": [tf.new_w, tf.new_h],
+                "backend_input_wh": getattr(self.backend, "last_input_wh", None),
             })
         return recs

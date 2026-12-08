@@ -8,7 +8,8 @@
       "MockAdapter E2E PASS",
       "2-frame real smoke exit 0",
       "renderer re-reads final npz; parent/part/label counts written",
-      "part hard-contract assertions passed (clipped outside pixels recorded)"
+      "part hard-contract assertions passed (clipped outside pixels recorded)",
+      "budgeted 8K recheck path: g3173 +5 new candidates, g3101 +0; recorded"
     ],
     "tests_report": "tests/test_report.json",
     "smoke_log": "pilot_v4/logs/v4_smoke.log"
@@ -33,7 +34,9 @@
           "building_min": 0.1,
           "roof_max": 0.05
         },
-        "red_line_pass": true
+        "red_line_pass": true,
+        "recheck_new_candidates": 5,
+        "fullscreen_parent_candidates": 0
       },
       "3101": {
         "flat_v3": {
@@ -50,7 +53,9 @@
           "BG_max": 0.55,
           "building_min": 0.1
         },
-        "red_line_pass": true
+        "red_line_pass": true,
+        "recheck_new_candidates": 0,
+        "fullscreen_parent_candidates": 0
       }
     },
     "not_run": [
@@ -73,12 +78,14 @@
     "g3173": {
       "parent_instances": 15,
       "part_candidates": 21,
-      "part_outside_pixels_clipped": 8044
+      "part_outside_pixels_clipped": 8044,
+      "recheck_new_candidates": 5
     },
     "g3101": {
       "parent_instances": 45,
       "part_candidates": 71,
-      "part_outside_pixels_clipped": 29414
+      "part_outside_pixels_clipped": 29414,
+      "recheck_new_candidates": 0
     },
     "contract": "all non-BG part pixels have parent_instance_id and lie inside parent_instance_map; outside pixels clipped and recorded"
   },
@@ -95,5 +102,15 @@
     ],
     "local_diagnostics": "v4_local_diagnostics.json",
     "part_crop_tracking": "part_crop_tracking.json"
+  },
+  "backend_input_wh": {
+    "3173": [
+      800,
+      1122
+    ],
+    "3101": [
+      1134,
+      800
+    ]
   }
 }
