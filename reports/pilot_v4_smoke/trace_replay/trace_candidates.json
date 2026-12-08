@@ -1,0 +1,413 @@
+{
+  "config": {
+    "purpose": "generic trace replay input; no frame-ID business special-case",
+    "global_index": "3173",
+    "region": "B",
+    "parent_instance_id": 2,
+    "npz_path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/seg/B/seg_3173.npz",
+    "part_crop_tracking": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/part_crop_tracking.json",
+    "manifest": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/photo_split_manifest.csv",
+    "photo_root": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区",
+    "vocab_path": "/home/guo/data/南航读博/19.code/3D-Scene-Construct/configs/01_scene_vocab_v4.json",
+    "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+    "model_size": 1024,
+    "dtype": "fp16",
+    "txt_threshold": 0.25,
+    "output_dir": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay",
+    "trace": [
+      "gdinobox",
+      "sam2_raw_mask_model",
+      "mask_crop8k",
+      "mask_full8k",
+      "mask2048",
+      "parent_clipped",
+      "cross_segment",
+      "final_arbitration"
+    ],
+    "acceptance_same_as_pipeline": "threshold filter only; no area gate; parent clip; priority+score arbitration"
+  },
+  "parent_instance_id": 2,
+  "parent_class_id": 1,
+  "part_class_ids": [
+    2,
+    3,
+    5
+  ],
+  "parent_pixels": 184077,
+  "candidates": [
+    {
+      "candidate_id": "g3173_p2_seg0_c3_b0",
+      "segment_index": 0,
+      "roi8k": [
+        0,
+        1728,
+        1200,
+        4340
+      ],
+      "class_id": 3,
+      "class_label": "balcony_railing_metal",
+      "matched_text": "metal balcony glass balcony balustrade",
+      "score": 0.43890541791915894,
+      "raw_box_model_xyxy": [
+        25.54641342163086,
+        82.95865631103516,
+        310.2972106933594,
+        212.2789306640625
+      ],
+      "model_wh": [
+        1024,
+        470
+      ],
+      "backend_input_wh": [
+        1333,
+        612
+      ],
+      "coord": {
+        "gdinobox": "model_input_xyxy",
+        "sam2_box": "model_input_xyxy same as GDINO box",
+        "sam2_raw_mask": "model_input_mask",
+        "crop": "8K crop xy",
+        "full": "8K full-image xy",
+        "map": "2048 map xy"
+      },
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          1728,
+          1200,
+          4340
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          470,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          470,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.39203675344563554,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "stages": {
+        "gdinobox": {
+          "coord": "model_input_xyxy",
+          "bbox": [
+            25.54641342163086,
+            82.95865631103516,
+            310.2972106933594,
+            212.2789306640625
+          ],
+          "pixels": null,
+          "score": 0.43890541791915894,
+          "matched_text": "metal balcony glass balcony balustrade"
+        },
+        "sam2_raw_mask_model": {
+          "coord": "model_input_mask",
+          "bbox": [
+            30,
+            88,
+            306,
+            210
+          ],
+          "pixels": 15168,
+          "shape": [
+            1024,
+            470
+          ]
+        },
+        "mask_crop8k": {
+          "coord": "8K crop",
+          "bbox": [
+            77,
+            225,
+            782,
+            536
+          ],
+          "pixels": 98754,
+          "shape": [
+            2612,
+            1200
+          ]
+        },
+        "mask_full8k": {
+          "coord": "8K full",
+          "bbox": [
+            77,
+            1953,
+            782,
+            2264
+          ],
+          "pixels": 98754,
+          "shape": [
+            5460,
+            8192
+          ]
+        },
+        "mask2048": {
+          "coord": "2048 map",
+          "bbox": [
+            21,
+            489,
+            196,
+            566
+          ],
+          "pixels": 6168,
+          "shape": [
+            1365,
+            2048
+          ]
+        },
+        "parent_clipped": {
+          "coord": "2048 map",
+          "bbox": [
+            35,
+            520,
+            158,
+            561
+          ],
+          "pixels": 88,
+          "shape": [
+            1365,
+            2048
+          ],
+          "outside_pixels": 6080
+        },
+        "final_arbitration": {
+          "coord": "2048 map",
+          "won_pixels": 88,
+          "class_map_pixels": 88
+        }
+      },
+      "outside_pixels": 6080
+    },
+    {
+      "candidate_id": "g3173_p2_seg1_c5_b0",
+      "segment_index": 1,
+      "roi8k": [
+        0,
+        2848,
+        1200,
+        5460
+      ],
+      "class_id": 5,
+      "class_label": "rooftop_structures",
+      "matched_text": "solar panel",
+      "score": 0.4098111391067505,
+      "raw_box_model_xyxy": [
+        2.029921770095825,
+        0.86773681640625,
+        432.12542724609375,
+        1013.5079956054688
+      ],
+      "model_wh": [
+        1024,
+        470
+      ],
+      "backend_input_wh": [
+        1333,
+        612
+      ],
+      "coord": {
+        "gdinobox": "model_input_xyxy",
+        "sam2_box": "model_input_xyxy same as GDINO box",
+        "sam2_raw_mask": "model_input_mask",
+        "crop": "8K crop xy",
+        "full": "8K full-image xy",
+        "map": "2048 map xy"
+      },
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          2848,
+          1200,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          470,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          470,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.39203675344563554,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "stages": {
+        "gdinobox": {
+          "coord": "model_input_xyxy",
+          "bbox": [
+            2.029921770095825,
+            0.86773681640625,
+            432.12542724609375,
+            1013.5079956054688
+          ],
+          "pixels": null,
+          "score": 0.4098111391067505,
+          "matched_text": "solar panel"
+        },
+        "sam2_raw_mask_model": {
+          "coord": "model_input_mask",
+          "bbox": [
+            0,
+            0,
+            427,
+            1024
+          ],
+          "pixels": 360697,
+          "shape": [
+            1024,
+            470
+          ]
+        },
+        "mask_crop8k": {
+          "coord": "8K crop",
+          "bbox": [
+            0,
+            0,
+            1091,
+            2612
+          ],
+          "pixels": 2350064,
+          "shape": [
+            2612,
+            1200
+          ]
+        },
+        "mask_full8k": {
+          "coord": "8K full",
+          "bbox": [
+            0,
+            2848,
+            1091,
+            5460
+          ],
+          "pixels": 2350064,
+          "shape": [
+            5460,
+            8192
+          ]
+        },
+        "mask2048": {
+          "coord": "2048 map",
+          "bbox": [
+            0,
+            712,
+            273,
+            1365
+          ],
+          "pixels": 147056,
+          "shape": [
+            1365,
+            2048
+          ]
+        },
+        "parent_clipped": {
+          "coord": "2048 map",
+          "bbox": [
+            0,
+            712,
+            273,
+            1365
+          ],
+          "pixels": 146580,
+          "shape": [
+            1365,
+            2048
+          ],
+          "outside_pixels": 476
+        },
+        "final_arbitration": {
+          "coord": "2048 map",
+          "won_pixels": 146580,
+          "class_map_pixels": 146580
+        }
+      },
+      "outside_pixels": 476
+    }
+  ],
+  "cross_segment_2048": {
+    "seg0": {
+      "bbox": [
+        21,
+        489,
+        196,
+        566
+      ],
+      "pixels": 6168
+    },
+    "seg1": {
+      "bbox": [
+        0,
+        712,
+        273,
+        1365
+      ],
+      "pixels": 147056
+    },
+    "intersection": {
+      "bbox": null,
+      "pixels": 0
+    },
+    "union": {
+      "bbox": [
+        0,
+        489,
+        273,
+        1365
+      ],
+      "pixels": 153224
+    },
+    "seg0_exclusive": {
+      "bbox": [
+        21,
+        489,
+        196,
+        566
+      ],
+      "pixels": 6168
+    },
+    "seg1_exclusive": {
+      "bbox": [
+        0,
+        712,
+        273,
+        1365
+      ],
+      "pixels": 147056
+    }
+  },
+  "reproduction_check": {
+    "rooftop_original_pixels": 146580,
+    "rooftop_replay_pixels": 146580,
+    "rooftop_intersection": 146580,
+    "rooftop_union": 146580,
+    "rooftop_equal": true,
+    "class3_original_pixels": 88,
+    "class3_replay_pixels": 88,
+    "class3_equal": true,
+    "label_equal_on_parent": true,
+    "part_class_equal_on_parent": true
+  },
+  "earliest_stage": "gdinobox: box covers >80% of model crop before SAM2"
+}
