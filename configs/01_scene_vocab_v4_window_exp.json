@@ -1,0 +1,503 @@
+{
+  "vocab_metadata": {
+    "author": "OpenCode-multimodal (GLM-5.3-Flash, 30-view contact sheet)",
+    "date": "2026-12-08",
+    "version": "v4.0-window-exp",
+    "status": "experimental（仅作独立实验，不进入主 smoke）",
+    "policy": "configs/vocab_system_prompt_v4.md：phrases 数组、父子归属、软面积先验、场景无关",
+    "source_views": "stage1_sem/01_sampled_views/contact_sheet.jpg",
+    "principles": "parent surface/object + part；phrases 由 Adapter 拼接；面积仅软告警",
+    "changelog": [
+      "由 v3.0 20 类派生：building/glass/balcony/rooftop 组成父子层；其余为 parent；新增 phrases/area_range_m2"
+    ]
+  },
+  "classes": [
+    {
+      "class_id": 1,
+      "label": "building_facade_concrete",
+      "layer": "parent",
+      "role": "object",
+      "parent_class_id": null,
+      "children": [
+        "building_facade_glass",
+        "balcony_railing_metal",
+        "rooftop_structures"
+      ],
+      "phrases": [
+        "building"
+      ],
+      "default_em_material": "itu_concrete",
+      "is_composite": true,
+      "threshold": 0.5,
+      "area_cap": 0.8,
+      "priority": 31,
+      "area_range_m2": [
+        200,
+        5000
+      ],
+      "need_instance_split": true,
+      "rigid_scale": false,
+      "note": "住宅塔楼与板楼的混凝土/涂料外立面(含阳台栏板)，30 视角中占比最高的立面类别"
+    },
+    {
+      "class_id": 2,
+      "label": "building_facade_glass",
+      "layer": "part",
+      "role": "part",
+      "parent_class_id": 1,
+      "children": [],
+      "phrases": [
+        "glass curtain wall",
+        "glass window",
+        "residential window"
+      ],
+      "default_em_material": "itu_glass",
+      "is_composite": true,
+      "threshold": 0.5,
+      "area_cap": 0.15,
+      "priority": 32,
+      "area_range_m2": [
+        5,
+        1500
+      ],
+      "need_instance_split": true,
+      "rigid_scale": false,
+      "note": "玻璃幕墙主导的立面(如[06]局部商办楼)；30 视角中占比低，观察样本少，冻结前请反重力确认是否单列；独立实验：补住宅窗短语并 0.50 阈值，不进入主闸门"
+    },
+    {
+      "class_id": 3,
+      "label": "balcony_railing_metal",
+      "layer": "part",
+      "role": "part",
+      "parent_class_id": 1,
+      "children": [],
+      "phrases": [
+        "metal balcony railing",
+        "glass balcony balustrade"
+      ],
+      "default_em_material": "itu_metal",
+      "is_composite": true,
+      "threshold": 0.4,
+      "area_cap": 0.1,
+      "priority": 60,
+      "area_range_m2": [
+        0.5,
+        200
+      ],
+      "need_instance_split": false,
+      "rigid_scale": true,
+      "note": "阳台金属栏杆/玻璃栏板(细构件，补丁2 走原图裁剪分割)；归属母楼面，Gate4 不独立拆实例"
+    },
+    {
+      "class_id": 4,
+      "label": "asphalt_road",
+      "layer": "parent",
+      "role": "surface",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "asphalt road surface",
+        "paved vehicle road"
+      ],
+      "default_em_material": "itu_concrete",
+      "is_composite": false,
+      "threshold": 0.3,
+      "area_cap": 0.85,
+      "priority": 12,
+      "area_range_m2": [
+        50,
+        20000
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "沥青机动车道(含标线/斑马线/蓝色非机动车道——色彩对电磁无意义，并入本类)"
+    },
+    {
+      "class_id": 5,
+      "label": "rooftop_structures",
+      "layer": "part",
+      "role": "part",
+      "parent_class_id": 1,
+      "children": [],
+      "phrases": [
+        "roof solar panel",
+        "air conditioner unit",
+        "rooftop tank"
+      ],
+      "default_em_material": "itu_metal",
+      "is_composite": true,
+      "threshold": 0.4,
+      "area_cap": 0.06,
+      "priority": 40,
+      "area_range_m2": [
+        0.5,
+        200
+      ],
+      "need_instance_split": true,
+      "rigid_scale": true,
+      "note": "屋顶太阳能热水器/空调外机/楼梯间等（GDINO 零样本细分召回不足，Gate3 用合并类分割；阶段2 按实例包细分为 solar_heater/ac_unit/stairwell）"
+    },
+    {
+      "class_id": 6,
+      "label": "sidewalk_pavement",
+      "layer": "parent",
+      "role": "surface",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "paved sidewalk",
+        "pedestrian pavement",
+        "plaza paving"
+      ],
+      "default_em_material": "itu_concrete",
+      "is_composite": false,
+      "threshold": 0.3,
+      "area_cap": 0.85,
+      "priority": 11,
+      "area_range_m2": [
+        5,
+        3000
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "人行道铺装/广场砖面([04]右下花砖广场)"
+    },
+    {
+      "class_id": 7,
+      "label": "tree_canopy",
+      "layer": "parent",
+      "role": "object",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "tree canopy",
+        "leafy tree crown"
+      ],
+      "default_em_material": "itu_wood",
+      "is_composite": true,
+      "threshold": 0.34,
+      "area_cap": 0.25,
+      "priority": 45,
+      "area_range_m2": [
+        2,
+        200
+      ],
+      "need_instance_split": true,
+      "rigid_scale": false,
+      "note": "行道树与庭院乔木树冠(大冠幅,遮挡主力)；itu_wood 为初值，阶段2 按实测透射细化"
+    },
+    {
+      "class_id": 8,
+      "label": "shrub_hedge",
+      "layer": "parent",
+      "role": "surface",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "hedge shrub",
+        "low green hedge"
+      ],
+      "default_em_material": "itu_wood",
+      "is_composite": true,
+      "threshold": 0.35,
+      "area_cap": 0.35,
+      "priority": 44,
+      "area_range_m2": [
+        1,
+        500
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "灌木绿篱带"
+    },
+    {
+      "class_id": 9,
+      "label": "grass_lawn",
+      "layer": "parent",
+      "role": "surface",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "grass lawn",
+        "mowed grassland"
+      ],
+      "default_em_material": "itu_medium_dry_ground",
+      "is_composite": false,
+      "threshold": 0.3,
+      "area_cap": 0.85,
+      "priority": 10,
+      "area_range_m2": [
+        20,
+        10000
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "草坪"
+    },
+    {
+      "class_id": 10,
+      "label": "farmland_plot",
+      "layer": "parent",
+      "role": "surface",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "farmland plot",
+        "cultivated field"
+      ],
+      "default_em_material": "itu_very_dry_ground",
+      "is_composite": false,
+      "threshold": 0.3,
+      "area_cap": 0.85,
+      "priority": 8,
+      "area_range_m2": [
+        50,
+        20000
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "菜地/农田([01][08][13][25]，含地膜大棚)；秋冬季偏干"
+    },
+    {
+      "class_id": 11,
+      "label": "bare_soil_land",
+      "layer": "parent",
+      "role": "surface",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "bare soil ground",
+        "exposed earth"
+      ],
+      "default_em_material": "itu_very_dry_ground",
+      "is_composite": false,
+      "threshold": 0.3,
+      "area_cap": 0.85,
+      "priority": 8,
+      "area_range_m2": [
+        5,
+        5000
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "裸土/待建空地([03][10][25])"
+    },
+    {
+      "class_id": 12,
+      "label": "water_pond",
+      "layer": "parent",
+      "role": "surface",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "pond water surface",
+        "still water"
+      ],
+      "default_em_material": "itu_water",
+      "is_composite": false,
+      "threshold": 0.55,
+      "area_cap": 0.1,
+      "priority": 20,
+      "area_range_m2": [
+        5,
+        5000
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "水塘/湿地水面([09][25][26])；玻璃/水面是补丁1 破洞候选联合判定的触发类"
+    },
+    {
+      "class_id": 13,
+      "label": "car",
+      "layer": "parent",
+      "role": "object",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "passenger car",
+        "parked vehicle"
+      ],
+      "default_em_material": "itu_metal",
+      "is_composite": true,
+      "threshold": 0.34,
+      "area_cap": 0.1,
+      "priority": 55,
+      "area_range_m2": [
+        2,
+        20
+      ],
+      "need_instance_split": true,
+      "rigid_scale": true,
+      "note": "停放与行驶汽车合并(几何无区别)；停车场与路边高密度"
+    },
+    {
+      "class_id": 14,
+      "label": "street_lamp",
+      "layer": "parent",
+      "role": "object",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "street light pole",
+        "road lamp"
+      ],
+      "default_em_material": "itu_metal",
+      "is_composite": true,
+      "threshold": 0.34,
+      "area_cap": 0.1,
+      "priority": 60,
+      "area_range_m2": [
+        0.1,
+        2
+      ],
+      "need_instance_split": true,
+      "rigid_scale": true,
+      "note": "路灯(细灯杆，补丁2 高敏感裁剪类)"
+    },
+    {
+      "class_id": 15,
+      "label": "traffic_utility_pole",
+      "layer": "parent",
+      "role": "object",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "utility pole",
+        "traffic signal pole"
+      ],
+      "default_em_material": "itu_metal",
+      "is_composite": true,
+      "threshold": 0.34,
+      "area_cap": 0.1,
+      "priority": 60,
+      "area_range_m2": [
+        0.1,
+        3
+      ],
+      "need_instance_split": true,
+      "rigid_scale": true,
+      "note": "交通灯杆/监控杆/电线杆"
+    },
+    {
+      "class_id": 16,
+      "label": "brick_compound_wall",
+      "layer": "parent",
+      "role": "object",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "brick compound wall",
+        "masonry boundary wall"
+      ],
+      "default_em_material": "itu_concrete",
+      "is_composite": true,
+      "threshold": 0.5,
+      "area_cap": 0.1,
+      "priority": 25,
+      "area_range_m2": [
+        2,
+        200
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "小区围墙(砖/混凝土实体墙)"
+    },
+    {
+      "class_id": 17,
+      "label": "metal_fence_railing",
+      "layer": "parent",
+      "role": "object",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "metal fence railing",
+        "steel guardrail"
+      ],
+      "default_em_material": "itu_metal",
+      "is_composite": true,
+      "threshold": 0.45,
+      "area_cap": 0.05,
+      "priority": 50,
+      "area_range_m2": [
+        0.5,
+        100
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "金属栏杆围栏(镂空，真洞类)"
+    },
+    {
+      "class_id": 18,
+      "label": "construction_site_fence",
+      "layer": "parent",
+      "role": "object",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "blue construction hoarding",
+        "site safety fence"
+      ],
+      "default_em_material": "itu_metal",
+      "is_composite": true,
+      "threshold": 0.5,
+      "area_cap": 0.05,
+      "priority": 9,
+      "area_range_m2": [
+        2,
+        500
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "蓝色施工围挡([03][14][15])；临时构筑物，低敏感"
+    },
+    {
+      "class_id": 19,
+      "label": "pedestrian_bridge",
+      "layer": "parent",
+      "role": "object",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "pedestrian overpass",
+        "elevated footbridge"
+      ],
+      "default_em_material": "itu_concrete",
+      "is_composite": true,
+      "threshold": 0.5,
+      "area_cap": 0.1,
+      "priority": 45,
+      "area_range_m2": [
+        10,
+        1000
+      ],
+      "need_instance_split": true,
+      "rigid_scale": false,
+      "note": "人行天桥/跨路桥([17])"
+    },
+    {
+      "class_id": 20,
+      "label": "sports_court",
+      "layer": "parent",
+      "role": "surface",
+      "parent_class_id": null,
+      "children": [],
+      "phrases": [
+        "sports court",
+        "tennis court",
+        "basketball court"
+      ],
+      "default_em_material": "itu_concrete",
+      "is_composite": true,
+      "threshold": 0.55,
+      "area_cap": 0.1,
+      "priority": 5,
+      "area_range_m2": [
+        50,
+        2000
+      ],
+      "need_instance_split": false,
+      "rigid_scale": false,
+      "note": "篮球场/网球场彩色面层([07][26])"
+    }
+  ]
+}

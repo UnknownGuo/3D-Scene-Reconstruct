@@ -70,48 +70,65 @@ PASS schema_diff            四字段 schema 与现有读写端一致
 
 ---
 
-## 3. 2 帧真实 smoke 结果
+## 3. 2 帧真实 smoke 结果（补丁后重跑）
 
-| 帧 | parent BG | building 占全图 | part 占全图 | part 占父实例 | 父实例 | building 实例 | part 候选 | 越界裁剪像素 | 8K 复查新增 | 全屏候选 | GroundingDINO 入模 |
+### 3.1 parent / part 主表
+
+| 帧 | parent BG | parent building 占全图 | part 占全图 | part 占父实例 | 父实例 | 带部件父实例 | part 候选 | 越界裁剪 | 8K 复查 raw/去重后/赢得像素 | 全屏候选 | GDINO 入模 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| g3173 B | **58.92%** | 17.89% | **1.18%** | 6.59% | 3881 | 15 | 21 | 8,044 | **+5** | 0 | 800×1122 |
-| g3101 A | **45.17%** | 22.65% | **3.94%** | 13.96% | 1942 | 45 | 71 | 29,414 | **0** | 0 | 1134×800 |
+| g3173 B | **58.42%** | 17.87% | **7.26%** | 40.64% | 3907 | 15 | 9 | 8,221 | **5 / 5 / 15,649** | 0 | 800×1122 |
+| g3101 A | **45.17%** | 28.19% | **3.90%** | 13.84% | 1942 | 45 | 10 | 6,895 | **0 / 0 / 0** | 0 | 1134×800 |
 
-对比 flat v3.0：
+### 3.2 父实例计数拆账（不合并，只过滤碎屑）
 
-| 帧 | flat v3 BG / building | v4 parent BG / building |
-| :--- | :--- | :--- |
-| g3173 | 53.05% / 16.95% | 58.92% / 17.89% |
-| g3101 | 41.77% / 24.72% | 45.17% / 22.65% |
+| 帧 | raw parent 候选 | 去重后候选 | 仲裁后有效实例 | 极小碎片 (<400 px) | 进入 L2 的父实例 | 总 crop 次数 | 跳过碎屑 | 细长切段实例 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| g3173 B | 57 | 46 | 3907 | **3824** | **4** | **6** | 11 | 2 |
+| g3101 A | 93 | 62 | 1942 | **1890** | **6** | **7** | 39 | 1 |
 
-- **预登记红线**：两帧均 PASS（g3173 BG≤65%、building≥10%、roof≤5%；g3101 BG≤55%、building≥10%）。
-- **但**：v4 parent BG 比 flat v3.0 分别 **+5.9 / +3.4 个百分点**；building 一帧略升、一帧略降。因此“错标改善”只算**部分通过**，不能宣称全面改善。
-- 部件层新增 1.18% / 3.94%，但 rooftop 只有 24 像素，部件召回仍低。
-- 父实例数量很高（3881 / 1942，building 15 / 45），说明 connected-components 仍碎片化；这是下一轮需要合并的工程点。
+说明：`valid_parent_instances` 是连通域切出的全部实例；其中绝大多数是 <400 px 碎屑，未进入 8K 部件裁剪。**未做全局形态学闭运算/合并**，避免把相邻真实主体粘连。
 
----
+### 3.3 v4 兼容 `label_map` vs flat v3.0 同口径（同一 20 类、同帧同 ROI）
+
+| 帧 | 来源 | BG | concrete | glass | balcony | road | roof | sidewalk | grass | bare |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| g3173 | flat v3.0 | 53.05% | 16.95% | 0 | 0 | 17.05% | 0 | 1.32% | 3.15% | 3.85% |
+| g3173 | v4 label_map | **58.42%** | 10.61% | 0 | **2.02%** | 11.35% | **5.24%** | 1.34% | 0.63% | 5.87% |
+| g3101 | flat v3.0 | 41.77% | 24.72% | 0 | 0.96% | 13.10% | 0 | 4.92% | 9.47% | 2.75% |
+| g3101 | v4 label_map | **45.17%** | 24.28% | 0 | 1.01% | 8.89% | **2.89%** | 4.05% | 9.69% | 0.96% |
+
+**判读**：v4 兼容 `label_map` 的 BG 比 flat v3.0 分别 **+5.4 / +3.4 个百分点**；building 分别 **-6.3 / -0.4 个百分点**；新增 rooftop/balcony 部件，部分来自原 flat 的 building 像素。不能把“v4 parent building”直接和“flat concrete”硬比；以上是同口径 label_map。
+
+### 3.4 8K 复查闭环
+
+`recheck_original_tiles` 已正式合并进 parent 候选池，与原候选一起走同一套 `dedup_candidates → area_cap → priority+score 仲裁 → connectedComponents`：
+
+- g3173：raw **5** → 去重后保留 **5** → 最终赢得 **15,649** 像素；
+- g3101：raw **0** → 去重后 **0** → 赢得 **0** 像素。
+
+不再存在“not merged 空跑”。
+
+### 3.5 运行边界
+
+- 词表：`configs/01_scene_vocab_v4.json`，SHA256 **`a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a`**；来源：**复用 71316d4 的 v4.0 词表，未使用住宅窗实验版**。
+- 住宅窗补充短语（`glass window` / `residential window`，阈值 0.50）单独放在 `configs/01_scene_vocab_v4_window_exp.json`，**不参与主 smoke**。
+- GPU 显存峰值：**6182.6 MiB**（RTX 3060 12GB）。
+- 输出目录边界：`stage1_sem/pilot_v4/`；旧 `stage1_sem/gate3_seg/`、`pilot_30/` 只读。
+- 物理面积：**UNKNOWN**（2D smoke 无深度图）；不启用面积拒绝，`actual_rejects=0`，`area_prior_warnings=0`。
 
 ## 4. 三项独立验收状态
 
 | 项 | 状态 | 理由 |
 | :--- | :--- | :--- |
-| **链路验收** | **PASS** | 9/9 单测 + Mock E2E + 2 帧 smoke + 独立渲染计数一致 + 部件父实例硬断言通过 |
-| **错标改善** | **PARTIAL** | 两帧预登记红线通过，但 parent BG 比 flat v3.0 升 3~6pp；仅有 2 帧；g1407/g1673 未跑 v4 |
+| **链路验收** | **PASS** | 11/11 单测（含非建筑双父类 Mock E2E）、Mock E2E、2 帧 smoke、独立渲染 CSV↔npz 逐类交叉校验、部件父实例硬断言、recheck 合并闭环 |
+| **错标改善** | **PARTIAL** | 两帧预登记红线通过；但同口径 label_map BG +5.4/+3.4pp，building -6.3/-0.4pp；只有 2 帧，g1407/g1673 未跑 v4 |
 | **迁移验证** | **NOT_VERIFIED** | 单场景 2 帧，无跨场景/跨季节数据 |
 
-物理面积：`UNKNOWN`（2D smoke 无深度图）；双高度平面几何单测 PASS，但实际场景面积未验证。
+**30 帧放行状态**：待人工核对；本轮未启动。
 
----
+## 5. 仍待下一轮
 
-## 5. 产出
-
-- `stage1_sem/pilot_v4/seg/{A,B}/seg_*.npz`（双层 maps）
-- `stage1_sem/pilot_v4/render/`（parent / part / label 三层独立渲染 + counts CSV/JSON）
-- `stage1_sem/pilot_v4/compare/`（v3.0 flat vs v4 parent/part/label 并排）
-- `stage1_sem/pilot_v4/tracking/8k_part_g3173.jpg`、`8k_part_g3101.jpg`（8K 局部拆部件追踪）
-- `stage1_sem/pilot_v4/v4_local_diagnostics.json`（g1673 预登记未跑；g3101 已运行）
-- `stage1_sem/pilot_v4/part_crop_tracking.json`
-- `stage1_sem/pilot_v4/v4_acceptance_status.json`
-- `tests/test_report.json`
-
-**停止点**：等确认 2 帧 smoke 通过后，再启动 v4 的 30 帧；本轮不跑全量。
+1. 父实例碎片化（3824/1890 个 <400 px）仍是主要噪声源；本轮只过滤、不合并，下一轮可做“只对进入 L2 的碎屑做阈值/邻域合并”。
+2. 部件召回仍偏弱（g3173 part 7.26% 主要来自 balcony/roof；glass 仍 0）；住宅窗实验版待单独评估。
+3. g1407/g1673 未跑 v4，四帧独立回归待 30 帧放行后执行。
+4. 物理面积需要深度图后才能从 UNKNOWN 转为可用；当前不阻塞 2D pilot。

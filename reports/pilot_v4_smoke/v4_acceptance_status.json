@@ -1,116 +1,182 @@
 {
   "date": "2026-12-08",
-  "version": "hierarchical v4.0 smoke (2 frames)",
+  "version": "hierarchical v4.0 smoke (2 frames, post-patch)",
+  "vocab": {
+    "path": "/home/guo/data/南航读博/19.code/3D-Scene-Construct/configs/01_scene_vocab_v4.json",
+    "sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+    "source": "reused v4.0 from commit 71316d4 (no window experiment)",
+    "window_experiment": "configs/01_scene_vocab_v4_window_exp.json (not used in main smoke)"
+  },
   "link_acceptance": {
     "status": "PASS",
     "evidence": [
-      "9/9 synthetic tests PASS",
+      "11/11 synthetic tests PASS",
       "MockAdapter E2E PASS",
+      "non-building 2-parent mock E2E PASS",
       "2-frame real smoke exit 0",
-      "renderer re-reads final npz; parent/part/label counts written",
-      "part hard-contract assertions passed (clipped outside pixels recorded)",
-      "budgeted 8K recheck path: g3173 +5 new candidates, g3101 +0; recorded"
-    ],
-    "tests_report": "tests/test_report.json",
-    "smoke_log": "pilot_v4/logs/v4_smoke.log"
+      "renderer independently re-reads npz and cross-checks counts.csv per class",
+      "part parent-instance hard assertions passed (outside clipped and recorded)",
+      "8K recheck merged into parent pool: raw/after-dedup/won pixels recorded"
+    ]
   },
   "error_improvement": {
     "status": "PARTIAL",
-    "reason": "pre-registered red lines pass on the 2 smoke frames, but parent BG is slightly worse than flat v3.0; only 2 frames, no g1407/g1673 v4 run",
-    "frames": {
+    "reason": "pre-registered red lines pass on 2 frames; same-caliber label_map BG +5.4/+3.4pp vs flat v3.0; building -6.3/-0.4pp; only 2 frames; g1407/g1673 not run v4",
+    "same_caliber_label": {
       "3173": {
         "flat_v3": {
-          "BG": 0.53049,
-          "building": 0.1695
+          "frame": "3173",
+          "region": "B",
+          "source": "flat_v3",
+          "BG": 53.049,
+          "building_facade_concrete": 16.95,
+          "building_facade_glass": 0.0,
+          "balcony_railing_metal": 0.0,
+          "asphalt_road": 17.046,
+          "rooftop_structures": 0.0,
+          "sidewalk_pavement": 1.316,
+          "tree_canopy": 0.558,
+          "grass_lawn": 3.149,
+          "bare_soil_land": 3.852
         },
-        "v4_parent": {
-          "BG": 0.589244,
-          "building": 0.1789,
-          "part_ratio_full": 0.011772,
-          "part_ratio_parent": 0.065859
-        },
-        "red_line": {
-          "BG_max": 0.65,
-          "building_min": 0.1,
-          "roof_max": 0.05
-        },
-        "red_line_pass": true,
-        "recheck_new_candidates": 5,
-        "fullscreen_parent_candidates": 0
+        "v4_label": {
+          "frame": "3173",
+          "region": "B",
+          "source": "v4_label",
+          "BG": 58.418,
+          "building_facade_concrete": 10.61,
+          "building_facade_glass": 0.0,
+          "balcony_railing_metal": 2.02,
+          "asphalt_road": 11.353,
+          "rooftop_structures": 5.244,
+          "sidewalk_pavement": 1.337,
+          "tree_canopy": 0.563,
+          "grass_lawn": 0.627,
+          "bare_soil_land": 5.87
+        }
       },
       "3101": {
         "flat_v3": {
-          "BG": 0.41771,
-          "building": 0.24722
+          "frame": "3101",
+          "region": "A",
+          "source": "flat_v3",
+          "BG": 41.771,
+          "building_facade_concrete": 24.722,
+          "building_facade_glass": 0.0,
+          "balcony_railing_metal": 0.958,
+          "asphalt_road": 13.099,
+          "rooftop_structures": 0.0,
+          "sidewalk_pavement": 4.917,
+          "tree_canopy": 1.225,
+          "grass_lawn": 9.472,
+          "bare_soil_land": 2.749
         },
-        "v4_parent": {
-          "BG": 0.451681,
-          "building": 0.2265,
-          "part_ratio_full": 0.039352,
-          "part_ratio_parent": 0.139622
-        },
-        "red_line": {
-          "BG_max": 0.55,
-          "building_min": 0.1
-        },
-        "red_line_pass": true,
-        "recheck_new_candidates": 0,
-        "fullscreen_parent_candidates": 0
+        "v4_label": {
+          "frame": "3101",
+          "region": "A",
+          "source": "v4_label",
+          "BG": 45.168,
+          "building_facade_concrete": 24.284,
+          "building_facade_glass": 0.0,
+          "balcony_railing_metal": 1.01,
+          "asphalt_road": 8.892,
+          "rooftop_structures": 2.89,
+          "sidewalk_pavement": 4.045,
+          "tree_canopy": 1.273,
+          "grass_lawn": 9.692,
+          "bare_soil_land": 0.955
+        }
+      }
+    },
+    "parent_building_ratio": {
+      "3173": {
+        "parent_building_ratio": 0.178745,
+        "parent_bg": 0.584181
+      },
+      "3101": {
+        "parent_building_ratio": 0.281846,
+        "parent_bg": 0.451681
+      }
+    },
+    "pre_registered_red_lines": {
+      "3173": {
+        "BG_max": 0.65,
+        "concrete_min": 0.1,
+        "roof_max": 0.05,
+        "pass": true
+      },
+      "3101": {
+        "BG_max": 0.55,
+        "concrete_min": 0.1,
+        "pass": true
       }
     },
     "not_run": [
       "1407",
       "1673"
-    ],
-    "note": "不把 BG 降低或叠图好看当正确性；v4 的 BG 在 2 帧上略升，部件层新增占比"
+    ]
   },
   "transfer_validation": {
     "status": "NOT_VERIFIED",
-    "reason": "single scene, 2 frames only; no cross-scene or cross-season data"
+    "reason": "single scene, 2 frames only"
   },
   "physical_area": {
     "status": "UNKNOWN",
-    "reason": "no depth map in 2D smoke; VLM area ranges only soft prior, no rejection",
-    "dual_height_plane_test": "PASS ratio 4.0 within 0.02"
+    "reason": "no depth map in 2D smoke; no area rejection",
+    "dual_height_fixed_pixels": "PASS ratio 4.0",
+    "dual_height_world_plane": "PASS 10.0/10.0 ratio 1.0"
+  },
+  "parent_instance_counts": {
+    "3173": {
+      "raw_candidates": 57,
+      "deduped_candidates": 46,
+      "valid_instances": 3907,
+      "tiny_fragments": 3824,
+      "crop_parent_instances": 4,
+      "total_crops": 6,
+      "skipped_tiny": 11,
+      "elongated_instances": 2,
+      "recheck_raw": 5,
+      "recheck_after_dedup": 5,
+      "recheck_won_pixels": 15649,
+      "fullscreen_candidates": 0
+    },
+    "3101": {
+      "raw_candidates": 93,
+      "deduped_candidates": 62,
+      "valid_instances": 1942,
+      "tiny_fragments": 1890,
+      "crop_parent_instances": 6,
+      "total_crops": 7,
+      "skipped_tiny": 39,
+      "elongated_instances": 1,
+      "recheck_raw": 0,
+      "recheck_after_dedup": 0,
+      "recheck_won_pixels": 0,
+      "fullscreen_candidates": 0
+    }
   },
   "part_binding": {
-    "status": "PASS",
-    "g3173": {
-      "parent_instances": 15,
-      "part_candidates": 21,
-      "part_outside_pixels_clipped": 8044,
-      "recheck_new_candidates": 5
+    "3173": {
+      "part_candidates": 9,
+      "part_ratio_full": 0.072646,
+      "part_ratio_of_parent": 0.406422,
+      "part_outside_pixels_clipped": 8221
     },
-    "g3101": {
-      "parent_instances": 45,
-      "part_candidates": 71,
-      "part_outside_pixels_clipped": 29414,
-      "recheck_new_candidates": 0
-    },
-    "contract": "all non-BG part pixels have parent_instance_id and lie inside parent_instance_map; outside pixels clipped and recorded"
+    "3101": {
+      "part_candidates": 10,
+      "part_ratio_full": 0.039003,
+      "part_ratio_of_parent": 0.138385,
+      "part_outside_pixels_clipped": 6895
+    }
   },
-  "artifacts": {
-    "npz": [
-      "seg/B/seg_3173.npz",
-      "seg/A/seg_3101.npz"
-    ],
-    "parent_part_label_render": "render/",
-    "v3_v4_compare": "compare/",
-    "8k_tracking": [
-      "tracking/8k_part_g3173.jpg",
-      "tracking/8k_part_g3101.jpg"
-    ],
-    "local_diagnostics": "v4_local_diagnostics.json",
-    "part_crop_tracking": "part_crop_tracking.json"
-  },
-  "backend_input_wh": {
-    "3173": [
-      800,
-      1122
-    ],
-    "3101": [
-      1134,
-      800
-    ]
-  }
+  "gpu_peak_mib": 6182.6,
+  "output_dir_boundary": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4",
+  "allowed_next": "after human approval: v4 30 frames + independent g1407/g1673 regression",
+  "forbidden_this_round": [
+    "30-frame v4",
+    "593-frame full",
+    "3D vote",
+    "extra regression frames"
+  ]
 }

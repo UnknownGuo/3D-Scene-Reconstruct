@@ -60,8 +60,14 @@ def render(npz_path, image_rgb, out_dir, tag):
         for layer, cc in (("parent", cp), ("part", cq), ("label", cl)):
             for k, v in cc.items():
                 w.writerow([layer, k, v])
-    # hard assertion: rendered counts equal npz counts
-    assert cp == counts(p) and cq == counts(q) and cl == counts(lab)
+    # independent check: re-read the CSV and compare per class with np.bincount of the npz
+    recount = {}
+    for row in csv.DictReader(open(os.path.join(out_dir, f"{tag}_counts.csv"))):
+        recount.setdefault(row["layer"], {})[row["class"]] = int(row["pixels"])
+    for layer, arr in (("parent", p), ("part", q), ("label", lab)):
+        bc = np.bincount(arr.ravel(), minlength=21)
+        expected = {NAMES[i]: int(bc[i]) for i in range(1, 21) if bc[i] > 0}
+        assert recount.get(layer, {}) == expected, (layer, recount.get(layer), expected)
     meta = {"npz": npz_path, "parent_counts": cp, "part_counts": cq, "label_counts": cl,
             "parent_bg": int((p == 0).sum()), "part_bg": int((q == 0).sum()),
             "label_bg": int((lab == 0).sum())}

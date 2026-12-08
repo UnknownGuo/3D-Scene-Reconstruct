@@ -53,8 +53,26 @@ def tile_rois(W, H, n=2, frac=0.60):
     return out
 
 
-def run_parent_layer(image, adapter, parents, cfg, model_size=1024):
-    """image: 2048 RGB; returns parent maps + candidates + stats."""
+def recheck_original_tiles(image8k, adapter, parents, model_size=1024, budget=1):
+    """Budgeted 8K tile recheck for small parent classes; candidates later merged into the pool."""
+    H, W = image8k.shape[:2]
+    classes = {cid: c["phrases"] for cid, c in parents.items()
+               if float(c.get("area_cap", 1.0)) <= 0.10}
+    if not classes or budget <= 0:
+        return []
+    thresholds = {cid: float(parents[cid]["threshold"]) for cid in classes}
+    tiles = tile_rois(W, H, 2, 0.50)
+    recs = []
+    for roi in tiles[-budget:]:
+        for r in adapter.detect_and_segment_roi(image8k, roi, classes, thresholds, model_size):
+            r["source"] = "recheck8k"; r["source_roi8k"] = roi
+            recs.append(r)
+    return recs
+
+
+def run_parent_layer(image, adapter, parents, cfg, model_size=1024,
+                     image8k=None, recheck_budget=0):
+    """image: 2048 RGB; optional 8K recheck candidates are merged into the same pool."""
     H, W = image.shape[:2]
     classes = {cid: c["phrases"] for cid, c in parents.items()}
     thresholds = {cid: float(c["threshold"]) for cid, c in parents.items()}
@@ -66,15 +84,29 @@ def run_parent_layer(image, adapter, parents, cfg, model_size=1024):
         for r in recs:
             r["source"] = name; r["source_roi"] = roi
         candidates.extend(recs)
+    recheck_raw = 0
+    if image8k is not None and recheck_budget > 0:
+        rr = recheck_original_tiles(image8k, adapter, parents, model_size, recheck_budget)
+        recheck_raw = len(rr)
+        for r in rr:
+            tr = r.get("transform") or {}
+            ow = (tr.get("orig_wh") or [W, H])[0]
+            scale = float(W) / max(float(ow), 1.0)
+            r["box"] = [v * scale for v in r["box"]]
+            r["mask"] = cv2.resize(r["mask"].astype(np.uint8), (W, H),
+                                   interpolation=cv2.INTER_NEAREST) > 0
+            r["recheck"] = True
+        candidates.extend(rr)
     deduped = dedup_candidates(candidates)
-    # area cap filter (geometric image fraction, not physical area prior)
+    recheck_after = int(sum(1 for c in deduped if c.get("recheck")))
     kept, rejected = [], []
     for c in deduped:
         cid = c["class_id"]; spec = parents[cid]
         frac = float(c["mask"].sum()) / (H * W)
         if frac > float(spec["area_cap"]):
             rejected.append({"class_id": cid, "score": c["score"], "frac": frac,
-                             "cap": spec["area_cap"], "reason": "area_cap"})
+                             "cap": spec["area_cap"], "reason": "area_cap",
+                             "source": c.get("source", "")})
             continue
         c["frac"] = frac
         kept.append(c)
@@ -92,7 +124,7 @@ def run_parent_layer(image, adapter, parents, cfg, model_size=1024):
         parent_conf[upd] = np.float16(sc)
         best_prio[upd] = prio
         best_score[upd] = sc
-    # parent instances: connected components per parent class
+    min_inst = int(cfg.get("min_instance_px", 400))
     inst = np.zeros((H, W), np.uint32)
     instance_meta = []
     next_id = 1
@@ -108,9 +140,12 @@ def run_parent_layer(image, adapter, parents, cfg, model_size=1024):
             iid = next_id; next_id += 1
             inst[pix] = iid
             ys, xs = np.where(pix)
+            px = int(pix.sum())
             instance_meta.append({"instance_id": int(iid), "class_id": int(cid),
                                   "bbox": [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1],
-                                  "pixels": int(pix.sum())})
+                                  "pixels": px, "tiny": bool(px < min_inst)})
+    recheck_won = int(sum(int((c["mask"] & (parent_class == c["class_id"])).sum())
+                          for c in kept if c.get("recheck")))
     return {
         "parent_class_map": parent_class,
         "parent_instance_map": inst,
@@ -118,58 +153,95 @@ def run_parent_layer(image, adapter, parents, cfg, model_size=1024):
         "candidates": kept,
         "rejected": rejected,
         "instance_meta": instance_meta,
-        "deduped_count": len(deduped),
         "raw_count": len(candidates),
+        "deduped_count": len(deduped),
         "fullscreen_candidates": int(sum(1 for c in kept if c["frac"] > 0.90)),
+        "recheck_raw": recheck_raw,
+        "recheck_after_dedup": recheck_after,
+        "recheck_won_pixels": recheck_won,
+        "tiny_parent_instances": int(sum(1 for m in instance_meta if m["tiny"])),
+        "min_instance_px": min_inst,
         "sources": [s[0] for s in sources],
     }
 
 
-def run_part_layer(image8k, parent_maps, adapter, parts, cfg, building_cid=1, model_size=1024):
-    """Parts are cropped from the 8192 original around building parent instances."""
+def _split_roi8k(roi, aspect_thr=2.5, overlap=0.20):
+    x0, y0, x1, y1 = roi
+    w, h = x1 - x0, y1 - y0
+    if w / max(h, 1) > aspect_thr:
+        ov = int(overlap * w); mid = (x0 + x1) // 2
+        return [[x0, y0, min(x1, mid + ov), y1], [max(x0, mid - ov), y0, x1, y1]]
+    if h / max(w, 1) > aspect_thr:
+        ov = int(overlap * h); mid = (y0 + y1) // 2
+        return [[x0, y0, x1, min(y1, mid + ov)], [x0, max(y0, mid - ov), x1, y1]]
+    return [list(roi)]
+
+
+def run_part_layer(image8k, parent_maps, adapter, parts, cfg, model_size=1024):
+    """Parts are cropped from 8K around every parent class that declares parent_class_id."""
     H8, W8 = image8k.shape[:2]
     Hp, Wp = parent_maps["parent_class_map"].shape
     sx, sy = W8 / Wp, H8 / Hp
-    classes = {cid: c["phrases"] for cid, c in parts.items()}
-    thresholds = {cid: float(c["threshold"]) for cid, c in parts.items()}
+    parts_by_parent = defaultdict(list)
+    for cid, c in parts.items():
+        parts_by_parent[int(c["parent_class_id"])].append(cid)
+    min_crop = int(cfg.get("min_crop_px", 400))
+    aspect_thr = float(cfg.get("elongated_ratio", 2.5))
     cands, crops, outside = [], [], []
+    crop_parent_instances = 0
+    total_crops = 0
+    skipped_tiny = 0
+    elongated = 0
     inst_ids = sorted(set(int(v) for v in np.unique(parent_maps["parent_instance_map"]) if v))
     for iid in inst_ids:
-        # only building parent instances have children in this vocab
         pm = parent_maps["parent_instance_map"] == iid
         if not pm.any():
             continue
-        # class of this instance
         cls_vals = parent_maps["parent_class_map"][pm]
-        if len(cls_vals) == 0 or int(np.bincount(cls_vals).argmax()) != building_cid:
+        if len(cls_vals) == 0:
+            continue
+        pcid = int(np.bincount(cls_vals).argmax())
+        if pcid not in parts_by_parent:
+            continue
+        pxs = int(pm.sum())
+        if pxs < min_crop:
+            skipped_tiny += 1
             continue
         ys, xs = np.where(pm)
         x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-        # expand 10% in 2048 coords, convert to 8K
         mx = max(8, int(0.10 * (x1 - x0))); my = max(8, int(0.10 * (y1 - y0)))
-        rx0 = max(0, int((x0 - mx) * sx)); ry0 = max(0, int((y0 - my) * sy))
-        rx1 = min(W8, int((x1 + mx) * sx)); ry1 = min(H8, int((y1 + my) * sy))
-        roi8 = [rx0, ry0, rx1, ry1]
-        recs = adapter.detect_and_segment_roi(image8k, roi8, classes, thresholds, model_size)
-        for r in recs:
-            r["parent_instance_id"] = int(iid)
-            r["parent_class_id"] = int(building_cid)
-            # map 8K mask back to 2048 parent map size
-            m8 = r["mask"]
-            m = cv2.resize(m8.astype(np.uint8), (Wp, Hp), interpolation=cv2.INTER_NEAREST) > 0
-            inside = m & pm
-            out_px = int((m & (~pm)).sum())
-            r["mask"] = inside
-            r["outside_pixels"] = out_px
-            if out_px:
-                outside.append({"class_id": int(r["class_id"]),
-                                "parent_instance_id": int(iid), "outside_pixels": out_px})
-            r["crop_roi8k"] = roi8
-            cands.append(r)
-        crops.append({"parent_instance_id": int(iid), "roi8k": roi8,
-                      "model_size": model_size, "transform": recs[0]["transform"] if recs else None,
-                      "backend_input_wh": recs[0].get("backend_input_wh") if recs else None,
-                      "new_candidates": len(recs)})
+        base = [max(0, int((x0 - mx) * sx)), max(0, int((y0 - my) * sy)),
+                min(W8, int((x1 + mx) * sx)), min(H8, int((y1 + my) * sy))]
+        segs = _split_roi8k(base, aspect_thr)
+        if len(segs) > 1:
+            elongated += 1
+        crop_parent_instances += 1
+        classes = {cid: parts[cid]["phrases"] for cid in parts_by_parent[pcid]}
+        thresholds = {cid: float(parts[cid]["threshold"]) for cid in classes}
+        for si, roi8 in enumerate(segs):
+            recs = adapter.detect_and_segment_roi(image8k, roi8, classes, thresholds, model_size)
+            total_crops += 1
+            for r in recs:
+                r["parent_instance_id"] = int(iid)
+                r["parent_class_id"] = int(pcid)
+                r["segment_index"] = si
+                m8 = r["mask"]
+                m = cv2.resize(m8.astype(np.uint8), (Wp, Hp), interpolation=cv2.INTER_NEAREST) > 0
+                inside = m & pm
+                out_px = int((m & (~pm)).sum())
+                r["mask"] = inside
+                r["outside_pixels"] = out_px
+                r["crop_roi8k"] = roi8
+                if out_px:
+                    outside.append({"class_id": int(r["class_id"]),
+                                    "parent_instance_id": int(iid), "outside_pixels": out_px})
+                cands.append(r)
+            crops.append({"parent_instance_id": int(iid), "parent_class_id": int(pcid),
+                          "roi8k": roi8, "segment_index": si, "segments": len(segs),
+                          "model_size": model_size,
+                          "transform": recs[0]["transform"] if recs else None,
+                          "backend_input_wh": recs[0].get("backend_input_wh") if recs else None,
+                          "new_candidates": len(recs)})
     # part arbitration
     best_prio = np.zeros((Hp, Wp), np.uint8)
     best_score = np.zeros((Hp, Wp), np.float32)
@@ -187,13 +259,10 @@ def run_part_layer(image8k, parent_maps, adapter, parts, cfg, building_cid=1, mo
         part_parent[upd] = int(c["parent_instance_id"])
         best_prio[upd] = prio
         best_score[upd] = sc
-    # hard contract: every non-BG part pixel has a parent instance id and lies inside it
     part_mask = part_class > 0
     if part_mask.any():
         assert np.all(part_parent[part_mask] > 0), "part pixel without parent instance id"
-        assert np.all(parent_maps["parent_instance_map"][part_mask] == part_parent[part_mask]), \
-            "part pixel outside its parent instance"
-    # label_map derivative: parts override parents inside parent instance; conf source = winning layer
+        assert np.all(parent_maps["parent_instance_map"][part_mask] == part_parent[part_mask]),             "part pixel outside its parent instance"
     label_map = parent_maps["parent_class_map"].copy()
     label_conf = parent_maps["parent_conf_map"].copy()
     if part_mask.any():
@@ -208,24 +277,11 @@ def run_part_layer(image8k, parent_maps, adapter, parts, cfg, building_cid=1, mo
         "candidates": cands,
         "crops": crops,
         "outside": outside,
+        "crop_parent_instances": int(crop_parent_instances),
+        "total_crops": int(total_crops),
+        "skipped_tiny": int(skipped_tiny),
+        "elongated_instances": int(elongated),
     }
-
-
-def recheck_original_tiles(image8k, adapter, parents, model_size=1024, budget=1):
-    """Budgeted 8K tile recheck for small parent classes; returns new candidates (not merged)."""
-    H, W = image8k.shape[:2]
-    classes = {cid: c["phrases"] for cid, c in parents.items()
-               if float(c.get("area_cap", 1.0)) <= 0.10}
-    if not classes or budget <= 0:
-        return []
-    thresholds = {cid: float(parents[cid]["threshold"]) for cid in classes}
-    tiles = tile_rois(W, H, 2, 0.50)
-    recs = []
-    for roi in tiles[-budget:]:
-        for r in adapter.detect_and_segment_roi(image8k, roi, classes, thresholds, model_size):
-            r["source"] = "recheck8k"; r["source_roi8k"] = roi
-            recs.append(r)
-    return recs
 
 
 def frame_stats(parent_maps, part_maps, parents, parts, area_status="unknown"):
@@ -233,17 +289,31 @@ def frame_stats(parent_maps, part_maps, parents, parts, area_status="unknown"):
     n = H * W
     pclass = parent_maps["parent_class_map"]
     part = part_maps["part_class_map"]
-    building_px = int((pclass == 1).sum())
+    part_parent_ids = {int(c["parent_class_id"]) for c in parts.values()}
+    part_parent_px = int(sum(int((pclass == pid).sum()) for pid in part_parent_ids))
     part_px = int((part > 0).sum())
+    inst_meta = parent_maps.get("instance_meta", [])
     stats = {
         "pixels": int(n),
         "parent_BG_ratio": round(float((pclass == 0).mean()), 6),
         "part_ratio_full": round(float(part_px / n), 6),
-        "part_ratio_of_parent": round(float(part_px / max(building_px, 1)), 6),
+        "part_ratio_of_parent": round(float(part_px / max(part_parent_px, 1)), 6),
         "unknown_pixels": int((pclass == 0).sum()),
-        "building_parent_pixels": building_px,
-        "building_instances": int(len([m for m in parent_maps["instance_meta"] if m["class_id"] == 1])),
-        "total_instances": int(len(parent_maps["instance_meta"])),
+        "part_parent_pixels": part_parent_px,
+        "part_parent_instances": int(len([m for m in inst_meta if m["class_id"] in part_parent_ids])),
+        "total_instances": int(len(inst_meta)),
+        "tiny_parent_instances": int(sum(1 for m in inst_meta if m.get("tiny"))),
+        "crop_parent_instances": int(part_maps.get("crop_parent_instances", 0)),
+        "total_crops": int(part_maps.get("total_crops", 0)),
+        "skipped_tiny": int(part_maps.get("skipped_tiny", 0)),
+        "elongated_instances": int(part_maps.get("elongated_instances", 0)),
+        "raw_parent_candidates": int(parent_maps.get("raw_count", 0)),
+        "deduped_parent_candidates": int(parent_maps.get("deduped_count", 0)),
+        "valid_parent_instances": int(len(inst_meta)),
+        "recheck_raw": int(parent_maps.get("recheck_raw", 0)),
+        "recheck_after_dedup": int(parent_maps.get("recheck_after_dedup", 0)),
+        "recheck_won_pixels": int(parent_maps.get("recheck_won_pixels", 0)),
+        "fullscreen_parent_candidates": int(parent_maps.get("fullscreen_candidates", 0)),
         "part_candidates": int(len(part_maps["candidates"])),
         "part_outside_pixels": int(sum(o["outside_pixels"] for o in part_maps["outside"])),
         "area_status": area_status,

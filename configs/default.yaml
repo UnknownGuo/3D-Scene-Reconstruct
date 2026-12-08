@@ -89,6 +89,9 @@ gate3:
     - traffic_utility_pole
     max_per_class: 15
     max_boxes: 100
+    min_instance_px: 400
+    min_crop_px: 400
+    elongated_ratio: 2.5
   vote:
     d0: 80.0
     ray_w: 1024

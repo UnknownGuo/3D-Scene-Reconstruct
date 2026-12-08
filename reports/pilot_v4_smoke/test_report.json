@@ -17,12 +17,22 @@
   {
     "test": "arbitration_and_mock_e2e",
     "status": "PASS",
-    "seconds": 0.062
+    "seconds": 0.068
+  },
+  {
+    "test": "nonbuilding_hierarchy_mock",
+    "status": "PASS",
+    "seconds": 0.009
   },
   {
     "test": "area_dual_height",
     "status": "PASS",
-    "seconds": 0.005
+    "seconds": 0.004
+  },
+  {
+    "test": "area_world_plane_two_heights",
+    "status": "PASS",
+    "seconds": 0.031
   },
   {
     "test": "adjacency_exact",
@@ -42,6 +52,6 @@
   {
     "test": "schema_diff",
     "status": "PASS",
-    "seconds": 0.043
+    "seconds": 0.034
   }
 ]

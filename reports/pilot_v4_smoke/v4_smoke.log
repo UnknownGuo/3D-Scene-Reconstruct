@@ -1,11 +1,9 @@
 [B g3173] parent layer (1365, 2048, 3)
-[B g3173] parent instances 3881
-[B g3173] 8K recheck candidates 5
-[B g3173] done BG=0.589244 parts=0.011772
+[B g3173] parent instances 3907 recheck 5/5
+[B g3173] done BG=0.584181 parts=0.072646
 [A g3101] parent layer (1365, 2048, 3)
-[A g3101] parent instances 1942
-[A g3101] 8K recheck candidates 0
-[A g3101] done BG=0.451681 parts=0.039352
-V4_SMOKE_DONE [{'region': 'B', 'global_index': 3173, 'parent_BG': 0.589244, 'part_ratio_full': 0.011772, 'part_ratio_of_parent': 0.065859, 'unknown_pixels': 1647244, 'area_prior_warnings': 0, 'actual_rejects': 0, 'failure_reason': 'depth_unavailable', 'parent_instances': 3881, 'building_instances': 15, 'part_candidates': 21, 'part_outside_pixels': 8044, 'recheck_new_candidates': 5, 'fullscreen_parent_candidates': 0}, {'region': 'A', 'global_index': 3101, 'parent_BG': 0.451681, 'part_ratio_full': 0.039352, 'part_ratio_of_parent': 0.139622, 'unknown_pixels': 1262682, 'area_prior_warnings': 0, 'actual_rejects': 0, 'failure_reason': 'depth_unavailable', 'parent_instances': 1942, 'building_instances': 45, 'part_candidates': 71, 'part_outside_pixels': 29414, 'recheck_new_candidates': 0, 'fullscreen_parent_candidates': 0}]
+[A g3101] parent instances 1942 recheck 0/0
+[A g3101] done BG=0.451681 parts=0.039003
+V4_SMOKE_DONE [{'region': 'B', 'global_index': 3173, 'parent_BG': 0.584181, 'part_ratio_full': 0.072646, 'part_ratio_of_parent': 0.406422, 'unknown_pixels': 1633090, 'area_prior_warnings': 0, 'actual_rejects': 0, 'failure_reason': 'depth_unavailable', 'parent_instances': 3907, 'part_parent_instances': 15, 'part_candidates': 9, 'part_outside_pixels': 8221, 'raw_parent_candidates': 57, 'deduped_parent_candidates': 46, 'valid_parent_instances': 3907, 'tiny_parent_instances': 3824, 'crop_parent_instances': 4, 'total_crops': 6, 'skipped_tiny': 11, 'elongated_instances': 2, 'recheck_raw': 5, 'recheck_after_dedup': 5, 'recheck_won_pixels': 15649, 'fullscreen_parent_candidates': 0}, {'region': 'A', 'global_index': 3101, 'parent_BG': 0.451681, 'part_ratio_full': 0.039003, 'part_ratio_of_parent': 0.138385, 'unknown_pixels': 1262682, 'area_prior_warnings': 0, 'actual_rejects': 0, 'failure_reason': 'depth_unavailable', 'parent_instances': 1942, 'part_parent_instances': 45, 'part_candidates': 10, 'part_outside_pixels': 6895, 'raw_parent_candidates': 93, 'deduped_parent_candidates': 62, 'valid_parent_instances': 1942, 'tiny_parent_instances': 1890, 'crop_parent_instances': 6, 'total_crops': 7, 'skipped_tiny': 39, 'elongated_instances': 1, 'recheck_raw': 0, 'recheck_after_dedup': 0, 'recheck_won_pixels': 0, 'fullscreen_parent_candidates': 0}]
 V4_SMOKE_EXIT=0
-V4_SMOKE_DONE 2026-12-08 09:38:52
+V4_SMOKE_DONE 2026-12-08 10:04:55

@@ -77,6 +77,11 @@
 | G3-24 | `face_adjacency_lean` 用 `repeat` 导致边/面错位（tile 方向） | 改为 `np.tile(arange(nf),3)` edge-major；新增精确单测 | 9/9 单测 PASS；共享边/孤立面/指定面平滑均通过 | [通用规则]（网格邻接） |
 | G3-25 | v4 2 帧 smoke：parent BG 58.9/45.2%，比 flat v3 略升；部件层 1.18/3.94%；父实例 3881/1942 碎片化 | 记录为 PARTIAL：链路 PASS、错标改善 PARTIAL、迁移 NOT_VERIFIED；等拍板再跑 30 帧 | 未跑 30/593/3D | [仅限本轮] |
 
+| G3-26 | 主 v4 glass 仅 `glass curtain wall`，住宅窗召回可能不足 | 建 `configs/01_scene_vocab_v4_window_exp.json`：补 `glass window`/`residential window`，阈值 0.50；**仅独立实验，不进入主 smoke/30 帧** | 主 smoke 仍使用 71316d4 词表，SHA256 记录在 v4_smoke_report | [仅限实验] |
+
+| G3-27 | v4 部件裁剪硬编码单一 building 父类；碎屑放大送入 GDINO；细长父实例被压扁 | 第二级按词表所有 `parent_class_id` 动态分组；<400 px 碎屑跳过 8K 裁剪；长宽比>2.5 沿长边切 2 段重叠；8K recheck 合并进 parent 池参与去重/仲裁/实例绑定 | 非建筑双父类 Mock E2E PASS；g3173 parent raw57→dedup46→crop4/6，recheck 5/5/15,649 px；g3101 93→62→crop6/7，recheck 0 | [通用规则]（层级分割） |
+| G3-28 | 渲染/测试自比较永真；双高度只测固定像素框；跨机路径缺失会 FAIL | renderer 重读 counts.csv 与 npz bincount 逐类比对；新增世界坐标平面 z=10/20 投影测试（面积 10.0/10.0，比 1.0）；seg_summary/schema_diff 缺路径 SKIP | 11/11 单测 PASS | [通用规则]（测试可信性） |
+
 ## 方案级决策（用户拍板记录）
 
 | # | 决策 | 通用性 |

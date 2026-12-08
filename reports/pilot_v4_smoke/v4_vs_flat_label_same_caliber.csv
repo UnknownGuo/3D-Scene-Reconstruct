@@ -1,0 +1,5 @@
+frame,region,source,BG,building_facade_concrete,building_facade_glass,balcony_railing_metal,asphalt_road,rooftop_structures,sidewalk_pavement,tree_canopy,grass_lawn,bare_soil_land
+3173,B,flat_v3,53.049,16.95,0.0,0.0,17.046,0.0,1.316,0.558,3.149,3.852
+3173,B,v4_label,58.418,10.61,0.0,2.02,11.353,5.244,1.337,0.563,0.627,5.87
+3101,A,flat_v3,41.771,24.722,0.0,0.958,13.099,0.0,4.917,1.225,9.472,2.749
+3101,A,v4_label,45.168,24.284,0.0,1.01,8.892,2.89,4.045,1.273,9.692,0.955

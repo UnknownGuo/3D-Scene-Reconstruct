@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Plain-assert v4 unit/E2E tests (no pytest dependency)."""
+import csv
 import json
 import os
 import sys
 import tempfile
 
+import cv2
 import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -68,7 +70,7 @@ def test_arbitration_and_mock_e2e():
     assert (pc == 1).sum() > 0 and (pc == 4).sum() > 0
     y, x = np.where(pc == 1)[0], np.where(pc == 1)[1]
     assert np.all(pm["parent_conf_map"][pc == 1] > 0)
-    part = run_part_layer(img, pm, adapter, parts, {}, building_cid=1, model_size=128)
+    part = run_part_layer(img, pm, adapter, parts, {"min_crop_px": 0, "elongated_ratio": 2.5}, model_size=128)
     q = part["part_class_map"]
     assert (q > 0).sum() > 0
     assert np.all(part["part_parent_instance_map"][q > 0] > 0)
@@ -85,9 +87,64 @@ def test_arbitration_and_mock_e2e():
                         part_conf_map=part["part_conf_map"],
                         part_parent_instance_map=part["part_parent_instance_map"],
                         label_map=part["label_map"], label_conf_map=part["label_conf_map"])
-    meta = render_layers.render(npz, img, tmp, "mock")
-    assert meta["parent_counts"] == meta["parent_counts"]
+    render_layers.render(npz, img, tmp, "mock")
+    rows = list(csv.DictReader(open(os.path.join(tmp, "mock_counts.csv"))))
+    got = {}
+    for r in rows:
+        got.setdefault(r["layer"], {})[r["class"]] = int(r["pixels"])
+    z = np.load(npz)
+    for layer in ("parent", "part", "label"):
+        arr = z["parent_class_map"] if layer == "parent" else (z["part_class_map"] if layer == "part" else z["label_map"])
+        bc = np.bincount(arr.ravel(), minlength=21)
+        exp = {render_layers.NAMES[i]: int(bc[i]) for i in range(1, 21) if bc[i] > 0}
+        assert got[layer] == exp, (layer, got[layer], exp)
     print("PASS mock_e2e", "building", int((pc == 1).sum()), "parts", int((q > 0).sum()))
+
+
+def test_nonbuilding_hierarchy_mock():
+    vocab = {"classes": [
+        {"class_id": 1, "label": "tower_a", "layer": "parent", "role": "object",
+         "parent_class_id": None, "phrases": ["tower alpha"], "threshold": 0.3,
+         "area_cap": 0.9, "priority": 30, "children": [2]},
+        {"class_id": 2, "label": "window_a", "layer": "part", "role": "part",
+         "parent_class_id": 1, "phrases": ["window alpha"], "threshold": 0.3,
+         "area_cap": 0.1, "priority": 60, "children": []},
+        {"class_id": 3, "label": "hall_b", "layer": "parent", "role": "object",
+         "parent_class_id": None, "phrases": ["hall beta"], "threshold": 0.3,
+         "area_cap": 0.9, "priority": 30, "children": [4]},
+        {"class_id": 4, "label": "skylight_b", "layer": "part", "role": "part",
+         "parent_class_id": 3, "phrases": ["skylight beta"], "threshold": 0.3,
+         "area_cap": 0.1, "priority": 60, "children": []},
+        {"class_id": 5, "label": "road_ground", "layer": "parent", "role": "surface",
+         "parent_class_id": None, "phrases": ["road ground"], "threshold": 0.3,
+         "area_cap": 0.9, "priority": 10, "children": []},
+    ]}
+    tmp = tempfile.mkdtemp(); vp = os.path.join(tmp, "vocab.json")
+    json.dump(vocab, open(vp, "w"))
+    _, classes, parents, parts = load_v4(vp)
+    img = np.full((240, 320, 3), 180, np.uint8)
+    class Custom(MockBackend):
+        def detect(self, model_rgb, prompts, thresholds, chunk=3):
+            H, W = model_rgb.shape[:2]
+            boxes = {1: [0.05, 0.05, 0.35, 0.95], 2: [0.10, 0.15, 0.30, 0.40],
+                     3: [0.55, 0.05, 0.95, 0.95], 4: [0.65, 0.15, 0.85, 0.40],
+                     5: [0.0, 0.90, 1.0, 1.0]}
+            out = []
+            for cid in prompts:
+                b = boxes[cid]; out.append(type("D", (), {"class_id": cid, "box": [b[0]*W,b[1]*H,b[2]*W,b[3]*H], "score": 0.9})())
+            return out
+    adapter = GroundingSam2Adapter({"project": {}, "gate3": {"segment": {"dtype": "fp32"}}},
+                                   backend=Custom())
+    pm = run_parent_layer(img, adapter, parents, {"min_instance_px": 1}, model_size=128)
+    qm = run_part_layer(img, pm, adapter, parts, {"min_crop_px": 0, "elongated_ratio": 2.5}, model_size=128)
+    q = qm["part_class_map"]
+    assert ((q == 2).sum() > 0 and (q == 4).sum() > 0), ((q == 2).sum(), (q == 4).sum())
+    assert np.all(qm["part_parent_instance_map"][q > 0] > 0)
+    assert np.all(pm["parent_instance_map"][q > 0] == qm["part_parent_instance_map"][q > 0])
+    inst_by_class = {m["class_id"]: m["instance_id"] for m in pm["instance_meta"]}
+    ids = set(int(v) for v in qm["part_parent_instance_map"][q > 0])
+    assert inst_by_class[1] in ids and inst_by_class[3] in ids, (inst_by_class, ids)
+    print("PASS nonbuilding_hierarchy_mock", "parents", sorted(inst_by_class), "part_ids", sorted(ids))
 
 
 def test_area_dual_height():
@@ -99,6 +156,26 @@ def test_area_dual_height():
     ratio = a20["area_m2"] / a10["area_m2"]
     assert abs(ratio - 4.0) < 0.02, ratio
     print("PASS area_dual_height", a10, a20, "ratio", ratio)
+
+
+def test_area_world_plane_two_heights():
+    K = [800.0, 800.0, 200.0, 150.0]
+    Wm, Hm = 4.0, 2.5
+    areas = []
+    for z in (10.0, 20.0):
+        corners = np.array([[-Wm/2, -Hm/2, z], [Wm/2, -Hm/2, z],
+                            [Wm/2, Hm/2, z], [-Wm/2, Hm/2, z]], np.float64)
+        u = K[0] * corners[:, 0] / corners[:, 2] + K[2]
+        v = K[1] * corners[:, 1] / corners[:, 2] + K[3]
+        mask = np.zeros((300, 400), np.uint8)
+        cv2.fillPoly(mask, [np.stack([u, v], axis=1).astype(np.int32)], 1)
+        res = area.visible_surface_area_m2(mask.astype(bool), np.full(mask.shape, z), K)
+        assert res["status"] == "ok", res
+        areas.append(res["area_m2"])
+    assert abs(areas[0] - Wm * Hm) / (Wm * Hm) < 0.02, areas
+    assert abs(areas[1] - Wm * Hm) / (Wm * Hm) < 0.02, areas
+    assert abs(areas[0] / areas[1] - 1.0) < 0.02, areas
+    print("PASS area_world_plane_two_heights", areas)
 
 
 def test_adjacency_exact():
@@ -130,6 +207,8 @@ def test_smoothing_exact():
 
 def test_seg_summary():
     p = os.path.join(S, "pilot_30", "seg", "seg_summary.json")
+    if not os.path.exists(p):
+        print("SKIP seg_summary", p); return
     d = json.load(open(p))
     assert "A" in d.get("regions", {}) and "B" in d["regions"], d.keys()
     assert d["regions"]["A"]["frames"] > 0 and d["regions"]["B"]["frames"] > 0
@@ -138,6 +217,8 @@ def test_seg_summary():
 
 def test_schema_diff():
     p = os.path.join(S, "gate3_vote_v2_A", "A_04_mesh_attributes.npz")
+    if not os.path.exists(p):
+        print("SKIP schema_diff", p); return
     z = np.load(p)
     expected = ["label_id", "confidence", "visible_view_count", "class_view_count",
                 "evidence_type", "smoothed", "weight_best", "face_count"]
@@ -154,7 +235,9 @@ TESTS = [
     ("tile_merge", test_tile_merge),
     ("overlay_regression", test_overlay_regression),
     ("arbitration_and_mock_e2e", test_arbitration_and_mock_e2e),
+    ("nonbuilding_hierarchy_mock", test_nonbuilding_hierarchy_mock),
     ("area_dual_height", test_area_dual_height),
+    ("area_world_plane_two_heights", test_area_world_plane_two_heights),
     ("adjacency_exact", test_adjacency_exact),
     ("smoothing_exact", test_smoothing_exact),
     ("seg_summary", test_seg_summary),

@@ -2,12 +2,15 @@
   "3173": [
     {
       "parent_instance_id": 1,
+      "parent_class_id": 1,
       "roi8k": [
         1828,
         0,
         3372,
         1100
       ],
+      "segment_index": 0,
+      "segments": 1,
       "model_size": 1024,
       "transform": {
         "orig_wh": [
@@ -45,25 +48,15 @@
     },
     {
       "parent_instance_id": 2,
+      "parent_class_id": 1,
       "roi8k": [
         0,
         1728,
         1200,
-        5460
+        4340
       ],
-      "model_size": 1024,
-      "transform": null,
-      "backend_input_wh": null,
-      "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 3,
-      "roi8k": [
-        260,
-        2120,
-        336,
-        2196
-      ],
+      "segment_index": 0,
+      "segments": 2,
       "model_size": 1024,
       "transform": {
         "orig_wh": [
@@ -71,55 +64,137 @@
           5460
         ],
         "roi_xyxy": [
-          260,
-          2120,
-          336,
-          2196
+          0,
+          1728,
+          1200,
+          4340
         ],
         "model_size": 1024,
         "model_wh": [
-          1024,
+          470,
           1024
         ],
         "pad": false,
         "resized_wh": [
-          1024,
+          470,
           1024
         ],
         "pad_xy": [
           0,
           0
         ],
-        "scale": 13.473684210526315,
+        "scale": 0.39203675344563554,
         "roundtrip": "box orig->model->orig and mask model->orig->model tested"
       },
       "backend_input_wh": [
-        800,
-        800
+        1333,
+        612
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        2848,
+        1200,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          2848,
+          1200,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          470,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          470,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.39203675344563554,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        612
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 4,
+      "parent_class_id": 1,
+      "roi8k": [
+        2324,
+        1904,
+        3620,
+        4264
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          2324,
+          1904,
+          3620,
+          4264
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          562,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          562,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.43389830508474575,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        732
       ],
       "new_candidates": 2
     },
     {
       "parent_instance_id": 4,
+      "parent_class_id": 1,
       "roi8k": [
         2324,
-        1904,
+        2916,
         3620,
         5276
       ],
-      "model_size": 1024,
-      "transform": null,
-      "backend_input_wh": null,
-      "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 5,
-      "roi8k": [
-        3468,
-        2808,
-        3556,
-        2880
-      ],
+      "segment_index": 1,
+      "segments": 2,
       "model_size": 1024,
       "transform": {
         "orig_wh": [
@@ -127,227 +202,45 @@
           5460
         ],
         "roi_xyxy": [
-          3468,
-          2808,
-          3556,
-          2880
+          2324,
+          2916,
+          3620,
+          5276
         ],
         "model_size": 1024,
         "model_wh": [
-          1024,
-          838
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          838
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 11.636363636363637,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        977
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 6,
-      "roi8k": [
-        3336,
-        3668,
-        3404,
-        3740
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3336,
-          3668,
-          3404,
-          3740
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          967,
+          562,
           1024
         ],
         "pad": false,
         "resized_wh": [
-          967,
+          562,
           1024
         ],
         "pad_xy": [
           0,
           0
         ],
-        "scale": 14.222222222222221,
+        "scale": 0.43389830508474575,
         "roundtrip": "box orig->model->orig and mask model->orig->model tested"
       },
       "backend_input_wh": [
-        847,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 7,
-      "roi8k": [
-        3428,
-        3692,
-        3504,
-        3804
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3428,
-          3692,
-          3504,
-          3804
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          695,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          695,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 9.142857142857142,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        1178,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 8,
-      "roi8k": [
-        3336,
-        3744,
-        3404,
-        3812
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3336,
-          3744,
-          3404,
-          3812
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 15.058823529411764,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 9,
-      "roi8k": [
-        3372,
-        3848,
-        3468,
-        3932
-      ],
-      "model_size": 1024,
-      "transform": null,
-      "backend_input_wh": null,
-      "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 10,
-      "roi8k": [
-        3356,
-        3860,
-        3424,
-        3928
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3356,
-          3860,
-          3424,
-          3928
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 15.058823529411764,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
+        1333,
+        732
       ],
       "new_candidates": 1
     },
     {
       "parent_instance_id": 11,
+      "parent_class_id": 1,
       "roi8k": [
         6200,
         3852,
         8192,
         5460
       ],
+      "segment_index": 0,
+      "segments": 1,
       "model_size": 1024,
       "transform": {
         "orig_wh": [
@@ -382,189 +275,20 @@
         990
       ],
       "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 12,
-      "roi8k": [
-        7392,
-        4088,
-        7520,
-        4184
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          7392,
-          4088,
-          7520,
-          4184
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          768
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          768
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 8.0,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        1066
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 13,
-      "roi8k": [
-        7320,
-        4112,
-        7396,
-        4188
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          7320,
-          4112,
-          7396,
-          4188
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 13.473684210526315,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 14,
-      "roi8k": [
-        7404,
-        4128,
-        7472,
-        4196
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          7404,
-          4128,
-          7472,
-          4196
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 15.058823529411764,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 15,
-      "roi8k": [
-        6348,
-        5368,
-        6416,
-        5436
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          6348,
-          5368,
-          6416,
-          5436
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 15.058823529411764,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 2
     }
   ],
   "3101": [
     {
       "parent_instance_id": 1,
+      "parent_class_id": 1,
       "roi8k": [
         2896,
         0,
         4532,
         3600
       ],
+      "segment_index": 0,
+      "segments": 1,
       "model_size": 1024,
       "transform": null,
       "backend_input_wh": null,
@@ -572,12 +296,15 @@
     },
     {
       "parent_instance_id": 2,
+      "parent_class_id": 1,
       "roi8k": [
         5652,
         0,
         8192,
         3600
       ],
+      "segment_index": 0,
+      "segments": 1,
       "model_size": 1024,
       "transform": {
         "orig_wh": [
@@ -615,1221 +342,47 @@
     },
     {
       "parent_instance_id": 3,
+      "parent_class_id": 1,
       "roi8k": [
         0,
         564,
         884,
+        2633
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        1451,
+        884,
         3520
       ],
+      "segment_index": 1,
+      "segments": 2,
       "model_size": 1024,
       "transform": null,
       "backend_input_wh": null,
       "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 4,
-      "roi8k": [
-        12,
-        828,
-        88,
-        904
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          12,
-          828,
-          88,
-          904
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 13.473684210526315,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 5,
-      "roi8k": [
-        3604,
-        1468,
-        3672,
-        1544
-      ],
-      "model_size": 1024,
-      "transform": null,
-      "backend_input_wh": null,
-      "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 6,
-      "roi8k": [
-        3588,
-        1484,
-        3676,
-        1572
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3588,
-          1484,
-          3676,
-          1572
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 11.636363636363637,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 7,
-      "roi8k": [
-        3584,
-        1532,
-        3668,
-        1628
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3584,
-          1532,
-          3668,
-          1628
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          896,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          896,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 10.666666666666666,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        914,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 8,
-      "roi8k": [
-        6032,
-        1532,
-        6112,
-        1608
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          6032,
-          1532,
-          6112,
-          1608
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          973
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          973
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 12.8,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        841
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 9,
-      "roi8k": [
-        3624,
-        1600,
-        3732,
-        1716
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3624,
-          1600,
-          3732,
-          1716
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          953,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          953,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 8.827586206896552,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        859,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 10,
-      "roi8k": [
-        6036,
-        1636,
-        6108,
-        1704
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          6036,
-          1636,
-          6108,
-          1704
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          967
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          967
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 14.222222222222221,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        847
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 11,
-      "roi8k": [
-        3624,
-        1660,
-        3716,
-        1744
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3624,
-          1660,
-          3716,
-          1744
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          935
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          935
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 11.130434782608695,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        876
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 12,
-      "roi8k": [
-        8016,
-        1904,
-        8088,
-        1976
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          8016,
-          1904,
-          8088,
-          1976
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 14.222222222222221,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 13,
-      "roi8k": [
-        6132,
-        2068,
-        6208,
-        2152
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          6132,
-          2068,
-          6208,
-          2152
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          926,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          926,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 12.19047619047619,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        884,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 14,
-      "roi8k": [
-        3648,
-        2160,
-        3720,
-        2236
-      ],
-      "model_size": 1024,
-      "transform": null,
-      "backend_input_wh": null,
-      "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 15,
-      "roi8k": [
-        3644,
-        2184,
-        3736,
-        2296
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3644,
-          2184,
-          3736,
-          2296
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          841,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          841,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 9.142857142857142,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        974,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 16,
-      "roi8k": [
-        7456,
-        2212,
-        7528,
-        2284
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          7456,
-          2212,
-          7528,
-          2284
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 14.222222222222221,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 17,
-      "roi8k": [
-        7552,
-        2212,
-        7636,
-        2284
-      ],
-      "model_size": 1024,
-      "transform": null,
-      "backend_input_wh": null,
-      "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 18,
-      "roi8k": [
-        3680,
-        2236,
-        3756,
-        2308
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3680,
-          2236,
-          3756,
-          2308
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          970
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          970
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 13.473684210526315,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        844
-      ],
-      "new_candidates": 4
-    },
-    {
-      "parent_instance_id": 19,
-      "roi8k": [
-        3644,
-        2260,
-        3716,
-        2340
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3644,
-          2260,
-          3716,
-          2340
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          922,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          922,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 12.8,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        888,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 20,
-      "roi8k": [
-        7628,
-        2276,
-        7708,
-        2360
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          7628,
-          2276,
-          7708,
-          2360
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          975,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          975,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 12.19047619047619,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        840,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 21,
-      "roi8k": [
-        3636,
-        2284,
-        3724,
-        2392
-      ],
-      "model_size": 1024,
-      "transform": null,
-      "backend_input_wh": null,
-      "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 22,
-      "roi8k": [
-        3636,
-        2340,
-        3716,
-        2440
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3636,
-          2340,
-          3716,
-          2440
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          819,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          819,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 10.24,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        1000,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 23,
-      "roi8k": [
-        5708,
-        2380,
-        5812,
-        2488
-      ],
-      "model_size": 1024,
-      "transform": null,
-      "backend_input_wh": null,
-      "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 24,
-      "roi8k": [
-        7500,
-        2380,
-        7584,
-        2452
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          7500,
-          2380,
-          7584,
-          2452
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          878
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          878
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 12.19047619047619,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        933
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 25,
-      "roi8k": [
-        5892,
-        2388,
-        5980,
-        2464
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          5892,
-          2388,
-          5980,
-          2464
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          884
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          884
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 11.636363636363637,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        926
-      ],
-      "new_candidates": 3
-    },
-    {
-      "parent_instance_id": 26,
-      "roi8k": [
-        5872,
-        2400,
-        5956,
-        2476
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          5872,
-          2400,
-          5956,
-          2476
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          926
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          926
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 12.19047619047619,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        884
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 27,
-      "roi8k": [
-        3540,
-        2472,
-        3628,
-        2556
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3540,
-          2472,
-          3628,
-          2556
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          977
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          977
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 11.636363636363637,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        838
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 28,
-      "roi8k": [
-        7336,
-        2484,
-        7428,
-        2556
-      ],
-      "model_size": 1024,
-      "transform": null,
-      "backend_input_wh": null,
-      "new_candidates": 0
-    },
-    {
-      "parent_instance_id": 29,
-      "roi8k": [
-        3540,
-        2524,
-        3624,
-        2660
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3540,
-          2524,
-          3624,
-          2660
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          632,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          632,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 7.529411764705882,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        1296,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 30,
-      "roi8k": [
-        7092,
-        2532,
-        7188,
-        2612
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          7092,
-          2532,
-          7188,
-          2612
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          853
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          853
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 10.666666666666666,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        960
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 31,
-      "roi8k": [
-        7072,
-        2560,
-        7140,
-        2628
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          7072,
-          2560,
-          7140,
-          2628
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 15.058823529411764,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 32,
-      "roi8k": [
-        7052,
-        2608,
-        7132,
-        2684
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          7052,
-          2608,
-          7132,
-          2684
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          973
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          973
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 12.8,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        841
-      ],
-      "new_candidates": 3
-    },
-    {
-      "parent_instance_id": 33,
-      "roi8k": [
-        3508,
-        2700,
-        3616,
-        3044
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3508,
-          2700,
-          3616,
-          3044
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          321,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          321,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 2.9767441860465116,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        1333,
-        418
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 34,
-      "roi8k": [
-        3512,
-        3004,
-        3580,
-        3084
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          3512,
-          3004,
-          3580,
-          3084
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          870,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          870,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 12.8,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        941,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 35,
-      "roi8k": [
-        596,
-        3820,
-        720,
-        3908
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          596,
-          3820,
-          720,
-          3908
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          727
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          727
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 8.258064516129032,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        1126
-      ],
-      "new_candidates": 5
     },
     {
       "parent_instance_id": 36,
+      "parent_class_id": 1,
       "roi8k": [
         564,
         3836,
         796,
         3968
       ],
+      "segment_index": 0,
+      "segments": 1,
       "model_size": 1024,
       "transform": {
         "orig_wh": [
@@ -1867,12 +420,15 @@
     },
     {
       "parent_instance_id": 37,
+      "parent_class_id": 1,
       "roi8k": [
         4688,
         3776,
         6304,
         5460
       ],
+      "segment_index": 0,
+      "segments": 1,
       "model_size": 1024,
       "transform": {
         "orig_wh": [
@@ -1909,56 +465,16 @@
       "new_candidates": 1
     },
     {
-      "parent_instance_id": 38,
-      "roi8k": [
-        696,
-        3904,
-        788,
-        3980
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          696,
-          3904,
-          788,
-          3980
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          846
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          846
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 11.130434782608695,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        968
-      ],
-      "new_candidates": 4
-    },
-    {
       "parent_instance_id": 39,
+      "parent_class_id": 1,
       "roi8k": [
         0,
         3820,
         1380,
         5460
       ],
+      "segment_index": 0,
+      "segments": 1,
       "model_size": 1024,
       "transform": {
         "orig_wh": [
@@ -1990,264 +506,6 @@
       },
       "backend_input_wh": [
         950,
-        800
-      ],
-      "new_candidates": 2
-    },
-    {
-      "parent_instance_id": 40,
-      "roi8k": [
-        340,
-        4252,
-        412,
-        4332
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          340,
-          4252,
-          412,
-          4332
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          922,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          922,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 12.8,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        888,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 41,
-      "roi8k": [
-        172,
-        4704,
-        240,
-        4772
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          172,
-          4704,
-          240,
-          4772
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 15.058823529411764,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 42,
-      "roi8k": [
-        0,
-        4820,
-        68,
-        4888
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          0,
-          4820,
-          68,
-          4888
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 15.058823529411764,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 43,
-      "roi8k": [
-        6112,
-        4896,
-        6180,
-        4972
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          6112,
-          4896,
-          6180,
-          4972
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          916,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          916,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 13.473684210526315,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        894,
-        800
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 44,
-      "roi8k": [
-        52,
-        4988,
-        124,
-        5056
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          52,
-          4988,
-          124,
-          5056
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          1024,
-          967
-        ],
-        "pad": false,
-        "resized_wh": [
-          1024,
-          967
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 14.222222222222221,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        800,
-        847
-      ],
-      "new_candidates": 1
-    },
-    {
-      "parent_instance_id": 45,
-      "roi8k": [
-        0,
-        5028,
-        72,
-        5116
-      ],
-      "model_size": 1024,
-      "transform": {
-        "orig_wh": [
-          8192,
-          5460
-        ],
-        "roi_xyxy": [
-          0,
-          5028,
-          72,
-          5116
-        ],
-        "model_size": 1024,
-        "model_wh": [
-          838,
-          1024
-        ],
-        "pad": false,
-        "resized_wh": [
-          838,
-          1024
-        ],
-        "pad_xy": [
-          0,
-          0
-        ],
-        "scale": 11.636363636363637,
-        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
-      },
-      "backend_input_wh": [
-        977,
         800
       ],
       "new_candidates": 2
