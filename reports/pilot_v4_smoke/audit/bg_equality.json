@@ -1,0 +1,24 @@
+{
+  "frames": [
+    {
+      "frame": "3173",
+      "region": "B",
+      "pixels": 2795520,
+      "parent_bg_count": 1633090,
+      "label_bg_count": 1633090,
+      "parent_bg_ratio": 0.584181,
+      "label_bg_ratio": 0.584181,
+      "bg_mask_equal": true
+    },
+    {
+      "frame": "3101",
+      "region": "A",
+      "pixels": 2795520,
+      "parent_bg_count": 1262682,
+      "label_bg_count": 1262682,
+      "parent_bg_ratio": 0.451681,
+      "label_bg_ratio": 0.451681,
+      "bg_mask_equal": true
+    }
+  ]
+}

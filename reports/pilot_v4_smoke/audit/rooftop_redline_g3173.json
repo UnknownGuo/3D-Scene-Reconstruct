@@ -1,0 +1,380 @@
+{
+  "frame": "3173",
+  "region": "B",
+  "npz": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/seg/B/seg_3173.npz",
+  "roi": {
+    "type": "full_frame",
+    "xyxy": [
+      0,
+      0,
+      2048,
+      1365
+    ]
+  },
+  "class_mapping": {
+    "rooftop_structures": 5
+  },
+  "denominator_pixels": 2795520,
+  "counts": {
+    "parent_rooftop_pixels": 0,
+    "part_rooftop_pixels": 146604,
+    "label_rooftop_pixels": 146604
+  },
+  "ratio": 0.052442,
+  "red_line_max": 0.05,
+  "result": "FAIL",
+  "basis": "same 20-class label_map, class_id 5, full-frame ROI, denominator = 2048*1365",
+  "arbitration": {
+    "parent_layer_rooftop": "not a parent class in v4 (parent count 0)",
+    "part_priority": 40,
+    "part_conf_mean": 0.4099,
+    "part_conf_p50": 0.4099,
+    "part_conf_p90": 0.4099,
+    "label_conf_mean": 0.4099,
+    "note": "roof pixels in label_map are part-class 5 inside parent building instances; parent layer has no rooftop class"
+  },
+  "components": [
+    {
+      "component": 13,
+      "pixels": 146390,
+      "bbox": [
+        0,
+        712,
+        273,
+        1365
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 18,
+      "pixels": 62,
+      "bbox": [
+        33,
+        1212,
+        40,
+        1225
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 14,
+      "pixels": 30,
+      "bbox": [
+        24,
+        1049,
+        30,
+        1057
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 15,
+      "pixels": 25,
+      "bbox": [
+        21,
+        1058,
+        25,
+        1068
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 19,
+      "pixels": 15,
+      "bbox": [
+        25,
+        1221,
+        29,
+        1226
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 22,
+      "pixels": 12,
+      "bbox": [
+        24,
+        1232,
+        28,
+        1236
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 20,
+      "pixels": 9,
+      "bbox": [
+        40,
+        1223,
+        43,
+        1228
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 17,
+      "pixels": 7,
+      "bbox": [
+        33,
+        1198,
+        35,
+        1202
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 9,
+      "pixels": 6,
+      "bbox": [
+        805,
+        22,
+        808,
+        26
+      ],
+      "mean_part_conf": 0.426,
+      "parent_instance_ids": [
+        1
+      ]
+    },
+    {
+      "component": 6,
+      "pixels": 5,
+      "bbox": [
+        810,
+        4,
+        811,
+        9
+      ],
+      "mean_part_conf": 0.426,
+      "parent_instance_ids": [
+        1
+      ]
+    },
+    {
+      "component": 2,
+      "pixels": 4,
+      "bbox": [
+        652,
+        4,
+        656,
+        6
+      ],
+      "mean_part_conf": 0.426,
+      "parent_instance_ids": [
+        1
+      ]
+    },
+    {
+      "component": 26,
+      "pixels": 4,
+      "bbox": [
+        27,
+        1243,
+        29,
+        1245
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 30,
+      "pixels": 4,
+      "bbox": [
+        79,
+        1346,
+        82,
+        1348
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 25,
+      "pixels": 3,
+      "bbox": [
+        25,
+        1242,
+        26,
+        1245
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 28,
+      "pixels": 3,
+      "bbox": [
+        95,
+        1335,
+        97,
+        1337
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 16,
+      "pixels": 2,
+      "bbox": [
+        63,
+        1195,
+        64,
+        1197
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 21,
+      "pixels": 2,
+      "bbox": [
+        28,
+        1228,
+        29,
+        1230
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 23,
+      "pixels": 2,
+      "bbox": [
+        24,
+        1239,
+        25,
+        1241
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 27,
+      "pixels": 2,
+      "bbox": [
+        99,
+        1330,
+        100,
+        1332
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    },
+    {
+      "component": 31,
+      "pixels": 2,
+      "bbox": [
+        102,
+        1346,
+        103,
+        1348
+      ],
+      "mean_part_conf": 0.4099,
+      "parent_instance_ids": [
+        2
+      ]
+    }
+  ],
+  "per_parent_instance": {
+    "1": {
+      "pixels": 24,
+      "mean_part_conf": 0.426,
+      "mean_label_conf": 0.426
+    },
+    "2": {
+      "pixels": 146580,
+      "mean_part_conf": 0.4099,
+      "mean_label_conf": 0.4099
+    }
+  },
+  "crop_evidence": [
+    {
+      "parent_instance_id": 1,
+      "roi8k": [
+        1828,
+        0,
+        3372,
+        1100
+      ],
+      "segments": 1,
+      "segment_index": 0,
+      "new_candidates": 3,
+      "backend_input_wh": [
+        800,
+        1122
+      ]
+    },
+    {
+      "parent_instance_id": 2,
+      "roi8k": [
+        0,
+        1728,
+        1200,
+        4340
+      ],
+      "segments": 2,
+      "segment_index": 0,
+      "new_candidates": 1,
+      "backend_input_wh": [
+        1333,
+        612
+      ]
+    },
+    {
+      "parent_instance_id": 2,
+      "roi8k": [
+        0,
+        2848,
+        1200,
+        5460
+      ],
+      "segments": 2,
+      "segment_index": 1,
+      "new_candidates": 1,
+      "backend_input_wh": [
+        1333,
+        612
+      ]
+    }
+  ]
+}
