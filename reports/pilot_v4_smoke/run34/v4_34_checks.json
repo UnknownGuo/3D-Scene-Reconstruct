@@ -1,0 +1,926 @@
+{
+  "checks_bg": [
+    {
+      "region": "A",
+      "global_index": "3937",
+      "source": "fps30",
+      "parent_bg": 1188767,
+      "label_bg": 1188767,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "2017",
+      "source": "fps30",
+      "parent_bg": 1118749,
+      "label_bg": 1118749,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "4156",
+      "source": "fps30",
+      "parent_bg": 525657,
+      "label_bg": 525657,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "2091",
+      "source": "fps30",
+      "parent_bg": 594942,
+      "label_bg": 594942,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "1671",
+      "source": "fps30",
+      "parent_bg": 1156032,
+      "label_bg": 1156032,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "711",
+      "source": "fps30",
+      "parent_bg": 561862,
+      "label_bg": 561862,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "3533",
+      "source": "fps30",
+      "parent_bg": 1040763,
+      "label_bg": 1040763,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "4149",
+      "source": "fps30",
+      "parent_bg": 963400,
+      "label_bg": 963400,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "144",
+      "source": "fps30",
+      "parent_bg": 978859,
+      "label_bg": 978859,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "3076",
+      "source": "fps30",
+      "parent_bg": 1270844,
+      "label_bg": 1270844,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "1734",
+      "source": "fps30",
+      "parent_bg": 1254208,
+      "label_bg": 1254208,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "1002",
+      "source": "fps30",
+      "parent_bg": 974827,
+      "label_bg": 974827,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "4164",
+      "source": "fps30",
+      "parent_bg": 914199,
+      "label_bg": 914199,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "3469",
+      "source": "fps30",
+      "parent_bg": 761926,
+      "label_bg": 761926,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "1001",
+      "source": "fps30",
+      "parent_bg": 911066,
+      "label_bg": 911066,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "2372",
+      "source": "fps30",
+      "parent_bg": 1055318,
+      "label_bg": 1055318,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "3639",
+      "source": "fps30",
+      "parent_bg": 1021640,
+      "label_bg": 1021640,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "446",
+      "source": "fps30",
+      "parent_bg": 1423614,
+      "label_bg": 1423614,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "2569",
+      "source": "fps30",
+      "parent_bg": 629347,
+      "label_bg": 629347,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "1504",
+      "source": "fps30",
+      "parent_bg": 562984,
+      "label_bg": 562984,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "209",
+      "source": "fps30",
+      "parent_bg": 770570,
+      "label_bg": 770570,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "1937",
+      "source": "fps30",
+      "parent_bg": 1386649,
+      "label_bg": 1386649,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "838",
+      "source": "fps30",
+      "parent_bg": 1014991,
+      "label_bg": 1014991,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "1081",
+      "source": "fps30",
+      "parent_bg": 1074362,
+      "label_bg": 1074362,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "2699",
+      "source": "fps30",
+      "parent_bg": 148151,
+      "label_bg": 148151,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "3626",
+      "source": "fps30",
+      "parent_bg": 244895,
+      "label_bg": 244895,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "1317",
+      "source": "fps30",
+      "parent_bg": 1133722,
+      "label_bg": 1133722,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "2428",
+      "source": "fps30",
+      "parent_bg": 555070,
+      "label_bg": 555070,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "2132",
+      "source": "fps30",
+      "parent_bg": 829973,
+      "label_bg": 829973,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "2467",
+      "source": "fps30",
+      "parent_bg": 426529,
+      "label_bg": 426529,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "1407",
+      "source": "compare",
+      "parent_bg": 825660,
+      "label_bg": 825660,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "1673",
+      "source": "compare",
+      "parent_bg": 649063,
+      "label_bg": 649063,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "A",
+      "global_index": "3101",
+      "source": "compare",
+      "parent_bg": 1262682,
+      "label_bg": 1262682,
+      "pixels": 2795520,
+      "equal": true
+    },
+    {
+      "region": "B",
+      "global_index": "3173",
+      "source": "compare",
+      "parent_bg": 1633090,
+      "label_bg": 1633090,
+      "pixels": 2795520,
+      "equal": true
+    }
+  ],
+  "render_checks": [
+    {
+      "region": "A",
+      "global_index": "3937",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3937",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3937",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "2017",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "2017",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "2017",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "4156",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "4156",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "4156",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "2091",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "2091",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "2091",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1671",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1671",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1671",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "711",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "711",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "711",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3533",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3533",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3533",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "4149",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "4149",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "4149",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "144",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "144",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "144",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3076",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3076",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3076",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1734",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1734",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1734",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1002",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1002",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1002",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "4164",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "4164",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "4164",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3469",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3469",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3469",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1001",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1001",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1001",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2372",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2372",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2372",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "3639",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "3639",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "3639",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "446",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "446",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "446",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2569",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2569",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2569",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1504",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1504",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1504",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "209",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "209",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "209",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1937",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1937",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1937",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "838",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "838",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "838",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1081",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1081",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1081",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2699",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2699",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2699",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "3626",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "3626",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "3626",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1317",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1317",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "1317",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2428",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2428",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2428",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2132",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2132",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2132",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2467",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2467",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "2467",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1407",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1407",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1407",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1673",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1673",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "1673",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3101",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3101",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "A",
+      "global_index": "3101",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "3173",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "3173",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "region": "B",
+      "global_index": "3173",
+      "layer": "label",
+      "ok": true
+    }
+  ],
+  "all_bg_equal": true,
+  "all_render_ok": true
+}

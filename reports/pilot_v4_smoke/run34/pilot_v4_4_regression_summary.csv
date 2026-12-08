@@ -1,0 +1,5 @@
+region,global_index,source,parent_BG_ratio,part_ratio_full,part_ratio_of_parent,unknown_pixels,area_prior_warnings,actual_rejects,failure_reason,total_instances,part_parent_instances,part_candidates,part_outside_pixels,raw_parent_candidates,deduped_parent_candidates,valid_parent_instances,tiny_parent_instances,crop_parent_instances,total_crops,skipped_tiny,elongated_instances,boundary_dropped,boundary_recheck_crops,recheck_raw,recheck_after_dedup,recheck_won_pixels,fullscreen_parent_candidates
+A,1407,compare,0.295351,0.000777,0.002983,825660,0,0,depth_unavailable,4040,432,15,58226,66,52,4040,3949,12,15,420,1,0,2,2,1,851,0
+A,1673,compare,0.23218,0.0,0.0,649063,0,0,depth_unavailable,3449,37,0,0,64,39,3449,3397,2,2,35,0,0,0,4,1,181285,0
+A,3101,compare,0.451681,0.039003,0.138385,1262682,0,0,depth_unavailable,1942,45,10,6895,93,62,1942,1890,6,9,39,1,0,2,0,0,0,0
+B,3173,compare,0.584181,0.020212,0.113077,1633090,0,0,depth_unavailable,3907,15,9,8221,57,46,3907,3824,4,7,11,2,1,1,5,5,15649,0

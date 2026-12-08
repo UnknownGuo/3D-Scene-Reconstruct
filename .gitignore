@@ -38,3 +38,9 @@ venv/
 stage1_sem/
 pilot_30/
 scratch/out/
+
+# Deliberate small evidence images/logs under reports/ are tracked.
+!reports/**/*.jpg
+!reports/**/*.jpeg
+!reports/**/*.png
+!reports/**/*.log

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-08",
-  "version": "hierarchical v4.0 smoke (2 frames, post-patch)",
+  "version": "hierarchical v4.0 34-frame gate (30 fixed + 4 regression frames)",
   "vocab": {
     "path": "/home/guo/data/南航读博/19.code/3D-Scene-Construct/configs/01_scene_vocab_v4.json",
     "sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
@@ -10,146 +10,269 @@
   "link_acceptance": {
     "status": "PASS",
     "evidence": [
-      "11/11 synthetic tests PASS",
-      "MockAdapter E2E PASS",
-      "non-building 2-parent mock E2E PASS",
-      "2-frame real smoke exit 0",
-      "renderer independently re-reads npz and cross-checks counts.csv per class",
-      "part parent-instance hard assertions passed (outside clipped and recorded)",
-      "8K recheck merged into parent pool: raw/after-dedup/won pixels recorded"
+      "12/12 synthetic tests PASS (incl. boundary_recheck_decision)",
+      "MockAdapter E2E PASS; non-building two-parent Mock E2E PASS",
+      "34/34 frames cross-layer BG per-pixel equal",
+      "102/102 CSV<->NPZ per-class checks PASS (34 frames x parent/part/label)",
+      "30-frame average and same-caliber table recomputed with max diff 0.0",
+      "102 render images and 12 side-by-side compare images present"
     ]
   },
-  "error_improvement": {
-    "status": "PARTIAL",
-    "reason": "Pre-registered g3173 rooftop redline now PASS (24 px, 0.0009%); original 146,580 px facade is 100% building. But same-caliber label BG remains +5.4/+3.4pp vs flat v3.0; g3101 no regression. Only 2 frames.",
-    "same_caliber_label": {
-      "3173": {
-        "flat_v3": {
-          "frame": "3173",
-          "region": "B",
-          "source": "flat_v3",
-          "BG": 53.049,
-          "building_facade_concrete": 16.95,
-          "building_facade_glass": 0.0,
-          "balcony_railing_metal": 0.0,
-          "asphalt_road": 17.046,
-          "rooftop_structures": 0.0,
-          "sidewalk_pavement": 1.316,
-          "tree_canopy": 0.558,
-          "grass_lawn": 3.149,
-          "bare_soil_land": 3.852
-        },
-        "v4_label": {
-          "frame": "3173",
-          "region": "B",
-          "source": "v4_label",
-          "BG": 58.418,
-          "building_facade_concrete": 10.61,
-          "building_facade_glass": 0.0,
-          "balcony_railing_metal": 2.02,
-          "asphalt_road": 11.353,
-          "rooftop_structures": 5.244,
-          "sidewalk_pavement": 1.337,
-          "tree_canopy": 0.563,
-          "grass_lawn": 0.627,
-          "bare_soil_land": 5.87
-        }
-      },
-      "3101": {
-        "flat_v3": {
-          "frame": "3101",
-          "region": "A",
-          "source": "flat_v3",
-          "BG": 41.771,
-          "building_facade_concrete": 24.722,
-          "building_facade_glass": 0.0,
-          "balcony_railing_metal": 0.958,
-          "asphalt_road": 13.099,
-          "rooftop_structures": 0.0,
-          "sidewalk_pavement": 4.917,
-          "tree_canopy": 1.225,
-          "grass_lawn": 9.472,
-          "bare_soil_land": 2.749
-        },
-        "v4_label": {
-          "frame": "3101",
-          "region": "A",
-          "source": "v4_label",
-          "BG": 45.168,
-          "building_facade_concrete": 24.284,
-          "building_facade_glass": 0.0,
-          "balcony_railing_metal": 1.01,
-          "asphalt_road": 8.892,
-          "rooftop_structures": 2.89,
-          "sidewalk_pavement": 4.045,
-          "tree_canopy": 1.273,
-          "grass_lawn": 9.692,
-          "bare_soil_land": 0.955
-        }
-      }
-    },
-    "parent_building_ratio": {
-      "3173": {
-        "parent_building_ratio": 0.178745,
-        "parent_bg": 0.584181
-      },
-      "3101": {
-        "parent_building_ratio": 0.281846,
-        "parent_bg": 0.451681
-      }
-    },
-    "pre_registered_red_lines": {
-      "3173": {
-        "BG_max": 0.65,
-        "concrete_min": 0.1,
-        "roof_max": 0.05,
-        "pass": false,
-        "rooftop_ratio": 0.052442
-      },
-      "3101": {
-        "BG_max": 0.55,
-        "concrete_min": 0.1,
-        "pass": true
-      }
-    },
-    "not_run": [
-      "1407",
-      "1673"
+  "gate_30": {
+    "status": "FAIL",
+    "reasons": [
+      "g1673 pre-registered BG redline FAIL: 23.218% > 20%",
+      "30-frame rooftop mean 2.724% vs flat v3.0 0.093%; 4 frames >10%, max 26.872% on g1734",
+      "30-frame building_facade_concrete mean -2.799pp vs flat"
     ],
-    "rooftop_redline": {
-      "class_mapping": 5,
-      "denominator": 2795520,
-      "rooftop_pixels": 24,
-      "ratio": 9e-06,
-      "max": 0.05,
-      "result": "PASS"
+    "not_approved": [
+      "30-frame release",
+      "593-frame full",
+      "3D vote"
+    ]
+  },
+  "four_frame_redlines": {
+    "1407": {
+      "status": "PASS",
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.2598,
+          "op": ">=",
+          "threshold": 0.15,
+          "pass": true
+        },
+        {
+          "metric": "rooftop_structures",
+          "value": 0.00077,
+          "op": "<=",
+          "threshold": 0.05,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.29535,
+          "op": "<=",
+          "threshold": 0.45,
+          "pass": true
+        }
+      ]
     },
-    "g3173_old_facade_region": {
-      "pixels": 146580,
-      "label_counts": {
-        "BG": 0,
-        "building_facade_concrete": 146580,
-        "rooftop_structures": 0,
-        "other": 0
-      },
-      "rooftop_pixels": 0,
-      "building_fraction": 1.0
+    "1673": {
+      "status": "FAIL",
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.43711,
+          "op": ">=",
+          "threshold": 0.15,
+          "pass": true
+        },
+        {
+          "metric": "building_facade_glass",
+          "value": 0.0,
+          "op": "<=",
+          "threshold": 0.05,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.23218,
+          "op": "<=",
+          "threshold": 0.2,
+          "pass": false
+        }
+      ]
     },
-    "g3101_regression": {
-      "status": "NO_REGRESSION",
-      "delta": {
-        "BG": -0.0001,
-        "building_facade_concrete": -0.0002,
-        "building_facade_glass": 0.0,
-        "balcony_railing_metal": 0.0002,
-        "asphalt_road": -0.0003,
-        "rooftop_structures": -0.0005,
-        "sidewalk_pavement": 0.0001,
-        "tree_canopy": 0.0005,
-        "grass_lawn": 0.0001,
-        "bare_soil_land": 0.0003
-      }
+    "3101": {
+      "status": "PASS",
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.24284,
+          "op": ">=",
+          "threshold": 0.1,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.45168,
+          "op": "<=",
+          "threshold": 0.55,
+          "pass": true
+        }
+      ]
+    },
+    "3173": {
+      "status": "PASS",
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.15853,
+          "op": ">=",
+          "threshold": 0.1,
+          "pass": true
+        },
+        {
+          "metric": "rooftop_structures",
+          "value": 1e-05,
+          "op": "<=",
+          "threshold": 0.05,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.58418,
+          "op": "<=",
+          "threshold": 0.65,
+          "pass": true
+        }
+      ]
     }
+  },
+  "g1673_diagnosis": {
+    "flat_v3": {
+      "BG": 8.042,
+      "grass_lawn": 12.884,
+      "bare_soil_land": 23.438,
+      "building_facade_concrete": 43.195
+    },
+    "v4_label": {
+      "BG": 23.218,
+      "grass_lawn": 3.874,
+      "bare_soil_land": 14.368,
+      "building_facade_concrete": 43.711
+    },
+    "primary_loss": "flat grass 90.29% (324,950 px) and bare soil 17.58% (115,262 px) mapped to v4 BG on the 2048 grid",
+    "local_roi": "[0,751,922,1365] parent concrete 432,217 px, sidewalk 30,516, grass 12,083, bare 10,159; part empty"
+  },
+  "thirty_frame_same_caliber": {
+    "flat_v3": {
+      "BG": 32.29,
+      "building_facade_concrete": 16.284,
+      "building_facade_glass": 0.556,
+      "balcony_railing_metal": 1.081,
+      "asphalt_road": 14.595,
+      "rooftop_structures": 0.093,
+      "sidewalk_pavement": 5.629,
+      "grass_lawn": 14.869,
+      "bare_soil_land": 4.234
+    },
+    "v4_label": {
+      "BG": 31.591,
+      "building_facade_concrete": 13.485,
+      "building_facade_glass": 0.838,
+      "balcony_railing_metal": 0.5,
+      "asphalt_road": 14.579,
+      "rooftop_structures": 2.724,
+      "sidewalk_pavement": 6.855,
+      "grass_lawn": 14.228,
+      "bare_soil_land": 3.21
+    },
+    "per_frame_regressions": {
+      "BG_worse_frames": 19,
+      "BG_worse_gt_1pp": 14,
+      "concrete_drop_gt_1pp": 9,
+      "rooftop_gt_1pct": 5
+    }
+  },
+  "roof_overfire": {
+    "top_frames": [
+      {
+        "frame": "1734",
+        "region": "A",
+        "v4_roof": 26.872,
+        "flat_roof": 0.0,
+        "v4_concrete": 8.17,
+        "flat_concrete": 19.462
+      },
+      {
+        "frame": "2132",
+        "region": "B",
+        "v4_roof": 25.629,
+        "flat_roof": 0.0,
+        "v4_concrete": 14.919,
+        "flat_concrete": 40.819
+      },
+      {
+        "frame": "1317",
+        "region": "B",
+        "v4_roof": 12.556,
+        "flat_roof": 0.0,
+        "v4_concrete": 17.21,
+        "flat_concrete": 29.647
+      },
+      {
+        "frame": "2091",
+        "region": "A",
+        "v4_roof": 11.739,
+        "flat_roof": 0.0,
+        "v4_concrete": 37.667,
+        "flat_concrete": 50.886
+      },
+      {
+        "frame": "1001",
+        "region": "A",
+        "v4_roof": 2.299,
+        "flat_roof": 0.0,
+        "v4_concrete": 4.223,
+        "flat_concrete": 6.51
+      }
+    ],
+    "cause": "part layer rooftop_structures overfires on whole high-rise roof/facade, overriding concrete",
+    "boundary_link": "not caused by boundary recheck; only g1317 among these frames dropped 1 candidate"
+  },
+  "boundary_recheck": {
+    "fps30": {
+      "dropped": 7,
+      "recheck_crops": 14,
+      "frames_with_drop": [
+        "446",
+        "1504",
+        "1937",
+        "1317"
+      ]
+    },
+    "compare": [
+      {
+        "global_index": "1407",
+        "dropped": 0,
+        "recheck_crops": 2
+      },
+      {
+        "global_index": "1673",
+        "dropped": 0,
+        "recheck_crops": 0
+      },
+      {
+        "global_index": "3101",
+        "dropped": 0,
+        "recheck_crops": 2
+      },
+      {
+        "global_index": "3173",
+        "dropped": 1,
+        "recheck_crops": 1
+      }
+    ]
+  },
+  "run_meta": {
+    "frames": 34,
+    "fps30": 30,
+    "compare": 4,
+    "gpu_peak_mib": 6378.7,
+    "elapsed_sec": 1897.3,
+    "finalize_sec": 1.3,
+    "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+    "area_status": "unknown",
+    "area_reject_disabled": true
+  },
+  "error_improvement": {
+    "status": "FAIL",
+    "reason": "g3173 rooftop redline PASS and g3101 no regression, but g1673 BG redline FAIL and 30-frame rooftop overfire blocks release",
+    "g3173_rooftop": "PASS 0.001% (24 px)",
+    "g3101_regression": "NO_REGRESSION",
+    "g1673_redline": "FAIL BG 23.218% > 20%"
   },
   "transfer_validation": {
     "status": "NOT_VERIFIED",
@@ -157,928 +280,129 @@
   },
   "physical_area": {
     "status": "UNKNOWN",
-    "reason": "no depth map in 2D smoke; no area rejection",
-    "dual_height_fixed_pixels": "PASS ratio 4.0",
-    "dual_height_world_plane": "PASS 10.0/10.0 ratio 1.0"
+    "reason": "no depth map; area rejection disabled",
+    "actual_rejects": "parent-layer candidate rejects only (11 total), not area rejects"
   },
-  "parent_instance_counts": {
-    "3173": {
-      "raw_candidates": 57,
-      "deduped_candidates": 46,
-      "valid_instances": 3907,
-      "tiny_fragments": 3824,
-      "crop_parent_instances": 4,
-      "total_crops": 6,
-      "skipped_tiny": 11,
-      "elongated_instances": 2,
-      "recheck_raw": 5,
-      "recheck_after_dedup": 5,
-      "recheck_won_pixels": 15649,
-      "fullscreen_candidates": 0
-    },
-    "3101": {
-      "raw_candidates": 93,
-      "deduped_candidates": 62,
-      "valid_instances": 1942,
-      "tiny_fragments": 1890,
-      "crop_parent_instances": 6,
-      "total_crops": 7,
-      "skipped_tiny": 39,
-      "elongated_instances": 1,
-      "recheck_raw": 0,
-      "recheck_after_dedup": 0,
-      "recheck_won_pixels": 0,
-      "fullscreen_candidates": 0
-    }
-  },
-  "part_binding": {
-    "3173": {
-      "part_candidates": 9,
-      "part_ratio_full": 0.072646,
-      "part_ratio_of_parent": 0.406422,
-      "part_outside_pixels_clipped": 8221
-    },
-    "3101": {
-      "part_candidates": 10,
-      "part_ratio_full": 0.039003,
-      "part_ratio_of_parent": 0.138385,
-      "part_outside_pixels_clipped": 6895
-    }
-  },
-  "gpu_peak_mib": 6182.6,
-  "output_dir_boundary": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4",
-  "allowed_next": "after human approval: v4 30 frames + independent g1407/g1673 regression",
-  "forbidden_this_round": [
-    "30-frame v4",
-    "593-frame full",
-    "3D vote",
-    "extra regression frames"
-  ],
-  "github_commit": "db4e0b2",
-  "bg_equality": {
-    "frames": [
-      {
-        "frame": "3173",
-        "region": "B",
-        "pixels": 2795520,
-        "parent_bg_count": 1633090,
-        "label_bg_count": 1633090,
-        "parent_bg_ratio": 0.584181,
-        "label_bg_ratio": 0.584181,
-        "bg_mask_equal": true
-      },
-      {
-        "frame": "3101",
-        "region": "A",
-        "pixels": 2795520,
-        "parent_bg_count": 1262682,
-        "label_bg_count": 1262682,
-        "parent_bg_ratio": 0.451681,
-        "label_bg_ratio": 0.451681,
-        "bg_mask_equal": true
-      }
-    ]
-  },
-  "rooftop_redline": {
-    "frame": "3173",
-    "region": "B",
-    "npz": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/seg/B/seg_3173.npz",
-    "roi": {
-      "type": "full_frame",
-      "xyxy": [
-        0,
-        0,
-        2048,
-        1365
-      ]
-    },
-    "class_mapping": {
-      "rooftop_structures": 5
-    },
-    "denominator_pixels": 2795520,
-    "counts": {
-      "parent_rooftop_pixels": 0,
-      "part_rooftop_pixels": 146604,
-      "label_rooftop_pixels": 146604
-    },
-    "ratio": 0.052442,
-    "red_line_max": 0.05,
-    "result": "FAIL",
-    "basis": "same 20-class label_map, class_id 5, full-frame ROI, denominator = 2048*1365",
-    "arbitration": {
-      "parent_layer_rooftop": "not a parent class in v4 (parent count 0)",
-      "part_priority": 40,
-      "part_conf_mean": 0.4099,
-      "part_conf_p50": 0.4099,
-      "part_conf_p90": 0.4099,
-      "label_conf_mean": 0.4099,
-      "note": "roof pixels in label_map are part-class 5 inside parent building instances; parent layer has no rooftop class"
-    },
-    "components": [
-      {
-        "component": 13,
-        "pixels": 146390,
-        "bbox": [
-          0,
-          712,
-          273,
-          1365
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 18,
-        "pixels": 62,
-        "bbox": [
-          33,
-          1212,
-          40,
-          1225
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 14,
-        "pixels": 30,
-        "bbox": [
-          24,
-          1049,
-          30,
-          1057
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 15,
-        "pixels": 25,
-        "bbox": [
-          21,
-          1058,
-          25,
-          1068
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 19,
-        "pixels": 15,
-        "bbox": [
-          25,
-          1221,
-          29,
-          1226
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 22,
-        "pixels": 12,
-        "bbox": [
-          24,
-          1232,
-          28,
-          1236
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 20,
-        "pixels": 9,
-        "bbox": [
-          40,
-          1223,
-          43,
-          1228
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 17,
-        "pixels": 7,
-        "bbox": [
-          33,
-          1198,
-          35,
-          1202
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 9,
-        "pixels": 6,
-        "bbox": [
-          805,
-          22,
-          808,
-          26
-        ],
-        "mean_part_conf": 0.426,
-        "parent_instance_ids": [
-          1
-        ]
-      },
-      {
-        "component": 6,
-        "pixels": 5,
-        "bbox": [
-          810,
-          4,
-          811,
-          9
-        ],
-        "mean_part_conf": 0.426,
-        "parent_instance_ids": [
-          1
-        ]
-      },
-      {
-        "component": 2,
-        "pixels": 4,
-        "bbox": [
-          652,
-          4,
-          656,
-          6
-        ],
-        "mean_part_conf": 0.426,
-        "parent_instance_ids": [
-          1
-        ]
-      },
-      {
-        "component": 26,
-        "pixels": 4,
-        "bbox": [
-          27,
-          1243,
-          29,
-          1245
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 30,
-        "pixels": 4,
-        "bbox": [
-          79,
-          1346,
-          82,
-          1348
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 25,
-        "pixels": 3,
-        "bbox": [
-          25,
-          1242,
-          26,
-          1245
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 28,
-        "pixels": 3,
-        "bbox": [
-          95,
-          1335,
-          97,
-          1337
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 16,
-        "pixels": 2,
-        "bbox": [
-          63,
-          1195,
-          64,
-          1197
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 21,
-        "pixels": 2,
-        "bbox": [
-          28,
-          1228,
-          29,
-          1230
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 23,
-        "pixels": 2,
-        "bbox": [
-          24,
-          1239,
-          25,
-          1241
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 27,
-        "pixels": 2,
-        "bbox": [
-          99,
-          1330,
-          100,
-          1332
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      },
-      {
-        "component": 31,
-        "pixels": 2,
-        "bbox": [
-          102,
-          1346,
-          103,
-          1348
-        ],
-        "mean_part_conf": 0.4099,
-        "parent_instance_ids": [
-          2
-        ]
-      }
-    ],
-    "per_parent_instance": {
-      "1": {
-        "pixels": 24,
-        "mean_part_conf": 0.426,
-        "mean_label_conf": 0.426
-      },
-      "2": {
-        "pixels": 146580,
-        "mean_part_conf": 0.4099,
-        "mean_label_conf": 0.4099
-      }
-    },
-    "crop_evidence": [
-      {
-        "parent_instance_id": 1,
-        "roi8k": [
-          1828,
-          0,
-          3372,
-          1100
-        ],
-        "segments": 1,
-        "segment_index": 0,
-        "new_candidates": 3,
-        "backend_input_wh": [
-          800,
-          1122
-        ]
-      },
-      {
-        "parent_instance_id": 2,
-        "roi8k": [
-          0,
-          1728,
-          1200,
-          4340
-        ],
-        "segments": 2,
-        "segment_index": 0,
-        "new_candidates": 1,
-        "backend_input_wh": [
-          1333,
-          612
-        ]
-      },
-      {
-        "parent_instance_id": 2,
-        "roi8k": [
-          0,
-          2848,
-          1200,
-          5460
-        ],
-        "segments": 2,
-        "segment_index": 1,
-        "new_candidates": 1,
-        "backend_input_wh": [
-          1333,
-          612
-        ]
-      }
-    ]
-  },
-  "audit_files": {
-    "bg_equality": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/audit/bg_equality.json",
-    "rooftop_redline": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/audit/rooftop_redline_g3173.json",
-    "rooftop_overlay": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/audit/rooftop_g3173_overlay.jpg"
-  },
-  "instance2_rooftop_evidence": {
-    "frame": "3173",
-    "parent_instance_id": 2,
-    "parent_pixels_2048": 184077,
-    "parent_bbox_2048": [
-      0,
-      516,
-      273,
-      1365
-    ],
-    "rooftop_pixels_2048": 146604,
-    "rooftop_bbox_2048": [
-      0,
-      0,
-      811,
-      1365
-    ],
-    "roof_over_parent_ratio": 0.7963,
-    "part_outside_pixels_class5_instance2": 476,
-    "crops": [
-      {
-        "segment_index": 0,
-        "roi8k": [
-          0,
-          1728,
-          1200,
-          4340
-        ],
-        "roof_pixels": 1380400,
-        "parent_pixels": 1923888,
-        "roof_bbox8k": [
-          0,
-          1120,
-          1092,
-          2612
-        ],
-        "mean_part_conf": 0.4099,
-        "new_candidates": 1,
-        "backend_input_wh": [
-          1333,
-          612
-        ]
-      },
-      {
-        "segment_index": 1,
-        "roi8k": [
-          0,
-          2848,
-          1200,
-          5460
-        ],
-        "roof_pixels": 2345280,
-        "parent_pixels": 2421744,
-        "roof_bbox8k": [
-          0,
-          0,
-          1092,
-          2612
-        ],
-        "mean_part_conf": 0.4099,
-        "new_candidates": 1,
-        "backend_input_wh": [
-          1333,
-          612
-        ]
-      }
-    ],
-    "missing_intermediates": [
-      "raw GDINO detection boxes/scores per phrase/class per crop",
-      "raw SAM2 mask before parent clipping",
-      "per-candidate part masks/scores before arbitration",
-      "only new_candidates counts were persisted; raw candidate records not saved"
-    ],
-    "earliest_error": "Trace replay reproduced exactly: GDINO box for phrase 'solar panel' already covers 91.5% width x 99.4% height of the 470x1024 model crop before SAM2; SAM2 raw mask fills it. Final arbitration accepted score 0.4098 > 0.40.",
-    "rooftop_pixels_parent2_2048": 146580,
-    "rooftop_bbox_parent2_2048": [
-      0,
-      712,
-      273,
-      1365
-    ],
-    "raw_mask_estimated_pixels": 147056,
-    "evidence_images": [
-      "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/audit/instance2_seg0_evidence.jpg",
-      "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/audit/instance2_seg1_evidence.jpg"
-    ],
-    "trace_filled_missing_intermediates": true
-  },
-  "earliest_error_summary": "L2 part candidate mask already covers 79.64% of parent instance 2; clipping removed only 476 px. Raw GDINO box/SAM2 mask not persisted, so cannot distinguish box vs mask; final label arbitration accepted conf 0.4099 rooftop.",
-  "trace_replay": {
-    "status": "REPRODUCED",
-    "config": {
-      "purpose": "generic trace replay input; no frame-ID business special-case",
-      "global_index": "3173",
-      "region": "B",
-      "parent_instance_id": 2,
-      "npz_path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/seg/B/seg_3173.npz",
-      "part_crop_tracking": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/part_crop_tracking.json",
-      "manifest": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/photo_split_manifest.csv",
-      "photo_root": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区",
-      "vocab_path": "/home/guo/data/南航读博/19.code/3D-Scene-Construct/configs/01_scene_vocab_v4.json",
-      "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
-      "model_size": 1024,
-      "dtype": "fp16",
-      "txt_threshold": 0.25,
-      "output_dir": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay",
-      "trace": [
-        "gdinobox",
-        "sam2_raw_mask_model",
-        "mask_crop8k",
-        "mask_full8k",
-        "mask2048",
-        "parent_clipped",
-        "cross_segment",
-        "final_arbitration"
-      ],
-      "acceptance_same_as_pipeline": "threshold filter only; no area gate; parent clip; priority+score arbitration"
-    },
-    "check": {
-      "rooftop_original_pixels": 146580,
-      "rooftop_replay_pixels": 146580,
-      "rooftop_intersection": 146580,
-      "rooftop_union": 146580,
-      "rooftop_equal": true,
-      "class3_original_pixels": 88,
-      "class3_replay_pixels": 88,
-      "class3_equal": true,
-      "label_equal_on_parent": true,
-      "part_class_equal_on_parent": true
-    },
-    "earliest_stage": "gdinobox: box covers >80% of model crop before SAM2",
-    "cross_segment_2048": {
-      "seg0": {
-        "bbox": [
-          21,
-          489,
-          196,
-          566
-        ],
-        "pixels": 6168
-      },
-      "seg1": {
-        "bbox": [
-          0,
-          712,
-          273,
-          1365
-        ],
-        "pixels": 147056
-      },
-      "intersection": {
-        "bbox": null,
-        "pixels": 0
-      },
-      "union": {
-        "bbox": [
-          0,
-          489,
-          273,
-          1365
-        ],
-        "pixels": 153224
-      },
-      "seg0_exclusive": {
-        "bbox": [
-          21,
-          489,
-          196,
-          566
-        ],
-        "pixels": 6168
-      },
-      "seg1_exclusive": {
-        "bbox": [
-          0,
-          712,
-          273,
-          1365
-        ],
-        "pixels": 147056
-      }
-    },
-    "candidate_summary": [
-      {
-        "candidate_id": "g3173_p2_seg0_c3_b0",
-        "class_label": "balcony_railing_metal",
-        "matched_text": "metal balcony glass balcony balustrade",
-        "score": 0.43890541791915894,
-        "model_wh": [
-          1024,
-          470
-        ],
-        "backend_input_wh": [
-          1333,
-          612
-        ],
-        "roi8k": [
-          0,
-          1728,
-          1200,
-          4340
-        ]
-      },
-      {
-        "candidate_id": "g3173_p2_seg1_c5_b0",
-        "class_label": "rooftop_structures",
-        "matched_text": "solar panel",
-        "score": 0.4098111391067505,
-        "model_wh": [
-          1024,
-          470
-        ],
-        "backend_input_wh": [
-          1333,
-          612
-        ],
-        "roi8k": [
-          0,
-          2848,
-          1200,
-          5460
-        ]
-      }
-    ],
-    "artifacts": {
-      "json": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay/trace_candidates.json",
-      "csv": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay/trace_stage_metrics.csv",
-      "masks": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay/trace_masks.npz",
-      "candidate_images": [
-        "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay/trace_g3173_p2_seg0_c3_b0.jpg",
-        "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay/trace_g3173_p2_seg1_c5_b0.jpg"
-      ]
-    }
-  },
-  "expanded_roi_replay": {
-    "status": "SUPPORTED_BOUNDARY_RECHECK",
-    "comparison": {
-      "old_roof_pixels": 146580,
-      "new_roof_pixels": 0,
-      "intersection": 0,
-      "union": 146580,
-      "old_covered_by_new_ratio": 0.0,
-      "new_inside_old_roof_ratio": 0.0,
-      "new_roof_preclip_pixels": 18768,
-      "new_roof_inside_original_roi": 0,
-      "new_roof_outside_original_roi": 0,
-      "old_roof_bbox": {
-        "bbox": [
-          0,
-          712,
-          273,
-          1365
-        ],
-        "pixels": 146580
-      },
-      "new_roof_bbox": {
-        "bbox": null,
-        "pixels": 0
-      },
-      "old_roi_2048": [
-        0,
-        712,
-        300,
-        1365
-      ],
-      "original_roi8k": [
-        0,
-        2848,
-        1200,
-        5460
-      ],
-      "expanded_roi8k": [
-        0,
-        1728,
-        2400,
-        5460
-      ]
-    },
-    "new_candidates": [
-      {
-        "candidate_id": "expanded_p2_seg1_c3_b0",
-        "class_label": "balcony_railing_metal",
-        "matched_text": "metal glass balcony balustrade",
-        "score": 0.429668664932251,
-        "model_wh": [
-          1024,
-          659
-        ],
-        "backend_input_wh": [
-          1243,
-          800
-        ]
-      },
-      {
-        "candidate_id": "expanded_p2_seg1_c5_b0",
-        "class_label": "rooftop_structures",
-        "matched_text": "roof",
-        "score": 0.42811381816864014,
-        "model_wh": [
-          1024,
-          659
-        ],
-        "backend_input_wh": [
-          1243,
-          800
-        ]
-      },
-      {
-        "candidate_id": "expanded_p2_seg1_c5_b1",
-        "class_label": "rooftop_structures",
-        "matched_text": "solar panel",
-        "score": 0.5255818963050842,
-        "model_wh": [
-          1024,
-          659
-        ],
-        "backend_input_wh": [
-          1243,
-          800
-        ]
-      }
-    ],
-    "artifacts": {
-      "json": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay_expanded/expanded_candidates.json",
-      "csv": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay_expanded/expanded_stage_metrics.csv",
-      "masks": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay_expanded/expanded_masks.npz",
-      "overlay": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay_expanded/expanded_overlay.jpg"
-    }
-  },
-  "boundary_recheck_rule": {
-    "status": "IMPLEMENTED_CONFIG_GATED",
-    "trigger": "L2 candidate touches an artificial crop boundary; edge contact triggers review only",
-    "drop_condition": "mask_frac >= large_fraction AND recheck_overlap_ratio < overlap_min",
-    "config": {
-      "enabled": true,
-      "large_fraction": 0.5,
-      "overlap_min": 0.2,
-      "expand_fraction": 0.5,
-      "max_expand_factor": 3.0,
-      "max_rechecks": 2
-    },
-    "g3173": {
-      "boundary_dropped": 1,
-      "recheck_crops": 1,
-      "old_roof_pixels": 146580,
-      "new_roof_inside_parent": 0
-    },
-    "g3101": {
-      "boundary_dropped": 0,
-      "recheck_crops": 2,
-      "regression": "NO_REGRESSION"
-    }
-  },
-  "post_recheck": {
-    "frames": {
-      "3173": {
-        "region": "B",
-        "pixels": 2795520,
-        "parent_bg": 1633090,
-        "label_bg": 1633090,
-        "bg_mask_equal": true,
-        "rooftop_pixels": 24,
-        "rooftop_ratio": 9e-06,
-        "counts": {
-          "BG": 1633090,
-          "building_facade_concrete": 443182,
-          "building_facade_glass": 0,
-          "balcony_railing_metal": 56479,
-          "asphalt_road": 317367,
-          "rooftop_structures": 24,
-          "sidewalk_pavement": 37372,
-          "tree_canopy": 15746,
-          "shrub_hedge": 17547,
-          "grass_lawn": 17539,
-          "farmland_plot": 40560,
-          "bare_soil_land": 164092,
-          "water_pond": 25888,
-          "car": 8656,
-          "street_lamp": 4462,
-          "traffic_utility_pole": 13,
-          "brick_compound_wall": 0,
-          "metal_fence_railing": 0,
-          "construction_site_fence": 62,
-          "pedestrian_bridge": 13441,
-          "sports_court": 0
+  "previous_2frame_smoke": {
+    "error_improvement": {
+      "status": "PARTIAL",
+      "reason": "Pre-registered g3173 rooftop redline now PASS (24 px, 0.0009%); original 146,580 px facade is 100% building. But same-caliber label BG remains +5.4/+3.4pp vs flat v3.0; g3101 no regression. Only 2 frames.",
+      "same_caliber_label": {
+        "3173": {
+          "flat_v3": {
+            "frame": "3173",
+            "region": "B",
+            "source": "flat_v3",
+            "BG": 53.049,
+            "building_facade_concrete": 16.95,
+            "building_facade_glass": 0.0,
+            "balcony_railing_metal": 0.0,
+            "asphalt_road": 17.046,
+            "rooftop_structures": 0.0,
+            "sidewalk_pavement": 1.316,
+            "tree_canopy": 0.558,
+            "grass_lawn": 3.149,
+            "bare_soil_land": 3.852
+          },
+          "v4_label": {
+            "frame": "3173",
+            "region": "B",
+            "source": "v4_label",
+            "BG": 58.418,
+            "building_facade_concrete": 10.61,
+            "building_facade_glass": 0.0,
+            "balcony_railing_metal": 2.02,
+            "asphalt_road": 11.353,
+            "rooftop_structures": 5.244,
+            "sidewalk_pavement": 1.337,
+            "tree_canopy": 0.563,
+            "grass_lawn": 0.627,
+            "bare_soil_land": 5.87
+          }
         },
-        "prev_v4_label": {
-          "BG": 58.418,
-          "building_facade_concrete": 10.61,
-          "building_facade_glass": 0.0,
-          "balcony_railing_metal": 2.02,
-          "asphalt_road": 11.353,
-          "rooftop_structures": 5.244,
-          "sidewalk_pavement": 1.337,
-          "tree_canopy": 0.563,
-          "grass_lawn": 0.627,
-          "bare_soil_land": 5.87
-        },
-        "delta_vs_prev": {
-          "BG": -0.0001,
-          "building_facade_concrete": -5.2433,
-          "building_facade_glass": 0.0,
-          "balcony_railing_metal": -0.0003,
-          "asphalt_road": 0.0003,
-          "rooftop_structures": 5.2431,
-          "sidewalk_pavement": 0.0001,
-          "tree_canopy": -0.0003,
-          "grass_lawn": -0.0004,
-          "bare_soil_land": 0.0002
+        "3101": {
+          "flat_v3": {
+            "frame": "3101",
+            "region": "A",
+            "source": "flat_v3",
+            "BG": 41.771,
+            "building_facade_concrete": 24.722,
+            "building_facade_glass": 0.0,
+            "balcony_railing_metal": 0.958,
+            "asphalt_road": 13.099,
+            "rooftop_structures": 0.0,
+            "sidewalk_pavement": 4.917,
+            "tree_canopy": 1.225,
+            "grass_lawn": 9.472,
+            "bare_soil_land": 2.749
+          },
+          "v4_label": {
+            "frame": "3101",
+            "region": "A",
+            "source": "v4_label",
+            "BG": 45.168,
+            "building_facade_concrete": 24.284,
+            "building_facade_glass": 0.0,
+            "balcony_railing_metal": 1.01,
+            "asphalt_road": 8.892,
+            "rooftop_structures": 2.89,
+            "sidewalk_pavement": 4.045,
+            "tree_canopy": 1.273,
+            "grass_lawn": 9.692,
+            "bare_soil_land": 0.955
+          }
         }
       },
-      "3101": {
-        "region": "A",
-        "pixels": 2795520,
-        "parent_bg": 1262682,
-        "label_bg": 1262682,
-        "bg_mask_equal": true,
-        "rooftop_pixels": 80804,
-        "rooftop_ratio": 0.028905,
-        "counts": {
-          "BG": 1262682,
-          "building_facade_concrete": 678871,
-          "building_facade_glass": 0,
-          "balcony_railing_metal": 28230,
-          "asphalt_road": 248585,
-          "rooftop_structures": 80804,
-          "sidewalk_pavement": 113077,
-          "tree_canopy": 35574,
-          "shrub_hedge": 0,
-          "grass_lawn": 270939,
-          "farmland_plot": 1193,
-          "bare_soil_land": 26689,
-          "water_pond": 0,
-          "car": 35926,
-          "street_lamp": 12287,
-          "traffic_utility_pole": 663,
-          "brick_compound_wall": 0,
-          "metal_fence_railing": 0,
-          "construction_site_fence": 0,
-          "pedestrian_bridge": 0,
-          "sports_court": 0
+      "parent_building_ratio": {
+        "3173": {
+          "parent_building_ratio": 0.178745,
+          "parent_bg": 0.584181
         },
-        "prev_v4_label": {
-          "BG": 45.168,
-          "building_facade_concrete": 24.284,
-          "building_facade_glass": 0.0,
-          "balcony_railing_metal": 1.01,
-          "asphalt_road": 8.892,
-          "rooftop_structures": 2.89,
-          "sidewalk_pavement": 4.045,
-          "tree_canopy": 1.273,
-          "grass_lawn": 9.692,
-          "bare_soil_land": 0.955
+        "3101": {
+          "parent_building_ratio": 0.281846,
+          "parent_bg": 0.451681
+        }
+      },
+      "pre_registered_red_lines": {
+        "3173": {
+          "BG_max": 0.65,
+          "concrete_min": 0.1,
+          "roof_max": 0.05,
+          "pass": false,
+          "rooftop_ratio": 0.052442
         },
-        "delta_vs_prev": {
+        "3101": {
+          "BG_max": 0.55,
+          "concrete_min": 0.1,
+          "pass": true
+        }
+      },
+      "not_run": [
+        "1407",
+        "1673"
+      ],
+      "rooftop_redline": {
+        "class_mapping": 5,
+        "denominator": 2795520,
+        "rooftop_pixels": 24,
+        "ratio": 9e-06,
+        "max": 0.05,
+        "result": "PASS"
+      },
+      "g3173_old_facade_region": {
+        "pixels": 146580,
+        "label_counts": {
+          "BG": 0,
+          "building_facade_concrete": 146580,
+          "rooftop_structures": 0,
+          "other": 0
+        },
+        "rooftop_pixels": 0,
+        "building_fraction": 1.0
+      },
+      "g3101_regression": {
+        "status": "NO_REGRESSION",
+        "delta": {
           "BG": -0.0001,
           "building_facade_concrete": -0.0002,
           "building_facade_glass": 0.0,
@@ -1092,53 +416,84 @@
         }
       }
     },
-    "g3173_old_facade_region": {
-      "pixels": 146580,
-      "label_counts": {
-        "BG": 0,
-        "building_facade_concrete": 146580,
-        "rooftop_structures": 0,
-        "other": 0
+    "parent_instance_counts": {
+      "3173": {
+        "raw_candidates": 57,
+        "deduped_candidates": 46,
+        "valid_instances": 3907,
+        "tiny_fragments": 3824,
+        "crop_parent_instances": 4,
+        "total_crops": 6,
+        "skipped_tiny": 11,
+        "elongated_instances": 2,
+        "recheck_raw": 5,
+        "recheck_after_dedup": 5,
+        "recheck_won_pixels": 15649,
+        "fullscreen_candidates": 0
       },
-      "rooftop_pixels": 0,
-      "building_fraction": 1.0
-    },
-    "red_line": {
-      "g3173": {
-        "class_mapping": 5,
-        "denominator": 2795520,
-        "rooftop_pixels": 24,
-        "ratio": 9e-06,
-        "max": 0.05,
-        "result": "PASS"
+      "3101": {
+        "raw_candidates": 93,
+        "deduped_candidates": 62,
+        "valid_instances": 1942,
+        "tiny_fragments": 1890,
+        "crop_parent_instances": 6,
+        "total_crops": 7,
+        "skipped_tiny": 39,
+        "elongated_instances": 1,
+        "recheck_raw": 0,
+        "recheck_after_dedup": 0,
+        "recheck_won_pixels": 0,
+        "fullscreen_candidates": 0
       }
     },
-    "g3101_regression": {
-      "status": "NO_REGRESSION",
-      "delta": {
-        "BG": -0.0001,
-        "building_facade_concrete": -0.0002,
-        "building_facade_glass": 0.0,
-        "balcony_railing_metal": 0.0002,
-        "asphalt_road": -0.0003,
-        "rooftop_structures": -0.0005,
-        "sidewalk_pavement": 0.0001,
-        "tree_canopy": 0.0005,
-        "grass_lawn": 0.0001,
-        "bare_soil_land": 0.0003
+    "part_binding": {
+      "3173": {
+        "part_candidates": 9,
+        "part_ratio_full": 0.072646,
+        "part_ratio_of_parent": 0.406422,
+        "part_outside_pixels_clipped": 8221
+      },
+      "3101": {
+        "part_candidates": 10,
+        "part_ratio_full": 0.039003,
+        "part_ratio_of_parent": 0.138385,
+        "part_outside_pixels_clipped": 6895
       }
+    },
+    "gpu_peak_mib": 6182.6,
+    "bg_equality": {
+      "frames": [
+        {
+          "frame": "3173",
+          "region": "B",
+          "pixels": 2795520,
+          "parent_bg_count": 1633090,
+          "label_bg_count": 1633090,
+          "parent_bg_ratio": 0.584181,
+          "label_bg_ratio": 0.584181,
+          "bg_mask_equal": true
+        },
+        {
+          "frame": "3101",
+          "region": "A",
+          "pixels": 2795520,
+          "parent_bg_count": 1262682,
+          "label_bg_count": 1262682,
+          "parent_bg_ratio": 0.451681,
+          "label_bg_ratio": 0.451681,
+          "bg_mask_equal": true
+        }
+      ]
     }
   },
-  "bg_equality_post": {
-    "3173": {
-      "parent_bg": 1633090,
-      "label_bg": 1633090,
-      "equal": true
-    },
-    "3101": {
-      "parent_bg": 1262682,
-      "label_bg": 1262682,
-      "equal": true
-    }
-  }
+  "allowed_next": "after human approval: diagnose/fix parent grass/bare-soil miss and part rooftop overfire, add pre-registered check, rerun 30+4 redlines; do not start 593 frames or 3D vote",
+  "forbidden_this_round": [
+    "593-frame full",
+    "3D vote",
+    "vocab change",
+    "threshold change",
+    "frozen redline change"
+  ],
+  "code_base_commit": "9bd7bf7",
+  "github_commit": "pending push"
 }

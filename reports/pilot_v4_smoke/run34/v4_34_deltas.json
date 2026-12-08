@@ -1,0 +1,534 @@
+{
+  "fps30": [
+    {
+      "frame": "3937",
+      "region": "A",
+      "v4_BG": 42.524,
+      "flat_BG": 42.291,
+      "dBG": 0.233,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 0.0,
+      "flat_concrete": 0.0,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.0
+    },
+    {
+      "frame": "2017",
+      "region": "A",
+      "v4_BG": 40.019,
+      "flat_BG": 34.883,
+      "dBG": 5.136,
+      "v4_roof": 0.365,
+      "flat_roof": 0.0,
+      "v4_concrete": 3.641,
+      "flat_concrete": 3.981,
+      "v4_balcony": 0.012,
+      "flat_balcony": 0.416
+    },
+    {
+      "frame": "4156",
+      "region": "A",
+      "v4_BG": 18.804,
+      "flat_BG": 17.639,
+      "dBG": 1.165,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 0.0,
+      "flat_concrete": 0.0,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.713
+    },
+    {
+      "frame": "2091",
+      "region": "A",
+      "v4_BG": 21.282,
+      "flat_BG": 27.934,
+      "dBG": -6.652,
+      "v4_roof": 11.739,
+      "flat_roof": 0.0,
+      "v4_concrete": 37.667,
+      "flat_concrete": 50.886,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.0
+    },
+    {
+      "frame": "1671",
+      "region": "A",
+      "v4_BG": 41.353,
+      "flat_BG": 28.715,
+      "dBG": 12.638,
+      "v4_roof": 0.997,
+      "flat_roof": 0.0,
+      "v4_concrete": 15.488,
+      "flat_concrete": 17.832,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.0
+    },
+    {
+      "frame": "711",
+      "region": "A",
+      "v4_BG": 20.099,
+      "flat_BG": 20.078,
+      "dBG": 0.021,
+      "v4_roof": 0.0,
+      "flat_roof": 2.331,
+      "v4_concrete": 10.816,
+      "flat_concrete": 9.416,
+      "v4_balcony": 1.776,
+      "flat_balcony": 0.731
+    },
+    {
+      "frame": "3533",
+      "region": "A",
+      "v4_BG": 37.23,
+      "flat_BG": 30.652,
+      "dBG": 6.578,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 28.216,
+      "flat_concrete": 27.865,
+      "v4_balcony": 0.0,
+      "flat_balcony": 1.472
+    },
+    {
+      "frame": "4149",
+      "region": "A",
+      "v4_BG": 34.462,
+      "flat_BG": 30.216,
+      "dBG": 4.246,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 1.765,
+      "flat_concrete": 1.776,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.117
+    },
+    {
+      "frame": "144",
+      "region": "A",
+      "v4_BG": 35.015,
+      "flat_BG": 39.21,
+      "dBG": -4.195,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 7.971,
+      "flat_concrete": 7.918,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.0
+    },
+    {
+      "frame": "3076",
+      "region": "A",
+      "v4_BG": 45.46,
+      "flat_BG": 46.267,
+      "dBG": -0.807,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 6.037,
+      "flat_concrete": 5.357,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.0
+    },
+    {
+      "frame": "1734",
+      "region": "A",
+      "v4_BG": 44.865,
+      "flat_BG": 57.455,
+      "dBG": -12.59,
+      "v4_roof": 26.872,
+      "flat_roof": 0.0,
+      "v4_concrete": 8.17,
+      "flat_concrete": 19.462,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.0
+    },
+    {
+      "frame": "1002",
+      "region": "A",
+      "v4_BG": 34.871,
+      "flat_BG": 33.826,
+      "dBG": 1.045,
+      "v4_roof": 0.259,
+      "flat_roof": 0.0,
+      "v4_concrete": 10.054,
+      "flat_concrete": 10.526,
+      "v4_balcony": 0.0,
+      "flat_balcony": 1.719
+    },
+    {
+      "frame": "4164",
+      "region": "A",
+      "v4_BG": 32.702,
+      "flat_BG": 31.769,
+      "dBG": 0.934,
+      "v4_roof": 0.468,
+      "flat_roof": 0.0,
+      "v4_concrete": 7.139,
+      "flat_concrete": 7.621,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.358
+    },
+    {
+      "frame": "3469",
+      "region": "A",
+      "v4_BG": 27.255,
+      "flat_BG": 27.466,
+      "dBG": -0.211,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 30.522,
+      "flat_concrete": 26.295,
+      "v4_balcony": 1.228,
+      "flat_balcony": 3.976
+    },
+    {
+      "frame": "1001",
+      "region": "A",
+      "v4_BG": 32.59,
+      "flat_BG": 33.042,
+      "dBG": -0.452,
+      "v4_roof": 2.299,
+      "flat_roof": 0.0,
+      "v4_concrete": 4.223,
+      "flat_concrete": 6.51,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.599
+    },
+    {
+      "frame": "2372",
+      "region": "B",
+      "v4_BG": 37.75,
+      "flat_BG": 41.704,
+      "dBG": -3.953,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 18.446,
+      "flat_concrete": 18.013,
+      "v4_balcony": 7.045,
+      "flat_balcony": 7.374
+    },
+    {
+      "frame": "3639",
+      "region": "B",
+      "v4_BG": 36.546,
+      "flat_BG": 40.408,
+      "dBG": -3.862,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 0.0,
+      "flat_concrete": 0.0,
+      "v4_balcony": 0.0,
+      "flat_balcony": 1.022
+    },
+    {
+      "frame": "446",
+      "region": "B",
+      "v4_BG": 50.925,
+      "flat_BG": 44.061,
+      "dBG": 6.864,
+      "v4_roof": 0.099,
+      "flat_roof": 0.461,
+      "v4_concrete": 26.006,
+      "flat_concrete": 27.581,
+      "v4_balcony": 1.698,
+      "flat_balcony": 0.0
+    },
+    {
+      "frame": "2569",
+      "region": "B",
+      "v4_BG": 22.513,
+      "flat_BG": 21.602,
+      "dBG": 0.91,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 15.997,
+      "flat_concrete": 16.285,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.0
+    },
+    {
+      "frame": "1504",
+      "region": "B",
+      "v4_BG": 20.139,
+      "flat_BG": 17.58,
+      "dBG": 2.559,
+      "v4_roof": 0.029,
+      "flat_roof": 0.0,
+      "v4_concrete": 11.856,
+      "flat_concrete": 22.148,
+      "v4_balcony": 0.0,
+      "flat_balcony": 3.293
+    },
+    {
+      "frame": "209",
+      "region": "B",
+      "v4_BG": 27.564,
+      "flat_BG": 27.027,
+      "dBG": 0.538,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 22.322,
+      "flat_concrete": 20.884,
+      "v4_balcony": 0.977,
+      "flat_balcony": 2.237
+    },
+    {
+      "frame": "1937",
+      "region": "B",
+      "v4_BG": 49.603,
+      "flat_BG": 47.663,
+      "dBG": 1.94,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 28.578,
+      "flat_concrete": 27.59,
+      "v4_balcony": 0.019,
+      "flat_balcony": 0.0
+    },
+    {
+      "frame": "838",
+      "region": "B",
+      "v4_BG": 36.308,
+      "flat_BG": 34.429,
+      "dBG": 1.879,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 14.38,
+      "flat_concrete": 26.643,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.09
+    },
+    {
+      "frame": "1081",
+      "region": "B",
+      "v4_BG": 38.432,
+      "flat_BG": 35.286,
+      "dBG": 3.146,
+      "v4_roof": 0.416,
+      "flat_roof": 0.0,
+      "v4_concrete": 11.892,
+      "flat_concrete": 12.431,
+      "v4_balcony": 2.245,
+      "flat_balcony": 2.041
+    },
+    {
+      "frame": "2699",
+      "region": "B",
+      "v4_BG": 5.3,
+      "flat_BG": 3.684,
+      "dBG": 1.616,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 0.0,
+      "flat_concrete": 0.0,
+      "v4_balcony": 0.0,
+      "flat_balcony": 4.337
+    },
+    {
+      "frame": "3626",
+      "region": "B",
+      "v4_BG": 8.76,
+      "flat_BG": 50.195,
+      "dBG": -41.434,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 0.0,
+      "flat_concrete": 0.0,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.407
+    },
+    {
+      "frame": "1317",
+      "region": "B",
+      "v4_BG": 40.555,
+      "flat_BG": 39.315,
+      "dBG": 1.24,
+      "v4_roof": 12.556,
+      "flat_roof": 0.0,
+      "v4_concrete": 17.21,
+      "flat_concrete": 29.647,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.719
+    },
+    {
+      "frame": "2428",
+      "region": "B",
+      "v4_BG": 19.856,
+      "flat_BG": 21.286,
+      "dBG": -1.43,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 24.742,
+      "flat_concrete": 24.995,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.098
+    },
+    {
+      "frame": "2132",
+      "region": "B",
+      "v4_BG": 29.689,
+      "flat_BG": 26.834,
+      "dBG": 2.856,
+      "v4_roof": 25.629,
+      "flat_roof": 0.0,
+      "v4_concrete": 14.919,
+      "flat_concrete": 40.819,
+      "v4_balcony": 0.007,
+      "flat_balcony": 0.7
+    },
+    {
+      "frame": "2467",
+      "region": "B",
+      "v4_BG": 15.258,
+      "flat_BG": 16.169,
+      "dBG": -0.911,
+      "v4_roof": 0.0,
+      "flat_roof": 0.0,
+      "v4_concrete": 26.5,
+      "flat_concrete": 26.047,
+      "v4_balcony": 0.0,
+      "flat_balcony": 0.0
+    }
+  ],
+  "g1673": {
+    "v4_shape": [
+      1365,
+      2048
+    ],
+    "flat_shape": [
+      682,
+      1024
+    ],
+    "v4_BG": 23.218,
+    "flat_BG": 8.042,
+    "class_delta": {
+      "building_facade_concrete": 0.516,
+      "building_facade_glass": 0.0,
+      "balcony_railing_metal": 0.0,
+      "asphalt_road": -0.33,
+      "rooftop_structures": -0.003,
+      "sidewalk_pavement": 1.694,
+      "tree_canopy": -0.009,
+      "shrub_hedge": -0.091,
+      "grass_lawn": -9.01,
+      "farmland_plot": 0.123,
+      "bare_soil_land": -9.07,
+      "water_pond": 0.0,
+      "car": 0.995,
+      "street_lamp": 0.005,
+      "traffic_utility_pole": 0.005,
+      "brick_compound_wall": 0.0,
+      "metal_fence_railing": 0.0,
+      "construction_site_fence": 0.0,
+      "pedestrian_bridge": 0.0,
+      "sports_court": 0.0
+    },
+    "top_flat_to_BG": [
+      {
+        "flat_class": "grass_lawn",
+        "flat_pixels": 359900,
+        "to_BG": 324950,
+        "to_BG_pct_of_class": 90.29
+      },
+      {
+        "flat_class": "bare_soil_land",
+        "flat_pixels": 655522,
+        "to_BG": 115262,
+        "to_BG_pct_of_class": 17.58
+      },
+      {
+        "flat_class": "building_facade_concrete",
+        "flat_pixels": 1207552,
+        "to_BG": 14469,
+        "to_BG_pct_of_class": 1.2
+      },
+      {
+        "flat_class": "asphalt_road",
+        "flat_pixels": 84296,
+        "to_BG": 5177,
+        "to_BG_pct_of_class": 6.14
+      },
+      {
+        "flat_class": "shrub_hedge",
+        "flat_pixels": 36796,
+        "to_BG": 2703,
+        "to_BG_pct_of_class": 7.35
+      },
+      {
+        "flat_class": "farmland_plot",
+        "flat_pixels": 45304,
+        "to_BG": 1626,
+        "to_BG_pct_of_class": 3.59
+      },
+      {
+        "flat_class": "car",
+        "flat_pixels": 161996,
+        "to_BG": 968,
+        "to_BG_pct_of_class": 0.6
+      },
+      {
+        "flat_class": "tree_canopy",
+        "flat_pixels": 17568,
+        "to_BG": 760,
+        "to_BG_pct_of_class": 4.33
+      }
+    ],
+    "top_v4_from_BG": [
+      {
+        "v4_class": "grass_lawn",
+        "v4_pixels": 108299,
+        "from_BG": 23681,
+        "from_BG_pct_of_class": 21.87
+      },
+      {
+        "v4_class": "bare_soil_land",
+        "v4_pixels": 401665,
+        "from_BG": 10044,
+        "from_BG_pct_of_class": 2.5
+      },
+      {
+        "v4_class": "car",
+        "v4_pixels": 189934,
+        "from_BG": 3695,
+        "from_BG_pct_of_class": 1.95
+      },
+      {
+        "v4_class": "farmland_plot",
+        "v4_pixels": 48762,
+        "from_BG": 1584,
+        "from_BG_pct_of_class": 3.25
+      },
+      {
+        "v4_class": "building_facade_concrete",
+        "v4_pixels": 1221942,
+        "from_BG": 1145,
+        "from_BG_pct_of_class": 0.09
+      },
+      {
+        "v4_class": "sidewalk_pavement",
+        "v4_pixels": 48208,
+        "from_BG": 1040,
+        "from_BG_pct_of_class": 2.16
+      },
+      {
+        "v4_class": "tree_canopy",
+        "v4_pixels": 17270,
+        "from_BG": 435,
+        "from_BG_pct_of_class": 2.52
+      },
+      {
+        "v4_class": "asphalt_road",
+        "v4_pixels": 75081,
+        "from_BG": 379,
+        "from_BG_pct_of_class": 0.5
+      },
+      {
+        "v4_class": "shrub_hedge",
+        "v4_pixels": 34269,
+        "from_BG": 58,
+        "from_BG_pct_of_class": 0.17
+      }
+    ]
+  }
+}

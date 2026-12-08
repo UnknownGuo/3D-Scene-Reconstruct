@@ -1,0 +1,3259 @@
+{
+  "3937": [],
+  "2017": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        760,
+        1374
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        590,
+        760,
+        1964
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          590,
+          760,
+          1964
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          566,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          566,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.745269286754003,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        737
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        2352,
+        0,
+        3444,
+        1304
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        4004,
+        0,
+        4556,
+        592
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          4004,
+          0,
+          4556,
+          592
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          955,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          955,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 1.7297297297297298,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        857,
+        800
+      ],
+      "new_candidates": 2
+    }
+  ],
+  "4156": [],
+  "2091": [
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        3756,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        5832,
+        0,
+        8192,
+        3884
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          5832,
+          0,
+          8192,
+          3884
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          622,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          622,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.26364572605561276,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1317,
+        800
+      ],
+      "new_candidates": 1
+    }
+  ],
+  "1671": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        968,
+        1984
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          0,
+          968,
+          1984
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          500,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          500,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.5161290322580645,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        651
+      ],
+      "new_candidates": 2
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        3224,
+        2052,
+        6208,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 16,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        2924,
+        492,
+        4699
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          2924,
+          492,
+          4699
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          284,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          284,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.5769014084507043,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        370
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 16,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        3685,
+        492,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 27,
+      "parent_class_id": 1,
+      "roi8k": [
+        3928,
+        5252,
+        4080,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "711": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        6104,
+        0,
+        8192,
+        3600
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          6104,
+          0,
+          8192,
+          3600
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          594,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          594,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.28444444444444444,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        773
+      ],
+      "new_candidates": 2
+    }
+  ],
+  "3533": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        240,
+        0,
+        2820,
+        3368
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        7508,
+        0,
+        8192,
+        3822
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        7508,
+        1638,
+        8192,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 15,
+      "parent_class_id": 1,
+      "roi8k": [
+        4016,
+        288,
+        6048,
+        3908
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 15,
+      "parent_class_id": 1,
+      "roi8k": [
+        4016,
+        1840,
+        6048,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "4149": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        7072,
+        0,
+        8192,
+        1224
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "144": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        7968,
+        2236,
+        8192,
+        2989
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        7968,
+        2559,
+        8192,
+        3312
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        6044,
+        2228,
+        8132,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "3076": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        2164,
+        1860,
+        3620,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "1734": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        1204,
+        1152
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        4904,
+        0,
+        8192,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          4904,
+          0,
+          8192,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          617,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          617,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.18754578754578755,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1327,
+        800
+      ],
+      "new_candidates": 3
+    }
+  ],
+  "1002": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        4508,
+        0,
+        5408,
+        988
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          4508,
+          0,
+          5408,
+          988
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          933,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          933,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 1.0364372469635628,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        878,
+        800
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        6800,
+        0,
+        7552,
+        360
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          6800,
+          0,
+          7552,
+          360
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          490
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          490
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 1.3617021276595744,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        638,
+        1333
+      ],
+      "new_candidates": 3
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        3192,
+        2136
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 7,
+      "parent_class_id": 1,
+      "roi8k": [
+        5812,
+        96,
+        6676,
+        552
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          5812,
+          96,
+          6676,
+          552
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          540
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          540
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 1.1851851851851851,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        703,
+        1333
+      ],
+      "new_candidates": 2
+    }
+  ],
+  "4164": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        6372,
+        0,
+        8192,
+        3396
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          6372,
+          0,
+          8192,
+          3396
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          549,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          549,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.30153121319199055,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        715
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        6372,
+        1456,
+        8192,
+        4852
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          6372,
+          1456,
+          8192,
+          4852
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          549,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          549,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.30153121319199055,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        715
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        7824,
+        0,
+        8192,
+        596
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "3469": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        5044,
+        5156
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          0,
+          5044,
+          5156
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1002,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          1002,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.19860356865787432,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        817,
+        800
+      ],
+      "new_candidates": 2
+    },
+    {
+      "parent_instance_id": 44,
+      "parent_class_id": 1,
+      "roi8k": [
+        580,
+        3272,
+        1060,
+        3600
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          580,
+          3272,
+          1060,
+          3600
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          700
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          700
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 2.1333333333333333,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        800,
+        1170
+      ],
+      "new_candidates": 2
+    },
+    {
+      "parent_instance_id": 111,
+      "parent_class_id": 1,
+      "roi8k": [
+        200,
+        3420,
+        572,
+        3860
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          200,
+          3420,
+          572,
+          3860
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          866,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          866,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 2.327272727272727,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        945,
+        800
+      ],
+      "new_candidates": 3
+    },
+    {
+      "parent_instance_id": 139,
+      "parent_class_id": 1,
+      "roi8k": [
+        936,
+        3536,
+        1244,
+        3756
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "1001": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        1432,
+        4000,
+        4198,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          1432,
+          4000,
+          4198,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          541
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          541
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.37020968908170643,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        704,
+        1333
+      ],
+      "new_candidates": 2
+    },
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        2618,
+        4000,
+        5384,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          2618,
+          4000,
+          5384,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          541
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          541
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.37020968908170643,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        704,
+        1333
+      ],
+      "new_candidates": 2
+    }
+  ],
+  "2372": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        2708,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          0,
+          2708,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          508,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          508,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.18754578754578755,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        661
+      ],
+      "new_candidates": 3
+    },
+    {
+      "parent_instance_id": 10,
+      "parent_class_id": 1,
+      "roi8k": [
+        7716,
+        1860,
+        8192,
+        4380
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 10,
+      "parent_class_id": 1,
+      "roi8k": [
+        7716,
+        2940,
+        8192,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "3639": [],
+  "446": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        1592,
+        0,
+        3496,
+        556
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        2408,
+        0,
+        4312,
+        556
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 9,
+      "parent_class_id": 1,
+      "roi8k": [
+        5876,
+        704,
+        7916,
+        4508
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          5876,
+          704,
+          7916,
+          4508
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          549,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          549,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.26919032597266035,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        715
+      ],
+      "new_candidates": 2
+    },
+    {
+      "parent_instance_id": 10,
+      "parent_class_id": 1,
+      "roi8k": [
+        4268,
+        1040,
+        5544,
+        4134
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          4268,
+          1040,
+          5544,
+          4134
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          422,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          422,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.33096315449256625,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        549
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 10,
+      "parent_class_id": 1,
+      "roi8k": [
+        4268,
+        2366,
+        5544,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          4268,
+          2366,
+          5544,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          422,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          422,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.33096315449256625,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        549
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 11,
+      "parent_class_id": 1,
+      "roi8k": [
+        592,
+        1744,
+        3100,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 15,
+      "parent_class_id": 1,
+      "roi8k": [
+        800,
+        3456,
+        1264,
+        3808
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          800,
+          3456,
+          1264,
+          3808
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          777
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          777
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 2.206896551724138,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        800,
+        1054
+      ],
+      "new_candidates": 4
+    },
+    {
+      "parent_instance_id": 31,
+      "parent_class_id": 1,
+      "roi8k": [
+        6800,
+        4248,
+        8192,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 32,
+      "parent_class_id": 1,
+      "roi8k": [
+        7760,
+        4248,
+        8192,
+        5096
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          7760,
+          4248,
+          8192,
+          5096
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          522,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          522,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 1.2075471698113207,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        680
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 32,
+      "parent_class_id": 1,
+      "roi8k": [
+        7760,
+        4612,
+        8192,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          7760,
+          4612,
+          8192,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          522,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          522,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 1.2075471698113207,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        680
+      ],
+      "new_candidates": 1
+    }
+  ],
+  "2569": [
+    {
+      "parent_instance_id": 19,
+      "parent_class_id": 1,
+      "roi8k": [
+        3488,
+        3048,
+        7724,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "1504": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        5432,
+        0,
+        8192,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          5432,
+          0,
+          8192,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          518,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          518,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.18754578754578755,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        674
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 7,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        2776,
+        2964,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 11,
+      "parent_class_id": 1,
+      "roi8k": [
+        2000,
+        4740,
+        2480,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 16,
+      "parent_class_id": 1,
+      "roi8k": [
+        1688,
+        5260,
+        2024,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          1688,
+          5260,
+          2024,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          610
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          610
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 3.0476190476190474,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        794,
+        1333
+      ],
+      "new_candidates": 3
+    }
+  ],
+  "209": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        1456,
+        3822
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        1638,
+        1456,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          1638,
+          1456,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          390,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          390,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.26792255363683937,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        508
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        2612,
+        0,
+        4112,
+        2805
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        2612,
+        1203,
+        4112,
+        4008
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "1937": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        2628,
+        3600
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        2032,
+        0,
+        3092,
+        1560
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        3876,
+        0,
+        5952,
+        3822
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        3876,
+        1638,
+        5952,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          3876,
+          1638,
+          5952,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          556,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          556,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.26792255363683937,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        724
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 11,
+      "parent_class_id": 1,
+      "roi8k": [
+        2216,
+        840,
+        2416,
+        1008
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          2216,
+          840,
+          2416,
+          1008
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          860
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          860
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 5.12,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        800,
+        952
+      ],
+      "new_candidates": 2
+    },
+    {
+      "parent_instance_id": 22,
+      "parent_class_id": 1,
+      "roi8k": [
+        7268,
+        2044,
+        8192,
+        3724
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "838": [
+    {
+      "parent_instance_id": 43,
+      "parent_class_id": 1,
+      "roi8k": [
+        2332,
+        1868,
+        5148,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "1081": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        528,
+        0,
+        2652,
+        2932
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          528,
+          0,
+          2652,
+          2932
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          742,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          742,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.34924965893587995,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1104,
+        800
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        452,
+        3388,
+        2440,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          452,
+          3388,
+          2440,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          982,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          982,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.4942084942084942,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        834,
+        800
+      ],
+      "new_candidates": 2
+    }
+  ],
+  "2699": [],
+  "3626": [],
+  "1317": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        1912,
+        3822
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          0,
+          1912,
+          3822
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          512,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          512,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.26792255363683937,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        666
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        1638,
+        1912,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          1638,
+          1912,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          512,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          512,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.26792255363683937,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        666
+      ],
+      "new_candidates": 3
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        4440,
+        356,
+        7164,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "2428": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        2992,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "2132": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        2608,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          0,
+          2608,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          489,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          489,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.18754578754578755,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        637
+      ],
+      "new_candidates": 2
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        4720,
+        0,
+        8192,
+        3600
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          4720,
+          0,
+          8192,
+          3600
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          988,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          988,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.28444444444444444,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        829,
+        800
+      ],
+      "new_candidates": 2
+    },
+    {
+      "parent_instance_id": 29,
+      "parent_class_id": 1,
+      "roi8k": [
+        7308,
+        3156,
+        7564,
+        3300
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          7308,
+          3156,
+          7564,
+          3300
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          576
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          576
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 4.0,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        750,
+        1333
+      ],
+      "new_candidates": 3
+    }
+  ],
+  "2467": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        3184,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "1407": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        240,
+        0,
+        416,
+        204
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        1108,
+        0,
+        2436,
+        1900
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 5,
+      "parent_class_id": 1,
+      "roi8k": [
+        2280,
+        0,
+        3372,
+        408
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          2280,
+          0,
+          3372,
+          408
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          383
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          383
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.9377289377289377,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        499,
+        1333
+      ],
+      "new_candidates": 5
+    },
+    {
+      "parent_instance_id": 5,
+      "parent_class_id": 1,
+      "roi8k": [
+        2748,
+        0,
+        3840,
+        408
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          2748,
+          0,
+          3840,
+          408
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          383
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          383
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.9377289377289377,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        499,
+        1333
+      ],
+      "new_candidates": 7
+    },
+    {
+      "parent_instance_id": 7,
+      "parent_class_id": 1,
+      "roi8k": [
+        944,
+        0,
+        5840,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          944,
+          0,
+          5840,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          918,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          918,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.18754578754578755,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        892,
+        800
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 95,
+      "parent_class_id": 1,
+      "roi8k": [
+        768,
+        364,
+        1152,
+        780
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          768,
+          364,
+          1152,
+          780
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          945,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          945,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 2.4615384615384617,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        866,
+        800
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 172,
+      "parent_class_id": 1,
+      "roi8k": [
+        736,
+        716,
+        1248,
+        1516
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 226,
+      "parent_class_id": 1,
+      "roi8k": [
+        656,
+        1436,
+        1336,
+        2796
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 306,
+      "parent_class_id": 1,
+      "roi8k": [
+        488,
+        2412,
+        640,
+        2692
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          488,
+          2412,
+          640,
+          2692
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          556,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          556,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 3.657142857142857,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        724
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 314,
+      "parent_class_id": 1,
+      "roi8k": [
+        4968,
+        2584,
+        5328,
+        3304
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 335,
+      "parent_class_id": 1,
+      "roi8k": [
+        488,
+        2828,
+        824,
+        3100
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 378,
+      "parent_class_id": 1,
+      "roi8k": [
+        1000,
+        3744,
+        1216,
+        4192
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 406,
+      "parent_class_id": 1,
+      "roi8k": [
+        992,
+        4084,
+        1184,
+        4284
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "1673": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        0,
+        8192,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 13,
+      "parent_class_id": 1,
+      "roi8k": [
+        4596,
+        2884,
+        4876,
+        3244
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    }
+  ],
+  "3101": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        2896,
+        0,
+        4532,
+        3600
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        5652,
+        0,
+        8192,
+        3600
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          5652,
+          0,
+          8192,
+          3600
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          722,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          722,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.28444444444444444,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1134,
+        800
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        564,
+        884,
+        2633
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 3,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        1451,
+        884,
+        3520
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": null,
+      "backend_input_wh": null,
+      "new_candidates": 0
+    },
+    {
+      "parent_instance_id": 36,
+      "parent_class_id": 1,
+      "roi8k": [
+        564,
+        3836,
+        796,
+        3968
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          564,
+          3836,
+          796,
+          3968
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          583
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          583
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 4.413793103448276,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        759,
+        1333
+      ],
+      "new_candidates": 6
+    },
+    {
+      "parent_instance_id": 37,
+      "parent_class_id": 1,
+      "roi8k": [
+        4688,
+        3776,
+        6304,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          4688,
+          3776,
+          6304,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          983,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          983,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.6080760095011877,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        833,
+        800
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 39,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        3820,
+        1380,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          3820,
+          1380,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          862,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          862,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.624390243902439,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        950,
+        800
+      ],
+      "new_candidates": 2
+    }
+  ],
+  "3173": [
+    {
+      "parent_instance_id": 1,
+      "parent_class_id": 1,
+      "roi8k": [
+        1828,
+        0,
+        3372,
+        1100
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          1828,
+          0,
+          3372,
+          1100
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          730
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          730
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.6632124352331606,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        800,
+        1122
+      ],
+      "new_candidates": 3
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        1728,
+        1200,
+        4340
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          1728,
+          1200,
+          4340
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          470,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          470,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.39203675344563554,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        612
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 2,
+      "parent_class_id": 1,
+      "roi8k": [
+        0,
+        2848,
+        1200,
+        5460
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          2848,
+          1200,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          470,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          470,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.39203675344563554,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        612
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 4,
+      "parent_class_id": 1,
+      "roi8k": [
+        2324,
+        1904,
+        3620,
+        4264
+      ],
+      "segment_index": 0,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          2324,
+          1904,
+          3620,
+          4264
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          562,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          562,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.43389830508474575,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        732
+      ],
+      "new_candidates": 2
+    },
+    {
+      "parent_instance_id": 4,
+      "parent_class_id": 1,
+      "roi8k": [
+        2324,
+        2916,
+        3620,
+        5276
+      ],
+      "segment_index": 1,
+      "segments": 2,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          2324,
+          2916,
+          3620,
+          5276
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          562,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          562,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.43389830508474575,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        1333,
+        732
+      ],
+      "new_candidates": 1
+    },
+    {
+      "parent_instance_id": 11,
+      "parent_class_id": 1,
+      "roi8k": [
+        6200,
+        3852,
+        8192,
+        5460
+      ],
+      "segment_index": 0,
+      "segments": 1,
+      "model_size": 1024,
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          6200,
+          3852,
+          8192,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          1024,
+          827
+        ],
+        "pad": false,
+        "resized_wh": [
+          1024,
+          827
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.5140562248995983,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "backend_input_wh": [
+        800,
+        990
+      ],
+      "new_candidates": 1
+    }
+  ]
+}

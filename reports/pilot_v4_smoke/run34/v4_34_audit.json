@@ -1,0 +1,1052 @@
+{
+  "ok": true,
+  "gate_pass": false,
+  "consistency_ok": true,
+  "redline_all_pass": false,
+  "errors": [],
+  "redline_errors": [
+    "pre-registered redline FAIL g1673: [{'metric': 'building_facade_concrete', 'value': 0.43711, 'op': '>=', 'threshold': 0.15, 'pass': True}, {'metric': 'building_facade_glass', 'value': 0.0, 'op': '<=', 'threshold': 0.05, 'pass': True}, {'metric': 'BG', 'value': 0.23218, 'op': '<=', 'threshold': 0.2, 'pass': False}]",
+    "redline_status.json all_pass is not true"
+  ],
+  "frames": {
+    "fps30": 30,
+    "compare": 4,
+    "total": 34
+  },
+  "bg_checks": [
+    {
+      "global_index": "3937",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 1188767,
+      "label_bg": 1188767
+    },
+    {
+      "global_index": "2017",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 1118749,
+      "label_bg": 1118749
+    },
+    {
+      "global_index": "4156",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 525657,
+      "label_bg": 525657
+    },
+    {
+      "global_index": "2091",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 594942,
+      "label_bg": 594942
+    },
+    {
+      "global_index": "1671",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 1156032,
+      "label_bg": 1156032
+    },
+    {
+      "global_index": "711",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 561862,
+      "label_bg": 561862
+    },
+    {
+      "global_index": "3533",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 1040763,
+      "label_bg": 1040763
+    },
+    {
+      "global_index": "4149",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 963400,
+      "label_bg": 963400
+    },
+    {
+      "global_index": "144",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 978859,
+      "label_bg": 978859
+    },
+    {
+      "global_index": "3076",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 1270844,
+      "label_bg": 1270844
+    },
+    {
+      "global_index": "1734",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 1254208,
+      "label_bg": 1254208
+    },
+    {
+      "global_index": "1002",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 974827,
+      "label_bg": 974827
+    },
+    {
+      "global_index": "4164",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 914199,
+      "label_bg": 914199
+    },
+    {
+      "global_index": "3469",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 761926,
+      "label_bg": 761926
+    },
+    {
+      "global_index": "1001",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 911066,
+      "label_bg": 911066
+    },
+    {
+      "global_index": "2372",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 1055318,
+      "label_bg": 1055318
+    },
+    {
+      "global_index": "3639",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 1021640,
+      "label_bg": 1021640
+    },
+    {
+      "global_index": "446",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 1423614,
+      "label_bg": 1423614
+    },
+    {
+      "global_index": "2569",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 629347,
+      "label_bg": 629347
+    },
+    {
+      "global_index": "1504",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 562984,
+      "label_bg": 562984
+    },
+    {
+      "global_index": "209",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 770570,
+      "label_bg": 770570
+    },
+    {
+      "global_index": "1937",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 1386649,
+      "label_bg": 1386649
+    },
+    {
+      "global_index": "838",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 1014991,
+      "label_bg": 1014991
+    },
+    {
+      "global_index": "1081",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 1074362,
+      "label_bg": 1074362
+    },
+    {
+      "global_index": "2699",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 148151,
+      "label_bg": 148151
+    },
+    {
+      "global_index": "3626",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 244895,
+      "label_bg": 244895
+    },
+    {
+      "global_index": "1317",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 1133722,
+      "label_bg": 1133722
+    },
+    {
+      "global_index": "2428",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 555070,
+      "label_bg": 555070
+    },
+    {
+      "global_index": "2132",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 829973,
+      "label_bg": 829973
+    },
+    {
+      "global_index": "2467",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 426529,
+      "label_bg": 426529
+    },
+    {
+      "global_index": "1407",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 825660,
+      "label_bg": 825660
+    },
+    {
+      "global_index": "1673",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 649063,
+      "label_bg": 649063
+    },
+    {
+      "global_index": "3101",
+      "region": "A",
+      "equal": true,
+      "parent_bg": 1262682,
+      "label_bg": 1262682
+    },
+    {
+      "global_index": "3173",
+      "region": "B",
+      "equal": true,
+      "parent_bg": 1633090,
+      "label_bg": 1633090
+    }
+  ],
+  "csv_checks": [
+    {
+      "global_index": "3937",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "3937",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "3937",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "2017",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "2017",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "2017",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "4156",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "4156",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "4156",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "2091",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "2091",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "2091",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1671",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1671",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1671",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "711",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "711",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "711",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "3533",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "3533",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "3533",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "4149",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "4149",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "4149",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "144",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "144",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "144",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "3076",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "3076",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "3076",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1734",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1734",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1734",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1002",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1002",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1002",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "4164",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "4164",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "4164",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "3469",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "3469",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "3469",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1001",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1001",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1001",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "2372",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "2372",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "2372",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "3639",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "3639",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "3639",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "446",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "446",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "446",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "2569",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "2569",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "2569",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1504",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1504",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1504",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "209",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "209",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "209",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1937",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1937",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1937",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "838",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "838",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "838",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1081",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1081",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1081",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "2699",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "2699",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "2699",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "3626",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "3626",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "3626",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1317",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1317",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1317",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "2428",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "2428",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "2428",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "2132",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "2132",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "2132",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "2467",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "2467",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "2467",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1407",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1407",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1407",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "1673",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "1673",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "1673",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "3101",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "3101",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "3101",
+      "layer": "label",
+      "ok": true
+    },
+    {
+      "global_index": "3173",
+      "layer": "parent",
+      "ok": true
+    },
+    {
+      "global_index": "3173",
+      "layer": "part",
+      "ok": true
+    },
+    {
+      "global_index": "3173",
+      "layer": "label",
+      "ok": true
+    }
+  ],
+  "average_max_abs_diff": 0.0,
+  "same_caliber_max_abs_diff": 0.0,
+  "redlines": {
+    "1407": {
+      "status": "PASS",
+      "metrics": {
+        "BG": 29.535,
+        "building_facade_concrete": 25.98,
+        "building_facade_glass": 0.0,
+        "balcony_railing_metal": 0.001,
+        "asphalt_road": 19.718,
+        "rooftop_structures": 0.077,
+        "sidewalk_pavement": 0.206,
+        "tree_canopy": 6.757,
+        "shrub_hedge": 1.439,
+        "grass_lawn": 5.576,
+        "farmland_plot": 2.93,
+        "bare_soil_land": 4.572,
+        "water_pond": 0.0,
+        "car": 0.232,
+        "street_lamp": 0.028,
+        "traffic_utility_pole": 0.609,
+        "brick_compound_wall": 2.341,
+        "metal_fence_railing": 0.0,
+        "construction_site_fence": 0.0,
+        "pedestrian_bridge": 0.0,
+        "sports_court": 0.0
+      },
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.2598,
+          "op": ">=",
+          "threshold": 0.15,
+          "pass": true
+        },
+        {
+          "metric": "rooftop_structures",
+          "value": 0.00077,
+          "op": "<=",
+          "threshold": 0.05,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.29535,
+          "op": "<=",
+          "threshold": 0.45,
+          "pass": true
+        }
+      ]
+    },
+    "1673": {
+      "status": "FAIL",
+      "metrics": {
+        "BG": 23.218,
+        "building_facade_concrete": 43.711,
+        "building_facade_glass": 0.0,
+        "balcony_railing_metal": 0.0,
+        "asphalt_road": 2.686,
+        "rooftop_structures": 0.0,
+        "sidewalk_pavement": 1.724,
+        "tree_canopy": 0.618,
+        "shrub_hedge": 1.226,
+        "grass_lawn": 3.874,
+        "farmland_plot": 1.744,
+        "bare_soil_land": 14.368,
+        "water_pond": 0.0,
+        "car": 6.794,
+        "street_lamp": 0.015,
+        "traffic_utility_pole": 0.022,
+        "brick_compound_wall": 0.0,
+        "metal_fence_railing": 0.0,
+        "construction_site_fence": 0.0,
+        "pedestrian_bridge": 0.0,
+        "sports_court": 0.0
+      },
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.43711,
+          "op": ">=",
+          "threshold": 0.15,
+          "pass": true
+        },
+        {
+          "metric": "building_facade_glass",
+          "value": 0.0,
+          "op": "<=",
+          "threshold": 0.05,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.23218,
+          "op": "<=",
+          "threshold": 0.2,
+          "pass": false
+        }
+      ]
+    },
+    "3101": {
+      "status": "PASS",
+      "metrics": {
+        "BG": 45.168,
+        "building_facade_concrete": 24.284,
+        "building_facade_glass": 0.0,
+        "balcony_railing_metal": 1.01,
+        "asphalt_road": 8.892,
+        "rooftop_structures": 2.89,
+        "sidewalk_pavement": 4.045,
+        "tree_canopy": 1.273,
+        "shrub_hedge": 0.0,
+        "grass_lawn": 9.692,
+        "farmland_plot": 0.043,
+        "bare_soil_land": 0.955,
+        "water_pond": 0.0,
+        "car": 1.285,
+        "street_lamp": 0.44,
+        "traffic_utility_pole": 0.024,
+        "brick_compound_wall": 0.0,
+        "metal_fence_railing": 0.0,
+        "construction_site_fence": 0.0,
+        "pedestrian_bridge": 0.0,
+        "sports_court": 0.0
+      },
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.24284,
+          "op": ">=",
+          "threshold": 0.1,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.45168,
+          "op": "<=",
+          "threshold": 0.55,
+          "pass": true
+        }
+      ]
+    },
+    "3173": {
+      "status": "PASS",
+      "metrics": {
+        "BG": 58.418,
+        "building_facade_concrete": 15.853,
+        "building_facade_glass": 0.0,
+        "balcony_railing_metal": 2.02,
+        "asphalt_road": 11.353,
+        "rooftop_structures": 0.001,
+        "sidewalk_pavement": 1.337,
+        "tree_canopy": 0.563,
+        "shrub_hedge": 0.628,
+        "grass_lawn": 0.627,
+        "farmland_plot": 1.451,
+        "bare_soil_land": 5.87,
+        "water_pond": 0.926,
+        "car": 0.31,
+        "street_lamp": 0.16,
+        "traffic_utility_pole": 0.0,
+        "brick_compound_wall": 0.0,
+        "metal_fence_railing": 0.0,
+        "construction_site_fence": 0.002,
+        "pedestrian_bridge": 0.481,
+        "sports_court": 0.0
+      },
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.15853,
+          "op": ">=",
+          "threshold": 0.1,
+          "pass": true
+        },
+        {
+          "metric": "rooftop_structures",
+          "value": 1e-05,
+          "op": "<=",
+          "threshold": 0.05,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.58418,
+          "op": "<=",
+          "threshold": 0.65,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "boundary": {
+    "fps30": {
+      "dropped": 7,
+      "recheck_crops": 14,
+      "frames_with_drop": [
+        "446",
+        "1504",
+        "1937",
+        "1317"
+      ]
+    },
+    "compare": [
+      {
+        "global_index": "1407",
+        "dropped": 0,
+        "recheck_crops": 2
+      },
+      {
+        "global_index": "1673",
+        "dropped": 0,
+        "recheck_crops": 0
+      },
+      {
+        "global_index": "3101",
+        "dropped": 0,
+        "recheck_crops": 2
+      },
+      {
+        "global_index": "3173",
+        "dropped": 1,
+        "recheck_crops": 1
+      }
+    ]
+  },
+  "render_images": 102,
+  "compare_images": 12,
+  "run_meta": {
+    "frames": 34,
+    "fps30": 30,
+    "compare": 4,
+    "gpu_peak_mib": 6378.7,
+    "elapsed_sec": 1897.3,
+    "elapsed_source": "log_birthtime",
+    "finalize_sec": 1.3,
+    "vocab_path": "/home/guo/data/南航读博/19.code/3D-Scene-Construct/configs/01_scene_vocab_v4.json",
+    "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+    "output_dir": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4",
+    "flat_baseline_read_only": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30",
+    "area_status": "unknown",
+    "area_reject_disabled": true,
+    "actual_rejects_total": 11,
+    "boundary": {
+      "fps30": {
+        "dropped": 7,
+        "recheck_crops": 14,
+        "frames_with_drop": [
+          "446",
+          "1504",
+          "1937",
+          "1317"
+        ]
+      },
+      "compare": [
+        {
+          "global_index": "1407",
+          "region": "A",
+          "dropped": 0,
+          "recheck_crops": 2
+        },
+        {
+          "global_index": "1673",
+          "region": "A",
+          "dropped": 0,
+          "recheck_crops": 0
+        },
+        {
+          "global_index": "3101",
+          "region": "A",
+          "dropped": 0,
+          "recheck_crops": 2
+        },
+        {
+          "global_index": "3173",
+          "region": "B",
+          "dropped": 1,
+          "recheck_crops": 1
+        }
+      ]
+    },
+    "note": "inference completed for all 34 frames; finalize re-reads npz/meta/render only"
+  }
+}

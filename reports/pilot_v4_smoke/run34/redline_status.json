@@ -1,0 +1,194 @@
+{
+  "redlines": {
+    "1407": {
+      "status": "PASS",
+      "metrics": {
+        "BG": 29.535,
+        "building_facade_concrete": 25.98,
+        "building_facade_glass": 0.0,
+        "balcony_railing_metal": 0.001,
+        "asphalt_road": 19.718,
+        "rooftop_structures": 0.077,
+        "sidewalk_pavement": 0.206,
+        "tree_canopy": 6.757,
+        "shrub_hedge": 1.439,
+        "grass_lawn": 5.576,
+        "farmland_plot": 2.93,
+        "bare_soil_land": 4.572,
+        "water_pond": 0.0,
+        "car": 0.232,
+        "street_lamp": 0.028,
+        "traffic_utility_pole": 0.609,
+        "brick_compound_wall": 2.341,
+        "metal_fence_railing": 0.0,
+        "construction_site_fence": 0.0,
+        "pedestrian_bridge": 0.0,
+        "sports_court": 0.0
+      },
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.2598,
+          "op": ">=",
+          "threshold": 0.15,
+          "pass": true
+        },
+        {
+          "metric": "rooftop_structures",
+          "value": 0.00077,
+          "op": "<=",
+          "threshold": 0.05,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.29535,
+          "op": "<=",
+          "threshold": 0.45,
+          "pass": true
+        }
+      ]
+    },
+    "1673": {
+      "status": "FAIL",
+      "metrics": {
+        "BG": 23.218,
+        "building_facade_concrete": 43.711,
+        "building_facade_glass": 0.0,
+        "balcony_railing_metal": 0.0,
+        "asphalt_road": 2.686,
+        "rooftop_structures": 0.0,
+        "sidewalk_pavement": 1.724,
+        "tree_canopy": 0.618,
+        "shrub_hedge": 1.226,
+        "grass_lawn": 3.874,
+        "farmland_plot": 1.744,
+        "bare_soil_land": 14.368,
+        "water_pond": 0.0,
+        "car": 6.794,
+        "street_lamp": 0.015,
+        "traffic_utility_pole": 0.022,
+        "brick_compound_wall": 0.0,
+        "metal_fence_railing": 0.0,
+        "construction_site_fence": 0.0,
+        "pedestrian_bridge": 0.0,
+        "sports_court": 0.0
+      },
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.43711,
+          "op": ">=",
+          "threshold": 0.15,
+          "pass": true
+        },
+        {
+          "metric": "building_facade_glass",
+          "value": 0.0,
+          "op": "<=",
+          "threshold": 0.05,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.23218,
+          "op": "<=",
+          "threshold": 0.2,
+          "pass": false
+        }
+      ]
+    },
+    "3101": {
+      "status": "PASS",
+      "metrics": {
+        "BG": 45.168,
+        "building_facade_concrete": 24.284,
+        "building_facade_glass": 0.0,
+        "balcony_railing_metal": 1.01,
+        "asphalt_road": 8.892,
+        "rooftop_structures": 2.89,
+        "sidewalk_pavement": 4.045,
+        "tree_canopy": 1.273,
+        "shrub_hedge": 0.0,
+        "grass_lawn": 9.692,
+        "farmland_plot": 0.043,
+        "bare_soil_land": 0.955,
+        "water_pond": 0.0,
+        "car": 1.285,
+        "street_lamp": 0.44,
+        "traffic_utility_pole": 0.024,
+        "brick_compound_wall": 0.0,
+        "metal_fence_railing": 0.0,
+        "construction_site_fence": 0.0,
+        "pedestrian_bridge": 0.0,
+        "sports_court": 0.0
+      },
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.24284,
+          "op": ">=",
+          "threshold": 0.1,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.45168,
+          "op": "<=",
+          "threshold": 0.55,
+          "pass": true
+        }
+      ]
+    },
+    "3173": {
+      "status": "PASS",
+      "metrics": {
+        "BG": 58.418,
+        "building_facade_concrete": 15.853,
+        "building_facade_glass": 0.0,
+        "balcony_railing_metal": 2.02,
+        "asphalt_road": 11.353,
+        "rooftop_structures": 0.001,
+        "sidewalk_pavement": 1.337,
+        "tree_canopy": 0.563,
+        "shrub_hedge": 0.628,
+        "grass_lawn": 0.627,
+        "farmland_plot": 1.451,
+        "bare_soil_land": 5.87,
+        "water_pond": 0.926,
+        "car": 0.31,
+        "street_lamp": 0.16,
+        "traffic_utility_pole": 0.0,
+        "brick_compound_wall": 0.0,
+        "metal_fence_railing": 0.0,
+        "construction_site_fence": 0.002,
+        "pedestrian_bridge": 0.481,
+        "sports_court": 0.0
+      },
+      "rules": [
+        {
+          "metric": "building_facade_concrete",
+          "value": 0.15853,
+          "op": ">=",
+          "threshold": 0.1,
+          "pass": true
+        },
+        {
+          "metric": "rooftop_structures",
+          "value": 1e-05,
+          "op": "<=",
+          "threshold": 0.05,
+          "pass": true
+        },
+        {
+          "metric": "BG",
+          "value": 0.58418,
+          "op": "<=",
+          "threshold": 0.65,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "all_pass": false
+}

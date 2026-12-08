@@ -1,0 +1,55 @@
+{
+  "frames": 34,
+  "fps30": 30,
+  "compare": 4,
+  "gpu_peak_mib": 6378.7,
+  "elapsed_sec": 1897.3,
+  "elapsed_source": "log_birthtime",
+  "finalize_sec": 1.3,
+  "vocab_path": "/home/guo/data/南航读博/19.code/3D-Scene-Construct/configs/01_scene_vocab_v4.json",
+  "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+  "output_dir": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4",
+  "flat_baseline_read_only": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30",
+  "area_status": "unknown",
+  "area_reject_disabled": true,
+  "actual_rejects_total": 11,
+  "boundary": {
+    "fps30": {
+      "dropped": 7,
+      "recheck_crops": 14,
+      "frames_with_drop": [
+        "446",
+        "1504",
+        "1937",
+        "1317"
+      ]
+    },
+    "compare": [
+      {
+        "global_index": "1407",
+        "region": "A",
+        "dropped": 0,
+        "recheck_crops": 2
+      },
+      {
+        "global_index": "1673",
+        "region": "A",
+        "dropped": 0,
+        "recheck_crops": 0
+      },
+      {
+        "global_index": "3101",
+        "region": "A",
+        "dropped": 0,
+        "recheck_crops": 2
+      },
+      {
+        "global_index": "3173",
+        "region": "B",
+        "dropped": 1,
+        "recheck_crops": 1
+      }
+    ]
+  },
+  "note": "inference completed for all 34 frames; finalize re-reads npz/meta/render only"
+}

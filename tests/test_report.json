@@ -17,12 +17,12 @@
   {
     "test": "arbitration_and_mock_e2e",
     "status": "PASS",
-    "seconds": 0.068
+    "seconds": 0.067
   },
   {
     "test": "nonbuilding_hierarchy_mock",
     "status": "PASS",
-    "seconds": 0.012
+    "seconds": 0.011
   },
   {
     "test": "area_dual_height",
@@ -32,7 +32,7 @@
   {
     "test": "area_world_plane_two_heights",
     "status": "PASS",
-    "seconds": 0.03
+    "seconds": 0.031
   },
   {
     "test": "boundary_recheck_decision",
