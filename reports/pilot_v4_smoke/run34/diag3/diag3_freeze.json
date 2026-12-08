@@ -1,0 +1,130 @@
+{
+  "freeze_id": "diag3-2026-12-08",
+  "frozen_at": "2026-12-08T14:30:00+08:00",
+  "baseline_commit": "eb6d9dd",
+  "diagnostic_commit": "cf467b7",
+  "scope": {
+    "approved": [
+      "g1673 flat v3.0 grass source trace",
+      "g1734 same-ROI prompt-organization comparison",
+      "g1734 tight-crop control check"
+    ],
+    "forbidden": [
+      "production patch",
+      "exact-span guard integration",
+      "30+4 rerun",
+      "593-frame",
+      "3D vote",
+      "threshold/vocab change"
+    ]
+  },
+  "hashes": {
+    "flat_code_sha256": "dc3b6424d123aa5256d0094192571e803d75a28f8ed89ef82f3b7c098a2938e5",
+    "flat_vocab_sha256": "a767ec1c74814c50ebe71a5a465759b6120899d362957b4700731db862b64730",
+    "v4_vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+    "config_default_sha256": "dc598480055e6813ed1b2795b8b3e334c2b9b11ff297814d97ca049bb08b970d",
+    "frozen_error_manifest_sha256": "c1d32d00dc4ef30d58d026050f50b808d489e5a8c123c6fbca5c4b832347f54a"
+  },
+  "line1_g1673": {
+    "flat_path": "gate3_segment.py, flat vocab, gate3.segment.img_size=2048, full_image=1, tiles=2, tile_frac=0.60, tile_size=1024, fine_crop=1",
+    "flat_fine_classes": [
+      "balcony_railing_metal",
+      "street_lamp",
+      "traffic_utility_pole"
+    ],
+    "roi_2048": [
+      1186,
+      493,
+      1956,
+      1203
+    ],
+    "roi_8k": [
+      4744,
+      1972,
+      7824,
+      4812
+    ],
+    "flat_roi_grass_px": 317756,
+    "v4_roi_grass_px": 10363,
+    "v4_dropped_candidate": {
+      "source": "tile",
+      "score": 0.331877,
+      "mask_px": 34077,
+      "box_2048": [
+        32.73,
+        155.26,
+        360.16,
+        426.43
+      ],
+      "roi_intersection": "bbox x1=360.16 < ROI x0=1186, expected 0; verify in trace"
+    },
+    "question": "which flat candidate/inference produces the 317,756 grass pixels in the frozen ROI?"
+  },
+  "line2_g1734": {
+    "parent_instance_id": 2,
+    "crop_roi8k": [
+      4904,
+      0,
+      8192,
+      5460
+    ],
+    "roi_2048": [
+      1300,
+      0,
+      2048,
+      1365
+    ],
+    "control_bbox_2048": [
+      1750,
+      0,
+      1845,
+      115
+    ],
+    "control_bbox_8k": [
+      7000,
+      0,
+      7380,
+      460
+    ],
+    "control_tight_crop_8k": [
+      6800,
+      0,
+      7580,
+      700
+    ],
+    "prompt_variants": {
+      "A_original": {
+        "2": "glass curtain wall .",
+        "3": "metal balcony railing . glass balcony balustrade .",
+        "5": "roof solar panel . air conditioner unit . rooftop tank ."
+      },
+      "B_single_phrase": {
+        "2": "glass curtain wall .",
+        "3": "metal balcony railing . glass balcony balustrade .",
+        "5": "roof solar panel ."
+      },
+      "C_roof_only": {
+        "2": "glass curtain wall .",
+        "3": "metal balcony railing . glass balcony balustrade .",
+        "5": "roof ."
+      },
+      "D_solar_only": {
+        "2": "glass curtain wall .",
+        "3": "metal balcony railing . glass balcony balustrade .",
+        "5": "solar panel ."
+      }
+    },
+    "required_tracking": [
+      "full text sent",
+      "matched_text span",
+      "box_model",
+      "box_8k",
+      "score",
+      "raw mask",
+      "clipped mask",
+      "control overlap",
+      "glass candidate"
+    ],
+    "no_production_mapping": true
+  }
+}
