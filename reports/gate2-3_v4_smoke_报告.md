@@ -2,6 +2,7 @@
 
 - **日期**：2026-12-08
 - **代码**：`pipeline/adapters/grounding_sam2.py`、`pipeline/transforms.py`、`pipeline/hierarchy_v4.py`、`pipeline/area.py`、`pipeline/render_layers.py`、`pipeline/v4_smoke.py`、`tests/test_v4.py`
+- **GitHub Commit**：`db4e0b2`
 - **范围**：**只跑 2 帧真实 smoke（g3173 B + g3101 A）**；未跑 30 帧、未跑 593 帧、未跑 3D 投票
 - **输出**：`stage1_sem/pilot_v4/`
 - **flat v3.0**：已冻结为只读对照基线，未再改 `area_cap` 或参数

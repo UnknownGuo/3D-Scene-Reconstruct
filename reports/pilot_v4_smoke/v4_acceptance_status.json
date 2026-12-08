@@ -178,5 +178,6 @@
     "593-frame full",
     "3D vote",
     "extra regression frames"
-  ]
+  ],
+  "github_commit": "db4e0b2"
 }
