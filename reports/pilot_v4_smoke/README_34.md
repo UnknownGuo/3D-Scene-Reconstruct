@@ -123,8 +123,8 @@ g3173/g3101 的 2 帧结果、跨层 BG 相等、g3173 外扩 ROI 因果与边�
 
 ## 10. 定点诊断（2026-12-08，冻结后）
 
-基线 `eb6d9dd`；冻结 ROI/对照文件 `run34/diag2/diag2_freeze.json`（SHA256 `2498e001…`，提交 `0eac73d`）。
+基线 `eb6d9dd`；diag2 冻结 ROI/对照见 `run34/diag2/diag2_freeze.json`（SHA256 `2498e001…`，提交 `0eac73d`）；diag3 实验冻结见 `run34/diag3/diag3_freeze.json`（SHA256 `6800b333…`，提交 `e919693`）。
 
-- **g1673**：1024/2048 全图在配置阈值下都没有返回 class 9 草地框；4 个草地候选全是 tile，草地像素 108,299/108,301 不变。2048 只把 BG 换成裸土（ROI 裸土 22,562→343,482 px），不能恢复草地。**分辨率补丁被否定。**
-- **g1734/g2132**：GDINO 把 `roof solar panel` 拆成 `"roof"`/`"solar panel"`，box 覆盖模型 crop 的 87%～100%；SAM2/裁剪/仲裁只是下游。g1734 还有 `glass curtain wall`（0.613，78.39% 父实例），只删 roof 会转成 glass 过检；冻结的真实太阳能热水器对照位于巨型 roof 候选内部，整块丢弃会丢失对照。
-- **结论**：两条线都未到可集成的补丁；停在人工决策点。详见 `run34/diag2/报告_diag2_g1673_g1734_g2132.md`。
+- **g1673（diag3 修正）**：flat 的 317,848 草地来自 tile `[819,546,2048,1365]` 的候选（score 0.34931，box `[1197,547,2046,1361]`）；flat 的 SAM2 在**整张 2048 图**上分割，mask 382,173 px；v4 在 **tile 1024 裁剪**上分割，同一 box 的 mask 只有 57,060 px。**最早异常是 SAM2 输入域/上下文，不是 GDINO，也不是 L1 分辨率。** 2048 全图重放只把 BG 换成裸土，不能恢复草地。
+- **g1734（diag3）**：同 crop 四组 prompt 都失败。单独请求 `roof solar panel` 仍拆成 `"roof"`/`"solar panel"`，覆盖反而升到 92.8%/84.7%；只 roof 86.1%；只 solar panel 79.2%；`glass curtain wall` 四组都稳定在 0.61/78.4%，只删 roof 会转成 glass 过检。热水器 tight crop 找到 5 个独立小候选（覆盖对照 15.3%–17.2%），但 crop 是人工指定，不能证明产线自动找到。
+- **结论**：两条线都未到可集成的补丁；停在人工决策点。详见 `diag3_g1673_flat_roof_prompts_报告.md` 与 `diag2_g1673_g1734_g2132_报告.md`（后者 line 1 结论已被 diag3 修正）。

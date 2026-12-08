@@ -1,0 +1,281 @@
+{
+  "freeze": {
+    "file": "reports/pilot_v4_smoke/run34/diag3/diag3_freeze.json",
+    "sha256": "6800b33326c6b8ceeeae18e2ea61713e76caa5be0299d85ef309d1ffa49a8645",
+    "commit": "e919693",
+    "baseline": "eb6d9dd"
+  },
+  "line1_g1673": {
+    "earliest_stage": "SAM2 input domain/context, not GDINO and not L1 resolution",
+    "flat_replay_agreement_with_saved_flat_1024": 1.0,
+    "flat_roi_grass_2048": 317848,
+    "flat_roi_grass_saved_halfres_x4": 79439,
+    "same_candidate": {
+      "source": "tile [819,546,2048,1365]",
+      "score": 0.3493107259273529,
+      "box_2048": [
+        1197.2846554517746,
+        547.2872100054693,
+        2046.079130768776,
+        1361.0160755146285
+      ],
+      "flat_sam2_domain": "full 2048x1365",
+      "flat_mask_px": 382173,
+      "flat_roi_mask_px": 338747,
+      "flat_won_px": 331253,
+      "flat_roi_won_px": 317848,
+      "v4_sam2_domain": "tile crop 1024x682",
+      "v4_mask_px": 57060,
+      "v4_roi_grass_px": 10363
+    },
+    "dropped_v4_candidate": {
+      "mask_px": 34077,
+      "box_2048": [
+        32.73,
+        155.26,
+        360.16,
+        426.43
+      ],
+      "roi_intersection": 0,
+      "reason": "bbox x1=360 < ROI x0=1186; outside frozen ROI"
+    },
+    "actual_rejects": {
+      "g1673": 0,
+      "grass_reject_g3626": {
+        "frac": 0.9379128033424908,
+        "cap": 0.85
+      }
+    },
+    "proposed_patch": {
+      "status": "CANDIDATE_ONLY_NOT_INTEGRATED",
+      "text": "For tile-detected candidates, run SAM2 on the full 2048 image (flat behavior) instead of the tile crop; no threshold/vocab change; validate 4/30 frames before integration."
+    }
+  },
+  "line2_g1734": {
+    "earliest_stage": "GDINO text/box stage; prompt organization alone does not fix it",
+    "variants": {
+      "A_original": [
+        {
+          "class_id": 2,
+          "matched_text": "glass curtain wall",
+          "score": 0.613237,
+          "model_box_frac": [
+            0.8636,
+            0.9902
+          ],
+          "inside_parent_px": 725777,
+          "parent_coverage": 0.783947,
+          "control_overlap_px": 10363,
+          "candidate_coverage_of_control": 0.948558
+        },
+        {
+          "class_id": 5,
+          "matched_text": "roof",
+          "score": 0.443329,
+          "model_box_frac": [
+            0.8719,
+            0.9984
+          ],
+          "inside_parent_px": 751199,
+          "parent_coverage": 0.811406,
+          "control_overlap_px": 10638,
+          "candidate_coverage_of_control": 0.97373
+        },
+        {
+          "class_id": 5,
+          "matched_text": "solar panel",
+          "score": 0.416856,
+          "model_box_frac": [
+            0.8692,
+            0.9993
+          ],
+          "inside_parent_px": 739724,
+          "parent_coverage": 0.799011,
+          "control_overlap_px": 10562,
+          "candidate_coverage_of_control": 0.966773
+        }
+      ],
+      "B_single_phrase": [
+        {
+          "class_id": 2,
+          "matched_text": "glass curtain wall",
+          "score": 0.609001,
+          "model_box_frac": [
+            0.8636,
+            0.9903
+          ],
+          "inside_parent_px": 725728,
+          "parent_coverage": 0.783894,
+          "control_overlap_px": 10363,
+          "candidate_coverage_of_control": 0.948558
+        },
+        {
+          "class_id": 5,
+          "matched_text": "roof",
+          "score": 0.509536,
+          "model_box_frac": [
+            0.8836,
+            0.9972
+          ],
+          "inside_parent_px": 859296,
+          "parent_coverage": 0.928167,
+          "control_overlap_px": 10834,
+          "candidate_coverage_of_control": 0.99167
+        },
+        {
+          "class_id": 5,
+          "matched_text": "solar panel",
+          "score": 0.537861,
+          "model_box_frac": [
+            0.8748,
+            0.9982
+          ],
+          "inside_parent_px": 784280,
+          "parent_coverage": 0.847139,
+          "control_overlap_px": 10783,
+          "candidate_coverage_of_control": 0.987002
+        }
+      ],
+      "C_roof_only": [
+        {
+          "class_id": 2,
+          "matched_text": "glass curtain wall",
+          "score": 0.613758,
+          "model_box_frac": [
+            0.8638,
+            0.9901
+          ],
+          "inside_parent_px": 725849,
+          "parent_coverage": 0.784024,
+          "control_overlap_px": 10361,
+          "candidate_coverage_of_control": 0.948375
+        },
+        {
+          "class_id": 5,
+          "matched_text": "roof",
+          "score": 0.509513,
+          "model_box_frac": [
+            0.8779,
+            0.9979
+          ],
+          "inside_parent_px": 797284,
+          "parent_coverage": 0.861185,
+          "control_overlap_px": 10792,
+          "candidate_coverage_of_control": 0.987826
+        }
+      ],
+      "D_solar_only": [
+        {
+          "class_id": 2,
+          "matched_text": "glass curtain wall",
+          "score": 0.612252,
+          "model_box_frac": [
+            0.8637,
+            0.9902
+          ],
+          "inside_parent_px": 725788,
+          "parent_coverage": 0.783959,
+          "control_overlap_px": 10363,
+          "candidate_coverage_of_control": 0.948558
+        },
+        {
+          "class_id": 5,
+          "matched_text": "solar panel",
+          "score": 0.472364,
+          "model_box_frac": [
+            0.8672,
+            0.9978
+          ],
+          "inside_parent_px": 732863,
+          "parent_coverage": 0.791601,
+          "control_overlap_px": 10493,
+          "candidate_coverage_of_control": 0.960458
+        }
+      ]
+    },
+    "tight_crop": {
+      "crop_8k": [
+        6800,
+        0,
+        7580,
+        700
+      ],
+      "candidates": [
+        {
+          "matched_text": "roof",
+          "score": 0.427875,
+          "box_8k": [
+            7154.16,
+            225.73,
+            7430.2,
+            500.91
+          ],
+          "inside_parent_px": 2206,
+          "control_overlap_px": 1822,
+          "candidate_coverage_of_control": 0.166773
+        },
+        {
+          "matched_text": "roof",
+          "score": 0.44062,
+          "box_8k": [
+            7028.44,
+            -0.07,
+            7286.72,
+            218.49
+          ],
+          "inside_parent_px": 1881,
+          "control_overlap_px": 1881,
+          "candidate_coverage_of_control": 0.172174
+        },
+        {
+          "matched_text": "solar panel",
+          "score": 0.506321,
+          "box_8k": [
+            7028.75,
+            0.13,
+            7286.76,
+            217.79
+          ],
+          "inside_parent_px": 1880,
+          "control_overlap_px": 1880,
+          "candidate_coverage_of_control": 0.172082
+        },
+        {
+          "matched_text": "solar panel",
+          "score": 0.507488,
+          "box_8k": [
+            7154.02,
+            226.01,
+            7430.24,
+            500.52
+          ],
+          "inside_parent_px": 2205,
+          "control_overlap_px": 1821,
+          "candidate_coverage_of_control": 0.166682
+        },
+        {
+          "matched_text": "solar panel",
+          "score": 0.433082,
+          "box_8k": [
+            7105.21,
+            95.94,
+            7357.34,
+            355.74
+          ],
+          "inside_parent_px": 1669,
+          "control_overlap_px": 1669,
+          "candidate_coverage_of_control": 0.152769
+        }
+      ]
+    },
+    "three_conditions": {
+      "roof_recedes": false,
+      "glass_not_takeover": false,
+      "real_part_independent_localization": "only under manual tight crop"
+    },
+    "proposed_patch": {
+      "status": "NO_INTEGRATION",
+      "text": "Prompt organization is not a fix; exact-span guard is insufficient because glass remains and tight-crop real parts also match roof/solar panel. No production patch this round."
+    }
+  }
+}

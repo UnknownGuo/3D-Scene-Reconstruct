@@ -1,0 +1,812 @@
+{
+  "frame": "1734",
+  "parent_instance_id": 2,
+  "crop_roi8k": [
+    4904,
+    0,
+    8192,
+    5460
+  ],
+  "roi_2048": [
+    1300,
+    0,
+    2048,
+    1365
+  ],
+  "control_bbox_2048": [
+    1750,
+    0,
+    1845,
+    115
+  ],
+  "control_bbox_8k": [
+    7000,
+    0,
+    7380,
+    460
+  ],
+  "tight_crop_8k": [
+    6800,
+    0,
+    7580,
+    700
+  ],
+  "variants": {
+    "A_original": {
+      "classes": {
+        "2": [
+          "glass curtain wall"
+        ],
+        "3": [
+          "metal balcony railing",
+          "glass balcony balustrade"
+        ],
+        "5": [
+          "roof solar panel",
+          "air conditioner unit",
+          "rooftop tank"
+        ]
+      },
+      "texts": {
+        "2": "glass curtain wall .",
+        "3": "metal balcony railing . glass balcony balustrade .",
+        "5": "roof solar panel . air conditioner unit . rooftop tank ."
+      },
+      "candidates": [
+        {
+          "class_id": 2,
+          "class_label": "building_facade_glass",
+          "prompt_text": "glass curtain wall .",
+          "matched_text": "glass curtain wall",
+          "score": 0.613237,
+          "box_model": [
+            81.53,
+            6.37,
+            614.39,
+            1020.38
+          ],
+          "box_8k": [
+            5338.75,
+            33.97,
+            8179.95,
+            5440.67
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8636,
+            0.9902
+          ],
+          "raw_mask_px_8k": 11622109,
+          "mask_crop_frac": 0.647382,
+          "inside_parent_px": 725777,
+          "outside_parent_px": 752,
+          "parent_coverage": 0.783947,
+          "inside_bbox_2048": [
+            1344,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10363,
+          "control_coverage_of_candidate": 0.014278,
+          "candidate_coverage_of_control": 0.948558
+        },
+        {
+          "class_id": 5,
+          "class_label": "rooftop_structures",
+          "prompt_text": "roof solar panel . air conditioner unit . rooftop tank .",
+          "matched_text": "roof",
+          "score": 0.443329,
+          "box_model": [
+            77.6,
+            0.69,
+            615.54,
+            1023.09
+          ],
+          "box_8k": [
+            5317.76,
+            3.67,
+            8186.06,
+            5455.16
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8719,
+            0.9984
+          ],
+          "raw_mask_px_8k": 12029744,
+          "mask_crop_frac": 0.670088,
+          "inside_parent_px": 751199,
+          "outside_parent_px": 759,
+          "parent_coverage": 0.811406,
+          "inside_bbox_2048": [
+            1336,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10638,
+          "control_coverage_of_candidate": 0.014161,
+          "candidate_coverage_of_control": 0.97373
+        },
+        {
+          "class_id": 5,
+          "class_label": "rooftop_structures",
+          "prompt_text": "roof solar panel . air conditioner unit . rooftop tank .",
+          "matched_text": "solar panel",
+          "score": 0.416856,
+          "box_model": [
+            79.09,
+            -0.04,
+            615.36,
+            1023.2
+          ],
+          "box_8k": [
+            5325.72,
+            -0.19,
+            8185.13,
+            5455.75
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8692,
+            0.9993
+          ],
+          "raw_mask_px_8k": 11845079,
+          "mask_crop_frac": 0.659802,
+          "inside_parent_px": 739724,
+          "outside_parent_px": 759,
+          "parent_coverage": 0.799011,
+          "inside_bbox_2048": [
+            1337,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10562,
+          "control_coverage_of_candidate": 0.014278,
+          "candidate_coverage_of_control": 0.966773
+        }
+      ]
+    },
+    "B_single_phrase": {
+      "classes": {
+        "2": [
+          "glass curtain wall"
+        ],
+        "3": [
+          "metal balcony railing",
+          "glass balcony balustrade"
+        ],
+        "5": [
+          "roof solar panel"
+        ]
+      },
+      "texts": {
+        "2": "glass curtain wall .",
+        "3": "metal balcony railing . glass balcony balustrade .",
+        "5": "roof solar panel ."
+      },
+      "candidates": [
+        {
+          "class_id": 2,
+          "class_label": "building_facade_glass",
+          "prompt_text": "glass curtain wall .",
+          "matched_text": "glass curtain wall",
+          "score": 0.609001,
+          "box_model": [
+            81.56,
+            6.36,
+            614.38,
+            1020.4
+          ],
+          "box_8k": [
+            5338.88,
+            33.9,
+            8179.88,
+            5440.81
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8636,
+            0.9903
+          ],
+          "raw_mask_px_8k": 11621317,
+          "mask_crop_frac": 0.647338,
+          "inside_parent_px": 725728,
+          "outside_parent_px": 752,
+          "parent_coverage": 0.783894,
+          "inside_bbox_2048": [
+            1344,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10363,
+          "control_coverage_of_candidate": 0.014279,
+          "candidate_coverage_of_control": 0.948558
+        },
+        {
+          "class_id": 5,
+          "class_label": "rooftop_structures",
+          "prompt_text": "roof solar panel .",
+          "matched_text": "roof",
+          "score": 0.509536,
+          "box_model": [
+            70.04,
+            1.37,
+            615.26,
+            1022.45
+          ],
+          "box_8k": [
+            5277.48,
+            7.28,
+            8184.56,
+            5451.76
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8836,
+            0.9972
+          ],
+          "raw_mask_px_8k": 13757632,
+          "mask_crop_frac": 0.766336,
+          "inside_parent_px": 859296,
+          "outside_parent_px": 872,
+          "parent_coverage": 0.928167,
+          "inside_bbox_2048": [
+            1310,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10834,
+          "control_coverage_of_candidate": 0.012608,
+          "candidate_coverage_of_control": 0.99167
+        },
+        {
+          "class_id": 5,
+          "class_label": "rooftop_structures",
+          "prompt_text": "roof solar panel .",
+          "matched_text": "solar panel",
+          "score": 0.537861,
+          "box_model": [
+            75.21,
+            0.73,
+            614.95,
+            1022.84
+          ],
+          "box_8k": [
+            5305.03,
+            3.87,
+            8182.95,
+            5453.82
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8748,
+            0.9982
+          ],
+          "raw_mask_px_8k": 12560004,
+          "mask_crop_frac": 0.699625,
+          "inside_parent_px": 784280,
+          "outside_parent_px": 778,
+          "parent_coverage": 0.847139,
+          "inside_bbox_2048": [
+            1326,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10783,
+          "control_coverage_of_candidate": 0.013749,
+          "candidate_coverage_of_control": 0.987002
+        }
+      ]
+    },
+    "C_roof_only": {
+      "classes": {
+        "2": [
+          "glass curtain wall"
+        ],
+        "3": [
+          "metal balcony railing",
+          "glass balcony balustrade"
+        ],
+        "5": [
+          "roof"
+        ]
+      },
+      "texts": {
+        "2": "glass curtain wall .",
+        "3": "metal balcony railing . glass balcony balustrade .",
+        "5": "roof ."
+      },
+      "candidates": [
+        {
+          "class_id": 2,
+          "class_label": "building_facade_glass",
+          "prompt_text": "glass curtain wall .",
+          "matched_text": "glass curtain wall",
+          "score": 0.613758,
+          "box_model": [
+            81.49,
+            6.49,
+            614.42,
+            1020.38
+          ],
+          "box_8k": [
+            5338.49,
+            34.63,
+            8180.12,
+            5440.69
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8638,
+            0.9901
+          ],
+          "raw_mask_px_8k": 11623246,
+          "mask_crop_frac": 0.647445,
+          "inside_parent_px": 725849,
+          "outside_parent_px": 752,
+          "parent_coverage": 0.784024,
+          "inside_bbox_2048": [
+            1344,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10361,
+          "control_coverage_of_candidate": 0.014274,
+          "candidate_coverage_of_control": 0.948375
+        },
+        {
+          "class_id": 5,
+          "class_label": "rooftop_structures",
+          "prompt_text": "roof .",
+          "matched_text": "roof",
+          "score": 0.509513,
+          "box_model": [
+            74.47,
+            0.73,
+            616.11,
+            1022.54
+          ],
+          "box_8k": [
+            5301.06,
+            3.89,
+            8189.14,
+            5452.21
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8779,
+            0.9979
+          ],
+          "raw_mask_px_8k": 12767046,
+          "mask_crop_frac": 0.711158,
+          "inside_parent_px": 797284,
+          "outside_parent_px": 792,
+          "parent_coverage": 0.861185,
+          "inside_bbox_2048": [
+            1326,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10792,
+          "control_coverage_of_candidate": 0.013536,
+          "candidate_coverage_of_control": 0.987826
+        }
+      ]
+    },
+    "D_solar_only": {
+      "classes": {
+        "2": [
+          "glass curtain wall"
+        ],
+        "3": [
+          "metal balcony railing",
+          "glass balcony balustrade"
+        ],
+        "5": [
+          "solar panel"
+        ]
+      },
+      "texts": {
+        "2": "glass curtain wall .",
+        "3": "metal balcony railing . glass balcony balustrade .",
+        "5": "solar panel ."
+      },
+      "candidates": [
+        {
+          "class_id": 2,
+          "class_label": "building_facade_glass",
+          "prompt_text": "glass curtain wall .",
+          "matched_text": "glass curtain wall",
+          "score": 0.612252,
+          "box_model": [
+            81.52,
+            6.42,
+            614.41,
+            1020.38
+          ],
+          "box_8k": [
+            5338.68,
+            34.22,
+            8180.04,
+            5440.68
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8637,
+            0.9902
+          ],
+          "raw_mask_px_8k": 11622226,
+          "mask_crop_frac": 0.647388,
+          "inside_parent_px": 725788,
+          "outside_parent_px": 752,
+          "parent_coverage": 0.783959,
+          "inside_bbox_2048": [
+            1344,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10363,
+          "control_coverage_of_candidate": 0.014278,
+          "candidate_coverage_of_control": 0.948558
+        },
+        {
+          "class_id": 5,
+          "class_label": "rooftop_structures",
+          "prompt_text": "solar panel .",
+          "matched_text": "solar panel",
+          "score": 0.472364,
+          "box_model": [
+            80.44,
+            0.76,
+            615.5,
+            1022.53
+          ],
+          "box_8k": [
+            5332.89,
+            4.05,
+            8185.85,
+            5452.18
+          ],
+          "model_wh": [
+            617,
+            1024
+          ],
+          "backend_input_wh": [
+            1327,
+            800
+          ],
+          "model_box_frac": [
+            0.8672,
+            0.9978
+          ],
+          "raw_mask_px_8k": 11734039,
+          "mask_crop_frac": 0.653617,
+          "inside_parent_px": 732863,
+          "outside_parent_px": 756,
+          "parent_coverage": 0.791601,
+          "inside_bbox_2048": [
+            1340,
+            0,
+            2048,
+            1365
+          ],
+          "control_overlap_px": 10493,
+          "control_coverage_of_candidate": 0.014318,
+          "candidate_coverage_of_control": 0.960458
+        }
+      ]
+    }
+  },
+  "tight_crop": {
+    "classes": {
+      "5": [
+        "roof solar panel",
+        "air conditioner unit",
+        "rooftop tank"
+      ]
+    },
+    "text": "roof solar panel . air conditioner unit . rooftop tank .",
+    "candidates": [
+      {
+        "class_id": 5,
+        "class_label": "rooftop_structures",
+        "prompt_text": "roof solar panel . air conditioner unit . rooftop tank .",
+        "matched_text": "roof",
+        "score": 0.427875,
+        "box_model": [
+          464.94,
+          296.34,
+          827.34,
+          657.6
+        ],
+        "box_8k": [
+          7154.16,
+          225.73,
+          7430.2,
+          500.91
+        ],
+        "model_wh": [
+          1024,
+          919
+        ],
+        "backend_input_wh": [
+          800,
+          891
+        ],
+        "model_box_frac": [
+          0.3539,
+          0.3931
+        ],
+        "raw_mask_px_8k": 35289,
+        "mask_crop_frac": 0.064632,
+        "inside_parent_px": 2206,
+        "outside_parent_px": 0,
+        "parent_coverage": 0.002383,
+        "inside_bbox_2048": [
+          1790,
+          59,
+          1857,
+          125
+        ],
+        "control_overlap_px": 1822,
+        "control_coverage_of_candidate": 0.825929,
+        "candidate_coverage_of_control": 0.166773
+      },
+      {
+        "class_id": 5,
+        "class_label": "rooftop_structures",
+        "prompt_text": "roof solar panel . air conditioner unit . rooftop tank .",
+        "matched_text": "roof",
+        "score": 0.44062,
+        "box_model": [
+          299.9,
+          -0.09,
+          638.98,
+          286.84
+        ],
+        "box_8k": [
+          7028.44,
+          -0.07,
+          7286.72,
+          218.49
+        ],
+        "model_wh": [
+          1024,
+          919
+        ],
+        "backend_input_wh": [
+          800,
+          891
+        ],
+        "model_box_frac": [
+          0.3311,
+          0.3122
+        ],
+        "raw_mask_px_8k": 29985,
+        "mask_crop_frac": 0.054918,
+        "inside_parent_px": 1881,
+        "outside_parent_px": 0,
+        "parent_coverage": 0.002032,
+        "inside_bbox_2048": [
+          1758,
+          0,
+          1821,
+          55
+        ],
+        "control_overlap_px": 1881,
+        "control_coverage_of_candidate": 1.0,
+        "candidate_coverage_of_control": 0.172174
+      },
+      {
+        "class_id": 5,
+        "class_label": "rooftop_structures",
+        "prompt_text": "roof solar panel . air conditioner unit . rooftop tank .",
+        "matched_text": "solar panel",
+        "score": 0.506321,
+        "box_model": [
+          300.3,
+          0.17,
+          639.03,
+          285.92
+        ],
+        "box_8k": [
+          7028.75,
+          0.13,
+          7286.76,
+          217.79
+        ],
+        "model_wh": [
+          1024,
+          919
+        ],
+        "backend_input_wh": [
+          800,
+          891
+        ],
+        "model_box_frac": [
+          0.3308,
+          0.3109
+        ],
+        "raw_mask_px_8k": 29969,
+        "mask_crop_frac": 0.054888,
+        "inside_parent_px": 1880,
+        "outside_parent_px": 0,
+        "parent_coverage": 0.002031,
+        "inside_bbox_2048": [
+          1758,
+          0,
+          1821,
+          55
+        ],
+        "control_overlap_px": 1880,
+        "control_coverage_of_candidate": 1.0,
+        "candidate_coverage_of_control": 0.172082
+      },
+      {
+        "class_id": 5,
+        "class_label": "rooftop_structures",
+        "prompt_text": "roof solar panel . air conditioner unit . rooftop tank .",
+        "matched_text": "solar panel",
+        "score": 0.507488,
+        "box_model": [
+          464.77,
+          296.71,
+          827.39,
+          657.09
+        ],
+        "box_8k": [
+          7154.02,
+          226.01,
+          7430.24,
+          500.52
+        ],
+        "model_wh": [
+          1024,
+          919
+        ],
+        "backend_input_wh": [
+          800,
+          891
+        ],
+        "model_box_frac": [
+          0.3541,
+          0.3921
+        ],
+        "raw_mask_px_8k": 35283,
+        "mask_crop_frac": 0.064621,
+        "inside_parent_px": 2205,
+        "outside_parent_px": 0,
+        "parent_coverage": 0.002382,
+        "inside_bbox_2048": [
+          1790,
+          59,
+          1857,
+          125
+        ],
+        "control_overlap_px": 1821,
+        "control_coverage_of_candidate": 0.82585,
+        "candidate_coverage_of_control": 0.166682
+      },
+      {
+        "class_id": 5,
+        "class_label": "rooftop_structures",
+        "prompt_text": "roof solar panel . air conditioner unit . rooftop tank .",
+        "matched_text": "solar panel",
+        "score": 0.433082,
+        "box_model": [
+          400.68,
+          125.95,
+          731.69,
+          467.02
+        ],
+        "box_8k": [
+          7105.21,
+          95.94,
+          7357.34,
+          355.74
+        ],
+        "model_wh": [
+          1024,
+          919
+        ],
+        "backend_input_wh": [
+          800,
+          891
+        ],
+        "model_box_frac": [
+          0.3232,
+          0.3711
+        ],
+        "raw_mask_px_8k": 26693,
+        "mask_crop_frac": 0.048888,
+        "inside_parent_px": 1669,
+        "outside_parent_px": 0,
+        "parent_coverage": 0.001803,
+        "inside_bbox_2048": [
+          1779,
+          26,
+          1839,
+          89
+        ],
+        "control_overlap_px": 1669,
+        "control_coverage_of_candidate": 1.0,
+        "candidate_coverage_of_control": 0.152769
+      }
+    ]
+  },
+  "gpu_peak_mib": 6343.5,
+  "elapsed_sec": 11.0,
+  "note": "same crop, prompt organization only; no production mapping; tight crop is manual diagnostic"
+}
