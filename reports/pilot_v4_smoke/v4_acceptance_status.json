@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-08",
+  "version": "hierarchical v4.0 smoke (2 frames)",
+  "link_acceptance": {
+    "status": "PASS",
+    "evidence": [
+      "9/9 synthetic tests PASS",
+      "MockAdapter E2E PASS",
+      "2-frame real smoke exit 0",
+      "renderer re-reads final npz; parent/part/label counts written",
+      "part hard-contract assertions passed (clipped outside pixels recorded)"
+    ],
+    "tests_report": "tests/test_report.json",
+    "smoke_log": "pilot_v4/logs/v4_smoke.log"
+  },
+  "error_improvement": {
+    "status": "PARTIAL",
+    "reason": "pre-registered red lines pass on the 2 smoke frames, but parent BG is slightly worse than flat v3.0; only 2 frames, no g1407/g1673 v4 run",
+    "frames": {
+      "3173": {
+        "flat_v3": {
+          "BG": 0.53049,
+          "building": 0.1695
+        },
+        "v4_parent": {
+          "BG": 0.589244,
+          "building": 0.1789,
+          "part_ratio_full": 0.011772,
+          "part_ratio_parent": 0.065859
+        },
+        "red_line": {
+          "BG_max": 0.65,
+          "building_min": 0.1,
+          "roof_max": 0.05
+        },
+        "red_line_pass": true
+      },
+      "3101": {
+        "flat_v3": {
+          "BG": 0.41771,
+          "building": 0.24722
+        },
+        "v4_parent": {
+          "BG": 0.451681,
+          "building": 0.2265,
+          "part_ratio_full": 0.039352,
+          "part_ratio_parent": 0.139622
+        },
+        "red_line": {
+          "BG_max": 0.55,
+          "building_min": 0.1
+        },
+        "red_line_pass": true
+      }
+    },
+    "not_run": [
+      "1407",
+      "1673"
+    ],
+    "note": "不把 BG 降低或叠图好看当正确性；v4 的 BG 在 2 帧上略升，部件层新增占比"
+  },
+  "transfer_validation": {
+    "status": "NOT_VERIFIED",
+    "reason": "single scene, 2 frames only; no cross-scene or cross-season data"
+  },
+  "physical_area": {
+    "status": "UNKNOWN",
+    "reason": "no depth map in 2D smoke; VLM area ranges only soft prior, no rejection",
+    "dual_height_plane_test": "PASS ratio 4.0 within 0.02"
+  },
+  "part_binding": {
+    "status": "PASS",
+    "g3173": {
+      "parent_instances": 15,
+      "part_candidates": 21,
+      "part_outside_pixels_clipped": 8044
+    },
+    "g3101": {
+      "parent_instances": 45,
+      "part_candidates": 71,
+      "part_outside_pixels_clipped": 29414
+    },
+    "contract": "all non-BG part pixels have parent_instance_id and lie inside parent_instance_map; outside pixels clipped and recorded"
+  },
+  "artifacts": {
+    "npz": [
+      "seg/B/seg_3173.npz",
+      "seg/A/seg_3101.npz"
+    ],
+    "parent_part_label_render": "render/",
+    "v3_v4_compare": "compare/",
+    "8k_tracking": [
+      "tracking/8k_part_g3173.jpg",
+      "tracking/8k_part_g3101.jpg"
+    ],
+    "local_diagnostics": "v4_local_diagnostics.json",
+    "part_crop_tracking": "part_crop_tracking.json"
+  }
+}

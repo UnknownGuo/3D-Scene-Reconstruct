@@ -1,0 +1,40 @@
+{
+  "frames": [
+    {
+      "region": "B",
+      "global_index": 3173,
+      "parent_BG": 0.589244,
+      "part_ratio_full": 0.011772,
+      "part_ratio_of_parent": 0.065859,
+      "unknown_pixels": 1647244,
+      "area_prior_warnings": 0,
+      "actual_rejects": 0,
+      "failure_reason": "depth_unavailable",
+      "parent_instances": 3881,
+      "building_instances": 15,
+      "part_candidates": 21,
+      "part_outside_pixels": 8044
+    },
+    {
+      "region": "A",
+      "global_index": 3101,
+      "parent_BG": 0.451681,
+      "part_ratio_full": 0.039352,
+      "part_ratio_of_parent": 0.139622,
+      "unknown_pixels": 1262682,
+      "area_prior_warnings": 0,
+      "actual_rejects": 0,
+      "failure_reason": "depth_unavailable",
+      "parent_instances": 1942,
+      "building_instances": 45,
+      "part_candidates": 71,
+      "part_outside_pixels": 29414
+    }
+  ],
+  "frames_run": [
+    3173,
+    3101
+  ],
+  "area_status": "unknown",
+  "note": "no depth map in 2D smoke; physical area unknown"
+}
