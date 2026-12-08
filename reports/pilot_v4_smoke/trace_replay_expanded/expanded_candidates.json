@@ -1,0 +1,580 @@
+{
+  "config": {
+    "purpose": "budgeted expanded-ROI replay for one L2 crop; no production logic change",
+    "global_index": "3173",
+    "region": "B",
+    "parent_instance_id": 2,
+    "segment_index": 1,
+    "npz_path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/seg/B/seg_3173.npz",
+    "part_crop_tracking": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/part_crop_tracking.json",
+    "manifest": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/photo_split_manifest.csv",
+    "photo_root": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区",
+    "vocab_path": "/home/guo/data/南航读博/19.code/3D-Scene-Construct/configs/01_scene_vocab_v4.json",
+    "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+    "model_size": 1024,
+    "dtype": "fp16",
+    "txt_threshold": 0.25,
+    "image_bounds_8k": [
+      0,
+      0,
+      8192,
+      5460
+    ],
+    "original_roi8k": [
+      0,
+      2848,
+      1200,
+      5460
+    ],
+    "expanded_roi8k": [
+      0,
+      1728,
+      2400,
+      5460
+    ],
+    "boundary_flags": {
+      "original": {
+        "x0": "image_edge",
+        "y0": "artificial_split",
+        "x1": "artificial_margin",
+        "y1": "image_edge"
+      },
+      "expanded": {
+        "x0": "image_edge",
+        "y0": "expanded_real_pixels",
+        "x1": "expanded_real_pixels",
+        "y1": "image_edge"
+      }
+    },
+    "output_dir": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay_expanded",
+    "original_trace_dir": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_v4/trace_replay",
+    "compare_on": "same 2048 full grid; restrict to original ROI and original rooftop mask",
+    "budget": {
+      "max_expand_factor": 3.0,
+      "no_black_padding": true
+    }
+  },
+  "old_candidate": {
+    "candidate_id": "g3173_p2_seg1_c5_b0",
+    "segment_index": 1,
+    "roi8k": [
+      0,
+      2848,
+      1200,
+      5460
+    ],
+    "class_id": 5,
+    "class_label": "rooftop_structures",
+    "matched_text": "solar panel",
+    "score": 0.4098111391067505,
+    "raw_box_model_xyxy": [
+      2.029921770095825,
+      0.86773681640625,
+      432.12542724609375,
+      1013.5079956054688
+    ],
+    "model_wh": [
+      1024,
+      470
+    ],
+    "backend_input_wh": [
+      1333,
+      612
+    ],
+    "coord": {
+      "gdinobox": "model_input_xyxy",
+      "sam2_box": "model_input_xyxy same as GDINO box",
+      "sam2_raw_mask": "model_input_mask",
+      "crop": "8K crop xy",
+      "full": "8K full-image xy",
+      "map": "2048 map xy"
+    },
+    "transform": {
+      "orig_wh": [
+        8192,
+        5460
+      ],
+      "roi_xyxy": [
+        0,
+        2848,
+        1200,
+        5460
+      ],
+      "model_size": 1024,
+      "model_wh": [
+        470,
+        1024
+      ],
+      "pad": false,
+      "resized_wh": [
+        470,
+        1024
+      ],
+      "pad_xy": [
+        0,
+        0
+      ],
+      "scale": 0.39203675344563554,
+      "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+    },
+    "stages": {
+      "gdinobox": {
+        "coord": "model_input_xyxy",
+        "bbox": [
+          2.029921770095825,
+          0.86773681640625,
+          432.12542724609375,
+          1013.5079956054688
+        ],
+        "pixels": null,
+        "score": 0.4098111391067505,
+        "matched_text": "solar panel"
+      },
+      "sam2_raw_mask_model": {
+        "coord": "model_input_mask",
+        "bbox": [
+          0,
+          0,
+          427,
+          1024
+        ],
+        "pixels": 360697,
+        "shape": [
+          1024,
+          470
+        ]
+      },
+      "mask_crop8k": {
+        "coord": "8K crop",
+        "bbox": [
+          0,
+          0,
+          1091,
+          2612
+        ],
+        "pixels": 2350064,
+        "shape": [
+          2612,
+          1200
+        ]
+      },
+      "mask_full8k": {
+        "coord": "8K full",
+        "bbox": [
+          0,
+          2848,
+          1091,
+          5460
+        ],
+        "pixels": 2350064,
+        "shape": [
+          5460,
+          8192
+        ]
+      },
+      "mask2048": {
+        "coord": "2048 map",
+        "bbox": [
+          0,
+          712,
+          273,
+          1365
+        ],
+        "pixels": 147056,
+        "shape": [
+          1365,
+          2048
+        ]
+      },
+      "parent_clipped": {
+        "coord": "2048 map",
+        "bbox": [
+          0,
+          712,
+          273,
+          1365
+        ],
+        "pixels": 146580,
+        "shape": [
+          1365,
+          2048
+        ],
+        "outside_pixels": 476
+      },
+      "final_arbitration": {
+        "coord": "2048 map",
+        "won_pixels": 146580,
+        "class_map_pixels": 146580
+      }
+    },
+    "outside_pixels": 476
+  },
+  "expanded_candidates": [
+    {
+      "candidate_id": "expanded_p2_seg1_c3_b0",
+      "class_id": 3,
+      "class_label": "balcony_railing_metal",
+      "matched_text": "metal glass balcony balustrade",
+      "score": 0.429668664932251,
+      "raw_box_model_xyxy": [
+        403.949951171875,
+        312.8615417480469,
+        485.4486999511719,
+        394.6090393066406
+      ],
+      "model_wh": [
+        1024,
+        659
+      ],
+      "backend_input_wh": [
+        1243,
+        800
+      ],
+      "roi8k": [
+        0,
+        1728,
+        2400,
+        5460
+      ],
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          1728,
+          2400,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          659,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          659,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.27438370846730975,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "stages": {
+        "gdinobox": {
+          "coord": "model_input_xyxy",
+          "bbox": [
+            403.949951171875,
+            312.8615417480469,
+            485.4486999511719,
+            394.6090393066406
+          ],
+          "pixels": null,
+          "score": 0.429668664932251,
+          "matched_text": "metal glass balcony balustrade"
+        },
+        "sam2_raw_mask_model": {
+          "coord": "model_input_mask",
+          "bbox": [
+            406,
+            316,
+            484,
+            393
+          ],
+          "pixels": 4404,
+          "shape": [
+            1024,
+            659
+          ]
+        },
+        "mask2048": {
+          "coord": "2048 map",
+          "bbox": [
+            370,
+            720,
+            441,
+            791
+          ],
+          "pixels": 3662,
+          "shape": [
+            1365,
+            2048
+          ]
+        },
+        "parent_clipped": {
+          "coord": "2048 map",
+          "bbox": null,
+          "pixels": 0,
+          "shape": [
+            1365,
+            2048
+          ],
+          "outside_pixels": 3662
+        }
+      },
+      "outside_pixels": 3662
+    },
+    {
+      "candidate_id": "expanded_p2_seg1_c5_b0",
+      "class_id": 5,
+      "class_label": "rooftop_structures",
+      "matched_text": "roof",
+      "score": 0.42811381816864014,
+      "raw_box_model_xyxy": [
+        365.67974853515625,
+        560.1304321289062,
+        538.3772583007812,
+        739.3613891601562
+      ],
+      "model_wh": [
+        1024,
+        659
+      ],
+      "backend_input_wh": [
+        1243,
+        800
+      ],
+      "roi8k": [
+        0,
+        1728,
+        2400,
+        5460
+      ],
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          1728,
+          2400,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          659,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          659,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.27438370846730975,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "stages": {
+        "gdinobox": {
+          "coord": "model_input_xyxy",
+          "bbox": [
+            365.67974853515625,
+            560.1304321289062,
+            538.3772583007812,
+            739.3613891601562
+          ],
+          "pixels": null,
+          "score": 0.42811381816864014,
+          "matched_text": "roof"
+        },
+        "sam2_raw_mask_model": {
+          "coord": "model_input_mask",
+          "bbox": [
+            368,
+            565,
+            536,
+            737
+          ],
+          "pixels": 22581,
+          "shape": [
+            1024,
+            659
+          ]
+        },
+        "mask2048": {
+          "coord": "2048 map",
+          "bbox": [
+            336,
+            947,
+            489,
+            1104
+          ],
+          "pixels": 18767,
+          "shape": [
+            1365,
+            2048
+          ]
+        },
+        "parent_clipped": {
+          "coord": "2048 map",
+          "bbox": null,
+          "pixels": 0,
+          "shape": [
+            1365,
+            2048
+          ],
+          "outside_pixels": 18767
+        }
+      },
+      "outside_pixels": 18767
+    },
+    {
+      "candidate_id": "expanded_p2_seg1_c5_b1",
+      "class_id": 5,
+      "class_label": "rooftop_structures",
+      "matched_text": "solar panel",
+      "score": 0.5255818963050842,
+      "raw_box_model_xyxy": [
+        366.0523986816406,
+        560.8128051757812,
+        537.8060302734375,
+        739.2968139648438
+      ],
+      "model_wh": [
+        1024,
+        659
+      ],
+      "backend_input_wh": [
+        1243,
+        800
+      ],
+      "roi8k": [
+        0,
+        1728,
+        2400,
+        5460
+      ],
+      "transform": {
+        "orig_wh": [
+          8192,
+          5460
+        ],
+        "roi_xyxy": [
+          0,
+          1728,
+          2400,
+          5460
+        ],
+        "model_size": 1024,
+        "model_wh": [
+          659,
+          1024
+        ],
+        "pad": false,
+        "resized_wh": [
+          659,
+          1024
+        ],
+        "pad_xy": [
+          0,
+          0
+        ],
+        "scale": 0.27438370846730975,
+        "roundtrip": "box orig->model->orig and mask model->orig->model tested"
+      },
+      "stages": {
+        "gdinobox": {
+          "coord": "model_input_xyxy",
+          "bbox": [
+            366.0523986816406,
+            560.8128051757812,
+            537.8060302734375,
+            739.2968139648438
+          ],
+          "pixels": null,
+          "score": 0.5255818963050842,
+          "matched_text": "solar panel"
+        },
+        "sam2_raw_mask_model": {
+          "coord": "model_input_mask",
+          "bbox": [
+            368,
+            565,
+            536,
+            737
+          ],
+          "pixels": 22581,
+          "shape": [
+            1024,
+            659
+          ]
+        },
+        "mask2048": {
+          "coord": "2048 map",
+          "bbox": [
+            336,
+            947,
+            489,
+            1104
+          ],
+          "pixels": 18767,
+          "shape": [
+            1365,
+            2048
+          ]
+        },
+        "parent_clipped": {
+          "coord": "2048 map",
+          "bbox": null,
+          "pixels": 0,
+          "shape": [
+            1365,
+            2048
+          ],
+          "outside_pixels": 18767
+        }
+      },
+      "outside_pixels": 18767
+    }
+  ],
+  "comparison": {
+    "old_roof_pixels": 146580,
+    "new_roof_pixels": 0,
+    "intersection": 0,
+    "union": 146580,
+    "old_covered_by_new_ratio": 0.0,
+    "new_inside_old_roof_ratio": 0.0,
+    "new_roof_preclip_pixels": 18768,
+    "new_roof_inside_original_roi": 0,
+    "new_roof_outside_original_roi": 0,
+    "old_roof_bbox": {
+      "bbox": [
+        0,
+        712,
+        273,
+        1365
+      ],
+      "pixels": 146580
+    },
+    "new_roof_bbox": {
+      "bbox": null,
+      "pixels": 0
+    },
+    "old_roi_2048": [
+      0,
+      712,
+      300,
+      1365
+    ],
+    "original_roi8k": [
+      0,
+      2848,
+      1200,
+      5460
+    ],
+    "expanded_roi8k": [
+      0,
+      1728,
+      2400,
+      5460
+    ]
+  }
+}

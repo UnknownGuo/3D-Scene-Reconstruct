@@ -16,7 +16,7 @@ from transforms import RoiTransform
 import render_layers
 import area
 import vote_ops
-from hierarchy_v4 import load_v4, run_parent_layer, run_part_layer, frame_stats, dedup_candidates
+from hierarchy_v4 import load_v4, run_parent_layer, run_part_layer, frame_stats, dedup_candidates, boundary_decision
 from grounding_sam2 import MockBackend, GroundingSam2Adapter
 
 V4 = os.path.join(REPO, "configs", "01_scene_vocab_v4.json")
@@ -178,6 +178,21 @@ def test_area_world_plane_two_heights():
     print("PASS area_world_plane_two_heights", areas)
 
 
+def test_boundary_recheck_decision():
+    # legitimate small part touching an artificial edge: review only, never drop
+    small = np.zeros((100, 100), bool); small[0:2, 40:60] = True
+    frac = small.sum() / small.size
+    d1 = boundary_decision(frac, True, 0.0, 0.5, 0.2)
+    assert d1 == {"review": True, "drop": False}, d1
+    # large mask touching edge and no recheck overlap: boundary artifact -> drop
+    d2 = boundary_decision(0.8, True, 0.0, 0.5, 0.2)
+    assert d2 == {"review": True, "drop": True}, d2
+    # large but recheck overlap present: keep original
+    d3 = boundary_decision(0.8, True, 0.5, 0.5, 0.2)
+    assert d3 == {"review": True, "drop": False}, d3
+    print("PASS boundary_recheck_decision", d1, d2, d3)
+
+
 def test_adjacency_exact():
     F = np.array([[0, 1, 2], [1, 3, 2], [10, 11, 12]], np.int32)
     adj = vote_ops.face_adjacency_lean(F)
@@ -238,6 +253,7 @@ TESTS = [
     ("nonbuilding_hierarchy_mock", test_nonbuilding_hierarchy_mock),
     ("area_dual_height", test_area_dual_height),
     ("area_world_plane_two_heights", test_area_world_plane_two_heights),
+    ("boundary_recheck_decision", test_boundary_recheck_decision),
     ("adjacency_exact", test_adjacency_exact),
     ("smoothing_exact", test_smoothing_exact),
     ("seg_summary", test_seg_summary),

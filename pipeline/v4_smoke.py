@@ -178,6 +178,8 @@ def main():
                      "total_crops": stats["total_crops"],
                      "skipped_tiny": stats["skipped_tiny"],
                      "elongated_instances": stats["elongated_instances"],
+                     "boundary_dropped": stats["boundary_dropped"],
+                     "boundary_recheck_crops": stats["boundary_recheck_crops"],
                      "recheck_raw": stats["recheck_raw"],
                      "recheck_after_dedup": stats["recheck_after_dedup"],
                      "recheck_won_pixels": stats["recheck_won_pixels"],
@@ -202,7 +204,7 @@ def main():
             "parent_instances", "part_parent_instances", "part_candidates", "part_outside_pixels",
             "raw_parent_candidates", "deduped_parent_candidates", "valid_parent_instances",
             "tiny_parent_instances", "crop_parent_instances", "total_crops", "skipped_tiny",
-            "elongated_instances", "recheck_raw", "recheck_after_dedup", "recheck_won_pixels",
+            "elongated_instances", "boundary_dropped", "boundary_recheck_crops", "recheck_raw", "recheck_after_dedup", "recheck_won_pixels",
             "fullscreen_parent_candidates"]
     with open(os.path.join(OUT, "pilot_v4_summary.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)

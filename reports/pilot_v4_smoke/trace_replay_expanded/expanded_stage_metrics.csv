@@ -1,0 +1,13 @@
+candidate_id,stage,coord,bbox,pixels,score,matched_text
+expanded_p2_seg1_c3_b0,gdinobox,model_input_xyxy,"[403.949951171875, 312.8615417480469, 485.4486999511719, 394.6090393066406]",,0.429668664932251,metal glass balcony balustrade
+expanded_p2_seg1_c3_b0,sam2_raw_mask_model,model_input_mask,"[406, 316, 484, 393]",4404,0.429668664932251,metal glass balcony balustrade
+expanded_p2_seg1_c3_b0,mask2048,2048 map,"[370, 720, 441, 791]",3662,0.429668664932251,metal glass balcony balustrade
+expanded_p2_seg1_c3_b0,parent_clipped,2048 map,null,0,0.429668664932251,metal glass balcony balustrade
+expanded_p2_seg1_c5_b0,gdinobox,model_input_xyxy,"[365.67974853515625, 560.1304321289062, 538.3772583007812, 739.3613891601562]",,0.42811381816864014,roof
+expanded_p2_seg1_c5_b0,sam2_raw_mask_model,model_input_mask,"[368, 565, 536, 737]",22581,0.42811381816864014,roof
+expanded_p2_seg1_c5_b0,mask2048,2048 map,"[336, 947, 489, 1104]",18767,0.42811381816864014,roof
+expanded_p2_seg1_c5_b0,parent_clipped,2048 map,null,0,0.42811381816864014,roof
+expanded_p2_seg1_c5_b1,gdinobox,model_input_xyxy,"[366.0523986816406, 560.8128051757812, 537.8060302734375, 739.2968139648438]",,0.5255818963050842,solar panel
+expanded_p2_seg1_c5_b1,sam2_raw_mask_model,model_input_mask,"[368, 565, 536, 737]",22581,0.5255818963050842,solar panel
+expanded_p2_seg1_c5_b1,mask2048,2048 map,"[336, 947, 489, 1104]",18767,0.5255818963050842,solar panel
+expanded_p2_seg1_c5_b1,parent_clipped,2048 map,null,0,0.5255818963050842,solar panel

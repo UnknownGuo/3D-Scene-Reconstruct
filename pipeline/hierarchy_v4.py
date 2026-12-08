@@ -177,6 +177,28 @@ def _split_roi8k(roi, aspect_thr=2.5, overlap=0.20):
     return [list(roi)]
 
 
+def boundary_decision(mask_frac, touches, overlap_ratio, large_fraction=0.5, overlap_min=0.2):
+    """Edge contact triggers review only. Drop only if large AND recheck overlap is low."""
+    review = bool(touches)
+    drop = bool(review and mask_frac >= large_fraction and overlap_ratio < overlap_min)
+    return {"review": review, "drop": drop}
+
+
+def expand_roi(roi, sides, W8, H8, fraction=0.5, max_factor=3.0):
+    x0, y0, x1, y1 = [int(v) for v in roi]
+    w, h = x1 - x0, y1 - y0
+    nx0, ny0, nx1, ny1 = x0, y0, x1, y1
+    if sides.get("x0"): nx0 = max(0, int(x0 - fraction * w))
+    if sides.get("x1"): nx1 = min(W8, int(x1 + fraction * w))
+    if sides.get("y0"): ny0 = max(0, int(y0 - fraction * h))
+    if sides.get("y1"): ny1 = min(H8, int(y1 + fraction * h))
+    # budget: don't exceed max_factor area
+    if (nx1 - nx0) * (ny1 - ny0) > max_factor * w * h:
+        # keep the side with the largest expansion; simplest safe fallback: original
+        return [x0, y0, x1, y1]
+    return [nx0, ny0, nx1, ny1]
+
+
 def run_part_layer(image8k, parent_maps, adapter, parts, cfg, model_size=1024):
     """Parts are cropped from 8K around every parent class that declares parent_class_id."""
     H8, W8 = image8k.shape[:2]
@@ -232,6 +254,25 @@ def run_part_layer(image8k, parent_maps, adapter, parts, cfg, model_size=1024):
                 r["mask"] = inside
                 r["outside_pixels"] = out_px
                 r["crop_roi8k"] = roi8
+                crop_m = m8[roi8[1]:roi8[3], roi8[0]:roi8[2]]
+                r["mask_crop_frac"] = round(float(crop_m.sum()) / max(crop_m.size, 1), 6)
+                sides = {"x0": roi8[0] > 0, "y0": roi8[1] > 0,
+                         "x1": roi8[2] < W8, "y1": roi8[3] < H8}
+                cb = bbox_pixels(crop_m) if 'bbox_pixels' in globals() else None
+                if cb is None:
+                    ys2, xs2 = np.where(crop_m)
+                    cb = {"bbox": [int(xs2.min()), int(ys2.min()), int(xs2.max()) + 1, int(ys2.max()) + 1], "pixels": int(crop_m.sum())} if crop_m.any() else {"bbox": None, "pixels": 0}
+                contact = 2
+                touch = []
+                if cb["bbox"] is not None:
+                    bx0, by0, bx1, by1 = cb["bbox"]
+                    if sides["x0"] and bx0 <= contact: touch.append("x0")
+                    if sides["y0"] and by0 <= contact: touch.append("y0")
+                    if sides["x1"] and bx1 >= (roi8[2] - roi8[0]) - contact: touch.append("x1")
+                    if sides["y1"] and by1 >= (roi8[3] - roi8[1]) - contact: touch.append("y1")
+                r["boundary_sides"] = {s: bool(sides[s]) for s in touch}
+                r["touches_artificial"] = bool(touch)
+                r["mask_crop_bbox"] = cb
                 if out_px:
                     outside.append({"class_id": int(r["class_id"]),
                                     "parent_instance_id": int(iid), "outside_pixels": out_px})
@@ -242,6 +283,55 @@ def run_part_layer(image8k, parent_maps, adapter, parts, cfg, model_size=1024):
                           "transform": recs[0]["transform"] if recs else None,
                           "backend_input_wh": recs[0].get("backend_input_wh") if recs else None,
                           "new_candidates": len(recs)})
+    boundary_rechecks = []
+    boundary_dropped = 0
+    boundary_recheck_crops = 0
+    br = cfg.get("boundary_recheck", {}) if isinstance(cfg, dict) else {}
+    if br.get("enabled", False):
+        max_rechecks = int(br.get("max_rechecks", 2))
+        for c in cands:
+            if not c.get("touches_artificial"):
+                continue
+            if max_rechecks <= 0:
+                break
+            pcid2 = int(c["parent_class_id"])
+            cls2 = {cid: parts[cid]["phrases"] for cid in parts_by_parent[pcid2]}
+            th2 = {cid: float(parts[cid]["threshold"]) for cid in cls2}
+            roi2 = expand_roi(c["crop_roi8k"], c["boundary_sides"], W8, H8,
+                              float(br.get("expand_fraction", 0.5)),
+                              float(br.get("max_expand_factor", 3.0)))
+            recs2 = adapter.detect_and_segment_roi(image8k, roi2, cls2, th2, model_size)
+            boundary_recheck_crops += 1; max_rechecks -= 1
+            recheck_items = []
+            best_overlap = 0.0
+            for r2 in recs2:
+                m8r = r2["mask"]
+                mr = cv2.resize(m8r.astype(np.uint8), (Wp, Hp), interpolation=cv2.INTER_NEAREST) > 0
+                inside_r = mr & pm
+                ov = int((inside_r & c["mask"]).sum())
+                ratio = float(ov / max(int(c["mask"].sum()), 1))
+                best_overlap = max(best_overlap, ratio)
+                ys2, xs2 = np.where(inside_r)
+                recheck_items.append({"class_id": int(r2["class_id"]),
+                                      "class_label": parts[int(r2["class_id"])]["label"],
+                                      "phrase": r2.get("phrase", ""), "score": float(r2["score"]),
+                                      "pixels_inside_parent": int(inside_r.sum()),
+                                      "overlap_with_original": ov,
+                                      "overlap_ratio": round(ratio, 4),
+                                      "bbox": [int(xs2.min()), int(ys2.min()), int(xs2.max()) + 1, int(ys2.max()) + 1] if inside_r.any() else None})
+            dec = boundary_decision(c["mask_crop_frac"], True, best_overlap,
+                                    float(br.get("large_fraction", 0.5)),
+                                    float(br.get("overlap_min", 0.2)))
+            c["boundary_recheck"] = {"old_roi8k": c["crop_roi8k"], "new_roi8k": roi2,
+                                      "sides": c["boundary_sides"], "candidates": recheck_items,
+                                      "best_overlap_ratio": round(best_overlap, 4),
+                                      "decision": "drop" if dec["drop"] else "keep"}
+            if dec["drop"]:
+                c["mask"][:] = False
+                c["dropped_boundary"] = True
+                boundary_dropped += 1
+            boundary_rechecks.append(c["boundary_recheck"])
+            total_crops += 1
     # part arbitration
     best_prio = np.zeros((Hp, Wp), np.uint8)
     best_score = np.zeros((Hp, Wp), np.float32)
@@ -249,6 +339,8 @@ def run_part_layer(image8k, parent_maps, adapter, parts, cfg, model_size=1024):
     part_conf = np.zeros((Hp, Wp), np.float16)
     part_parent = np.zeros((Hp, Wp), np.uint32)
     for c in cands:
+        if c.get("dropped_boundary"):
+            continue
         cid = c["class_id"]; prio = int(parts[cid]["priority"]); sc = float(c["score"])
         sel = c["mask"]
         upd = sel & ((prio > best_prio) | ((prio == best_prio) & (sc > best_score)))
@@ -281,6 +373,9 @@ def run_part_layer(image8k, parent_maps, adapter, parts, cfg, model_size=1024):
         "total_crops": int(total_crops),
         "skipped_tiny": int(skipped_tiny),
         "elongated_instances": int(elongated),
+        "boundary_rechecks": boundary_rechecks,
+        "boundary_dropped": int(boundary_dropped),
+        "boundary_recheck_crops": int(boundary_recheck_crops),
     }
 
 
@@ -307,6 +402,8 @@ def frame_stats(parent_maps, part_maps, parents, parts, area_status="unknown"):
         "total_crops": int(part_maps.get("total_crops", 0)),
         "skipped_tiny": int(part_maps.get("skipped_tiny", 0)),
         "elongated_instances": int(part_maps.get("elongated_instances", 0)),
+        "boundary_dropped": int(part_maps.get("boundary_dropped", 0)),
+        "boundary_recheck_crops": int(part_maps.get("boundary_recheck_crops", 0)),
         "raw_parent_candidates": int(parent_maps.get("raw_count", 0)),
         "deduped_parent_candidates": int(parent_maps.get("deduped_count", 0)),
         "valid_parent_instances": int(len(inst_meta)),

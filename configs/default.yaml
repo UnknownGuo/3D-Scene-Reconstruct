@@ -92,6 +92,13 @@ gate3:
     min_instance_px: 400
     min_crop_px: 400
     elongated_ratio: 2.5
+    boundary_recheck:
+      enabled: true
+      large_fraction: 0.5
+      overlap_min: 0.2
+      expand_fraction: 0.5
+      max_expand_factor: 3.0
+      max_rechecks: 2
   vote:
     d0: 80.0
     ray_w: 1024

@@ -22,7 +22,7 @@
   {
     "test": "nonbuilding_hierarchy_mock",
     "status": "PASS",
-    "seconds": 0.009
+    "seconds": 0.012
   },
   {
     "test": "area_dual_height",
@@ -32,7 +32,12 @@
   {
     "test": "area_world_plane_two_heights",
     "status": "PASS",
-    "seconds": 0.031
+    "seconds": 0.03
+  },
+  {
+    "test": "boundary_recheck_decision",
+    "status": "PASS",
+    "seconds": 0.0
   },
   {
     "test": "adjacency_exact",
