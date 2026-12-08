@@ -1,0 +1,233 @@
+{
+  "freeze_id": "diag2-2026-12-08",
+  "frozen_at": "2026-12-08T13:53:19+08:00",
+  "base_commit": "eb6d9dd",
+  "status": "FROZEN_BEFORE_NEW_MODEL_OUTPUT",
+  "scope": {
+    "goal": "two point diagnostics: g1673 parent ground-surface loss; g1734/g2132 largest rooftop overfire",
+    "allowed": "single-frame or single-crop trace replay under original configs only",
+    "forbidden": [
+      "batch run",
+      "global threshold change",
+      "category area hard cap",
+      "frame-specific special case",
+      "production logic change",
+      "30/593/3D gates"
+    ]
+  },
+  "hashes": {
+    "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+    "config_default_sha256": "dc598480055e6813ed1b2795b8b3e334c2b9b11ff297814d97ca049bb08b970d",
+    "frozen_error_manifest_sha256": "c1d32d00dc4ef30d58d026050f50b808d489e5a8c123c6fbca5c4b832347f54a",
+    "run_meta_sha256": "3f36e3162bc3e5d2e1be78169ef9dba6b90dc275f2ed18dcfa37fda3150fb3d4",
+    "summary30_sha256": "ea73d4f6d5939ecad01fa1efffe7899fb4bb4c5b277f3e8f38e47dfffe2107a2",
+    "summary4_sha256": "15812c90ae1a21a1e1f5ee98ef8f56301e8a73ee9f6f68f206f3e0f7397df927",
+    "redline_status_sha256": "9d36a0ede62cc864bd00e7a4be07d8c20297b84413bec1b2c72c43646d73d0e3",
+    "checks_sha256": "9947db9aeae475afa50f8106819c50cb0b4ce551fb7c19db4dacc6e3190de0d1",
+    "audit_sha256": "1f6b6958a8994c7d5e2a56d235022e3c1fcd6ba3905ce0d3a918d555a917cb9d"
+  },
+  "intermediate_artifacts": {
+    "present": [
+      "seg npz: parent/part/label class maps, instance maps, conf maps",
+      "seg meta: parent_instance_meta, parent_rejected, part_crops, boundary_rechecks",
+      "part_crop_tracking_34.json: crop ROI + transform + candidate count",
+      "render/compare images",
+      "run34 summaries/checks/audit"
+    ],
+    "missing": [
+      "per-candidate parent table: box, score, matched_text, raw SAM2 mask, post-cap mask, arbitration result",
+      "per-candidate part table: box, score, matched_text, raw SAM2 mask, clipped mask, arbitration result",
+      "GDINO text_labels / matched_text for the 34-frame run",
+      "stage trace of GDINO -> threshold -> SAM2 -> area_cap -> dedup -> arbitration",
+      "raw full-image L1 2048 run for g1673 (flat v3.0 only retains final maps, not candidate trace)"
+    ],
+    "consequence": "candidate-level earliest anomaly must be recovered by minimal replay; no production files will be overwritten"
+  },
+  "preflight_findings": {
+    "L1_resolution": {
+      "flat_v3": "gate3_segment.py uses gate3.segment.img_size=2048, full image 2048 input; saves label map at 1024; pilot_run.log shows tiles=2 fine_crop=1",
+      "v4": "hierarchy_v4.run_parent_layer(model_size=1024) on the 2048 image; adapter resizes ROI longest side to 1024; g1673 full-image input is 1024x683",
+      "difference": "flat L1 sees 2048px full image; v4 L1 sees 1024px full image (4x fewer pixels)"
+    },
+    "actual_rejects": {
+      "total": 11,
+      "g1673": 0,
+      "grass_rejected": {
+        "frame": "3626",
+        "region": "B",
+        "class_id": 9,
+        "label": "grass_lawn",
+        "score": 0.49997687339782715,
+        "frac": 0.9379128033424908,
+        "cap": 0.85,
+        "reason": "area_cap",
+        "source": "full",
+        "interpretation": "a grass candidate exists but is a 93.8% full-image mask; rejection is area_cap, not a small true lawn"
+      },
+      "other_rejects": "10 non-grass candidates (sidewalk/tree/farmland/bare soil/pole/bridge/wall/fence/car), all area_cap",
+      "note": "g1673 has zero parent rejects; its grass loss is not caused by actual_rejects"
+    }
+  },
+  "line1_g1673": {
+    "question": "when does the parent ground-surface candidate disappear: GDINO 2048->1024, threshold, SAM2, area_cap, dedup, or arbitration?",
+    "acceptance_roi_2048": [
+      1186,
+      493,
+      1956,
+      1203
+    ],
+    "acceptance_roi_8k": [
+      4744,
+      1972,
+      7824,
+      4812
+    ],
+    "roi_definition": "union of largest 8-connected flat-v3 grass->v4 BG and flat-v3 bare-soil->v4 BG loss components on 2048 grid",
+    "baseline": {
+      "flat_v3": {
+        "grass_lawn": 58.123,
+        "bare_soil_land": 15.911,
+        "BG": 4.913,
+        "building_facade_concrete": 2.361
+      },
+      "v4_label": {
+        "grass_lawn": 1.896,
+        "bare_soil_land": 4.127,
+        "BG": 72.839,
+        "building_facade_concrete": 1.828
+      }
+    },
+    "acceptance": [
+      "grass pixel share inside ROI recovers toward flat v3.0 58.123%",
+      "bare-soil share recovers toward flat v3.0 15.911%",
+      "BG share drops from 72.839%",
+      "building facade inside ROI is not lost",
+      "retention control remains rooftop_structures"
+    ],
+    "replay": "single g1673 parent layer: 1024 baseline + 2048 comparison, original vocab/thresholds/config only"
+  },
+  "line2_g1734": {
+    "question": "when does the largest rooftop candidate start covering the main building body?",
+    "parent_instance_id": 2,
+    "acceptance_roi_2048": [
+      1300,
+      0,
+      2048,
+      1365
+    ],
+    "acceptance_roi_8k": [
+      5200,
+      0,
+      8192,
+      5460
+    ],
+    "crop_roi8k": [
+      4904,
+      0,
+      8192,
+      5460
+    ],
+    "model_wh": [
+      617,
+      1024
+    ],
+    "backend_input_wh": [
+      1327,
+      800
+    ],
+    "baseline": {
+      "parent_pixels": 925799,
+      "roof_pixels": 751199,
+      "roof_coverage_of_parent": 0.8114,
+      "roi_label_v4": {
+        "rooftop_structures": 73.573,
+        "building_facade_concrete": 17.101,
+        "BG": 5.072
+      },
+      "roi_label_flat": {
+        "building_facade_concrete": 48.016,
+        "BG": 48.093
+      }
+    },
+    "acceptance": [
+      "roof no longer dominates the parent body",
+      "concrete share inside ROI recovers toward flat v3.0 48.016%",
+      "retention control remains rooftop_structures",
+      "no global category area cap or frame-specific rule"
+    ],
+    "replay": "single parent-instance-2 crop, original config only; record matched_text and raw/clipped/arbitrated masks"
+  },
+  "line2_g2132": {
+    "question": "when does the largest rooftop candidate start covering the main building body?",
+    "parent_instance_id": 1,
+    "acceptance_roi_2048": [
+      0,
+      0,
+      593,
+      1365
+    ],
+    "acceptance_roi_8k": [
+      0,
+      0,
+      2372,
+      5460
+    ],
+    "crop_roi8k": [
+      0,
+      0,
+      2608,
+      5460
+    ],
+    "model_wh": [
+      489,
+      1024
+    ],
+    "backend_input_wh": [
+      1333,
+      637
+    ],
+    "baseline": {
+      "parent_pixels": 728903,
+      "roof_pixels": 716457,
+      "roof_coverage_of_parent": 0.9829,
+      "roi_label_v4": {
+        "rooftop_structures": 88.512,
+        "building_facade_concrete": 1.551,
+        "BG": 8.097
+      },
+      "roi_label_flat": {
+        "building_facade_concrete": 90.316,
+        "BG": 8.432
+      }
+    },
+    "acceptance": [
+      "roof no longer dominates the parent body",
+      "concrete share inside ROI recovers toward flat v3.0 90.316%",
+      "retention control remains rooftop_structures",
+      "no global category area cap or frame-specific rule"
+    ],
+    "replay": "single parent-instance-1 crop, original config only; record matched_text and raw/clipped/arbitrated masks"
+  },
+  "retention_control": {
+    "frame": "1734",
+    "region": "A",
+    "type": "real rooftop solar water-heater array",
+    "bbox_2048": [
+      1750,
+      0,
+      1845,
+      115
+    ],
+    "bbox_8k": [
+      7000,
+      0,
+      7380,
+      460
+    ],
+    "v4_baseline": {
+      "rooftop_structures": 97.4,
+      "building_facade_concrete": 2.5
+    },
+    "requirement": "after any proposed patch this real rooftop component must remain rooftop_structures; it is a retention control, not an overfire target"
+  }
+}
