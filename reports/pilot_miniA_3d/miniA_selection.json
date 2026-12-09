@@ -1,0 +1,395 @@
+{
+  "bbox": [
+    172.3,
+    -10.1,
+    248.3,
+    42.9
+  ],
+  "center": [
+    210.3,
+    16.4,
+    -75
+  ],
+  "candidates": 27,
+  "selected": 27,
+  "frames": [
+    {
+      "filename": "DJI_20260730090541_0333.JPG",
+      "global_index": 1331,
+      "sharpness": 3913.7,
+      "coverage": 0.6267,
+      "distance": 117.63,
+      "angle": 17.57,
+      "azimuth": 21.51,
+      "C": [
+        294.61,
+        49.62,
+        -0.0
+      ]
+    },
+    {
+      "filename": "DJI_20260730091243_0733.JPG",
+      "global_index": 1731,
+      "sharpness": 2187.5,
+      "coverage": 0.7067,
+      "distance": 127.38,
+      "angle": 11.66,
+      "azimuth": 82.11,
+      "C": [
+        224.43,
+        118.39,
+        0.01
+      ]
+    },
+    {
+      "filename": "DJI_20260730091757_0042.JPG",
+      "global_index": 2039,
+      "sharpness": 2406.9,
+      "coverage": 0.6267,
+      "distance": 175.33,
+      "angle": 20.97,
+      "azimuth": 87.67,
+      "C": [
+        216.75,
+        174.76,
+        -0.01
+      ]
+    },
+    {
+      "filename": "DJI_20260730091246_0736.JPG",
+      "global_index": 1734,
+      "sharpness": 2356.4,
+      "coverage": 0.7867,
+      "distance": 123.6,
+      "angle": 8.37,
+      "azimuth": 89.85,
+      "C": [
+        210.55,
+        114.64,
+        0.01
+      ]
+    },
+    {
+      "filename": "DJI_20260730091759_0045.JPG",
+      "global_index": 2042,
+      "sharpness": 2338.6,
+      "coverage": 0.7067,
+      "distance": 171.97,
+      "angle": 20.19,
+      "azimuth": 92.75,
+      "C": [
+        202.87,
+        170.98,
+        -0.02
+      ]
+    },
+    {
+      "filename": "DJI_20260730091132_0671.JPG",
+      "global_index": 1669,
+      "sharpness": 3172.4,
+      "coverage": 0.68,
+      "distance": 100.72,
+      "angle": 5.78,
+      "azimuth": 98.11,
+      "C": [
+        200.83,
+        82.86,
+        0.08
+      ]
+    },
+    {
+      "filename": "DJI_20260730091802_0048.JPG",
+      "global_index": 2045,
+      "sharpness": 0.0,
+      "coverage": 0.6933,
+      "distance": 169.87,
+      "angle": 20.67,
+      "azimuth": 98.15,
+      "C": [
+        188.69,
+        167.28,
+        -0.0
+      ]
+    },
+    {
+      "filename": "DJI_20260730091249_0739.JPG",
+      "global_index": 1737,
+      "sharpness": 2744.0,
+      "coverage": 0.7867,
+      "distance": 121.43,
+      "angle": 9.41,
+      "azimuth": 98.31,
+      "C": [
+        196.5,
+        110.89,
+        0.01
+      ]
+    },
+    {
+      "filename": "DJI_20260730091805_0051.JPG",
+      "global_index": 2048,
+      "sharpness": 2187.1,
+      "coverage": 0.6133,
+      "distance": 168.91,
+      "angle": 21.96,
+      "azimuth": 103.58,
+      "C": [
+        174.77,
+        163.52,
+        0.0
+      ]
+    },
+    {
+      "filename": "DJI_20260730091251_0742.JPG",
+      "global_index": 1740,
+      "sharpness": 0.0,
+      "coverage": 0.68,
+      "distance": 120.95,
+      "angle": 13.34,
+      "azimuth": 105.86,
+      "C": [
+        184.37,
+        107.68,
+        -0.01
+      ]
+    },
+    {
+      "filename": "DJI_20260730091253_0744.JPG",
+      "global_index": 1742,
+      "sharpness": 2552.5,
+      "coverage": 0.6,
+      "distance": 121.28,
+      "angle": 16.51,
+      "azimuth": 110.26,
+      "C": [
+        177.3,
+        105.81,
+        0.0
+      ]
+    },
+    {
+      "filename": "DJI_20260730090708_0410.JPG",
+      "global_index": 1408,
+      "sharpness": 4512.3,
+      "coverage": 0.68,
+      "distance": 105.69,
+      "angle": 12.78,
+      "azimuth": 163.82,
+      "C": [
+        138.81,
+        37.14,
+        0.03
+      ]
+    },
+    {
+      "filename": "DJI_20260730090713_0415.JPG",
+      "global_index": 1413,
+      "sharpness": 4038.1,
+      "coverage": 0.7867,
+      "distance": 116.14,
+      "angle": 10.23,
+      "azimuth": 169.23,
+      "C": [
+        123.2,
+        32.96,
+        0.02
+      ]
+    },
+    {
+      "filename": "DJI_20260730095044_0156.JPG",
+      "global_index": 2802,
+      "sharpness": 4050.6,
+      "coverage": 0.6933,
+      "distance": 92.42,
+      "angle": 1.61,
+      "azimuth": 183.28,
+      "C": [
+        144.79,
+        12.65,
+        -9.91
+      ]
+    },
+    {
+      "filename": "DJI_20260730090502_0292.JPG",
+      "global_index": 1290,
+      "sharpness": 0.0,
+      "coverage": 0.6933,
+      "distance": 96.94,
+      "angle": 6.82,
+      "azimuth": 185.4,
+      "C": [
+        149.2,
+        10.62,
+        0.04
+      ]
+    },
+    {
+      "filename": "DJI_20260730090457_0287.JPG",
+      "global_index": 1285,
+      "sharpness": 0.0,
+      "coverage": 0.7467,
+      "distance": 107.42,
+      "angle": 4.46,
+      "azimuth": 187.34,
+      "C": [
+        134.08,
+        6.58,
+        0.05
+      ]
+    },
+    {
+      "filename": "DJI_20260730085923_0976.JPG",
+      "global_index": 975,
+      "sharpness": 0.0,
+      "coverage": 0.6267,
+      "distance": 92.13,
+      "angle": 10.69,
+      "azimuth": 254.75,
+      "C": [
+        196.23,
+        -35.21,
+        0.01
+      ]
+    },
+    {
+      "filename": "DJI_20260730100158_0812.JPG",
+      "global_index": 3458,
+      "sharpness": 3097.9,
+      "coverage": 0.6,
+      "distance": 130.61,
+      "angle": 19.14,
+      "azimuth": 271.0,
+      "C": [
+        212.28,
+        -96.81,
+        -9.89
+      ]
+    },
+    {
+      "filename": "DJI_20260730085438_0700.JPG",
+      "global_index": 699,
+      "sharpness": 2819.4,
+      "coverage": 0.6267,
+      "distance": 129.06,
+      "angle": 17.95,
+      "azimuth": 272.71,
+      "C": [
+        215.26,
+        -88.51,
+        -0.01
+      ]
+    },
+    {
+      "filename": "DJI_20260730085442_0704.JPG",
+      "global_index": 703,
+      "sharpness": 3270.2,
+      "coverage": 0.68,
+      "distance": 127.33,
+      "angle": 15.55,
+      "azimuth": 280.99,
+      "C": [
+        229.92,
+        -84.61,
+        -0.0
+      ]
+    },
+    {
+      "filename": "DJI_20260730085938_0993.JPG",
+      "global_index": 992,
+      "sharpness": 4073.7,
+      "coverage": 0.6133,
+      "distance": 105.33,
+      "angle": 15.08,
+      "azimuth": 336.39,
+      "C": [
+        278.07,
+        -13.22,
+        0.0
+      ]
+    },
+    {
+      "filename": "DJI_20260730085940_0995.JPG",
+      "global_index": 994,
+      "sharpness": 4222.4,
+      "coverage": 0.72,
+      "distance": 113.49,
+      "angle": 12.18,
+      "azimuth": 342.16,
+      "C": [
+        291.34,
+        -9.68,
+        0.04
+      ]
+    },
+    {
+      "filename": "DJI_20260730085942_0997.JPG",
+      "global_index": 996,
+      "sharpness": 4521.6,
+      "coverage": 0.7867,
+      "distance": 123.22,
+      "angle": 11.34,
+      "azimuth": 346.81,
+      "C": [
+        305.46,
+        -5.9,
+        0.04
+      ]
+    },
+    {
+      "filename": "DJI_20260730085944_0999.JPG",
+      "global_index": 998,
+      "sharpness": 4412.9,
+      "coverage": 0.7867,
+      "distance": 133.4,
+      "angle": 12.39,
+      "azimuth": 350.27,
+      "C": [
+        319.02,
+        -2.25,
+        0.03
+      ]
+    },
+    {
+      "filename": "DJI_20260730085944_0001.JPG",
+      "global_index": 999,
+      "sharpness": 4064.5,
+      "coverage": 0.76,
+      "distance": 137.47,
+      "angle": 13.03,
+      "azimuth": 351.38,
+      "C": [
+        324.22,
+        -0.86,
+        -0.03
+      ]
+    },
+    {
+      "filename": "DJI_20260730085946_0002.JPG",
+      "global_index": 1000,
+      "sharpness": 0.0,
+      "coverage": 0.6933,
+      "distance": 148.25,
+      "angle": 14.87,
+      "azimuth": 353.84,
+      "C": [
+        337.44,
+        2.67,
+        -0.0
+      ]
+    },
+    {
+      "filename": "DJI_20260730095112_0167.JPG",
+      "global_index": 2813,
+      "sharpness": 2868.3,
+      "coverage": 0.6,
+      "distance": 84.71,
+      "angle": 5.6,
+      "azimuth": 356.24,
+      "C": [
+        264.48,
+        12.84,
+        -9.97
+      ]
+    }
+  ]
+}

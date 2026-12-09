@@ -54,7 +54,11 @@ def tile_rois(W, H, n=2, frac=0.60):
 
 
 def recheck_original_tiles(image8k, adapter, parents, model_size=1024, budget=1):
-    """Budgeted 8K tile recheck for small parent classes; candidates later merged into the pool."""
+    """Budgeted 8K GDINO recheck for small parent classes.
+
+    Detection-only: boxes stay in 8K coords and are mapped to 2048 by the
+    caller, then segmented once on the full 2048 image.
+    """
     H, W = image8k.shape[:2]
     classes = {cid: c["phrases"] for cid, c in parents.items()
                if float(c.get("area_cap", 1.0)) <= 0.10}
@@ -64,7 +68,7 @@ def recheck_original_tiles(image8k, adapter, parents, model_size=1024, budget=1)
     tiles = tile_rois(W, H, 2, 0.50)
     recs = []
     for roi in tiles[-budget:]:
-        for r in adapter.detect_and_segment_roi(image8k, roi, classes, thresholds, model_size):
+        for r in adapter.detect_roi(image8k, roi, classes, thresholds, model_size):
             r["source"] = "recheck8k"; r["source_roi8k"] = roi
             recs.append(r)
     return recs
@@ -72,7 +76,12 @@ def recheck_original_tiles(image8k, adapter, parents, model_size=1024, budget=1)
 
 def run_parent_layer(image, adapter, parents, cfg, model_size=1024,
                      image8k=None, recheck_budget=0):
-    """image: 2048 RGB; optional 8K recheck candidates are merged into the same pool."""
+    """L1 parent layer: GDINO on full+tiles, one full-image SAM2 pass.
+
+    All GDINO boxes are mapped to the 2048 image, deduplicated there, then
+    segmented with a single sam.set_image(image) call.  The 8K recheck is
+    detection-only and is mapped into the same 2048 pool.
+    """
     H, W = image.shape[:2]
     classes = {cid: c["phrases"] for cid, c in parents.items()}
     thresholds = {cid: float(c["threshold"]) for cid, c in parents.items()}
@@ -80,7 +89,7 @@ def run_parent_layer(image, adapter, parents, cfg, model_size=1024,
     sources += [("tile", r) for r in tile_rois(W, H, 2, 0.60)]
     candidates = []
     for name, roi in sources:
-        recs = adapter.detect_and_segment_roi(image, roi, classes, thresholds, model_size)
+        recs = adapter.detect_roi(image, roi, classes, thresholds, model_size)
         for r in recs:
             r["source"] = name; r["source_roi"] = roi
         candidates.extend(recs)
@@ -88,16 +97,19 @@ def run_parent_layer(image, adapter, parents, cfg, model_size=1024,
     if image8k is not None and recheck_budget > 0:
         rr = recheck_original_tiles(image8k, adapter, parents, model_size, recheck_budget)
         recheck_raw = len(rr)
+        sx = float(W) / max(float(image8k.shape[1]), 1.0)
+        sy = float(H) / max(float(image8k.shape[0]), 1.0)
         for r in rr:
-            tr = r.get("transform") or {}
-            ow = (tr.get("orig_wh") or [W, H])[0]
-            scale = float(W) / max(float(ow), 1.0)
-            r["box"] = [v * scale for v in r["box"]]
-            r["mask"] = cv2.resize(r["mask"].astype(np.uint8), (W, H),
-                                   interpolation=cv2.INTER_NEAREST) > 0
+            b = r["box"]
+            r["box"] = [b[0] * sx, b[1] * sy, b[2] * sx, b[3] * sy]
             r["recheck"] = True
         candidates.extend(rr)
     deduped = dedup_candidates(candidates)
+    masks = adapter.segment_boxes_full(image, [c["box"] for c in deduped])
+    if len(masks) != len(deduped):
+        raise RuntimeError(f"full-image SAM2 returned {len(masks)} masks for {len(deduped)} boxes")
+    for c, mk in zip(deduped, masks):
+        c["mask"] = mk
     recheck_after = int(sum(1 for c in deduped if c.get("recheck")))
     kept, rejected = [], []
     for c in deduped:

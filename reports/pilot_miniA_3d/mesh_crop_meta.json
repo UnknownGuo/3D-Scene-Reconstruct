@@ -1,0 +1,82 @@
+{
+  "bbox": [
+    172.3,
+    -10.1,
+    248.3,
+    42.9
+  ],
+  "zmin": -125.0,
+  "zmax": -20.0,
+  "blocks": [
+    "Block_+007_+004",
+    "Block_+007_+005",
+    "Block_+008_+004",
+    "Block_+008_+005"
+  ],
+  "block_stats": [
+    {
+      "block": "Block_+007_+004",
+      "faces": 514945,
+      "vertices": 259271,
+      "bbox": [
+        172.3,
+        -10.1,
+        -110.73,
+        217.69,
+        38.73,
+        -50.93
+      ]
+    },
+    {
+      "block": "Block_+007_+005",
+      "faces": 20707,
+      "vertices": 10911,
+      "bbox": [
+        172.3,
+        38.35,
+        -108.89,
+        217.69,
+        42.9,
+        -100.48
+      ]
+    },
+    {
+      "block": "Block_+008_+004",
+      "faces": 311637,
+      "vertices": 157656,
+      "bbox": [
+        217.31,
+        -10.1,
+        -110.22,
+        248.3,
+        38.73,
+        -50.93
+      ]
+    },
+    {
+      "block": "Block_+008_+005",
+      "faces": 3587,
+      "vertices": 1961,
+      "bbox": [
+        217.31,
+        38.35,
+        -108.95,
+        248.29,
+        42.9,
+        -103.07
+      ]
+    }
+  ],
+  "vertices": 429799,
+  "faces": 850876,
+  "mesh_bbox": [
+    172.3,
+    -10.1,
+    -110.73,
+    248.3,
+    42.9,
+    -50.93
+  ],
+  "obj": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/terra/MINIA/MINIA.obj",
+  "note": "faces kept only if all three vertices are inside bbox; bbox has >=15m margin around the target building"
+}

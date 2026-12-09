@@ -133,6 +133,34 @@ class GroundingSam2Adapter:
     def join_phrases(phrases):
         return " . ".join([p.strip() for p in phrases if p.strip()]) + " ."
 
+    def detect_roi(self, image_full, roi, class_phrases, thresholds,
+                   model_size=1024, chunk=3):
+        """GDINO-only ROI detection; boxes are mapped back to full-image coords."""
+        H, W = image_full.shape[:2]
+        tf = RoiTransform.from_roi(W, H, roi, model_size, pad=False)
+        model_img = tf.to_model_image(image_full)
+        prompts = {cid: self.join_phrases(phrases) for cid, phrases in class_phrases.items()}
+        dets = self.backend.detect(model_img, prompts, thresholds, chunk=chunk)
+        recs = []
+        for d in dets:
+            recs.append({
+                "class_id": int(d.class_id),
+                "score": float(d.score),
+                "phrase": getattr(d, "phrase", ""),
+                "box_model": [float(v) for v in d.box],
+                "box": tf.box_to_orig(d.box),
+                "transform": tf.meta(),
+                "model_wh": [tf.new_w, tf.new_h],
+                "backend_input_wh": getattr(self.backend, "last_input_wh", None),
+            })
+        return recs
+
+    def segment_boxes_full(self, image_full, boxes):
+        """One SAM2 set_image on the full image, then predict all full-image boxes."""
+        if not boxes:
+            return []
+        return self.backend.segment(image_full, boxes)
+
     def detect_and_segment_roi(self, image_full, roi, class_phrases, thresholds,
                                model_size=1024, chunk=3):
         """image_full: HxWx3 RGB; roi: [x0,y0,x1,y1] in full coords."""

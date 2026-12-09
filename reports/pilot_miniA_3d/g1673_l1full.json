@@ -1,0 +1,79 @@
+{
+  "roi": [
+    1186,
+    493,
+    1956,
+    1203
+  ],
+  "roi_counts": {
+    "BG": 27003,
+    "grass": 318166,
+    "bare": 86839,
+    "building": 7507,
+    "pixels": 546700
+  },
+  "flat_roi_grass": 317848,
+  "old_v4_roi_grass": 10363,
+  "raw_count": 64,
+  "deduped_count": 39,
+  "rejected": [],
+  "grass_candidates": [
+    {
+      "source": "tile",
+      "score": 0.367951,
+      "box": [
+        457.34,
+        548.13,
+        1160.36,
+        1349.08
+      ],
+      "mask_px": 455534,
+      "roi_mask_px": 0,
+      "bbox": [
+        10,
+        541,
+        1164,
+        1361
+      ]
+    },
+    {
+      "source": "tile",
+      "score": 0.349311,
+      "box": [
+        1197.28,
+        547.29,
+        2046.08,
+        1360.55
+      ],
+      "mask_px": 381985,
+      "roi_mask_px": 338839,
+      "bbox": [
+        1138,
+        513,
+        2048,
+        1361
+      ]
+    },
+    {
+      "source": "tile",
+      "score": 0.337859,
+      "box": [
+        3.16,
+        155.54,
+        283.0,
+        422.02
+      ],
+      "mask_px": 8543,
+      "roi_mask_px": 0,
+      "bbox": [
+        0,
+        161,
+        301,
+        418
+      ]
+    }
+  ],
+  "gpu_peak_mib": 6116.0,
+  "elapsed_sec": 48.0,
+  "note": "patched L1: full+tile GDINO -> dedup in 2048 -> one full-image SAM2"
+}

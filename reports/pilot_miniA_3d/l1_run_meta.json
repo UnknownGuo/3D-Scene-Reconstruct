@@ -1,0 +1,12 @@
+{
+  "frames": 27,
+  "gpu_peak_mib": 6132.0,
+  "elapsed_sec": 1131.9,
+  "patch": "L1 full-image SAM2",
+  "bbox": [
+    172.3,
+    -10.1,
+    248.3,
+    42.9
+  ]
+}
