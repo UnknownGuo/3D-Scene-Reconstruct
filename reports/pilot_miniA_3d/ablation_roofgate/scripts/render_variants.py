@@ -24,6 +24,7 @@ NPZ = {
     "A": f"{PILOT}/miniA_04_mesh_attributes.npz",
     "C": f"{R}/ablation_C/miniA_04_mesh_attributes.npz",
     "D": f"{R}/ablation_D/miniA_04_mesh_attributes.npz",
+    "C2": f"{R}/ablation_C2/miniA_04_mesh_attributes.npz",
 }
 VOCAB = f"{PILOT}/gate/gate2/01_scene_vocab.json"
 FB = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
@@ -120,9 +121,12 @@ def main():
     cols = {k: PALETTE[v].astype(np.float32) / 255.0 for k, v in labs.items()}
     changed_ac = labs["A"] != labs["C"]
     changed_cd = labs["C"] != labs["D"]
+    changed_a2 = labs["A"] != labs["C2"]
     cd_ac = np.where(changed_ac[:, None], np.array([1.0, 0.12, 0.12], np.float32),
                      np.array([0.80, 0.80, 0.80], np.float32)).astype(np.float32)
     cd_cd = np.where(changed_cd[:, None], np.array([1.0, 0.12, 0.12], np.float32),
+                     np.array([0.80, 0.80, 0.80], np.float32)).astype(np.float32)
+    cd_a2 = np.where(changed_a2[:, None], np.array([1.0, 0.12, 0.12], np.float32),
                      np.array([0.80, 0.80, 0.80], np.float32)).astype(np.float32)
 
     scene = o3d.t.geometry.RaycastingScene()
@@ -138,6 +142,22 @@ def main():
 
     W, H = 1100, 825
     sets = {
+        "ac2": dict(
+            variants=("A", "C2"), diff=cd_a2, changed=changed_a2,
+            title="mini-A 屋顶门控 C2（相对局部地面高度）· A vs C2",
+            sub="C2 = building_facade_concrete 在非竖直面上需高出局部地面 >=20 m；竖直面与其余规则同 A，含 2 轮平滑",
+            views=[
+                dict(name="roof_top", title="① 长条楼屋顶俯视", target=np.array([211.0, 16.0, -56.0]),
+                     eye=np.array([211.0, 16.0, 4.0]), up=np.array([0, 1, 0.0]), fov=38,
+                     scene="full", note="屋顶高度 z≈-56…-51"),
+                dict(name="feet_road", title="② 楼脚/道路交界", target=np.array([207.0, 10.0, -106.0]),
+                     eye=eye_of([207.0, 10.0, -106.0], 235, 9, 48.0), up=np.array([0, 0, 1.0]),
+                     fov=45, scene="full", note="C2 的目标是：这里与 A 保持一致"),
+                dict(name="nw_wall", title="③ 西北角墙面（含上段）", target=np.array([193.0, 24.0, -80.0]),
+                     eye=eye_of([193.0, 24.0, -80.0], 135, 30, 85.0), up=np.array([0, 0, 1.0]),
+                     fov=42, scene="full", note="高处阳台/檐口是否被算作建筑"),
+            ],
+        ),
         "ac": dict(
             variants=("A", "C"), diff=cd_ac, changed=changed_ac,
             title="mini-A 屋顶门控对照 · A vs C",
@@ -177,7 +197,7 @@ def main():
                 changed_ac=int(changed_ac.sum()), changed_cd=int(changed_cd.sum()),
                 sets={})
     for sname, S in sets.items():
-        out = f"{R}/{'ablation_C' if sname == 'ac' else 'ablation_D'}/views"
+        out = f"{R}/" + {"ac2": "ablation_C2", "ac": "ablation_C", "acd": "ablation_D"}[sname] + "/views"
         os.makedirs(out, exist_ok=True)
         meta["sets"][sname] = []
         npan = len(S["variants"]) + 1
@@ -206,7 +226,7 @@ def main():
             d.text((24, 82), f"全网格 raycast，无点云采样 · 同视角同调色板 · {v['note']}",
                    font=fnt(16), fill=(110, 60, 20))
             labels = [f"{n}" for n in S["variants"]] + \
-                     [f"{S['variants'][-1] if sname == 'ac' else 'C'}≠{S['variants'][-1]} 的面（红）"]
+                     [f"{S['variants'][-2]}≠{S['variants'][-1]} 的面（红）"]
             for i, (arr, lab) in enumerate(zip(panels, labels)):
                 x = 20 + i * (PW + 20)
                 canvas.paste(Image.fromarray(arr), (x, 112))

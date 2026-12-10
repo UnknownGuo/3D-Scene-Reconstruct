@@ -88,7 +88,17 @@ building 总增量从 C 的 +3,534.4 m² 降到 +850.5 m²，其中 418.6 m² �
 C2 的跨材质变化比 C 小：concrete +628 m²（C 是 +2,378 m²）；
 其余材质只小幅下降（wood −72、very_dry −244、medium_dry −85、metal −68）。
 
-### 2.5 C2 + D（post / pre）
+### 2.5 固定视角（全网格 raycast，同一调色板）
+
+| 视角 | A vs C 变化像素占比 | **A vs C2** | 文件 |
+|---|---:|---:|---|
+| 屋顶俯视 | 63.1% | **32.3%** | `ablation_C2/views/roof_top_AC2_compare.jpg` |
+| 楼脚/道路交界 | 23.8% | **0.23%** | `ablation_C2/views/feet_road_AC2_compare.jpg` |
+| 西北角墙面 | 20.3% | **2.36%** | `ablation_C2/views/nw_wall_AC2_compare.jpg` |
+
+楼脚视角只有 0.23% 的可见像素变化（C 是 23.8%），这就是“屋顶修好、地面不动”的直接证据。
+
+### 2.6 C2 + D（post / pre）
 
 | 指标 | C2 | **C2D (post)** | C2D_pre |
 |---|---:|---:|---:|
