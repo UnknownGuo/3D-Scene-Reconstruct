@@ -130,7 +130,7 @@ face_id,stratum,human_label,judgeability
 456590,S3_demoted,building_facade_glass,可判断
 473396,S3_demoted,building_facade_glass,可判断
 484591,S3_demoted,building_facade_concrete,可判断
-499774,S3_demoted,building_facade_concrete,可判断
+499774,S3_demoted,building_facade_glass,可判断
 519668,S3_demoted,rooftop_structures,可判断
 532958,S3_demoted,tree_canopy,可判断
 579663,S3_demoted,,看不清
@@ -139,7 +139,7 @@ face_id,stratum,human_label,judgeability
 626077,S3_demoted,,看不清
 676612,S3_demoted,car,可判断
 689627,S3_demoted,car,可判断
-692217,S3_demoted,building_facade_concrete,可判断
+692217,S3_demoted,building_facade_glass,可判断
 692913,S3_demoted,building_facade_concrete,可判断
 731876,S3_demoted,brick_compound_wall,可判断
 732368,S3_demoted,,看不清

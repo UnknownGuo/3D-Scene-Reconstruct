@@ -161,14 +161,14 @@
   },
   "cross_material": {
     "A": {
-      "cross_material_area": 6.307,
+      "cross_material_area": 6.657,
       "valid_area": 17.793,
-      "cross_pct": 35.45
+      "cross_pct": 37.42
     },
     "C2": {
-      "cross_material_area": 5.329,
+      "cross_material_area": 5.68,
       "valid_area": 17.793,
-      "cross_pct": 29.95
+      "cross_pct": 31.92
     },
     "C2D": {
       "cross_material_area": 7.598,
@@ -178,22 +178,22 @@
   },
   "material_accuracy": {
     "A": {
-      "unknown_as_concrete": 72.2,
-      "unknown_kept": 71.14
+      "unknown_as_concrete": 71.08,
+      "unknown_kept": 70.01
     },
     "C2": {
-      "unknown_as_concrete": 73.13,
-      "unknown_kept": 73.13
+      "unknown_as_concrete": 72.01,
+      "unknown_kept": 72.01
     },
     "C2D": {
-      "unknown_as_concrete": 74.07,
+      "unknown_as_concrete": 72.74,
       "unknown_kept": 65.88
     }
   },
   "s3": {
     "人工=原小类": 4,
-    "人工=building": 19,
-    "人工=其他": 9
+    "人工=building": 17,
+    "人工=其他": 11
   },
   "s1": {
     "rooftop_structures": 5,
