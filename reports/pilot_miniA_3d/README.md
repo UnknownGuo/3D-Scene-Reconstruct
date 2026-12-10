@@ -38,6 +38,18 @@
 - 预览是**面中心语义点云**（212,719 点，点大小 4），不是最终网格着色器渲染；实际 3D 效果请直接打开 `.ply`。
 - 坐标单位：米；坐标系与 Terra/poses_local 一致。
 
+## CloudCompare 审核文件（2026-12-10 补充）
+
+原始 `.ply` 的 RGB 在 face 属性里，CloudCompare 导入时会出现 RGB=None/纯绿。已从原 mesh + 逐面 NPZ **直接导出**（未重跑模型、未覆盖原文件）：
+
+- `cc_audit/miniA_semantic_cc.ply`：850,876 面 / 2,552,628 顶点；每面三个独立顶点，语义 RGB 写在 **element vertex**，带顶点法线；
+- `cc_audit/miniA_evidence_cc.ply`：同几何，observed/inferred/unknown 证据色写在顶点；
+- `cc_audit/miniA_face_centers_cc.ply`：带 `face_id`/`label_id` 的面中心语义点云（备用）；
+- `cc_audit/miniA_cc_legend.jpg` + 两个 legend CSV：类别/证据色图例；
+- `cc_audit/cc_audit_report.json`：回读核验；面数/几何/面序不变，语义 RGB 与 NPZ 调色板逐面一致，16 种颜色（证据 3 种），法线已保存。
+
+CloudCompare 打开 `miniA_semantic_cc.ply` 后，在 Vertex 属性中应能看到 `RGB`；若仍显示纯色，检查 `Display > Colors > RGB`。
+
 ## 产物边界
 
 - `.ply` / `.npz` **只在 Mac 本地交付目录，未推 GitHub**。

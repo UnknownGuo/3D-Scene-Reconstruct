@@ -1,0 +1,17 @@
+class_id,class,r,g,b,hex,faces,face_ratio
+0,unknown,0,0,0,#000000,108232,0.127201
+1,building_facade_concrete,180,180,185,#b4b4b9,321737,0.378124
+4,asphalt_road,110,110,115,#6e6e73,71208,0.083688
+6,sidewalk_pavement,200,200,205,#c8c8cd,51743,0.060811
+7,tree_canopy,160,150,140,#a0968c,84810,0.099674
+8,shrub_hedge,60,140,60,#3c8c3c,24256,0.028507
+9,grass_lawn,80,170,80,#50aa50,46801,0.055003
+10,farmland_plot,110,200,110,#6ec86e,13087,0.015381
+11,bare_soil_land,150,130,90,#96825a,68263,0.080227
+13,car,60,110,200,#3c6ec8,20787,0.02443
+14,street_lamp,220,60,60,#dc3c3c,991,0.001165
+15,traffic_utility_pole,250,210,60,#fad23c,12427,0.014605
+16,brick_compound_wall,240,150,40,#f09628,1125,0.001322
+17,metal_fence_railing,180,120,90,#b4785a,3217,0.003781
+18,construction_site_fence,140,230,140,#8ce68c,2219,0.002608
+19,pedestrian_bridge,230,120,190,#e678be,19973,0.023473

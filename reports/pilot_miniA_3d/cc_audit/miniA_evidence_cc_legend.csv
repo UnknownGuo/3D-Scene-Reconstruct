@@ -1,0 +1,4 @@
+evidence_type,name,r,g,b,faces,face_ratio
+0,unknown,150,150,150,108232,0.127201
+1,observed,60,180,60,296094,0.347987
+2,inferred,240,200,60,446550,0.524812
