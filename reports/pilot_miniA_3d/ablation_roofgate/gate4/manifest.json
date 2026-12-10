@@ -1,0 +1,129 @@
+{
+  "source_npz": "reports/pilot_miniA_3d/ablation_roofgate/ablation_C2_D/miniA_04_mesh_attributes.npz",
+  "npz_sha256": "81f20918c14cc39fa263986b4b0e3c9490c982b100ab623d57b718394ff8463e",
+  "mesh": "../../../../data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/terra/MINIA/MINIA.obj",
+  "mesh_sha256": "aa39faf0e29ae140ab0c903d143980e2d926d78846c826892c7a5ba19d29fe5e",
+  "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+  "faces": 850876,
+  "area_m2": 19227.51,
+  "rules": {
+    "high_m": 2.5,
+    "ground_cell_m": 2.0,
+    "ground_radius_m": 25.0,
+    "unknown_split": "|nz|<0.5 or z>=local_ground+2.5 → unknown_wall_or_high; else → unknown_low_flat (includes 0.5<=|nz|<0.8 band)"
+  },
+  "submeshes": [
+    {
+      "submesh": "itu_concrete",
+      "radio_material": "itu_concrete",
+      "note": "observed class → default_em_material",
+      "faces": 526520,
+      "area_m2": 11159.42,
+      "pct_area": 58.039,
+      "observed": 295857,
+      "inferred": 230663,
+      "unknown": 0,
+      "classes": "asphalt_road;brick_compound_wall;building_facade_concrete;pedestrian_bridge;sidewalk_pavement"
+    },
+    {
+      "submesh": "itu_glass",
+      "radio_material": "itu_glass",
+      "note": "observed class → default_em_material",
+      "faces": 0,
+      "area_m2": 0.0,
+      "pct_area": 0.0,
+      "observed": 0,
+      "inferred": 0,
+      "unknown": 0,
+      "classes": ""
+    },
+    {
+      "submesh": "itu_metal",
+      "radio_material": "itu_metal",
+      "note": "observed class → default_em_material",
+      "faces": 2419,
+      "area_m2": 48.79,
+      "pct_area": 0.254,
+      "observed": 2386,
+      "inferred": 33,
+      "unknown": 0,
+      "classes": "car"
+    },
+    {
+      "submesh": "itu_wood",
+      "radio_material": "itu_wood",
+      "note": "observed class → default_em_material",
+      "faces": 99691,
+      "area_m2": 2517.39,
+      "pct_area": 13.093,
+      "observed": 29423,
+      "inferred": 70268,
+      "unknown": 0,
+      "classes": "shrub_hedge;tree_canopy"
+    },
+    {
+      "submesh": "itu_medium_dry_ground",
+      "radio_material": "itu_medium_dry_ground",
+      "note": "observed class → default_em_material",
+      "faces": 34436,
+      "area_m2": 721.03,
+      "pct_area": 3.75,
+      "observed": 10052,
+      "inferred": 24384,
+      "unknown": 0,
+      "classes": "grass_lawn"
+    },
+    {
+      "submesh": "itu_very_dry_ground",
+      "radio_material": "itu_very_dry_ground",
+      "note": "observed class → default_em_material",
+      "faces": 50620,
+      "area_m2": 1056.11,
+      "pct_area": 5.493,
+      "observed": 20861,
+      "inferred": 29759,
+      "unknown": 0,
+      "classes": "bare_soil_land;farmland_plot"
+    },
+    {
+      "submesh": "itu_water",
+      "radio_material": "custom_water_placeholder",
+      "note": "水面占位，Gate 4 用自定义 RadioMaterial，暂不套 wet_ground",
+      "faces": 0,
+      "area_m2": 0.0,
+      "pct_area": 0.0,
+      "observed": 0,
+      "inferred": 0,
+      "unknown": 0,
+      "classes": ""
+    },
+    {
+      "submesh": "unknown_wall_or_high",
+      "radio_material": "unknown_wall_or_high(itu_type=concrete)",
+      "note": "unknown 回退：|nz|<0.5 或 z>=ground+2.5 m；独立材质名，便于一键切换",
+      "faces": 120427,
+      "area_m2": 3399.44,
+      "pct_area": 17.68,
+      "observed": 0,
+      "inferred": 0,
+      "unknown": 120427,
+      "classes": ""
+    },
+    {
+      "submesh": "unknown_low_flat",
+      "radio_material": "unknown_low_flat(itu_type=medium_dry_ground)",
+      "note": "unknown 回退：低处 |nz|>=0.5（含 0.5–0.8 中间带）；独立材质名",
+      "faces": 16763,
+      "area_m2": 325.32,
+      "pct_area": 1.692,
+      "observed": 0,
+      "inferred": 0,
+      "unknown": 16763,
+      "classes": ""
+    }
+  ],
+  "totals": {
+    "submesh_faces": 850876,
+    "submesh_area_m2": 19227.51
+  }
+}

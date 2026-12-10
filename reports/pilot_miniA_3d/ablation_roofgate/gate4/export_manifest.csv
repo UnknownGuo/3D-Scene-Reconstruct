@@ -1,0 +1,10 @@
+submesh,radio_material,note,faces,area_m2,pct_area,observed,inferred,unknown,classes
+itu_concrete,itu_concrete,observed class → default_em_material,526520,11159.42,58.039,295857,230663,0,asphalt_road;brick_compound_wall;building_facade_concrete;pedestrian_bridge;sidewalk_pavement
+itu_glass,itu_glass,observed class → default_em_material,0,0.0,0.0,0,0,0,
+itu_metal,itu_metal,observed class → default_em_material,2419,48.79,0.254,2386,33,0,car
+itu_wood,itu_wood,observed class → default_em_material,99691,2517.39,13.093,29423,70268,0,shrub_hedge;tree_canopy
+itu_medium_dry_ground,itu_medium_dry_ground,observed class → default_em_material,34436,721.03,3.75,10052,24384,0,grass_lawn
+itu_very_dry_ground,itu_very_dry_ground,observed class → default_em_material,50620,1056.11,5.493,20861,29759,0,bare_soil_land;farmland_plot
+itu_water,custom_water_placeholder,水面占位，Gate 4 用自定义 RadioMaterial，暂不套 wet_ground,0,0.0,0.0,0,0,0,
+unknown_wall_or_high,unknown_wall_or_high(itu_type=concrete),unknown 回退：|nz|<0.5 或 z>=ground+2.5 m；独立材质名，便于一键切换,120427,3399.44,17.68,0,0,120427,
+unknown_low_flat,unknown_low_flat(itu_type=medium_dry_ground),unknown 回退：低处 |nz|>=0.5（含 0.5–0.8 中间带）；独立材质名,16763,325.32,1.692,0,0,16763,

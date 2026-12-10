@@ -1,0 +1,6 @@
+band,faces,area_m2,submesh,default_material
+|nz|<0.5（竖直/斜）,83367,2559.56,unknown_wall_or_high,itu_concrete
+z>=ground+2.5（高处）,37060,839.88,unknown_wall_or_high,itu_concrete
+低处 |nz|>=0.8（平）,11443,240.63,unknown_low_flat,itu_medium_dry_ground
+低处 0.5<=|nz|<0.8（中间带）,5320,84.69,unknown_low_flat,itu_medium_dry_ground
+合计,137190,3724.76,,

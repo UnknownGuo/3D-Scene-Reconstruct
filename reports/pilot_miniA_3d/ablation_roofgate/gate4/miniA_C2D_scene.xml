@@ -1,0 +1,37 @@
+<scene version="3.0.0">
+  <!-- itu_concrete: 526520 faces -->
+  <shape type="ply" id="sm_itu_concrete">
+    <string name="filename" value="meshes/itu_concrete.ply"/>
+    <bsdf type="diffuse" id="mat-itu_concrete"/>
+  </shape>
+  <!-- itu_metal: 2419 faces -->
+  <shape type="ply" id="sm_itu_metal">
+    <string name="filename" value="meshes/itu_metal.ply"/>
+    <bsdf type="diffuse" id="mat-itu_metal"/>
+  </shape>
+  <!-- itu_wood: 99691 faces -->
+  <shape type="ply" id="sm_itu_wood">
+    <string name="filename" value="meshes/itu_wood.ply"/>
+    <bsdf type="diffuse" id="mat-itu_wood"/>
+  </shape>
+  <!-- itu_medium_dry_ground: 34436 faces -->
+  <shape type="ply" id="sm_itu_medium_dry_ground">
+    <string name="filename" value="meshes/itu_medium_dry_ground.ply"/>
+    <bsdf type="diffuse" id="mat-itu_medium_dry_ground"/>
+  </shape>
+  <!-- itu_very_dry_ground: 50620 faces -->
+  <shape type="ply" id="sm_itu_very_dry_ground">
+    <string name="filename" value="meshes/itu_very_dry_ground.ply"/>
+    <bsdf type="diffuse" id="mat-itu_very_dry_ground"/>
+  </shape>
+  <!-- unknown_wall_or_high: 120427 faces -->
+  <shape type="ply" id="sm_unknown_wall_or_high">
+    <string name="filename" value="meshes/unknown_wall_or_high.ply"/>
+    <bsdf type="itu-radio-material" id="mat-unknown_wall_or_high"><string name="type" value="concrete"/></bsdf>
+  </shape>
+  <!-- unknown_low_flat: 16763 faces -->
+  <shape type="ply" id="sm_unknown_low_flat">
+    <string name="filename" value="meshes/unknown_low_flat.ply"/>
+    <bsdf type="itu-radio-material" id="mat-unknown_low_flat"><string name="type" value="medium_dry_ground"/></bsdf>
+  </shape>
+</scene>
