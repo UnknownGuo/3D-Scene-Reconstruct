@@ -62,6 +62,9 @@ export VOTE_REGIONS=miniA
 | 变量 | 默认 | 作用 |
 |---|---|---|
 | `GATE_ANY_CLASSES` | 空 | 列入的类**取消法向门控**（水平/竖直都收）。C/D 用 `building_facade_concrete` |
+| `GATE_HEIGHT_CLASSES` | 空 | 列入的类改用“法线+相对局部地面高度”门控：竖直面照旧，非竖直面需高出局部地面 ≥ `GATE_HEIGHT_MIN_M`。C2/C2D 用 `building_facade_concrete` |
+| `GATE_HEIGHT_MIN_M` | 20.0 | 上面的高度阈值（米）。C2 实测 6–30 m 对屋顶/地面结果不敏感 |
+| `GROUND_CELL_M` | 2.0 | 局部地面栅格边长（米） |
 | `SMOOTH_ROUNDS` | 2 | 末尾保边平滑轮数；0 = 关闭 |
 | `MIN_CLASS_FRAMES` | 0（关） | 小类“至少 N 个不同帧各自投成该类”才允许当选，否则置 unknown(0) |
 | `MIN_CLASS_FRAMES_CLASSES` | 六个小类 | `car,pedestrian_bridge,traffic_utility_pole,street_lamp,metal_fence_railing,construction_site_fence` |
@@ -77,6 +80,12 @@ export VOTE_REGIONS=miniA
 - **D**：C + `MIN_CLASS_FRAMES=2 MIN_FRAMES_MODE=post`。
 - **D_nosmooth**：C + 同上但 `SMOOTH_ROUNDS=0`（此时 post 与 pre 等价）。
 - **D_pre**：C + `MIN_CLASS_FRAMES=2 MIN_FRAMES_MODE=pre`（诊断：平滑会把被删的小类重新写回多少）。
+- **C2**：`GATE_HEIGHT_CLASSES=building_facade_concrete GATE_HEIGHT_MIN_M=20`，`SMOOTH_ROUNDS=2`（相对局部地面高度）。
+- **C2_h06 / C2_h10 / C2_h30**：C2 的阈值敏感性（6/10/30 m）。
+- **C2D**：C2 + `MIN_CLASS_FRAMES=2 MIN_FRAMES_MODE=post`；**C2D_pre**：同上但 `post→pre`。
+
+局部地面实现（`vote_variant.py::local_ground()`）：2 m 栅格取面心 z 最小 → 空栅格邻居填充 → 3×3 中值
+→ 半径 25 m 最小值滤波。mini-A 估计范围 `-110.70…-109.59 m`，p1–p99 起伏 **1.08 m**。
 
 命令（逐个执行，每个 15.4–15.6 s）：
 
@@ -146,8 +155,12 @@ env VOTE_OUT="$R/ablation_D/pre_smooth" GATE_ANY_CLASSES=building_facade_concret
 | `scripts/analyze_risk.py` | C 的“楼脚/地面被吸成建筑”距离分带（1 m 栅格膨胀，无 scipy） |
 | `scripts/height_bands.py` | 不看法线的纯高度分带复核（屋顶/低层） |
 | `scripts/render_variants.py` | 固定视角 A\|C\|diff 与 A\|C\|D\|diff 渲染（gate3_vote 调色板） |
+| `scripts/analyze_c2.py` | C2/C2D 的分组、阈值敏感性、屋顶构成、楼脚、类别、材质、转移表 |
+| `scripts/probe_sionna.py` / `probe_sionna2.py` | Sionna 2.2.0 材质回退实测（7 个最小场景） |
+| `scripts/make_eval_set.py` | 350 面分层抽样 + 审核卡 + 空白标注表 |
 
 ## 8. 随机性
 
 - 投票、统计、渲染全部确定性；无随机初始化。
-- 本目录尚未生成阶段 5 抽样；抽样种子与方案见 `报告_阶段0-4.md` §9，**等确认后**才生成。
+- 阶段 5 抽样已生成：`eval_set/`，350 面 = 7 层 × 50，层内面积加权系统抽样的随机起点来自
+  `numpy.random.default_rng(20261210)`；面片选择与卡片生成全部确定性。

@@ -1,0 +1,22 @@
+=== vote variant started ===
+knobs: ANY=[] HEIGHT=['building_facade_concrete']@10.0m SMOOTH_ROUNDS=2 MIN_CLASS_FRAMES=0 mode=post sparse=-
+[miniA] blocks=1 verts=429799 faces=850876 adj_pairs=1271583 rss=278MB
+[miniA] local ground: {"cell_m": 2.0, "nx": 39, "ny": 28, "filled_cells": 66, "gmin": -110.7, "gmax": -55.54, "p1": -110.66, "p50": -108.86, "p99": -55.6, "relief_p1_p99": 55.06}
+[miniA] bbox x[172.3,248.3] y[-10.1,42.9] z_ground=-110.2
+[miniA] 10/27 rss=922MB elapsed=7s holes=0
+[miniA] 20/27 rss=855MB elapsed=11s holes=0
+[miniA] smoothing round 1: flips=188220
+[miniA] smoothing round 2: flips=82929
+[miniA] min-class-frames post: demoted=0
+=== all done 15.5s ===
+=== vote variant started ===
+knobs: ANY=[] HEIGHT=['building_facade_concrete']@10.0m SMOOTH_ROUNDS=2 MIN_CLASS_FRAMES=0 mode=post sparse=-
+[miniA] blocks=1 verts=429799 faces=850876 adj_pairs=1271583 rss=278MB
+[miniA] local ground: {"cell_m": 2.0, "radius_m": 25.0, "nx": 39, "ny": 28, "filled_cells": 66, "gmin": -110.7, "gmax": -109.59, "p1": -110.7, "p50": -110.26, "p99": -109.62, "relief_p1_p99": 1.08}
+[miniA] bbox x[172.3,248.3] y[-10.1,42.9] z_ground=-110.2
+[miniA] 10/27 rss=947MB elapsed=7s holes=0
+[miniA] 20/27 rss=863MB elapsed=11s holes=0
+[miniA] smoothing round 1: flips=175706
+[miniA] smoothing round 2: flips=75022
+[miniA] min-class-frames post: demoted=0
+=== all done 15.5s ===

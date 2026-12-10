@@ -1,0 +1,116 @@
+{
+  "region": "miniA",
+  "faces": 850876,
+  "blocks": [
+    "MINIA"
+  ],
+  "frames_used": 27,
+  "adj_pairs": 1271583,
+  "smoothing_flips_per_round": [
+    162480,
+    64269
+  ],
+  "smoothing_flips_total": 226749,
+  "normal_gate_rejected_votes": {
+    "asphalt_road": 726379,
+    "sidewalk_pavement": 725751,
+    "grass_lawn": 295179,
+    "farmland_plot": 218371,
+    "bare_soil_land": 681281,
+    "building_facade_concrete": 1726250,
+    "brick_compound_wall": 9521
+  },
+  "label_face_counts": {
+    "asphalt_road": 67748,
+    "farmland_plot": 12156,
+    "shrub_hedge": 21183,
+    "building_facade_concrete": 426561,
+    "bare_soil_land": 39513,
+    "grass_lawn": 35105,
+    "sidewalk_pavement": 35465,
+    "tree_canopy": 80140,
+    "car": 3636,
+    "brick_compound_wall": 1201,
+    "pedestrian_bridge": 222
+  },
+  "label_face_area_m2": {
+    "building_facade_concrete": 9282.8,
+    "building_facade_glass": 0.0,
+    "balcony_railing_metal": 0.0,
+    "asphalt_road": 1412.2,
+    "rooftop_structures": 0.0,
+    "sidewalk_pavement": 526.9,
+    "tree_canopy": 2112.0,
+    "shrub_hedge": 452.0,
+    "grass_lawn": 729.6,
+    "farmland_plot": 202.2,
+    "bare_soil_land": 868.3,
+    "water_pond": 0.0,
+    "car": 68.0,
+    "street_lamp": 0.0,
+    "traffic_utility_pole": 0.0,
+    "brick_compound_wall": 36.0,
+    "metal_fence_railing": 0.0,
+    "construction_site_fence": 0.0,
+    "pedestrian_bridge": 2.0,
+    "sports_court": 0.0
+  },
+  "evidence_counts": {
+    "inferred": 364351,
+    "observed": 358579,
+    "unknown": 127946
+  },
+  "observed_ratio": 0.4214,
+  "inferred_ratio": 0.4282,
+  "unknown_ratio": 0.1504,
+  "attributes_file": "miniA_04_mesh_attributes.npz",
+  "face_order_sha1": "e93402ba101bced0e72b0e4170440f15dd19b07e",
+  "hole_filter": {
+    "margin_m": 20.0,
+    "voxel_m": 0.5,
+    "min_frames": 2,
+    "raw_by_class_reason": {},
+    "kept_voxels_by_class": {}
+  },
+  "variant": {
+    "gate_any_classes": [],
+    "gate_height_classes": [
+      "building_facade_concrete"
+    ],
+    "gate_height_min_m": 20.0,
+    "ground_local": {
+      "cell_m": 2.0,
+      "radius_m": 25.0,
+      "nx": 39,
+      "ny": 28,
+      "filled_cells": 66,
+      "gmin": -110.7,
+      "gmax": -109.59,
+      "p1": -110.7,
+      "p50": -110.26,
+      "p99": -109.62,
+      "relief_p1_p99": 1.08
+    },
+    "smooth_rounds": 2,
+    "min_class_frames": 2,
+    "min_class_frames_classes": [
+      "car",
+      "construction_site_fence",
+      "metal_fence_railing",
+      "pedestrian_bridge",
+      "street_lamp",
+      "traffic_utility_pole"
+    ],
+    "min_frames_mode": "pre",
+    "demoted_pre": 45667,
+    "demoted_post": 0,
+    "demoted_by_class": {
+      "car": 10813,
+      "street_lamp": 886,
+      "traffic_utility_pole": 11014,
+      "metal_fence_railing": 3209,
+      "construction_site_fence": 1117,
+      "pedestrian_bridge": 18628
+    }
+  }
+}

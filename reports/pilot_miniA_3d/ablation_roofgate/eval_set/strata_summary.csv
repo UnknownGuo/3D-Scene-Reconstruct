@@ -1,0 +1,8 @@
+stratum,desc,available_faces,available_area_m2,sampled
+S1_roof_gain,屋顶 A→C2 变建筑,52943,418.6,50
+S2_upper_gain,高处非屋顶 A→C2 变建筑,49340,432.9,50
+S3_demoted,C2→C2D 被置 unknown,45389,1420.5,50
+S4_roof_kept,屋顶未变非建筑（对照）,19418,176.3,50
+S5_facade_building,立面建筑未变（对照）,284790,7708.8,50
+S6_ground_kept,地面未变（对照）,79873,2688.5,50
+S7_small_kept,小类保留（cv≥2）,2578,50.5,50

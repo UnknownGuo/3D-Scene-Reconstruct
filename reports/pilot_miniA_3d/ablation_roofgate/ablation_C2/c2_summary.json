@@ -1,0 +1,42 @@
+{
+  "A": {
+    "building_m2": 8365.8,
+    "roof_building_m2": 2.6,
+    "ground_building_m2": 1.5,
+    "feet_building_m2": 1.5,
+    "unknown_m2": 2462.9,
+    "observed": 0.348,
+    "unknown_frac": 0.1272,
+    "metal_m2": 959.7
+  },
+  "C": {
+    "building_m2": 11900.2,
+    "roof_building_m2": 421.2,
+    "ground_building_m2": 1789.9,
+    "feet_building_m2": 1326.3,
+    "unknown_m2": 2134.1,
+    "observed": 0.4827,
+    "unknown_frac": 0.0956,
+    "metal_m2": 769.6
+  },
+  "C2": {
+    "building_m2": 9216.3,
+    "roof_building_m2": 421.2,
+    "ground_building_m2": 1.5,
+    "feet_building_m2": 1.5,
+    "unknown_m2": 2304.2,
+    "observed": 0.4214,
+    "unknown_frac": 0.1079,
+    "metal_m2": 891.5
+  },
+  "C2D": {
+    "building_m2": 9216.3,
+    "roof_building_m2": 421.2,
+    "ground_building_m2": 1.5,
+    "feet_building_m2": 1.5,
+    "unknown_m2": 3724.8,
+    "observed": 0.4214,
+    "unknown_frac": 0.1612,
+    "metal_m2": 48.8
+  }
+}

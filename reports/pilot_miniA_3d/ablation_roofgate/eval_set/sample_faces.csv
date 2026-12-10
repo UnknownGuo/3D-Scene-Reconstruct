@@ -1,0 +1,351 @@
+face_id,stratum,stratum_desc,area_m2,x,y,z,abs_nz,label_A,label_C2,label_C2D,evi_A,cv_A,evi_C2,cv_C2
+14260,S1_roof_gain,屋顶 A→C2 变建筑,0.0122,189.25,11.92,-55.59,0.9947,sidewalk_pavement,building_facade_concrete,building_facade_concrete,1,2,1,3
+38191,S1_roof_gain,屋顶 A→C2 变建筑,0.0189,200.6,9.52,-55.58,1.0,sidewalk_pavement,building_facade_concrete,building_facade_concrete,1,2,2,0
+40746,S1_roof_gain,屋顶 A→C2 变建筑,0.0021,205.2,8.53,-53.1,0.9884,bare_soil_land,building_facade_concrete,building_facade_concrete,1,3,1,3
+44466,S1_roof_gain,屋顶 A→C2 变建筑,0.0055,202.19,14.86,-55.57,0.9913,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,1,5
+51212,S1_roof_gain,屋顶 A→C2 变建筑,0.0139,214.14,12.8,-55.6,0.9998,sidewalk_pavement,building_facade_concrete,building_facade_concrete,1,2,1,3
+54047,S1_roof_gain,屋顶 A→C2 变建筑,0.0034,216.31,13.06,-55.58,0.996,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,2,0
+87127,S1_roof_gain,屋顶 A→C2 变建筑,0.003,193.78,6.06,-57.93,0.8828,tree_canopy,building_facade_concrete,building_facade_concrete,2,0,1,3
+127302,S1_roof_gain,屋顶 A→C2 变建筑,0.0059,204.95,9.81,-55.59,0.9994,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,2,0
+133801,S1_roof_gain,屋顶 A→C2 变建筑,0.0101,207.87,15.44,-55.56,0.9993,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,4
+177143,S1_roof_gain,屋顶 A→C2 变建筑,0.0114,198.04,9.27,-55.6,0.9995,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,3
+180646,S1_roof_gain,屋顶 A→C2 变建筑,0.0015,204.98,13.64,-55.38,0.967,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,2,1
+183530,S1_roof_gain,屋顶 A→C2 变建筑,0.0354,196.77,22.0,-53.01,0.9994,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,1,1,4
+185716,S1_roof_gain,屋顶 A→C2 变建筑,0.0036,202.01,19.81,-53.04,0.9936,traffic_utility_pole,building_facade_concrete,building_facade_concrete,2,1,2,0
+189404,S1_roof_gain,屋顶 A→C2 变建筑,0.0296,214.16,13.24,-55.6,0.9997,sidewalk_pavement,building_facade_concrete,building_facade_concrete,1,2,1,5
+191259,S1_roof_gain,屋顶 A→C2 变建筑,0.0389,213.89,16.18,-55.59,0.9994,bare_soil_land,building_facade_concrete,building_facade_concrete,1,3,1,11
+192191,S1_roof_gain,屋顶 A→C2 变建筑,0.0626,212.75,19.51,-55.58,0.9999,bare_soil_land,building_facade_concrete,building_facade_concrete,1,2,1,3
+194678,S1_roof_gain,屋顶 A→C2 变建筑,0.004,215.0,20.73,-51.1,0.9992,grass_lawn,building_facade_concrete,building_facade_concrete,2,0,1,9
+217673,S1_roof_gain,屋顶 A→C2 变建筑,0.013,217.54,17.11,-54.39,0.9988,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,6
+259400,S1_roof_gain,屋顶 A→C2 变建筑,0.0063,194.74,13.86,-51.57,0.9998,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,3
+295183,S1_roof_gain,屋顶 A→C2 变建筑,0.0177,197.21,13.17,-54.47,0.9994,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,0,1,6
+297887,S1_roof_gain,屋顶 A→C2 变建筑,0.0154,204.82,11.95,-55.59,0.9996,bare_soil_land,building_facade_concrete,building_facade_concrete,1,2,1,3
+301114,S1_roof_gain,屋顶 A→C2 变建筑,0.0398,204.14,15.74,-55.58,0.9995,bare_soil_land,building_facade_concrete,building_facade_concrete,1,2,1,6
+308447,S1_roof_gain,屋顶 A→C2 变建筑,0.0453,208.48,11.46,-55.61,0.9999,sidewalk_pavement,building_facade_concrete,building_facade_concrete,1,2,1,5
+310876,S1_roof_gain,屋顶 A→C2 变建筑,0.0045,214.13,20.04,-51.67,0.8946,tree_canopy,building_facade_concrete,building_facade_concrete,2,0,1,4
+329339,S1_roof_gain,屋顶 A→C2 变建筑,0.3384,191.7,17.05,-56.59,0.8289,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,1,1,3
+391483,S1_roof_gain,屋顶 A→C2 变建筑,0.0641,189.22,8.49,-54.27,0.8169,tree_canopy,building_facade_concrete,building_facade_concrete,2,1,1,3
+437048,S1_roof_gain,屋顶 A→C2 变建筑,0.0026,211.92,10.91,-57.33,0.8818,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,2,0
+445275,S1_roof_gain,屋顶 A→C2 变建筑,0.0455,216.98,13.03,-54.88,0.8519,unknown,building_facade_concrete,building_facade_concrete,0,0,2,1
+472105,S1_roof_gain,屋顶 A→C2 变建筑,0.1768,211.91,21.86,-56.48,0.8849,unknown,building_facade_concrete,building_facade_concrete,0,0,1,3
+498098,S1_roof_gain,屋顶 A→C2 变建筑,0.0027,215.63,25.83,-52.55,0.9837,pedestrian_bridge,building_facade_concrete,building_facade_concrete,2,0,1,4
+511703,S1_roof_gain,屋顶 A→C2 变建筑,0.0293,216.64,12.14,-55.59,0.9993,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,0,2,1
+569332,S1_roof_gain,屋顶 A→C2 变建筑,0.0373,219.75,15.74,-55.61,1.0,shrub_hedge,building_facade_concrete,building_facade_concrete,2,1,1,4
+571103,S1_roof_gain,屋顶 A→C2 变建筑,0.0033,221.33,16.64,-55.59,0.9975,bare_soil_land,building_facade_concrete,building_facade_concrete,1,2,1,7
+572667,S1_roof_gain,屋顶 A→C2 变建筑,0.0236,224.03,16.14,-55.6,0.9988,grass_lawn,building_facade_concrete,building_facade_concrete,2,1,2,0
+575028,S1_roof_gain,屋顶 A→C2 变建筑,0.0023,229.32,17.05,-55.68,0.8606,grass_lawn,building_facade_concrete,building_facade_concrete,2,1,1,4
+577663,S1_roof_gain,屋顶 A→C2 变建筑,0.0839,229.23,24.56,-55.58,0.9998,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,1,7
+636356,S1_roof_gain,屋顶 A→C2 变建筑,0.0256,221.29,13.86,-55.62,0.9995,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,0,2,1
+638632,S1_roof_gain,屋顶 A→C2 变建筑,0.0105,226.15,16.88,-55.6,0.9998,tree_canopy,building_facade_concrete,building_facade_concrete,2,0,1,4
+642099,S1_roof_gain,屋顶 A→C2 变建筑,0.0322,225.4,21.97,-55.59,0.9997,car,building_facade_concrete,building_facade_concrete,2,0,1,5
+673909,S1_roof_gain,屋顶 A→C2 变建筑,0.007,230.65,18.44,-53.74,0.9461,grass_lawn,building_facade_concrete,building_facade_concrete,2,1,1,9
+709179,S1_roof_gain,屋顶 A→C2 变建筑,0.0289,218.1,14.38,-55.61,0.9999,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,1,5
+710039,S1_roof_gain,屋顶 A→C2 变建筑,0.0583,218.77,18.74,-54.46,0.9998,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,9
+713272,S1_roof_gain,屋顶 A→C2 变建筑,0.03,224.23,16.53,-55.6,0.9998,grass_lawn,building_facade_concrete,building_facade_concrete,2,1,1,10
+714847,S1_roof_gain,屋顶 A→C2 变建筑,0.0157,229.28,18.4,-55.59,0.9998,tree_canopy,building_facade_concrete,building_facade_concrete,2,1,1,6
+719851,S1_roof_gain,屋顶 A→C2 变建筑,0.0059,220.17,24.87,-51.14,0.9735,sidewalk_pavement,building_facade_concrete,building_facade_concrete,1,2,1,9
+722826,S1_roof_gain,屋顶 A→C2 变建筑,0.0027,226.08,24.29,-55.08,0.9581,unknown,building_facade_concrete,building_facade_concrete,0,0,1,5
+742838,S1_roof_gain,屋顶 A→C2 变建筑,0.0223,229.84,24.47,-55.58,0.9999,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,10
+763681,S1_roof_gain,屋顶 A→C2 变建筑,0.019,227.92,19.85,-55.58,0.9994,unknown,building_facade_concrete,building_facade_concrete,0,0,2,2
+776041,S1_roof_gain,屋顶 A→C2 变建筑,0.0119,230.02,17.91,-55.61,0.9998,grass_lawn,building_facade_concrete,building_facade_concrete,2,0,2,0
+799721,S1_roof_gain,屋顶 A→C2 变建筑,0.0028,228.11,22.21,-55.58,0.9075,unknown,building_facade_concrete,building_facade_concrete,0,0,2,2
+9813,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0043,190.72,5.92,-76.26,0.8778,asphalt_road,building_facade_concrete,building_facade_concrete,1,2,1,2
+30638,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0077,207.34,9.67,-73.08,0.9825,shrub_hedge,building_facade_concrete,building_facade_concrete,2,1,1,4
+37243,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0067,205.16,8.66,-60.92,0.5356,unknown,building_facade_concrete,building_facade_concrete,0,0,1,4
+45806,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0301,212.86,11.37,-69.5,0.5922,grass_lawn,building_facade_concrete,building_facade_concrete,2,1,2,1
+50694,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0103,209.74,14.93,-55.14,0.7448,bare_soil_land,building_facade_concrete,building_facade_concrete,1,2,1,9
+82087,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0036,191.43,6.19,-83.57,0.5357,asphalt_road,building_facade_concrete,building_facade_concrete,2,1,2,1
+111371,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0505,207.44,9.88,-89.89,0.5463,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,2,1
+116671,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.111,202.79,19.72,-74.11,0.7277,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,1,1,2
+126219,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0482,203.32,19.68,-59.45,0.7909,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,1,1,3
+155353,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0067,191.34,5.97,-78.96,0.9769,unknown,building_facade_concrete,building_facade_concrete,0,0,2,2
+174104,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.2373,212.04,21.85,-83.01,0.7657,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,1,1,3
+186922,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0934,211.95,21.51,-59.64,0.7766,unknown,building_facade_concrete,building_facade_concrete,0,0,1,3
+220899,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0031,193.76,6.05,-63.82,0.9426,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,2,2
+247601,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0059,189.86,5.57,-59.01,0.8886,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,2
+271722,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0065,199.4,8.53,-84.87,0.9991,grass_lawn,building_facade_concrete,building_facade_concrete,2,1,1,4
+278764,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0869,202.23,19.09,-71.41,0.7929,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,1,1,2
+286471,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0101,212.71,21.38,-72.29,0.5739,asphalt_road,building_facade_concrete,building_facade_concrete,2,1,1,4
+298275,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0794,206.29,11.92,-54.74,0.6686,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,2
+308337,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.003,207.75,9.9,-55.68,0.6122,unknown,building_facade_concrete,building_facade_concrete,0,0,2,0
+327781,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0179,189.37,10.47,-54.98,0.7337,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,0,2,0
+338850,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0223,208.58,22.13,-81.53,0.5235,bare_soil_land,building_facade_concrete,building_facade_concrete,1,2,1,4
+352134,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0013,195.02,6.42,-63.49,0.8611,unknown,building_facade_concrete,building_facade_concrete,0,0,2,0
+386497,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0439,191.97,17.08,-75.7,0.8753,farmland_plot,building_facade_concrete,building_facade_concrete,2,1,2,1
+401196,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0026,196.0,15.7,-51.49,0.7182,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,1,3
+427853,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0077,197.52,8.93,-54.63,0.6825,unknown,building_facade_concrete,building_facade_concrete,0,0,2,1
+441678,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.001,210.39,13.36,-54.1,0.6755,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,2,0
+476064,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.002,217.61,12.82,-79.02,0.9868,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,0,2,0
+494151,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0062,215.23,23.52,-60.55,0.9994,unknown,building_facade_concrete,building_facade_concrete,0,0,2,1
+539597,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0068,220.52,12.4,-60.86,0.9638,tree_canopy,building_facade_concrete,building_facade_concrete,2,1,1,4
+558890,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0028,228.68,25.85,-78.97,0.8559,pedestrian_bridge,building_facade_concrete,building_facade_concrete,2,1,1,2
+563965,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0067,226.34,24.63,-66.65,0.9429,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,2
+568023,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0288,226.9,25.4,-56.26,0.7763,unknown,building_facade_concrete,building_facade_concrete,0,0,1,5
+586316,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0239,231.07,18.57,-53.92,0.6126,bare_soil_land,building_facade_concrete,building_facade_concrete,2,1,1,2
+627981,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0062,220.3,13.54,-75.02,0.8101,unknown,building_facade_concrete,building_facade_concrete,0,0,1,4
+632462,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0077,218.46,13.15,-60.82,0.6181,bare_soil_land,building_facade_concrete,building_facade_concrete,2,0,1,6
+639075,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0187,225.87,18.94,-54.9,0.6424,grass_lawn,building_facade_concrete,building_facade_concrete,2,0,1,8
+669227,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0135,231.39,16.25,-78.46,0.9501,shrub_hedge,building_facade_concrete,building_facade_concrete,2,1,1,3
+675026,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0267,230.01,22.77,-55.08,0.7113,grass_lawn,building_facade_concrete,building_facade_concrete,2,0,1,8
+694593,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.3621,227.73,25.44,-85.89,0.7992,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,1,1,2
+698196,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0137,222.82,23.68,-81.19,0.6689,asphalt_road,building_facade_concrete,building_facade_concrete,2,1,1,3
+700789,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0028,224.57,13.42,-63.2,0.9319,unknown,building_facade_concrete,building_facade_concrete,0,0,1,4
+706213,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0532,226.48,24.74,-62.46,0.7872,unknown,building_facade_concrete,building_facade_concrete,0,0,1,4
+714745,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0066,226.93,19.67,-54.43,0.6872,grass_lawn,building_facade_concrete,building_facade_concrete,2,1,1,9
+722163,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.166,227.7,22.88,-54.48,0.7462,sidewalk_pavement,building_facade_concrete,building_facade_concrete,2,1,1,3
+738325,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0082,232.77,16.71,-60.85,0.9668,grass_lawn,building_facade_concrete,building_facade_concrete,2,1,1,6
+758243,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0125,221.6,23.59,-79.21,0.5601,unknown,building_facade_concrete,building_facade_concrete,0,0,2,1
+773633,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.1424,230.14,26.08,-88.59,0.6092,sidewalk_pavement,building_facade_concrete,building_facade_concrete,1,3,1,2
+796852,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0843,221.14,23.28,-58.58,0.5131,unknown,building_facade_concrete,building_facade_concrete,0,0,2,0
+820881,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.2308,226.79,24.99,-77.16,0.813,unknown,building_facade_concrete,building_facade_concrete,0,0,1,4
+828370,S2_upper_gain,高处非屋顶 A→C2 变建筑,0.0026,232.69,16.45,-57.84,0.7778,unknown,building_facade_concrete,building_facade_concrete,0,0,1,3
+57910,S3_demoted,C2→C2D 被置 unknown,0.0116,174.03,2.68,-105.86,0.6535,car,car,unknown,2,1,2,1
+98057,S3_demoted,C2→C2D 被置 unknown,0.0582,214.76,5.73,-109.12,0.999,car,car,unknown,2,0,2,0
+135297,S3_demoted,C2→C2D 被置 unknown,0.1296,201.88,26.93,-107.23,0.7767,traffic_utility_pole,traffic_utility_pole,unknown,2,0,2,0
+152105,S3_demoted,C2→C2D 被置 unknown,0.0311,179.51,37.7,-108.79,0.9999,pedestrian_bridge,pedestrian_bridge,unknown,2,0,2,0
+169786,S3_demoted,C2→C2D 被置 unknown,0.2227,203.96,22.12,-108.42,0.9967,car,car,unknown,2,1,2,1
+201501,S3_demoted,C2→C2D 被置 unknown,0.0183,173.04,3.77,-104.5,0.0434,car,car,unknown,2,0,2,0
+224574,S3_demoted,C2→C2D 被置 unknown,0.0093,176.94,-1.88,-110.47,0.9232,traffic_utility_pole,traffic_utility_pole,unknown,2,0,2,0
+236881,S3_demoted,C2→C2D 被置 unknown,0.0097,186.98,35.09,-108.68,0.053,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+244554,S3_demoted,C2→C2D 被置 unknown,0.2199,188.24,13.67,-72.18,0.0332,traffic_utility_pole,traffic_utility_pole,unknown,2,1,2,1
+255787,S3_demoted,C2→C2D 被置 unknown,0.1952,188.18,13.99,-61.69,0.0272,traffic_utility_pole,traffic_utility_pole,unknown,2,0,2,0
+268171,S3_demoted,C2→C2D 被置 unknown,0.5338,209.08,17.75,-105.89,0.0143,metal_fence_railing,metal_fence_railing,unknown,2,1,2,1
+269129,S3_demoted,C2→C2D 被置 unknown,0.0728,207.76,18.13,-99.48,0.0069,metal_fence_railing,metal_fence_railing,unknown,2,0,2,0
+274146,S3_demoted,C2→C2D 被置 unknown,0.0232,208.03,18.07,-90.75,0.0243,metal_fence_railing,metal_fence_railing,unknown,2,1,2,1
+282971,S3_demoted,C2→C2D 被置 unknown,0.0308,211.1,22.13,-92.12,0.0401,car,car,unknown,2,1,2,1
+315141,S3_demoted,C2→C2D 被置 unknown,0.0138,199.6,24.6,-102.18,0.223,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+327876,S3_demoted,C2→C2D 被置 unknown,0.0048,189.87,11.87,-55.49,0.1948,traffic_utility_pole,traffic_utility_pole,unknown,2,1,2,1
+347071,S3_demoted,C2→C2D 被置 unknown,0.1376,202.28,27.13,-107.9,0.9668,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+358914,S3_demoted,C2→C2D 被置 unknown,0.0371,187.7,16.9,-62.39,0.0222,traffic_utility_pole,traffic_utility_pole,unknown,2,1,2,1
+372925,S3_demoted,C2→C2D 被置 unknown,0.0048,184.63,15.54,-101.79,0.3177,traffic_utility_pole,traffic_utility_pole,unknown,2,0,2,0
+384535,S3_demoted,C2→C2D 被置 unknown,0.0512,192.46,17.28,-81.68,0.1172,metal_fence_railing,metal_fence_railing,unknown,2,1,2,1
+396453,S3_demoted,C2→C2D 被置 unknown,0.0072,187.58,16.58,-61.42,0.023,traffic_utility_pole,traffic_utility_pole,unknown,2,1,2,1
+404396,S3_demoted,C2→C2D 被置 unknown,0.0817,194.67,21.78,-53.24,0.0153,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+407544,S3_demoted,C2→C2D 被置 unknown,0.259,200.91,20.03,-104.92,0.033,traffic_utility_pole,traffic_utility_pole,unknown,2,1,2,1
+409348,S3_demoted,C2→C2D 被置 unknown,0.0131,215.33,24.65,-104.83,0.8493,metal_fence_railing,metal_fence_railing,unknown,2,1,2,1
+416635,S3_demoted,C2→C2D 被置 unknown,0.9118,208.64,19.58,-76.05,0.0015,metal_fence_railing,metal_fence_railing,unknown,2,1,2,1
+432048,S3_demoted,C2→C2D 被置 unknown,0.039,198.44,19.74,-51.86,0.0014,traffic_utility_pole,traffic_utility_pole,unknown,2,1,2,1
+440423,S3_demoted,C2→C2D 被置 unknown,0.0238,215.98,23.86,-60.21,0.0175,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+451678,S3_demoted,C2→C2D 被置 unknown,0.6772,215.73,24.85,-67.69,0.0,pedestrian_bridge,pedestrian_bridge,unknown,2,0,2,0
+456590,S3_demoted,C2→C2D 被置 unknown,0.149,175.46,18.49,-105.56,0.5843,traffic_utility_pole,traffic_utility_pole,unknown,2,1,2,1
+473396,S3_demoted,C2→C2D 被置 unknown,0.0664,202.26,24.82,-108.15,0.6388,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+484591,S3_demoted,C2→C2D 被置 unknown,0.0108,211.98,21.82,-76.02,0.1212,metal_fence_railing,metal_fence_railing,unknown,2,1,2,1
+499774,S3_demoted,C2→C2D 被置 unknown,0.0643,182.98,26.53,-104.46,0.484,traffic_utility_pole,traffic_utility_pole,unknown,2,0,2,0
+519668,S3_demoted,C2→C2D 被置 unknown,0.0065,186.8,42.1,-108.14,0.8165,street_lamp,street_lamp,unknown,2,1,2,1
+532958,S3_demoted,C2→C2D 被置 unknown,0.0271,190.65,38.9,-105.95,0.0307,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+579663,S3_demoted,C2→C2D 被置 unknown,2.4953,232.43,19.35,-104.75,0.0065,pedestrian_bridge,pedestrian_bridge,unknown,2,0,2,0
+583051,S3_demoted,C2→C2D 被置 unknown,0.0514,232.85,16.73,-75.36,0.0572,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+598058,S3_demoted,C2→C2D 被置 unknown,0.0128,223.88,3.25,-105.03,0.4313,car,car,unknown,2,0,2,0
+626077,S3_demoted,C2→C2D 被置 unknown,0.056,219.22,23.9,-88.43,0.1467,pedestrian_bridge,pedestrian_bridge,unknown,2,0,2,0
+676612,S3_demoted,C2→C2D 被置 unknown,0.0221,244.71,37.46,-108.65,0.423,car,car,unknown,2,1,2,1
+689627,S3_demoted,C2→C2D 被置 unknown,0.1124,218.34,27.32,-101.29,0.018,car,car,unknown,2,1,2,1
+692217,S3_demoted,C2→C2D 被置 unknown,0.3506,218.85,25.08,-88.87,0.0204,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+692913,S3_demoted,C2→C2D 被置 unknown,0.0949,218.32,27.37,-81.88,0.0231,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+731876,S3_demoted,C2→C2D 被置 unknown,0.4229,231.79,22.12,-99.37,0.0235,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+732368,S3_demoted,C2→C2D 被置 unknown,0.1991,231.03,25.35,-96.05,0.0055,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+733305,S3_demoted,C2→C2D 被置 unknown,0.2831,231.61,22.85,-88.4,0.0058,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+749233,S3_demoted,C2→C2D 被置 unknown,0.0095,224.11,6.29,-105.23,0.7638,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+756001,S3_demoted,C2→C2D 被置 unknown,0.0611,218.32,27.39,-96.96,0.0042,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+780708,S3_demoted,C2→C2D 被置 unknown,0.0255,225.94,6.52,-107.71,0.5097,pedestrian_bridge,pedestrian_bridge,unknown,2,0,2,0
+794325,S3_demoted,C2→C2D 被置 unknown,0.0396,219.02,24.38,-80.18,0.0842,pedestrian_bridge,pedestrian_bridge,unknown,2,1,2,1
+848871,S3_demoted,C2→C2D 被置 unknown,0.0465,242.82,38.52,-108.57,0.6107,pedestrian_bridge,pedestrian_bridge,unknown,2,0,2,0
+14707,S4_roof_kept,屋顶未变非建筑（对照）,0.0066,191.76,9.89,-55.61,0.999,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,3,1,3
+16145,S4_roof_kept,屋顶未变非建筑（对照）,0.0333,189.18,13.79,-55.58,0.9989,grass_lawn,grass_lawn,grass_lawn,2,1,2,1
+16769,S4_roof_kept,屋顶未变非建筑（对照）,0.0264,193.14,12.92,-55.58,0.9987,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,3,1,3
+17606,S4_roof_kept,屋顶未变非建筑（对照）,0.0314,195.15,17.79,-55.52,0.9981,unknown,unknown,unknown,0,0,0,0
+38849,S4_roof_kept,屋顶未变非建筑（对照）,0.0039,199.71,11.16,-55.59,0.9714,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,2,1,2
+47169,S4_roof_kept,屋顶未变非建筑（对照）,0.0022,208.63,10.37,-56.06,0.8434,unknown,unknown,unknown,0,0,0,0
+53942,S4_roof_kept,屋顶未变非建筑（对照）,0.0237,215.47,13.1,-54.62,0.9215,unknown,unknown,unknown,0,0,0,0
+88531,S4_roof_kept,屋顶未变非建筑（对照）,0.0085,193.85,7.94,-53.08,0.9991,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,4,1,4
+90534,S4_roof_kept,屋顶未变非建筑（对照）,0.0061,188.6,16.88,-55.37,0.9933,grass_lawn,grass_lawn,grass_lawn,2,1,2,1
+124519,S4_roof_kept,屋顶未变非建筑（对照）,0.0105,199.06,7.27,-56.23,0.9459,unknown,unknown,unknown,0,0,0,0
+126424,S4_roof_kept,屋顶未变非建筑（对照）,0.0232,198.88,9.21,-53.57,0.9978,bare_soil_land,bare_soil_land,bare_soil_land,2,0,2,0
+127936,S4_roof_kept,屋顶未变非建筑（对照）,0.1261,197.06,15.46,-51.81,1.0,unknown,unknown,unknown,0,0,0,0
+133587,S4_roof_kept,屋顶未变非建筑（对照）,0.0046,211.33,13.04,-55.6,0.9724,bare_soil_land,bare_soil_land,bare_soil_land,1,3,2,0
+157739,S4_roof_kept,屋顶未变非建筑（对照）,0.0036,189.94,7.29,-55.62,0.9554,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,2,1,2,1
+159853,S4_roof_kept,屋顶未变非建筑（对照）,0.0022,192.36,7.28,-53.08,0.998,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,3,1,3
+161162,S4_roof_kept,屋顶未变非建筑（对照）,0.0124,195.04,9.5,-55.61,0.9996,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,2,0,2,0
+163035,S4_roof_kept,屋顶未变非建筑（对照）,0.0391,195.72,12.61,-55.58,0.9998,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,2,1,2
+177201,S4_roof_kept,屋顶未变非建筑（对照）,0.0129,197.89,8.97,-54.17,0.9987,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,3,1,3
+180964,S4_roof_kept,屋顶未变非建筑（对照）,0.0079,207.56,12.36,-55.61,0.996,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+188562,S4_roof_kept,屋顶未变非建筑（对照）,0.0012,213.46,12.4,-55.57,0.9253,shrub_hedge,shrub_hedge,shrub_hedge,2,1,2,1
+209161,S4_roof_kept,屋顶未变非建筑（对照）,0.0026,191.43,11.78,-55.58,0.9054,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,2,1,2
+249532,S4_roof_kept,屋顶未变非建筑（对照）,0.0137,191.85,6.13,-55.27,0.9842,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,3,1,3
+251909,S4_roof_kept,屋顶未变非建筑（对照）,0.0054,192.57,7.21,-53.08,0.995,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,4,1,4
+253315,S4_roof_kept,屋顶未变非建筑（对照）,0.064,193.84,10.46,-55.6,0.9998,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,3,1,3
+257090,S4_roof_kept,屋顶未变非建筑（对照）,0.0185,188.38,15.7,-55.53,0.9994,grass_lawn,grass_lawn,grass_lawn,2,1,2,1
+258668,S4_roof_kept,屋顶未变非建筑（对照）,0.0203,195.8,13.01,-55.58,0.9969,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,4,1,4
+293283,S4_roof_kept,屋顶未变非建筑（对照）,0.0103,197.73,6.98,-53.09,0.9996,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+293780,S4_roof_kept,屋顶未变非建筑（对照）,0.0186,200.51,8.29,-55.6,0.999,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,3,1,3
+294808,S4_roof_kept,屋顶未变非建筑（对照）,0.0854,198.42,10.82,-55.58,0.9992,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,3,1,3
+297444,S4_roof_kept,屋顶未变非建筑（对照）,0.0103,205.36,9.38,-55.57,0.9982,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+299135,S4_roof_kept,屋顶未变非建筑（对照）,0.0176,199.1,15.28,-54.45,0.9991,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+301019,S4_roof_kept,屋顶未变非建筑（对照）,0.0138,203.28,15.1,-55.59,0.9982,bare_soil_land,bare_soil_land,bare_soil_land,1,4,1,4
+310769,S4_roof_kept,屋顶未变非建筑（对照）,0.0146,213.64,20.35,-55.59,0.9999,bare_soil_land,bare_soil_land,bare_soil_land,2,1,2,1
+343414,S4_roof_kept,屋顶未变非建筑（对照）,0.0255,197.46,16.9,-54.44,0.9997,grass_lawn,grass_lawn,grass_lawn,2,0,2,0
+392981,S4_roof_kept,屋顶未变非建筑（对照）,0.0118,193.27,7.81,-53.6,0.8666,unknown,unknown,unknown,0,0,0,0
+400388,S4_roof_kept,屋顶未变非建筑（对照）,0.029,192.97,14.99,-55.49,0.8171,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,2,0,2,0
+427187,S4_roof_kept,屋顶未变非建筑（对照）,0.0075,203.35,19.91,-57.91,0.8426,tree_canopy,tree_canopy,tree_canopy,2,1,2,1
+443897,S4_roof_kept,屋顶未变非建筑（对照）,0.0306,210.7,21.33,-55.57,0.9997,grass_lawn,grass_lawn,grass_lawn,2,1,2,1
+470397,S4_roof_kept,屋顶未变非建筑（对照）,0.071,202.4,8.72,-55.61,1.0,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,1,3,1,3
+495309,S4_roof_kept,屋顶未变非建筑（对照）,0.0492,214.15,21.68,-55.59,0.9997,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,2,0,2,0
+508858,S4_roof_kept,屋顶未变非建筑（对照）,0.0785,196.21,18.27,-53.05,0.9996,grass_lawn,grass_lawn,grass_lawn,2,1,2,1
+514705,S4_roof_kept,屋顶未变非建筑（对照）,0.0133,214.68,19.54,-55.61,0.8569,bare_soil_land,bare_soil_land,bare_soil_land,2,1,2,1
+574942,S4_roof_kept,屋顶未变非建筑（对照）,0.0041,228.57,17.47,-55.61,0.9912,grass_lawn,grass_lawn,grass_lawn,2,0,2,0
+633471,S4_roof_kept,屋顶未变非建筑（对照）,0.0948,221.1,12.8,-56.31,0.9951,unknown,unknown,unknown,0,0,0,0
+636589,S4_roof_kept,屋顶未变非建筑（对照）,0.1304,217.74,19.66,-51.79,0.9933,unknown,unknown,unknown,0,0,0,0
+638030,S4_roof_kept,屋顶未变非建筑（对照）,0.0287,227.09,15.19,-55.61,0.9995,tree_canopy,tree_canopy,tree_canopy,2,1,2,1
+677620,S4_roof_kept,屋顶未变非建筑（对照）,0.0406,217.47,19.9,-51.86,0.9663,unknown,unknown,unknown,0,0,0,0
+715208,S4_roof_kept,屋顶未变非建筑（对照）,0.006,218.77,20.77,-54.45,0.9943,bare_soil_land,bare_soil_land,bare_soil_land,2,1,2,1
+763882,S4_roof_kept,屋顶未变非建筑（对照）,0.0163,219.16,21.66,-53.88,0.996,bare_soil_land,bare_soil_land,bare_soil_land,2,1,2,1
+822532,S4_roof_kept,屋顶未变非建筑（对照）,0.0272,218.82,23.52,-53.06,0.9999,grass_lawn,grass_lawn,grass_lawn,2,1,2,1
+9455,S5_facade_building,立面建筑未变（对照）,0.028,194.91,6.3,-84.63,0.0624,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,3,1,3
+26353,S5_facade_building,立面建筑未变（对照）,0.0647,196.62,6.61,-85.42,0.0185,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,6,1,6
+34103,S5_facade_building,立面建筑未变（对照）,0.0592,217.26,11.4,-70.87,0.0083,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,6,1,6
+71845,S5_facade_building,立面建筑未变（对照）,0.0149,191.59,6.16,-107.7,0.0077,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,2,2,2
+86023,S5_facade_building,立面建筑未变（对照）,0.0409,195.21,6.35,-64.4,0.0913,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,5,1,5
+106426,S5_facade_building,立面建筑未变（对照）,0.0497,214.07,10.63,-103.82,0.024,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,3,1,3
+115753,S5_facade_building,立面建筑未变（对照）,0.0361,205.52,8.76,-76.79,0.053,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,5,1,5
+132683,S5_facade_building,立面建筑未变（对照）,0.069,215.21,11.12,-62.8,0.0166,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,6,1,6
+153691,S5_facade_building,立面建筑未变（对照）,0.5279,187.63,11.52,-93.48,0.0106,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,0,2,0
+164866,S5_facade_building,立面建筑未变（对照）,0.0597,201.38,1.06,-106.13,0.1314,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,0,2,0
+172987,S5_facade_building,立面建筑未变（对照）,0.0661,213.32,10.67,-84.04,0.0289,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+180159,S5_facade_building,立面建筑未变（对照）,0.0532,206.49,9.41,-53.48,0.0368,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,6,1,6
+207535,S5_facade_building,立面建筑未变（对照）,0.0157,179.51,36.19,-104.66,0.1912,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,5,1,5
+236134,S5_facade_building,立面建筑未变（对照）,0.0488,180.97,34.32,-101.62,0.0771,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,3,1,3
+246892,S5_facade_building,立面建筑未变（对照）,0.6641,188.28,8.79,-63.71,0.0075,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+270431,S5_facade_building,立面建筑未变（对照）,0.1704,214.9,23.56,-107.41,0.0977,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,2,1,2
+279577,S5_facade_building,立面建筑未变（对照）,0.0753,208.69,21.94,-84.0,0.0176,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,4,1,4
+286324,S5_facade_building,立面建筑未变（对照）,0.0914,209.86,22.27,-72.18,0.0031,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,4,1,4
+299204,S5_facade_building,立面建筑未变（对照）,0.0225,199.42,14.63,-53.08,0.001,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,3,1,3
+315968,S5_facade_building,立面建筑未变（对照）,0.1073,216.61,27.15,-76.6,0.0887,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,3,1,3
+335930,S5_facade_building,立面建筑未变（对照）,0.0498,201.94,9.3,-86.26,0.115,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+353732,S5_facade_building,立面建筑未变（对照）,0.2468,202.31,9.03,-95.04,0.0238,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,3,1,3
+382501,S5_facade_building,立面建筑未变（对照）,1.0238,194.99,20.5,-89.04,0.0122,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,2,1,2
+391274,S5_facade_building,立面建筑未变（对照）,0.0104,189.58,6.51,-55.19,0.0387,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+404043,S5_facade_building,立面建筑未变（对照）,0.3663,195.98,22.28,-53.7,0.0195,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,3,1,3
+413343,S5_facade_building,立面建筑未变（对照）,0.1733,196.63,7.39,-72.29,0.0071,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,5,1,5
+419911,S5_facade_building,立面建筑未变（对照）,0.4022,215.85,24.36,-71.7,0.0052,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,2,2,2
+434572,S5_facade_building,立面建筑未变（对照）,0.0375,208.3,21.8,-68.55,0.009,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+447164,S5_facade_building,立面建筑未变（对照）,0.0555,200.79,25.38,-106.91,0.4372,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+460698,S5_facade_building,立面建筑未变（对照）,0.0164,192.13,6.38,-95.37,0.3973,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,3,1,3
+480552,S5_facade_building,立面建筑未变（对照）,0.4562,188.3,8.66,-68.98,0.0131,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+493234,S5_facade_building,立面建筑未变（对照）,0.0662,210.79,22.03,-57.41,0.0005,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,4,1,4
+511949,S5_facade_building,立面建筑未变（对照）,0.0627,214.54,19.14,-55.04,0.0856,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,2,1,2
+553691,S5_facade_building,立面建筑未变（对照）,0.4354,223.0,13.61,-86.46,0.01,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+561316,S5_facade_building,立面建筑未变（对照）,0.0177,229.38,14.23,-68.88,0.0131,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,7,1,7
+579844,S5_facade_building,立面建筑未变（对照）,0.0085,237.3,18.93,-106.34,0.2587,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+619667,S5_facade_building,立面建筑未变（对照）,0.0097,222.72,13.93,-93.96,0.4315,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+630102,S5_facade_building,立面建筑未变（对照）,0.0346,229.74,15.6,-71.38,0.026,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,5,1,5
+657545,S5_facade_building,立面建筑未变（对照）,0.0597,232.25,30.91,-106.76,0.3055,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+683942,S5_facade_building,立面建筑未变（对照）,0.0191,225.59,25.19,-106.18,0.0474,building_facade_concrete,building_facade_concrete,building_facade_concrete,2,1,2,1
+692799,S5_facade_building,立面建筑未变（对照）,0.2091,217.94,27.49,-86.09,0.0214,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,5,1,5
+698559,S5_facade_building,立面建筑未变（对照）,0.0356,226.53,25.37,-76.3,0.0154,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,4,1,4
+706321,S5_facade_building,立面建筑未变（对照）,0.0771,219.02,24.44,-60.07,0.0064,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,3,1,3
+719245,S5_facade_building,立面建筑未变（对照）,0.2447,221.61,24.42,-54.23,0.011,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,9,1,9
+737446,S5_facade_building,立面建筑未变（对照）,0.5322,232.55,18.85,-66.38,0.0068,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,10,1,10
+746181,S5_facade_building,立面建筑未变（对照）,0.0064,217.34,27.29,-62.56,0.0066,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,2,1,2
+761299,S5_facade_building,立面建筑未变（对照）,0.0862,228.23,25.01,-66.3,0.0281,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,5,1,5
+788217,S5_facade_building,立面建筑未变（对照）,0.1049,220.29,22.24,-94.65,0.0667,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,2,1,2
+808060,S5_facade_building,立面建筑未变（对照）,0.0136,239.53,27.86,-104.13,0.2095,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,2,1,2
+827897,S5_facade_building,立面建筑未变（对照）,0.1087,229.76,14.3,-59.54,0.0056,building_facade_concrete,building_facade_concrete,building_facade_concrete,1,6,1,6
+218,S6_ground_kept,地面未变（对照）,0.0207,185.84,-6.54,-110.45,0.9504,grass_lawn,grass_lawn,grass_lawn,2,1,2,1
+1130,S6_ground_kept,地面未变（对照）,0.083,216.92,-8.43,-110.02,0.9981,shrub_hedge,shrub_hedge,shrub_hedge,2,1,2,1
+5150,S6_ground_kept,地面未变（对照）,0.0758,184.38,5.22,-108.81,0.9989,asphalt_road,asphalt_road,asphalt_road,2,1,2,1
+7323,S6_ground_kept,地面未变（对照）,0.1191,175.16,30.73,-109.0,0.9993,asphalt_road,asphalt_road,asphalt_road,2,1,2,1
+18535,S6_ground_kept,地面未变（对照）,0.0901,200.69,6.38,-108.77,0.9981,asphalt_road,asphalt_road,asphalt_road,1,2,1,2
+21054,S6_ground_kept,地面未变（对照）,0.0176,211.17,-1.35,-110.05,0.9921,asphalt_road,asphalt_road,asphalt_road,2,1,2,1
+60542,S6_ground_kept,地面未变（对照）,0.0737,179.85,-0.3,-109.84,0.8834,unknown,unknown,unknown,0,0,0,0
+77245,S6_ground_kept,地面未变（对照）,0.045,174.69,36.57,-108.76,0.9954,unknown,unknown,unknown,0,0,0,0
+137827,S6_ground_kept,地面未变（对照）,0.0218,177.65,1.32,-109.43,0.9962,farmland_plot,farmland_plot,farmland_plot,1,4,1,4
+146447,S6_ground_kept,地面未变（对照）,0.0857,184.18,12.1,-108.58,0.9895,tree_canopy,tree_canopy,tree_canopy,1,3,1,3
+149087,S6_ground_kept,地面未变（对照）,0.009,194.12,20.75,-108.48,0.9417,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+169581,S6_ground_kept,地面未变（对照）,0.2656,201.93,22.48,-108.45,1.0,asphalt_road,asphalt_road,asphalt_road,1,2,1,2
+201049,S6_ground_kept,地面未变（对照）,0.0288,172.87,4.63,-110.12,0.9779,asphalt_road,asphalt_road,asphalt_road,2,0,2,0
+223987,S6_ground_kept,地面未变（对照）,0.0146,196.14,-9.39,-110.36,0.8618,grass_lawn,grass_lawn,grass_lawn,1,2,1,2
+226816,S6_ground_kept,地面未变（对照）,0.004,180.08,3.98,-108.53,0.8489,farmland_plot,farmland_plot,farmland_plot,1,2,1,2
+232640,S6_ground_kept,地面未变（对照）,0.0836,189.09,18.64,-108.58,0.9992,tree_canopy,tree_canopy,tree_canopy,2,1,2,1
+237313,S6_ground_kept,地面未变（对照）,0.2599,193.99,34.29,-108.81,0.9999,sidewalk_pavement,sidewalk_pavement,sidewalk_pavement,2,0,2,0
+263581,S6_ground_kept,地面未变（对照）,0.0438,207.89,4.45,-109.09,0.9933,asphalt_road,asphalt_road,asphalt_road,2,1,2,1
+313688,S6_ground_kept,地面未变（对照）,0.3108,197.27,35.51,-108.8,0.9999,bare_soil_land,bare_soil_land,bare_soil_land,1,4,1,4
+314749,S6_ground_kept,地面未变（对照）,0.1106,213.52,31.24,-108.78,0.9998,asphalt_road,asphalt_road,asphalt_road,2,1,2,1
+332844,S6_ground_kept,地面未变（对照）,0.0229,207.71,7.17,-108.81,0.9973,asphalt_road,asphalt_road,asphalt_road,2,1,2,1
+362409,S6_ground_kept,地面未变（对照）,0.2034,184.91,-8.94,-110.58,0.9995,grass_lawn,grass_lawn,grass_lawn,2,1,2,1
+367962,S6_ground_kept,地面未变（对照）,0.0112,184.07,0.38,-108.34,0.994,shrub_hedge,shrub_hedge,shrub_hedge,2,0,2,0
+373811,S6_ground_kept,地面未变（对照）,0.0734,192.58,18.74,-108.57,0.9977,asphalt_road,asphalt_road,asphalt_road,1,3,1,3
+378612,S6_ground_kept,地面未变（对照）,0.0372,181.89,38.45,-108.77,0.9981,grass_lawn,grass_lawn,grass_lawn,1,2,1,2
+447195,S6_ground_kept,地面未变（对照）,0.0537,200.17,28.16,-108.36,0.9609,bare_soil_land,bare_soil_land,bare_soil_land,1,3,1,3
+450503,S6_ground_kept,地面未变（对照）,0.2229,214.95,35.88,-108.83,0.9995,bare_soil_land,bare_soil_land,bare_soil_land,1,3,1,3
+503026,S6_ground_kept,地面未变（对照）,0.0332,202.91,-0.15,-109.18,0.9882,shrub_hedge,shrub_hedge,shrub_hedge,2,1,2,1
+521965,S6_ground_kept,地面未变（对照）,0.0228,201.19,42.58,-108.81,0.998,asphalt_road,asphalt_road,asphalt_road,2,1,2,1
+529387,S6_ground_kept,地面未变（对照）,0.1541,214.21,41.57,-108.86,0.9999,tree_canopy,tree_canopy,tree_canopy,1,3,1,3
+535990,S6_ground_kept,地面未变（对照）,0.0605,225.0,-8.96,-109.98,0.9962,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+537136,S6_ground_kept,地面未变（对照）,0.1205,226.24,-2.84,-110.02,0.9994,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+541118,S6_ground_kept,地面未变（对照）,0.0335,240.26,-9.66,-109.72,0.9992,grass_lawn,grass_lawn,grass_lawn,1,2,1,2
+542138,S6_ground_kept,地面未变（对照）,0.1363,233.5,-1.4,-109.97,0.9869,grass_lawn,grass_lawn,grass_lawn,1,5,1,5
+542908,S6_ground_kept,地面未变（对照）,0.3279,236.95,-0.98,-109.91,0.9996,grass_lawn,grass_lawn,grass_lawn,1,4,1,4
+544604,S6_ground_kept,地面未变（对照）,0.0595,233.31,11.95,-108.81,0.9935,tree_canopy,tree_canopy,tree_canopy,2,1,2,1
+547240,S6_ground_kept,地面未变（对照）,0.0087,245.88,-5.37,-109.81,0.9989,grass_lawn,grass_lawn,grass_lawn,2,0,2,0
+550075,S6_ground_kept,地面未变（对照）,0.1399,227.07,12.89,-108.81,0.9938,tree_canopy,tree_canopy,tree_canopy,1,4,1,4
+593453,S6_ground_kept,地面未变（对照）,0.0489,221.47,1.45,-109.95,0.9998,bare_soil_land,bare_soil_land,bare_soil_land,2,0,2,0
+605068,S6_ground_kept,地面未变（对照）,0.0451,238.39,4.96,-109.8,0.9988,tree_canopy,tree_canopy,tree_canopy,2,1,2,1
+618224,S6_ground_kept,地面未变（对照）,0.0821,223.37,24.26,-108.64,0.9946,bare_soil_land,bare_soil_land,bare_soil_land,2,2,2,2
+659028,S6_ground_kept,地面未变（对照）,0.1388,240.77,24.93,-108.72,0.998,asphalt_road,asphalt_road,asphalt_road,1,4,1,4
+686838,S6_ground_kept,地面未变（对照）,0.005,220.66,27.73,-108.6,0.9659,tree_canopy,tree_canopy,tree_canopy,2,1,2,1
+743481,S6_ground_kept,地面未变（对照）,0.3984,220.14,36.01,-108.83,0.9998,asphalt_road,asphalt_road,asphalt_road,1,3,1,3
+748324,S6_ground_kept,地面未变（对照）,0.0189,224.73,6.15,-108.67,0.9889,tree_canopy,tree_canopy,tree_canopy,1,3,1,3
+777108,S6_ground_kept,地面未变（对照）,0.042,237.98,35.16,-108.21,0.8344,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+823988,S6_ground_kept,地面未变（对照）,0.0606,242.75,22.48,-108.68,0.9761,tree_canopy,tree_canopy,tree_canopy,2,1,2,1
+830180,S6_ground_kept,地面未变（对照）,0.0158,242.82,35.24,-108.46,0.9805,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+848132,S6_ground_kept,地面未变（对照）,0.0636,240.82,38.6,-108.82,0.9995,bare_soil_land,bare_soil_land,bare_soil_land,1,2,1,2
+849419,S6_ground_kept,地面未变（对照）,0.2084,223.95,40.94,-108.85,0.9999,asphalt_road,asphalt_road,asphalt_road,1,3,1,3
+22412,S7_small_kept,小类保留（cv≥2）,0.0063,215.98,6.77,-109.01,0.9091,car,car,car,1,3,1,3
+67701,S7_small_kept,小类保留（cv≥2）,0.0107,185.38,-2.15,-103.2,0.977,car,car,car,1,2,1,2
+92622,S7_small_kept,小类保留（cv≥2）,0.024,196.72,6.41,-108.65,0.9982,car,car,car,1,2,1,2
+98056,S7_small_kept,小类保留（cv≥2）,0.0739,213.91,5.95,-109.09,0.998,car,car,car,1,2,1,2
+100756,S7_small_kept,小类保留（cv≥2）,0.0231,197.18,6.79,-108.67,0.9651,car,car,car,1,2,1,2
+103095,S7_small_kept,小类保留（cv≥2）,0.0367,208.95,8.78,-108.76,0.9944,car,car,car,1,2,1,2
+145874,S7_small_kept,小类保留（cv≥2）,0.0091,194.23,5.34,-108.8,0.9524,car,car,car,1,2,1,2
+165218,S7_small_kept,小类保留（cv≥2）,0.0285,199.0,5.2,-108.82,0.9976,car,car,car,1,2,1,2
+168759,S7_small_kept,小类保留（cv≥2）,0.0095,217.62,5.26,-104.01,0.9509,car,car,car,1,3,1,3
+224338,S7_small_kept,小类保留（cv≥2）,0.0548,200.52,-6.59,-110.35,0.995,car,car,car,1,2,1,2
+320425,S7_small_kept,小类保留（cv≥2）,0.0299,179.49,3.6,-105.27,0.248,car,car,car,1,2,1,2
+332862,S7_small_kept,小类保留（cv≥2）,0.0152,209.47,8.97,-108.56,0.8357,car,car,car,1,2,1,2
+379546,S7_small_kept,小类保留（cv≥2）,0.0338,173.92,-2.12,-100.4,0.9723,car,car,car,1,2,1,2
+455462,S7_small_kept,小类保留（cv≥2）,0.0133,184.41,0.02,-103.74,0.2198,car,car,car,1,2,1,2
+503876,S7_small_kept,小类保留（cv≥2）,0.0331,213.85,6.29,-109.07,0.9875,car,car,car,1,2,1,2
+537210,S7_small_kept,小类保留（cv≥2）,0.0611,222.43,-0.94,-110.13,0.9953,car,car,car,1,2,1,2
+537428,S7_small_kept,小类保留（cv≥2）,0.1164,218.45,3.76,-108.13,0.4411,car,car,car,1,2,1,2
+538517,S7_small_kept,小类保留（cv≥2）,0.0371,217.92,3.9,-104.62,0.1734,car,car,car,1,3,1,3
+538603,S7_small_kept,小类保留（cv≥2）,0.0178,218.65,4.77,-102.96,0.2973,car,car,car,1,4,1,4
+589453,S7_small_kept,小类保留（cv≥2）,0.0548,223.59,-1.14,-110.11,0.9976,car,car,car,1,2,1,2
+589745,S7_small_kept,小类保留（cv≥2）,0.0654,225.52,-0.08,-110.11,0.9982,car,car,car,1,2,1,2
+589914,S7_small_kept,小类保留（cv≥2）,0.0522,225.79,0.26,-110.13,0.9849,car,car,car,1,2,1,2
+590440,S7_small_kept,小类保留（cv≥2）,0.0142,218.22,5.74,-106.89,0.104,car,car,car,1,2,1,2
+590736,S7_small_kept,小类保留（cv≥2）,0.0214,218.98,2.63,-108.31,0.1881,car,car,car,1,2,1,2
+590900,S7_small_kept,小类保留（cv≥2）,0.0617,220.92,3.07,-108.57,0.092,car,car,car,1,2,1,2
+590928,S7_small_kept,小类保留（cv≥2）,0.2898,220.09,2.9,-107.82,0.023,car,car,car,1,2,1,2
+590938,S7_small_kept,小类保留（cv≥2）,0.0871,220.65,3.03,-107.23,0.0164,car,car,car,1,2,1,2
+591065,S7_small_kept,小类保留（cv≥2）,0.0162,219.81,2.94,-105.79,0.8951,car,car,car,1,4,1,4
+591136,S7_small_kept,小类保留（cv≥2）,0.0257,220.37,4.22,-108.01,0.8416,car,car,car,1,2,1,2
+593883,S7_small_kept,小类保留（cv≥2）,0.071,221.62,3.23,-108.49,0.0918,car,car,car,1,2,1,2
+594016,S7_small_kept,小类保留（cv≥2）,0.0783,221.88,3.32,-107.29,0.0079,car,car,car,2,2,2,2
+594045,S7_small_kept,小类保留（cv≥2）,0.1519,222.13,3.37,-107.08,0.0011,car,car,car,1,2,1,2
+596742,S7_small_kept,小类保留（cv≥2）,0.0247,218.12,3.33,-103.68,0.9933,car,car,car,1,4,1,4
+596812,S7_small_kept,小类保留（cv≥2）,0.0274,218.39,3.92,-103.36,0.4339,car,car,car,1,4,1,4
+597167,S7_small_kept,小类保留（cv≥2）,0.0241,218.47,3.79,-102.57,0.7116,car,car,car,1,4,1,4
+597322,S7_small_kept,小类保留（cv≥2）,0.0244,217.84,5.65,-103.85,0.5539,car,car,car,1,3,1,3
+597678,S7_small_kept,小类保留（cv≥2）,0.0113,220.08,3.38,-104.82,0.2232,car,car,car,1,3,1,3
+597916,S7_small_kept,小类保留（cv≥2）,0.0054,219.88,4.45,-104.28,0.8072,car,car,car,1,4,1,4
+678375,S7_small_kept,小类保留（cv≥2）,0.0036,219.71,2.7,-105.76,0.7877,car,car,car,1,2,1,2
+680212,S7_small_kept,小类保留（cv≥2）,0.0163,218.17,5.12,-104.26,0.7036,car,car,car,1,4,1,4
+747417,S7_small_kept,小类保留（cv≥2）,0.0181,218.79,2.67,-106.67,0.3335,car,car,car,1,2,1,2
+748746,S7_small_kept,小类保留（cv≥2）,0.0111,218.5,4.15,-101.99,0.443,car,car,car,1,4,1,4
+778932,S7_small_kept,小类保留（cv≥2）,0.0101,218.36,5.74,-107.09,0.2347,car,car,car,1,2,1,2
+779130,S7_small_kept,小类保留（cv≥2）,0.0133,219.01,3.4,-108.7,0.8268,car,car,car,1,2,1,2
+779218,S7_small_kept,小类保留（cv≥2）,0.0192,220.15,3.82,-107.42,0.0598,car,car,car,1,3,1,3
+779317,S7_small_kept,小类保留（cv≥2）,0.019,219.17,4.88,-108.71,0.8945,car,car,car,1,2,1,2
+779446,S7_small_kept,小类保留（cv≥2）,0.032,218.85,4.73,-106.41,0.8468,car,car,car,1,3,1,3
+780923,S7_small_kept,小类保留（cv≥2）,0.014,218.77,2.37,-105.07,0.24,car,car,car,1,2,1,2
+781503,S7_small_kept,小类保留（cv≥2）,0.0154,219.07,2.76,-105.19,0.1262,car,car,car,1,2,1,2
+781745,S7_small_kept,小类保留（cv≥2）,0.0114,223.51,3.22,-104.63,0.514,car,car,car,1,2,1,2

@@ -62,6 +62,10 @@ VLT = float(VCFG["vertical_abs_nz_lt"])
 
 # ---- variant knobs (defaults keep baseline behaviour) ----
 ANY_CLASSES = set(x for x in os.environ.get("GATE_ANY_CLASSES", "").split(",") if x)
+# C2: 类在“竖直面”上照旧放行；在水平/斜面上只有在“高出局部地面 >= MIN_M”时才放行
+HEIGHT_CLASSES = set(x for x in os.environ.get("GATE_HEIGHT_CLASSES", "").split(",") if x)
+HEIGHT_MIN_M = float(os.environ.get("GATE_HEIGHT_MIN_M", "20.0"))
+GROUND_CELL_M = float(os.environ.get("GROUND_CELL_M", "2.0"))
 SMOOTH_ROUNDS = int(os.environ.get("SMOOTH_ROUNDS", "2"))
 MIN_CLASS_FRAMES = int(os.environ.get("MIN_CLASS_FRAMES", "0"))
 MIN_CLASS_FRAMES_CLASSES = set(x for x in os.environ.get(
@@ -71,12 +75,17 @@ MIN_CLASS_FRAMES_CLASSES = set(x for x in os.environ.get(
 MIN_FRAMES_MODE = os.environ.get("MIN_FRAMES_MODE", "post")
 SPARSE_OUT = os.environ.get("SPARSE_OUT", "")
 assert MIN_FRAMES_MODE in ("pre", "post", "both")
+ZREL = None  # set in main(): face-centre z minus local ground height
 
 
-def normal_ok(cls, nz):
-    """nz 为面法线的 z 分量（绝对值使用）。返回布尔数组。"""
+def normal_ok(cls, nz, zrel=None):
+    """nz 为面法线的 z 分量（绝对值使用）；zrel 为该面高出局部地面的米数。"""
     if cls in ANY_CLASSES:
         return np.ones_like(nz, dtype=bool)
+    if cls in HEIGHT_CLASSES:
+        # 竖直面与基线一致；非竖直面要求高出局部地面
+        return (np.abs(nz) < VLT) | ((zrel >= HEIGHT_MIN_M) if zrel is not None
+                                    else np.zeros_like(nz, dtype=bool))
     if cls in HORIZ_CLASSES:
         return np.abs(nz) > HGT
     if cls in VERT_CLASSES:
@@ -193,7 +202,58 @@ def group_agg(f, w, cs, dd, co, pix, Wd, frame_id, class_id, gate_rejected):
     }
 
 
+def local_ground(fc, cell=2.0, radius_m=25.0):
+    """局部地面高度：2 m 栅格面心 z 最小 → 空栅格邻居填充 → 3×3 中值 → 半径内最小值滤波。
+
+    最小值滤波让楼顶/树冠内部的栅格取到周围真实地面的高度（区域性近似，不做 DEM 重建）。
+    """
+    x0, y0 = float(fc[:, 0].min()), float(fc[:, 1].min())
+    nx = int(np.ceil((fc[:, 0].max() - x0) / cell)) + 1
+    ny = int(np.ceil((fc[:, 1].max() - y0) / cell)) + 1
+    ix = np.clip(((fc[:, 0] - x0) / cell).astype(int), 0, nx - 1)
+    iy = np.clip(((fc[:, 1] - y0) / cell).astype(int), 0, ny - 1)
+    g = np.full((nx, ny), np.inf)
+    np.minimum.at(g, (ix, iy), fc[:, 2])
+    valid = np.isfinite(g)
+    for _ in range(4000):
+        inv = ~np.isfinite(g)
+        if not inv.any():
+            break
+        acc = np.zeros_like(g); cnt = np.zeros_like(g)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if dx == 0 and dy == 0:
+                    continue
+                sh = np.roll(np.roll(g, dx, 0), dy, 1)
+                ok = np.isfinite(sh)
+                acc[ok] += sh[ok]; cnt[ok] += 1
+        upd = inv & (cnt > 0)
+        if not upd.any():
+            break
+        g[upd] = acc[upd] / cnt[upd]
+    # 3×3 中值去孤立噪点
+    st = np.stack([np.roll(np.roll(g, dx, 0), dy, 1)
+                   for dx in (-1, 0, 1) for dy in (-1, 0, 1)])
+    g = np.median(st, axis=0)
+    # 半径内最小值：把楼顶/树冠内部拉回周围地面高度
+    r = max(1, int(round(radius_m / cell)))
+    pad = np.pad(g, r, mode="edge")
+    out = np.full_like(g, np.inf)
+    for dx in range(-r, r + 1):
+        for dy in range(-r, r + 1):
+            out = np.minimum(out, pad[r + dx:r + dx + nx, r + dy:r + dy + ny])
+    g = out
+    info = dict(cell_m=cell, radius_m=radius_m, nx=int(nx), ny=int(ny),
+                filled_cells=int((~valid).sum()),
+                gmin=round(float(g.min()), 2), gmax=round(float(g.max()), 2),
+                p1=round(float(np.percentile(g, 1)), 2), p50=round(float(np.percentile(g, 50)), 2),
+                p99=round(float(np.percentile(g, 99)), 2),
+                relief_p1_p99=round(float(np.percentile(g, 99) - np.percentile(g, 1)), 2))
+    return g[ix, iy], info
+
+
 def main():
+    global ZREL
     t_all = time.time()
     os.makedirs(f"{OUT}/logs", exist_ok=True)
     poses = json.load(open(f"{GATE}/gate3/poses_local.json"))
@@ -207,7 +267,8 @@ def main():
         print(m, flush=True)
 
     log("=== vote variant started ===")
-    log(f"knobs: ANY={sorted(ANY_CLASSES)} SMOOTH_ROUNDS={SMOOTH_ROUNDS} "
+    log(f"knobs: ANY={sorted(ANY_CLASSES)} HEIGHT={sorted(HEIGHT_CLASSES)}"
+        f"@{HEIGHT_MIN_M}m SMOOTH_ROUNDS={SMOOTH_ROUNDS} "
         f"MIN_CLASS_FRAMES={MIN_CLASS_FRAMES} mode={MIN_FRAMES_MODE} sparse={SPARSE_OUT or '-'}")
     for tag in os.environ.get("VOTE_REGIONS", "A,B").split(","):
         t0 = time.time()
@@ -230,6 +291,14 @@ def main():
         fn_len = np.linalg.norm(fn, axis=1); fn_len[fn_len == 0] = 1e-12
         fn = fn / fn_len[:, None]
         fc = (V[F[:, 0]] + V[F[:, 1]] + V[F[:, 2]]) / 3.0
+
+        # ---- 局部地面高度（C2 用）----
+        if HEIGHT_CLASSES:
+            gnd, ginfo = local_ground(fc, GROUND_CELL_M)
+            ZREL = fc[:, 2] - gnd
+            log(f"[{tag}] local ground: " + json.dumps(ginfo, ensure_ascii=False))
+        else:
+            gnd = None; ZREL = None; ginfo = None
 
         ncls = len(CLASSES)
         W = np.zeros((Nf, ncls + 1), np.float32)
@@ -283,7 +352,7 @@ def main():
                 mk = lab[sel] == L
                 cls = CLASSES[int(L) - 1]
                 f = fids[mk]; w = wgt[mk]
-                ok = normal_ok(cls, fn[f, 2])
+                ok = normal_ok(cls, fn[f, 2], ZREL[f] if ZREL is not None else None)
                 if not ok.all():
                     normal_rejected[cls] += int((~ok).sum())
                 if SPARSE_OUT:
@@ -516,6 +585,9 @@ def main():
             },
             "variant": {
                 "gate_any_classes": sorted(ANY_CLASSES),
+                "gate_height_classes": sorted(HEIGHT_CLASSES),
+                "gate_height_min_m": HEIGHT_MIN_M if HEIGHT_CLASSES else None,
+                "ground_local": (locals().get("ginfo") if HEIGHT_CLASSES else None),
                 "smooth_rounds": SMOOTH_ROUNDS,
                 "min_class_frames": MIN_CLASS_FRAMES,
                 "min_class_frames_classes": sorted(MIN_CLASS_FRAMES_CLASSES),
