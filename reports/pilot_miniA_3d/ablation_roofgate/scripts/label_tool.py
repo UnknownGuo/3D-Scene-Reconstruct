@@ -131,7 +131,10 @@ h1{font-size:15px;margin:0;font-weight:600}
 #count{font-variant-numeric:tabular-nums;color:var(--dim)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;padding:18px;max-width:1500px;margin:0 auto}
 #cardbox{background:var(--card);border:1px solid #e5e5e5;border-radius:10px;padding:10px;display:flex;align-items:center;justify-content:center;min-height:420px}
-#card{max-width:100%;max-height:72vh;border-radius:6px}
+#card{max-width:100%;max-height:86vh;border-radius:6px;cursor:zoom-in}
+body.focus main{grid-template-columns:1fr;max-width:none}
+body.focus aside{display:none}
+body.focus #card{max-height:94vh;cursor:zoom-out}
 #meta{padding:4px 2px;color:var(--dim);font-size:13px}
 #meta b{color:var(--fg)}
 aside{background:var(--card);border:1px solid #e5e5e5;border-radius:10px;padding:14px}
@@ -154,7 +157,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 </header>
 <main>
   <section>
-    <div id="cardbox"><img id="card" alt="card"></div>
+    <div id="cardbox"><img id="card" alt="card" title="按 f 或点击图片放大/还原"></div>
     <div id="meta"></div>
   </section>
   <aside>
@@ -163,7 +166,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
     <hr>
     <div class="grid special" id="special"></div>
     <hr>
-    <div class="small" id="help"></div>
+    <div class="small" id="help">f 或点击图片：放大/还原</div>
   </aside>
 </main>
 <script>
@@ -236,6 +239,7 @@ window.addEventListener('keydown', e => {
   if (k === '0') { e.preventDefault(); clearRow(); return; }
   if (k === 'Backspace' || k === 'ArrowLeft') { e.preventDefault(); prev(); return; }
   if (k === 'ArrowRight' || k === ' ' || k === 's') { e.preventDefault(); next(); return; }
+  if (k === 'f') { e.preventDefault(); document.body.classList.toggle('focus'); return; }
 });
 
 let KEYMAP = {};
@@ -264,6 +268,8 @@ function buildUI(meta) {
   N.innerHTML = `<kbd>→</kbd><span>跳过（不写入）</span>`;
   N.onclick = next; X.appendChild(N);
 }
+
+$('#card').addEventListener('click', () => document.body.classList.toggle('focus'));
 
 (async () => {
   const meta = await (await fetch('/meta')).json();

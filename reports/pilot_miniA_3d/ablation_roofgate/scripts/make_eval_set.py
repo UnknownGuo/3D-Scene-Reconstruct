@@ -158,13 +158,6 @@ for r in rows:
                           path=os.path.join(PHOTO_ROOT, mm["flight"], mm["filename"]))
 
 os.makedirs(f"{OUT}/cards", exist_ok=True)
-FB = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
-FR = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
-
-
-def fnt(sz, bold=False):
-    return ImageFont.truetype(FB if bold else FR, sz, index=0)
-
 
 # 按帧分组读取照片，避免重复解码 8K 图
 by_frame = defaultdict(list)
@@ -177,57 +170,30 @@ for key, desc, f in picked:
         by_frame[br["frame_id"]].append(rec)
 
 print("unique frames to decode:", len(by_frame))
-crop_cache = {}
-for gi, recs in by_frame.items():
-    p = photo[gi]["path"]
-    im = Image.open(p)
-    im.draft("RGB", (2048, 1365))  # fast JPEG downscale
-    im = im.convert("RGB")
-    Wp, Hp = im.size
-    sx = Wp / 2048.0
-    sy = Hp / 1365.0
-    for rec in recs:
-        u, v = rec["br"]["u"], rec["br"]["v"]
-        half = 60.0  # 2048-space -> 120 px window (zoom)
-        x0 = max(0, int((u - half) * sx)); x1 = min(Wp, int((u + half) * sx))
-        y0 = max(0, int((v - half) * sy)); y1 = min(Hp, int((v + half) * sy))
-        crop = im.crop((x0, y0, x1, y1)).resize((360, 360), Image.LANCZOS)
-        crop_cache[rec["face"]] = (crop, (u - x0 / sx) * 1.0, (v - y0 / sy) * 1.0,
-                                   (x1 - x0) / sx, (y1 - y0) / sy)
-    im.close()
-print("crops:", len(crop_cache))
 
-# ---------- 生成卡片 ----------
-card_rows = []
-meta_rows = []
-for rec in records:
-    f = rec["face"]; key = rec["stratum"]
-    br = rec["br"]
-    W, H = 900, 470
-    canvas = Image.new("RGB", (W, H), (255, 255, 255))
-    d = ImageDraw.Draw(canvas)
+FB = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+FR = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+
+
+def fnt(sz, bold=False):
+    return ImageFont.truetype(FB if bold else FR, sz, index=0)
+
+
+PW = 660                      # 面板边长
+PANELS = ((16, 52, 200, "① 大图（约 29 m 视野）"), (692, 52, 60, "② 当前视角（约 9 m 视野）"))
+
+
+def meta_lines(rec):
+    f = rec["face"]; key = rec["stratum"]; br = rec["br"]
     grp = ("屋顶" if roof[f] else "立面" if facade[f] else "地面" if ground[f] else "其他(中间带)")
-    if f in crop_cache:
-        crop, cu, cv_, cw, ch = crop_cache[f]
-        canvas.paste(crop, (18, 54))
-        d.rectangle([18, 54, 18 + 360, 54 + 360], outline=(150, 150, 150), width=1)
-        # 命中像素的十字（不是“答案”，只是提示射线落点）
-        px = 18 + 360 * (cu / max(cw, 1e-6)); py = 54 + 360 * (cv_ / max(ch, 1e-6))
-        d.ellipse([px - 7, py - 7, px + 7, py + 7], outline=(255, 40, 40), width=2)
-        fr = photo[br["frame_id"]]
-        d.text((18, 24), f"face {f} · {key}", font=fnt(15, True), fill=(20, 20, 20))
-    else:
-        d.text((18, 120), "该面在 27 帧中无带标签射线命中", font=fnt(17, True), fill=(160, 20, 20))
-        d.text((18, 150), "（不是没有照片；是 2D 从未有像素投到它）", font=fnt(13), fill=(120, 60, 20))
-        d.text((18, 24), f"face {f} · {key}", font=fnt(15, True), fill=(20, 20, 20))
-    x = 396
-    d.text((x, 24), "阶段 5 审核卡（不显示“正确答案”）", font=fnt(17, True), fill=(20, 20, 20))
-    lines = [
-        ("分层", f"{key}：{rec['desc']}"),
+    return [
+        ("分层", f"{key}"),
+        ("说明", rec["desc"]),
         ("区域", grp),
-        ("来源帧", (f"g{br['frame_id']} {photo[br['frame_id']]['filename'][:34]}" if br else "无")),
-        ("面积 / 位置", f"{ar[f]:.3f} m² · x={fc[f,0]:.1f} y={fc[f,1]:.1f} z={fc[f,2]:.1f}"),
-        ("法线 |nz|", f"{nz[f]:.3f}  （>0.8 水平，<0.5 竖直）"),
+        ("面积", f"{ar[f]:.3f} m²  z={fc[f,2]:.1f}"),
+        ("位置", f"x={fc[f,0]:.1f}  y={fc[f,1]:.1f}"),
+        ("法线", f"|nz|={nz[f]:.3f} (>0.8 水平, <0.5 竖直)"),
+        ("来源帧", (f"g{br['frame_id']} {photo[br['frame_id']]['filename'][:30]}" if br else "无")),
         ("A", f"{ZH.get(NAME[lab['A'][f]], NAME[lab['A'][f]])} · "
               f"{['unknown','observed','inferred'][evi['A'][f]]} · cv={cv['A'][f]}"),
         ("C2", f"{ZH.get(NAME[lab['C2'][f]], NAME[lab['C2'][f]])} · "
@@ -235,22 +201,84 @@ for rec in records:
         ("C2D", f"{ZH.get(NAME[lab['C2D'][f]], NAME[lab['C2D'][f]])} · "
                 f"{['unknown','observed','inferred'][evi['C2D'][f]]} · cv={cv['C2D'][f]}"),
     ]
-    y = 64
-    for k, s in lines:
-        d.text((x, y), f"{k}：", font=fnt(15, True), fill=(30, 30, 30))
-        d.text((x + 96, y), s[:52], font=fnt(15), fill=(30, 30, 30))
-        y += 38
-    d.text((x, y + 8), "判断：这块面真实是什么？（填 blank_labels.csv）",
-           font=fnt(14), fill=(120, 60, 20))
+
+
+def new_card(rec):
+    W, H = 1720, 790
+    canvas = Image.new("RGB", (W, H), (255, 255, 255))
+    d = ImageDraw.Draw(canvas)
+    f = rec["face"]
+    d.text((16, 14), f"face {f} · {rec['stratum']} · 阶段 5 审核卡（不显示“正确答案”）",
+           font=fnt(17, True), fill=(20, 20, 20))
+    return canvas, d
+
+
+def draw_meta(d, rec):
+    x, y = 1372, 56
+    d.text((x, y - 6), "标签（不含答案）", font=fnt(15, True), fill=(20, 20, 20))
+    y += 30
+    for k, v in meta_lines(rec):
+        d.text((x, y), f"{k}", font=fnt(13, True), fill=(110, 110, 110))
+        d.text((x + 52, y), str(v)[:34], font=fnt(14), fill=(25, 25, 25))
+        y += 42
+    d.text((16, 730), "红圈 = 该面对应的命中像素（不是答案，只是位置提示）", font=fnt(13), fill=(120, 60, 20))
+    d.text((692, 730), "两格同一帧、同一位置：左为 29 m 视野，右为 9 m 视野", font=fnt(13), fill=(120, 60, 20))
+
+
+card_rows, meta_rows = [], []
+missing = []
+for gi, recs in by_frame.items():
+    im = Image.open(photo[gi]["path"]).convert("RGB")   # 全分辨率解码
+    Wp, Hp = im.size
+    sx, sy = Wp / 2048.0, Hp / 1365.0
+    for rec in recs:
+        f = rec["face"]; u, v = rec["br"]["u"], rec["br"]["v"]
+        canvas, d = new_card(rec)
+        for (px, py, half, cap) in PANELS:
+            x0 = max(0, int((u - half) * sx)); x1 = min(Wp, int((u + half) * sx))
+            y0 = max(0, int((v - half) * sy)); y1 = min(Hp, int((v + half) * sy))
+            crop = im.crop((x0, y0, x1, y1)).resize((PW, PW), Image.LANCZOS)
+            canvas.paste(crop, (px, py))
+            d.rectangle([px, py, px + PW, py + PW], outline=(150, 150, 150), width=1)
+            cw = max((x1 - x0) / sx, 1e-6); chh = max((y1 - y0) / sy, 1e-6)
+            mx = px + PW * ((u - x0 / sx) / cw); my = py + PW * ((v - y0 / sy) / chh)
+            r = 26 if half > 100 else 30
+            d.ellipse([mx - r, my - r, mx + r, my + r], outline=(255, 40, 40), width=3)
+            d.text((px + 6, py + PW + 6), cap, font=fnt(14), fill=(60, 60, 60))
+        draw_meta(d, rec)
+        fnout = f"{OUT}/cards/face_{f:06d}.jpg"
+        canvas.save(fnout, "JPEG", quality=86, optimize=True)
+        card_rows.append([f, rec["stratum"], os.path.basename(fnout),
+                          rec["br"]["frame_id"], rec["br"]["u"], rec["br"]["v"]])
+        meta_rows.append([f, rec["stratum"], rec["desc"], round(float(ar[f]), 4),
+                          round(float(fc[f, 0]), 2), round(float(fc[f, 1]), 2), round(float(fc[f, 2]), 2),
+                          round(float(nz[f]), 4), NAME[lab["A"][f]], NAME[lab["C2"][f]],
+                          NAME[lab["C2D"][f]], int(evi["A"][f]), int(cv["A"][f]),
+                          int(evi["C2"][f]), int(cv["C2"][f])])
+    im.close()
+
+# 没有带标签射线的面：只出说明卡
+for rec in records:
+    f = rec["face"]
+    if rec["br"]:
+        continue
+    canvas, d = new_card(rec)
+    d.text((16, 160), "该面在 27 帧中无带标签射线命中", font=fnt(22, True), fill=(160, 20, 20))
+    d.text((16, 200), "（不是没有照片；是 2D 从未有像素投到它）", font=fnt(15), fill=(120, 60, 20))
+    draw_meta(d, rec)
     fnout = f"{OUT}/cards/face_{f:06d}.jpg"
-    canvas.save(fnout, "JPEG", quality=88, optimize=True)
-    card_rows.append([f, key, os.path.basename(fnout),
-                      br["frame_id"] if br else "", br["u"] if br else "", br["v"] if br else ""])
-    meta_rows.append([f, key, rec["desc"], round(float(ar[f]), 4),
+    canvas.save(fnout, "JPEG", quality=86, optimize=True)
+    card_rows.append([f, rec["stratum"], os.path.basename(fnout), "", "", ""])
+    meta_rows.append([f, rec["stratum"], rec["desc"], round(float(ar[f]), 4),
                       round(float(fc[f, 0]), 2), round(float(fc[f, 1]), 2), round(float(fc[f, 2]), 2),
                       round(float(nz[f]), 4), NAME[lab["A"][f]], NAME[lab["C2"][f]],
                       NAME[lab["C2D"][f]], int(evi["A"][f]), int(cv["A"][f]),
                       int(evi["C2"][f]), int(cv["C2"][f])])
+
+order = {r[0]: i for i, r in enumerate(meta_rows)}
+card_rows.sort(key=lambda r: order[r[0]])
+meta_rows.sort(key=lambda r: order[r[0]])
+print("cards:", len(card_rows))
 
 with open(f"{OUT}/sample_faces.csv", "w", newline="", encoding="utf-8") as fh:
     w = csv.writer(fh)
