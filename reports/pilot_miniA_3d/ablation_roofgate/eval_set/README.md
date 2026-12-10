@@ -46,6 +46,21 @@ face_id, stratum, human_label, judgeability
 
 不要把 `sample_faces.csv` 里的模型标签复制过来；那是被评估对象，不是答案。
 
+## 4bis 标注工具（本地网页，键盘 1–9）
+
+```bash
+cd eval_set                       # 本目录
+python3 label_tool.py             # 默认 http://127.0.0.1:8765，自动开浏览器
+python3 label_tool.py --port 9000 --no-browser
+```
+
+- 只读 `cards/` 与 `blank_labels.csv`；只写 `human_label` / `judgeability` 两列，其余列原样保留。
+- **实时保存**：每次按键立刻重写 CSV（临时文件 + 原子替换），刷新/关浏览器都不丢；首次写入前留一份 `blank_labels.csv.bak`。
+- 键位：`1–9` 主标签；`Shift+1–9`（显示为 S1–S9）次标签；`g` 玻璃幕墙、`b` 阳台栏杆；
+  `x` 几何破碎、`c` 看不清（这两项会清空标签）；`0` 清空本行；`←`/`Backspace` 上一张改错；`→`/空格 跳过。
+- 点按钮也能填；顶部显示 `已标 / 350` 和进度条；打开时自动跳到第一张未标的。
+- 无第三方依赖（Python 标准库），不上传任何数据。
+
 ## 5. 已知局限（先看再标）
 
 1. **22/350 面没有任何带标签射线命中**（S4 居多）。卡片会写“该面在 27 帧中无带标签射线命中”。
