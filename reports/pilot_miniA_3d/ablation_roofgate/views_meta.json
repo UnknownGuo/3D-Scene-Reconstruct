@@ -1,0 +1,187 @@
+{
+  "palette": "pipeline/gate3_vote.py PALETTE",
+  "faces": 850876,
+  "changed_ac": 226450,
+  "changed_cd": 34926,
+  "sets": {
+    "ac": [
+      {
+        "name": "roof_top",
+        "title": "① 长条楼屋顶俯视",
+        "note": "屋顶高度 z≈-56…-51；面积口径见 group_summary.csv",
+        "target": [
+          211.0,
+          16.0,
+          -56.0
+        ],
+        "eye": [
+          211.0,
+          16.0,
+          4.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "fov": 38,
+        "scene": "full",
+        "hit_pixels": 466817,
+        "changed_pixels": 294468,
+        "changed_fraction": 0.6308
+      },
+      {
+        "name": "nw_wall",
+        "title": "② 西北角墙面",
+        "note": "立面；黄色=pole，粉色=bridge",
+        "target": [
+          193.0,
+          24.0,
+          -80.0
+        ],
+        "eye": [
+          140.94834296585748,
+          76.05165703414254,
+          -37.50000000000001
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov": 42,
+        "scene": "full",
+        "hit_pixels": 431116,
+        "changed_pixels": 87690,
+        "changed_fraction": 0.203402
+      },
+      {
+        "name": "feet_road",
+        "title": "③ 楼脚/道路交界",
+        "note": "楼脚与铺装交界；检查 C 是否把地面吸成建筑",
+        "target": [
+          207.0,
+          10.0,
+          -106.0
+        ],
+        "eye": [
+          179.80729158604618,
+          -28.835212319307622,
+          -98.49114567806892
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov": 45,
+        "scene": "full",
+        "hit_pixels": 681911,
+        "changed_pixels": 162526,
+        "changed_fraction": 0.238339
+      },
+      {
+        "name": "trees_cars",
+        "title": "④ 树冠/车辆区域",
+        "note": "仅地面层（面中心 z<-100）",
+        "target": [
+          219.0,
+          15.5,
+          -106.7
+        ],
+        "eye": [
+          206.3165937851361,
+          -19.347372177109,
+          -86.98219436299259
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov": 50,
+        "scene": "ground",
+        "hit_pixels": 637188,
+        "changed_pixels": 199472,
+        "changed_fraction": 0.31305
+      }
+    ],
+    "acd": [
+      {
+        "name": "yellow_wall",
+        "title": "① 黄墙（pole 带）",
+        "note": "黄色=traffic_utility_pole；D 后该面应全部变黑(unknown)",
+        "target": [
+          198.0,
+          17.6,
+          -60.0
+        ],
+        "eye": [
+          148.28151723216345,
+          59.31876055318561,
+          -33.77753846088616
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov": 42,
+        "scene": "full",
+        "hit_pixels": 322341,
+        "changed_pixels": 30275,
+        "changed_fraction": 0.093922
+      },
+      {
+        "name": "pink_band",
+        "title": "② 粉带（bridge 带）",
+        "note": "粉色=pedestrian_bridge",
+        "target": [
+          203.0,
+          21.8,
+          -56.0
+        ],
+        "eye": [
+          198.34882354103453,
+          74.9631901953475,
+          -42.69429574201828
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fov": 40,
+        "scene": "full",
+        "hit_pixels": 429785,
+        "changed_pixels": 30214,
+        "changed_fraction": 0.0703
+      },
+      {
+        "name": "roof_blue",
+        "title": "③ 屋顶蓝色簇（car）",
+        "note": "蓝色=car，出现在楼顶平面；D 保留 cv>=2 的部分",
+        "target": [
+          224.6,
+          21.3,
+          -55.0
+        ],
+        "eye": [
+          224.6,
+          21.3,
+          -20.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "fov": 34,
+        "scene": "full",
+        "hit_pixels": 671452,
+        "changed_pixels": 3359,
+        "changed_fraction": 0.005003
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+C_material,D_material,faces,area_m2
+itu_concrete,itu_concrete,613090,12973.2
+itu_concrete,unknown,14353,514.3
+itu_medium_dry_ground,itu_medium_dry_ground,16756,311.7
+itu_metal,itu_metal,1253,30.0
+itu_metal,unknown,20573,739.6
+itu_very_dry_ground,itu_very_dry_ground,26253,457.3
+itu_wood,itu_wood,77285,2067.3
+unknown,unknown,81313,2134.1

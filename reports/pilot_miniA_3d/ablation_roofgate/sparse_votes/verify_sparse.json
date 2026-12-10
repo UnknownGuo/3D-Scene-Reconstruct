@@ -1,0 +1,18 @@
+{
+  "rows": 3421483,
+  "accepted_rows": 2026651,
+  "rejected_rows": 1394832,
+  "label_mismatches": 0,
+  "class_view_mismatches": 0,
+  "group_gate_counts_reproduced": true,
+  "weight_best_max_abs_diff": 0.0005958341062068939,
+  "rejected_rays_by_class": {
+    "building_facade_concrete": 2758406,
+    "asphalt_road": 726379,
+    "sidewalk_pavement": 725751,
+    "grass_lawn": 295179,
+    "farmland_plot": 218371,
+    "bare_soil_land": 681281,
+    "brick_compound_wall": 9521
+  }
+}

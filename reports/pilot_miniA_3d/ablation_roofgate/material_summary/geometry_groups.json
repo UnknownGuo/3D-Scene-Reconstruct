@@ -1,0 +1,36 @@
+{
+  "faces": 850876,
+  "total_area": 19227.51,
+  "z_ground": -110.179,
+  "groups": {
+    "roof": {
+      "faces": 73072,
+      "area_m2": 598.8
+    },
+    "facade": {
+      "faces": 410391,
+      "area_m2": 11642.8
+    },
+    "ground": {
+      "faces": 85051,
+      "area_m2": 2817.5
+    },
+    "other": {
+      "faces": 282362,
+      "area_m2": 4168.4
+    }
+  },
+  "roof_rule": "|nz|>0.8 and face-centre z >= -58.0",
+  "facade_rule": "|nz|<0.5 and z > z_ground+2.0",
+  "ground_rule": "|nz|>0.8 and z <= z_ground+2.0",
+  "other_rule": "remainder (includes 0.5<=|nz|<=0.8 band)",
+  "variants": {
+    "A": "../../../../data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/miniA_04_mesh_attributes.npz",
+    "B": "../../../../data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/ablation_no_smooth/miniA_04_mesh_attributes.npz",
+    "C": "reports/pilot_miniA_3d/ablation_roofgate/ablation_C/miniA_04_mesh_attributes.npz",
+    "C_nosmooth": "reports/pilot_miniA_3d/ablation_roofgate/ablation_C/nosmooth/miniA_04_mesh_attributes.npz",
+    "D": "reports/pilot_miniA_3d/ablation_roofgate/ablation_D/miniA_04_mesh_attributes.npz",
+    "D_nosmooth": "reports/pilot_miniA_3d/ablation_roofgate/ablation_D/nosmooth/miniA_04_mesh_attributes.npz",
+    "D_pre": "reports/pilot_miniA_3d/ablation_roofgate/ablation_D/pre_smooth/miniA_04_mesh_attributes.npz"
+  }
+}

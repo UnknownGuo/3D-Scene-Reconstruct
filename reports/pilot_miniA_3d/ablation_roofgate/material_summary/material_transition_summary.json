@@ -1,0 +1,14 @@
+{
+  "A_to_C": {
+    "cross_material_area": 2066.5,
+    "area_to_unknown": 0.0,
+    "area_from_unknown": 328.8,
+    "unchanged_area": 16832.1
+  },
+  "C_to_D": {
+    "cross_material_area": 0.0,
+    "area_to_unknown": 1253.9,
+    "area_from_unknown": 0.0,
+    "unchanged_area": 17973.6
+  }
+}

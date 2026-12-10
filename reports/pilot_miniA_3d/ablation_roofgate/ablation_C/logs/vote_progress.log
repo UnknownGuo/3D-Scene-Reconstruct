@@ -1,0 +1,10 @@
+=== vote variant started ===
+knobs: ANY=['building_facade_concrete'] SMOOTH_ROUNDS=2 MIN_CLASS_FRAMES=0 mode=post sparse=-
+[miniA] blocks=1 verts=429799 faces=850876 adj_pairs=1271583 rss=277MB
+[miniA] bbox x[172.3,248.3] y[-10.1,42.9] z_ground=-110.2
+[miniA] 10/27 rss=908MB elapsed=6s holes=0
+[miniA] 20/27 rss=849MB elapsed=11s holes=0
+[miniA] smoothing round 1: flips=149217
+[miniA] smoothing round 2: flips=58812
+[miniA] min-class-frames post: demoted=0
+=== all done 15.6s ===

@@ -1,0 +1,7 @@
+class,faces,area_m2,roof_faces,roof_area_m2,ground_faces,ground_area_m2,facade_faces,facade_area_m2
+car,6287,172.5,61,0.4,392,10.2,3462,117.3
+street_lamp,479,11.0,0,0.0,6,0.4,193,7.6
+traffic_utility_pole,10015,347.7,752,4.3,58,1.9,7307,291.2
+metal_fence_railing,3073,198.4,34,0.2,6,0.1,2693,191.7
+construction_site_fence,719,10.0,41,0.2,0,0.0,585,9.2
+pedestrian_bridge,14353,514.3,910,6.1,979,21.9,8020,410.9

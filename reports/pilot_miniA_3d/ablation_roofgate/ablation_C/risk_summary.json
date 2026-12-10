@@ -1,0 +1,73 @@
+{
+  "building_area_by_group": {
+    "A": {
+      "roof": 2.6,
+      "facade": 7709.2,
+      "ground": 1.5,
+      "other": 652.5
+    },
+    "B": {
+      "roof": 0.0,
+      "facade": 7154.1,
+      "ground": 0.0,
+      "other": 262.9
+    },
+    "C": {
+      "roof": 421.2,
+      "facade": 7733.0,
+      "ground": 1789.9,
+      "other": 1956.1
+    },
+    "C_nosmooth": {
+      "roof": 397.1,
+      "facade": 7154.1,
+      "ground": 1757.0,
+      "other": 1720.9
+    },
+    "D": {
+      "roof": 421.2,
+      "facade": 7733.0,
+      "ground": 1789.9,
+      "other": 1956.1
+    }
+  },
+  "building_gain_A_to_C": {
+    "roof": 418.5,
+    "facade": 23.8,
+    "ground": 1788.4,
+    "other": 1303.6
+  },
+  "ground_building_by_band": {
+    "A": {
+      "0-2m": 1.5,
+      "2-5m": 0.0,
+      "5-10m": 0.0,
+      "far>10m": 0.0
+    },
+    "B": {
+      "0-2m": 0.0,
+      "2-5m": 0.0,
+      "5-10m": 0.0,
+      "far>10m": 0.0
+    },
+    "C": {
+      "0-2m": 1326.3,
+      "2-5m": 412.3,
+      "5-10m": 51.3,
+      "far>10m": 0.0
+    },
+    "C_nosmooth": {
+      "0-2m": 1299.5,
+      "2-5m": 407.9,
+      "5-10m": 49.6,
+      "far>10m": 0.0
+    },
+    "D": {
+      "0-2m": 1326.3,
+      "2-5m": 412.3,
+      "5-10m": 51.3,
+      "far>10m": 0.0
+    }
+  },
+  "band_rule": "1 m XY grid; seeded by building vertical faces z in (ground+0.5, ground+12); Chebyshev dilation 2/5/10 m"
+}

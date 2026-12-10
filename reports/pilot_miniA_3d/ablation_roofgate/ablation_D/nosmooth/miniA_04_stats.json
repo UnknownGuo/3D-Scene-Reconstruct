@@ -1,0 +1,97 @@
+{
+  "region": "miniA",
+  "faces": 850876,
+  "blocks": [
+    "MINIA"
+  ],
+  "frames_used": 27,
+  "adj_pairs": 1271583,
+  "smoothing_flips_per_round": [],
+  "smoothing_flips_total": 0,
+  "normal_gate_rejected_votes": {
+    "asphalt_road": 726379,
+    "sidewalk_pavement": 725751,
+    "grass_lawn": 295179,
+    "farmland_plot": 218371,
+    "bare_soil_land": 681281,
+    "brick_compound_wall": 9521
+  },
+  "label_face_counts": {
+    "building_facade_concrete": 492919,
+    "grass_lawn": 15575,
+    "shrub_hedge": 12433,
+    "asphalt_road": 35790,
+    "farmland_plot": 4123,
+    "sidewalk_pavement": 21420,
+    "tree_canopy": 62103,
+    "bare_soil_land": 20808,
+    "car": 1259,
+    "brick_compound_wall": 1291,
+    "pedestrian_bridge": 163
+  },
+  "label_face_area_m2": {
+    "building_facade_concrete": 11029.0,
+    "building_facade_glass": 0.0,
+    "balcony_railing_metal": 0.0,
+    "asphalt_road": 649.2,
+    "rooftop_structures": 0.0,
+    "sidewalk_pavement": 253.3,
+    "tree_canopy": 1712.7,
+    "shrub_hedge": 257.1,
+    "grass_lawn": 282.0,
+    "farmland_plot": 55.2,
+    "bare_soil_land": 358.1,
+    "water_pond": 0.0,
+    "car": 30.1,
+    "street_lamp": 0.0,
+    "traffic_utility_pole": 0.0,
+    "brick_compound_wall": 37.5,
+    "metal_fence_railing": 0.0,
+    "construction_site_fence": 0.0,
+    "pedestrian_bridge": 1.7,
+    "sports_court": 0.0
+  },
+  "evidence_counts": {
+    "observed": 410746,
+    "unknown": 182992,
+    "inferred": 257138
+  },
+  "observed_ratio": 0.4827,
+  "inferred_ratio": 0.3022,
+  "unknown_ratio": 0.2151,
+  "attributes_file": "miniA_04_mesh_attributes.npz",
+  "face_order_sha1": "e93402ba101bced0e72b0e4170440f15dd19b07e",
+  "hole_filter": {
+    "margin_m": 20.0,
+    "voxel_m": 0.5,
+    "min_frames": 2,
+    "raw_by_class_reason": {},
+    "kept_voxels_by_class": {}
+  },
+  "variant": {
+    "gate_any_classes": [
+      "building_facade_concrete"
+    ],
+    "smooth_rounds": 0,
+    "min_class_frames": 2,
+    "min_class_frames_classes": [
+      "car",
+      "construction_site_fence",
+      "metal_fence_railing",
+      "pedestrian_bridge",
+      "street_lamp",
+      "traffic_utility_pole"
+    ],
+    "min_frames_mode": "post",
+    "demoted_pre": 0,
+    "demoted_post": 35601,
+    "demoted_by_class": {
+      "car": 6077,
+      "street_lamp": 573,
+      "traffic_utility_pole": 10165,
+      "metal_fence_railing": 3165,
+      "construction_site_fence": 1116,
+      "pedestrian_bridge": 14505
+    }
+  }
+}

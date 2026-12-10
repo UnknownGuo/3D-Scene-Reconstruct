@@ -1,0 +1,11 @@
+=== vote variant started ===
+knobs: ANY=[] SMOOTH_ROUNDS=2 MIN_CLASS_FRAMES=0 mode=post sparse=/home/guo/data/南航读博/19.code/3D-Scene-Construct/reports/pilot_miniA_3d/ablation_roofgate/sparse_votes
+[miniA] blocks=1 verts=429799 faces=850876 adj_pairs=1271583 rss=276MB
+[miniA] bbox x[172.3,248.3] y[-10.1,42.9] z_ground=-110.2
+[miniA] 10/27 rss=922MB elapsed=7s holes=0
+[miniA] 20/27 rss=943MB elapsed=13s holes=0
+[miniA] smoothing round 1: flips=207181
+[miniA] smoothing round 2: flips=93942
+[miniA] min-class-frames post: demoted=0
+[miniA] sparse rows=3421483 size=53MB
+=== all done 21.4s ===
