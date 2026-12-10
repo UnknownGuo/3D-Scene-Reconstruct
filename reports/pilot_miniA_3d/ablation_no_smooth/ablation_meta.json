@@ -1,0 +1,85 @@
+{
+  "experiment": "mini-A 3D smoothing ablation A vs B",
+  "date": "2026-12-10",
+  "scope": {
+    "region": "miniA",
+    "frames": 27,
+    "faces": 850876,
+    "A": "existing miniA_04 result with two edge-aware smoothing rounds",
+    "B": "same mesh / 27 NPZ / poses / visibility / normal gate / vote weights; smoothing rounds disabled"
+  },
+  "A": {
+    "attributes": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/miniA_04_mesh_attributes.npz",
+    "sha256": "92e86a083fc29b53458342c81e370225ee29efd79f68e7a069573b6186cef4bb",
+    "stats": "observed 296094 / inferred 446550 / unknown 108232; smoothing flips [207181, 93942]"
+  },
+  "B": {
+    "attributes": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/ablation_no_smooth/miniA_04_mesh_attributes.npz",
+    "sha256": "6a265ee4af2c04686f00bd9cc984fad0c02d0ebaabe338c70fbedd1259aec8af",
+    "stats": "observed 296094 / inferred 354394 / unknown 200388; smoothing flips []"
+  },
+  "B_script": {
+    "path": "ablation_no_smooth/gate3_vote_nosmooth.py",
+    "sha256": "74f5b210cb23421ba118a405e643241710a091f52919a1efb8585dee82aceb9e",
+    "diff": "ablation_no_smooth/gate3_vote_nosmooth.diff",
+    "diff_sha256": "9b0281506552463e9060b47f9baf8ff8dab9241e4ac0c63c51498a87e2ee7155",
+    "only_change": "for rnd in range(2) -> range(0); header comment added; all other lines unchanged"
+  },
+  "inputs": {
+    "mesh": "terra/MINIA/MINIA.obj",
+    "mesh_sha256": "aa39faf0e29ae140ab0c903d143980e2d926d78846c826892c7a5ba19d29fe5e",
+    "vocab": "gate/gate2/01_scene_vocab.json",
+    "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+    "poses": "gate/gate3/poses_local.json",
+    "poses_sha256": "6da94b0aeadec211b911dcaf886ac4ef5c3e2f9c72eb3662fe4ddb14e075372c",
+    "seg_npz_count": 27,
+    "seg_dir": "seg/miniA"
+  },
+  "command": {
+    "PYTHONPATH": "/home/guo/data/南航读博/19.code/3D-Scene-Construct/pipeline",
+    "GATE_DIR": "$PILOT/gate",
+    "TERRA_DIR": "$PILOT/terra",
+    "SEG_OUT": "$PILOT/seg",
+    "VOTE_OUT": "$PILOT/ablation_no_smooth",
+    "VOTE_REGIONS": "miniA",
+    "python": "/home/guo/data/rt_venvs/gt_seg/bin/python",
+    "script": "ablation_no_smooth/gate3_vote_nosmooth.py"
+  },
+  "validation": {
+    "adj_pairs": 1271583,
+    "flips": [207181, 93942],
+    "label_mismatches": 0,
+    "evidence_mismatches": 0,
+    "conf_mismatches": 0,
+    "smoothed_mismatches": 0,
+    "class_view_mismatches": 0,
+    "label_exact": true,
+    "evidence_exact": true,
+    "conf_exact": true,
+    "smoothed_exact": true,
+    "class_view_exact": true,
+    "statement": "Applying the same two smoothing rounds to B reproduces A exactly on label_id, evidence_type, confidence, smoothed and class_view_count."
+  },
+  "changed_faces": 157614,
+  "changed_fraction": 0.185243,
+  "smoothed_flag_A": 181842,
+  "observed_unchanged": 296094,
+  "views": {
+    "top_global": {"hit_pixels": 446110, "changed_pixels": 55789, "changed_fraction": 0.125057},
+    "nw_wall": {"hit_pixels": 334392, "changed_pixels": 36437, "changed_fraction": 0.108965},
+    "roof_eave": {"hit_pixels": 401408, "changed_pixels": 29217, "changed_fraction": 0.072786},
+    "ground_layer": {"hit_pixels": 716558, "changed_pixels": 139556, "changed_fraction": 0.194759},
+    "note": "hit_pixels are per-view visible pixels, not unique faces; the same face may be visible in multiple views"
+  },
+  "no_2d_rerun": true,
+  "no_parameter_change": true,
+  "no_c_version": true,
+  "no_overwrite": true,
+  "notes": [
+    "No pre-smoothing per-face labels were saved in the existing artifacts; B was recomputed once with only the smoothing loop disabled.",
+    "Smoothing only changes non-observed faces; observed 296094 faces are identical in A and B.",
+    "Smoothing converts unknown to inferred; it does not create observed evidence.",
+    "pole and bridge artifacts are already present in B; smoothing slightly changes their extent.",
+    "Smaller suspicious-class area is not evidence of higher accuracy; this ablation is descriptive only."
+  ]
+}

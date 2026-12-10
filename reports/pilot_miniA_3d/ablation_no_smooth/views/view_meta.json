@@ -1,0 +1,104 @@
+{
+  "views": [
+    {
+      "name": "top_global",
+      "title": "① 俯视全局",
+      "note": "全网格；楼顶与周边地面",
+      "target": [
+        210.29989624023438,
+        16.400650024414062,
+        -80.83199882507324
+      ],
+      "eye": [
+        210.29989624023438,
+        16.400650024414062,
+        -9.152118466510558
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "fov": 45,
+      "hit_pixels": 446110,
+      "changed_pixels": 55789,
+      "changed_pixel_fraction": 0.125057
+    },
+    {
+      "name": "nw_wall",
+      "title": "② 楼体西端/西北角（黄墙）",
+      "note": "西北侧斜视；黄色=pole",
+      "target": [
+        210.29989624023438,
+        16.400650024414062,
+        -80.83199882507324
+      ],
+      "eye": [
+        149.61829363549543,
+        77.082252629153,
+        -20.74246679826242
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fov": 45,
+      "hit_pixels": 334392,
+      "changed_pixels": 36437,
+      "changed_pixel_fraction": 0.108965
+    },
+    {
+      "name": "roof_eave",
+      "title": "③ 楼顶/檐口（粉带）",
+      "note": "东侧高角度；粉色=pedestrian_bridge",
+      "target": [
+        215.0,
+        16.0,
+        -75.0
+      ],
+      "eye": [
+        257.8875864798447,
+        16.0,
+        -32.112413520155314
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "fov": 45,
+      "hit_pixels": 401408,
+      "changed_pixels": 29217,
+      "changed_pixel_fraction": 0.072786
+    },
+    {
+      "name": "ground_layer",
+      "title": "④ 地面道路/树冠/车辆",
+      "note": "仅保留面中心 z<-100 的地面层；中心白色=建筑占地被剔除",
+      "target": [
+        210.0,
+        16.0,
+        -110.0
+      ],
+      "eye": [
+        210.0,
+        16.0,
+        -40.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "fov": 45,
+      "hit_pixels": 716558,
+      "changed_pixels": 139556,
+      "changed_pixel_fraction": 0.194759
+    }
+  ],
+  "palette": "gate3_vote.py PALETTE",
+  "changed_faces": 157614,
+  "faces": 850876,
+  "note": "full-mesh raycast; no point-cloud sampling"
+}

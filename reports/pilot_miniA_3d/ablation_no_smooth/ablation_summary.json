@@ -1,0 +1,249 @@
+{
+  "frames": 27,
+  "faces": 850876,
+  "face_order_sha1": "e93402ba101bced0e72b0e4170440f15dd19b07e",
+  "A_source": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/miniA_04_mesh_attributes.npz",
+  "B_source": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/ablation_no_smooth/miniA_04_mesh_attributes.npz",
+  "A_sha256": "92e86a083fc29b53458342c81e370225ee29efd79f68e7a069573b6186cef4bb",
+  "B_sha256": "6a265ee4af2c04686f00bd9cc984fad0c02d0ebaabe338c70fbedd1259aec8af",
+  "B_script": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/ablation_no_smooth/gate3_vote_nosmooth.py",
+  "B_script_sha256": "74f5b210cb23421ba118a405e643241710a091f52919a1efb8585dee82aceb9e",
+  "B_diff": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/ablation_no_smooth/gate3_vote_nosmooth.diff",
+  "B_diff_sha256": "9b0281506552463e9060b47f9baf8ff8dab9241e4ac0c63c51498a87e2ee7155",
+  "n_changed_final": 157614,
+  "n_unchanged_final": 693262,
+  "n_smoothed_flag_A": 181842,
+  "n_smoothed_flag_B": 0,
+  "A_smoothing_flips": [
+    207181,
+    93942
+  ],
+  "A_smoothing_flips_total": 301123,
+  "B_smoothing_flips": [],
+  "validation": {
+    "adj_pairs": 1271583,
+    "flips": [
+      207181,
+      93942
+    ],
+    "label_mismatches": 0,
+    "evidence_mismatches": 0,
+    "conf_mismatches": 0,
+    "smoothed_mismatches": 0,
+    "class_view_mismatches": 0,
+    "label_exact": true,
+    "evidence_exact": true,
+    "conf_exact": true,
+    "smoothed_exact": true,
+    "class_view_exact": true
+  },
+  "evidence_A": {
+    "observed": {
+      "evidence": "observed",
+      "faces": 296094,
+      "share": 0.34798725078624854,
+      "area_m2": 8189.695028009239
+    },
+    "inferred": {
+      "evidence": "inferred",
+      "faces": 446550,
+      "share": 0.5248120760251788,
+      "area_m2": 8574.886982540875
+    },
+    "unknown": {
+      "evidence": "unknown",
+      "faces": 108232,
+      "share": 0.12720067318857273,
+      "area_m2": 2462.92457080946
+    }
+  },
+  "evidence_B": {
+    "observed": {
+      "evidence": "observed",
+      "faces": 296094,
+      "share": 0.34798725078624854,
+      "area_m2": 8189.695028009239
+    },
+    "inferred": {
+      "evidence": "inferred",
+      "faces": 354394,
+      "share": 0.41650487262538843,
+      "area_m2": 7120.746272613262
+    },
+    "unknown": {
+      "evidence": "unknown",
+      "faces": 200388,
+      "share": 0.23550787658836306,
+      "area_m2": 3917.0652807370716
+    }
+  },
+  "top_gainers": [
+    {
+      "class_id": 1,
+      "class_name": "building_facade_concrete",
+      "delta_faces": 53546,
+      "delta_area_m2": 948.869
+    },
+    {
+      "class_id": 4,
+      "class_name": "asphalt_road",
+      "delta_faces": 9512,
+      "delta_area_m2": 147.329
+    },
+    {
+      "class_id": 11,
+      "class_name": "bare_soil_land",
+      "delta_faces": 7949,
+      "delta_area_m2": 79.08
+    },
+    {
+      "class_id": 6,
+      "class_name": "sidewalk_pavement",
+      "delta_faces": 6276,
+      "delta_area_m2": 42.7
+    },
+    {
+      "class_id": 9,
+      "class_name": "grass_lawn",
+      "delta_faces": 5937,
+      "delta_area_m2": 78.302
+    },
+    {
+      "class_id": 7,
+      "class_name": "tree_canopy",
+      "delta_faces": 5239,
+      "delta_area_m2": 109.271
+    },
+    {
+      "class_id": 13,
+      "class_name": "car",
+      "delta_faces": 2508,
+      "delta_area_m2": 18.957
+    },
+    {
+      "class_id": 10,
+      "class_name": "farmland_plot",
+      "delta_faces": 1838,
+      "delta_area_m2": 28.776
+    }
+  ],
+  "top_losers": [
+    {
+      "class_id": 0,
+      "class_name": "unknown",
+      "delta_faces": -92156,
+      "delta_area_m2": -1454.141
+    },
+    {
+      "class_id": 18,
+      "class_name": "construction_site_fence",
+      "delta_faces": -716,
+      "delta_area_m2": -4.808
+    },
+    {
+      "class_id": 16,
+      "class_name": "brick_compound_wall",
+      "delta_faces": -166,
+      "delta_area_m2": -3.961
+    },
+    {
+      "class_id": 14,
+      "class_name": "street_lamp",
+      "delta_faces": -98,
+      "delta_area_m2": -0.629
+    },
+    {
+      "class_id": 17,
+      "class_name": "metal_fence_railing",
+      "delta_faces": -78,
+      "delta_area_m2": -15.139
+    },
+    {
+      "class_id": 15,
+      "class_name": "traffic_utility_pole",
+      "delta_faces": -74,
+      "delta_area_m2": 8.759
+    },
+    {
+      "class_id": 2,
+      "class_name": "building_facade_glass",
+      "delta_faces": 0,
+      "delta_area_m2": 0.0
+    },
+    {
+      "class_id": 3,
+      "class_name": "balcony_railing_metal",
+      "delta_faces": 0,
+      "delta_area_m2": 0.0
+    }
+  ],
+  "key_class_net": [
+    {
+      "class_id": 15,
+      "class_name": "traffic_utility_pole",
+      "B_faces": 12501,
+      "A_faces": 12427,
+      "delta_faces": -74,
+      "B_area_m2": 366.936,
+      "A_area_m2": 375.696,
+      "delta_area_m2": 8.759
+    },
+    {
+      "class_id": 19,
+      "class_name": "pedestrian_bridge",
+      "B_faces": 19782,
+      "A_faces": 19973,
+      "delta_faces": 191,
+      "B_area_m2": 579.319,
+      "A_area_m2": 590.617,
+      "delta_area_m2": 11.298
+    },
+    {
+      "class_id": 13,
+      "class_name": "car",
+      "B_faces": 18279,
+      "A_faces": 20787,
+      "delta_faces": 2508,
+      "B_area_m2": 328.993,
+      "A_area_m2": 347.95,
+      "delta_area_m2": 18.957
+    },
+    {
+      "class_id": 11,
+      "class_name": "bare_soil_land",
+      "B_faces": 60314,
+      "A_faces": 68263,
+      "delta_faces": 7949,
+      "B_area_m2": 1015.747,
+      "A_area_m2": 1094.827,
+      "delta_area_m2": 79.08
+    },
+    {
+      "class_id": 1,
+      "class_name": "building_facade_concrete",
+      "B_faces": 268191,
+      "A_faces": 321737,
+      "delta_faces": 53546,
+      "B_area_m2": 7416.932,
+      "A_area_m2": 8365.801,
+      "delta_area_m2": 948.869
+    },
+    {
+      "class_id": 0,
+      "class_name": "unknown",
+      "B_faces": 200388,
+      "A_faces": 108232,
+      "delta_faces": -92156,
+      "B_area_m2": 3917.065,
+      "A_area_m2": 2462.925,
+      "delta_area_m2": -1454.141
+    }
+  ],
+  "notes": [
+    "A = existing miniA_04 result with two smoothing rounds.",
+    "B = same mesh/27 NPZ/poses/vote/normal gate, smoothing rounds disabled.",
+    "No 2D detection/segmentation was rerun; no vocab/threshold/area_cap/priority/normal gate/vote weight changed.",
+    "Changed-final table counts only faces whose final label differs; faces flipped twice back to B are not in the table but are in smoothed flag.",
+    "Smoothing converts unknown to inferred; it does not create observed evidence."
+  ]
+}

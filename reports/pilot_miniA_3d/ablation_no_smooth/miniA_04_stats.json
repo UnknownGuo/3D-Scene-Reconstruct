@@ -1,0 +1,76 @@
+{
+  "region": "miniA",
+  "faces": 850876,
+  "blocks": [
+    "MINIA"
+  ],
+  "frames_used": 27,
+  "adj_pairs": 1271583,
+  "smoothing_flips_per_round": [],
+  "smoothing_flips_total": 0,
+  "normal_gate_rejected_votes": {
+    "asphalt_road": 726379,
+    "sidewalk_pavement": 725751,
+    "grass_lawn": 295179,
+    "farmland_plot": 218371,
+    "bare_soil_land": 681281,
+    "building_facade_concrete": 2758406,
+    "brick_compound_wall": 9521
+  },
+  "label_face_counts": {
+    "car": 18279,
+    "asphalt_road": 61696,
+    "farmland_plot": 11249,
+    "shrub_hedge": 23964,
+    "grass_lawn": 40864,
+    "building_facade_concrete": 268191,
+    "bare_soil_land": 60314,
+    "tree_canopy": 79571,
+    "sidewalk_pavement": 45467,
+    "traffic_utility_pole": 12501,
+    "pedestrian_bridge": 19782,
+    "metal_fence_railing": 3295,
+    "street_lamp": 1089,
+    "construction_site_fence": 2935,
+    "brick_compound_wall": 1291
+  },
+  "label_face_area_m2": {
+    "building_facade_concrete": 7416.9,
+    "building_facade_glass": 0.0,
+    "balcony_railing_metal": 0.0,
+    "asphalt_road": 1286.2,
+    "rooftop_structures": 0.0,
+    "sidewalk_pavement": 643.0,
+    "tree_canopy": 2010.3,
+    "shrub_hedge": 464.6,
+    "grass_lawn": 727.8,
+    "farmland_plot": 176.5,
+    "bare_soil_land": 1015.7,
+    "water_pond": 0.0,
+    "car": 329.0,
+    "street_lamp": 18.8,
+    "traffic_utility_pole": 366.9,
+    "brick_compound_wall": 37.5,
+    "metal_fence_railing": 216.5,
+    "construction_site_fence": 21.3,
+    "pedestrian_bridge": 579.3,
+    "sports_court": 0.0
+  },
+  "evidence_counts": {
+    "inferred": 354394,
+    "observed": 296094,
+    "unknown": 200388
+  },
+  "observed_ratio": 0.348,
+  "inferred_ratio": 0.4165,
+  "unknown_ratio": 0.2355,
+  "attributes_file": "miniA_04_mesh_attributes.npz",
+  "face_order_sha1": "e93402ba101bced0e72b0e4170440f15dd19b07e",
+  "hole_filter": {
+    "margin_m": 20.0,
+    "voxel_m": 0.5,
+    "min_frames": 2,
+    "raw_by_class_reason": {},
+    "kept_voxels_by_class": {}
+  }
+}

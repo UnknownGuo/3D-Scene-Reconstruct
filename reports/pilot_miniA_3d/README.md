@@ -55,3 +55,9 @@ CloudCompare 打开 `miniA_semantic_cc.ply` 后，在 Vertex 属性中应能看�
 - `.ply` / `.npz` **只在 Mac 本地交付目录，未推 GitHub**。
 - GitHub 只推代码、单测报告、统计 CSV 和 5 张预览 + 图例。
 - 未启动 593 帧、未启动全 A 区、未启动 L2 / 3D 五视图单栋；停在人工查看 3D 效果。
+
+## 后续审计（2026-12-10）
+
+- `audit_2d/`：5 帧（2813 / 2042 / 1734 / 1331 / 1408）2D 分割审计。含原图 vs 语义叠图、可疑区域原图/标签裁剪、`parent_instance_map` 实例与 8-连通域核对、`components_*.csv`。所有框为“最终标签区域框”，不是 GDINO 框；`area_cap` 状态对最终实例写“不可追溯”。
+- `ablation_no_smooth/`：A（含末尾 2 轮邻接平滑）vs B（不平滑）3D 消融。B 为同一 mesh / 27 帧 / 位姿 / 可见性 / 法向门控 / 投票权重，仅关闭两轮平滑；含 B 脚本 diff、类别/证据/转移表、4 个固定视角 A|B|diff。B + 同一两轮平滑逐面复现 A（label/evidence/conf/smoothed/class_view 0 mismatch）。
+- 这两个目录只放报告、表格、脚本和审核图；B 的 `.ply` / `.npz` 与原始数据不入库，可按 `ablation_no_smooth/README.md` 复现。

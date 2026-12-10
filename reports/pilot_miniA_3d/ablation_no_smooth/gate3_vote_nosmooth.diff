@@ -1,0 +1,20 @@
+--- pipeline/gate3_vote.py	2026-12-08 09:19:04.381203672 +0800
++++ "/home/guo/data3/mea_0910_data/\344\270\275\346\260\264/3_\345\234\272\346\231\257\351\207\215\346\236\204/\345\260\217\345\214\272_city_v2/stage1_sem/pilot_miniA_3d/ablation_no_smooth/gate3_vote_nosmooth.py"	2026-12-10 19:55:09.282052955 +0800
+@@ -1,4 +1,8 @@
+ #!/usr/bin/env python3
++# ABLATION B COPY — identical to pipeline/gate3_vote.py at repo HEAD 3b9fc1b,
++# except that the final two edge-aware smoothing rounds are disabled.
++# All other logic (mesh loading, ray casting, visibility, normal gate, vote
++# weights, evidence rules, palette, output schema) is unchanged.
+ """Gate3 Step3+4 v2 — 全局 Z-Buffer + 多视角投票 + 逐面证据落盘（labwire 3060）。
+ 
+ 相对 v1 的修复（对应 Gate0-3 复核报告 G3-3/G3-4/G3-5/G3-6）：
+@@ -306,7 +310,7 @@
+         # ---- 保边平滑：面 ID 邻接，同步 evi/conf/smoothed ----
+         smoothed = np.zeros(Nf, np.uint8)
+         flips_per_round = []
+-        for rnd in range(2):
++        for rnd in range(0):  # ABLATION B: two smoothing rounds disabled
+             if len(adj_pairs) == 0:
+                 flips_per_round.append(0); continue
+             a, b = adj_pairs[:, 0], adj_pairs[:, 1]

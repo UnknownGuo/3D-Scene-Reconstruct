@@ -1,0 +1,4 @@
+﻿evidence,B_faces,B_share,B_area_m2,A_faces,A_share,A_area_m2,delta_faces_A_minus_B,delta_area_m2_A_minus_B
+observed,296094,0.347987,8189.695,296094,0.347987,8189.695,0,0.0
+inferred,354394,0.416505,7120.746,446550,0.524812,8574.887,92156,1454.141
+unknown,200388,0.235508,3917.065,108232,0.127201,2462.925,-92156,-1454.141
