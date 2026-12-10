@@ -1,0 +1,289 @@
+{
+  "generated": "2026-12-10 18:57:10",
+  "frames": [
+    "2813",
+    "2042",
+    "1734",
+    "1331",
+    "1408"
+  ],
+  "palette_source": "pipeline/gate3_vote.py PALETTE",
+  "vocab": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/gate/gate2/01_scene_vocab.json",
+  "vocab_sha256": "a6d446de75584d624f455893fd22a4520dddf73b6427935d5c0eb15ca8e4469a",
+  "notes": [
+    "read-only render from saved NPZ + original JPG",
+    "no GDINO/SAM2/3D vote rerun",
+    "no parameter change",
+    "boxes are final label region boxes, not GDINO boxes",
+    "area_cap status for final instances is not traceable"
+  ],
+  "inputs": {
+    "2813": {
+      "npz": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_2813.npz",
+      "npz_sha256": "b87d447bac2215d2ee16f4d5ed954d5af136c9e321054f1a7ab50349400bd4ac",
+      "meta": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_2813_meta.json",
+      "meta_sha256": "f6348af85d1b54bd56c69292e5889fd07de54037c714e8b180e3dcbd2ebc0d1e",
+      "jpg": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区/DJI_202607300924_006_溧水小区补充/DJI_20260730095112_0167.JPG",
+      "jpg_size": 16065258
+    },
+    "2042": {
+      "npz": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_2042.npz",
+      "npz_sha256": "5756d8e80f358011e37214e3ba0bcb1b048848c8367d8d1ad2afb5378adbf430",
+      "meta": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_2042_meta.json",
+      "meta_sha256": "c3e526edaa116a6682254dde3c04e2c42b3ca243316c80621323c18f334eb069",
+      "jpg": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区/DJI_202607300833_003_溧水/DJI_20260730091759_0045.JPG",
+      "jpg_size": 12231551
+    },
+    "1734": {
+      "npz": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_1734.npz",
+      "npz_sha256": "61a6bf7f184880c563db9765c381af70bf4f8a33cd80616606c75e62cc386fe5",
+      "meta": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_1734_meta.json",
+      "meta_sha256": "38daca087bbcc652661a0a35e850e6352dfcb1248fe281b26cc5aa842698691c",
+      "jpg": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区/DJI_202607300833_002_溧水/DJI_20260730091246_0736.JPG",
+      "jpg_size": 13745336
+    },
+    "1331": {
+      "npz": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_1331.npz",
+      "npz_sha256": "048bb5fb8210a1a16565e5d1607e468a19c59f2434b97684e2fed9261a0dce3c",
+      "meta": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_1331_meta.json",
+      "meta_sha256": "3e9ecd13dce5fe9e79583d758e91fa7c472c7e1678e0cb8cbc792beb22043518",
+      "jpg": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区/DJI_202607300833_002_溧水/DJI_20260730090541_0333.JPG",
+      "jpg_size": 16359723
+    },
+    "1408": {
+      "npz": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_1408.npz",
+      "npz_sha256": "c944ed7db4b7bc6a779dd614a78a0ee1bd378315c5ac7daf145c162cbd670f1d",
+      "meta": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/seg/miniA/seg_1408_meta.json",
+      "meta_sha256": "be206576b3e6a3bfcf051592fb757acb6b2dd13a5a4f2afcff20fb5e18fbac68",
+      "jpg": "/home/guo/data3/dji_data/溧水/倾斜摄影/小区/DJI_202607300833_002_溧水/DJI_20260730090708_0410.JPG",
+      "jpg_size": 15891364
+    }
+  },
+  "outputs": [
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/README.md",
+      "sha256": "ad0ae2b99471bfd26b0e819191beb97a7bd6642acc93eff31710554ec072c846",
+      "size": 12929
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/audit_manifest.json",
+      "sha256": "159496213c48ec6b302087590260acdf9493710d9f51e6497da15c58929ba5af",
+      "size": 15685
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/render_audit_2d.py",
+      "sha256": "178f0fdc34ed3fe60f226d326eebf38a0d7aa272dde9a2b6e9d66cd96dc0b078",
+      "size": 20220
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/csv/components_all.csv",
+      "sha256": "2e20ff5d075652c402793a09e294aa246014f47a306b12deccb65c8dc86f24b0",
+      "size": 1739537
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/csv/components_suspect.csv",
+      "sha256": "d73fc5091350c01b21c42348efd18c9f24996a6c6d5f06ab0817760ff92ff267",
+      "size": 55304
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/csv/instance_component_check.json",
+      "sha256": "73efa61c3a3e4e1ef01f50dfd2f88507bf2384c7afcb8cd53e38eea3cfef9941",
+      "size": 880
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/csv/meta_rejected.csv",
+      "sha256": "73913d186735e2fa84f4468f2d18832b8441ffc7e548644dc96756214d35ad5b",
+      "size": 823
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1331_bridge_lower_label.jpg",
+      "sha256": "4fde59f0b34a54cda8ebd4b68eaed4731374fc051143de089a89b667c3ddb8f5",
+      "size": 83860
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1331_bridge_lower_orig.jpg",
+      "sha256": "85f11f7ae545d7598b2e9154fe796bcf44dc59dae7c3688bf2614c7c4af7eb9c",
+      "size": 319549
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1331_bridge_upper_label.jpg",
+      "sha256": "d04a835541410002c751db714a96e287ac96949071d2ffb1846362a7a27092cb",
+      "size": 85736
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1331_bridge_upper_orig.jpg",
+      "sha256": "d5be294439cac1ec6bd4704944807f34cf4a2a02d6a06ad747c32a56202a3006",
+      "size": 253054
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1331_crops.jpg",
+      "sha256": "7ee48d8db4c57d4291f73b0c6b85b02b78e1382b0e961ecb0de73a911505990a",
+      "size": 513088
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1408_cars_label.jpg",
+      "sha256": "f576d4f5f4d102312afd9dd1b7c607b5da34c88f569d9b6404613cc992e364ab",
+      "size": 14769
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1408_cars_orig.jpg",
+      "sha256": "26c8950d276ec436626282df524fb8e1d170f7d64e28dcfab8efe619268af182",
+      "size": 40181
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1408_crops.jpg",
+      "sha256": "58f42a535326d600329d85b9eb4bb606014af5e614f36c360273a8d4714f9efc",
+      "size": 230954
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1408_pole_roof_railing_label.jpg",
+      "sha256": "c15f1bf54e32bf21236071647fef1ce52c36dfb40a089e8ad4d809feafe4cac2",
+      "size": 5804
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1408_pole_roof_railing_orig.jpg",
+      "sha256": "a420d17acf90d6199ebe03430d3bba791a0edbe16c6207c5a1a8083667a79075",
+      "size": 52505
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1734_crops.jpg",
+      "sha256": "163ca1ff5ba7cf0486a937f77ab64889e3f79dd69f6144c87ac78c118bffc083",
+      "size": 127522
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1734_pole_tiny_label.jpg",
+      "sha256": "c3c1c4f8ae7a75fae74c8e7cb1ce447e8619cce69c147cccc754e10550ffba93",
+      "size": 5144
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g1734_pole_tiny_orig.jpg",
+      "sha256": "14b0d1dbed04e8cea56eac5168928e15aa3c533d51f9ca45f521dbf557000304",
+      "size": 11237
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2042_crops.jpg",
+      "sha256": "16bf6fec016f5ee1e3f65f2e5e5e17c550131f72876960b391a4a85591d01fad",
+      "size": 219268
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2042_pole_curb_label.jpg",
+      "sha256": "912e2a876599ac62fa7631dfaf2c646ab5e23c81ebfa518b7b6b5c189ef21cc9",
+      "size": 38743
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2042_pole_curb_orig.jpg",
+      "sha256": "24154a60d1ec25c520043d27ebec671f2f88e6d80990b9529e6c61e08ed3478b",
+      "size": 77270
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2042_pole_facade_label.jpg",
+      "sha256": "46f636162ba37ee89db5b7b9e3d13ef6b32665f5924a75ea0937df5f8b7acb9f",
+      "size": 46516
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2042_pole_facade_orig.jpg",
+      "sha256": "aacede597c94f5e65b700fe0b47184d75533da3206619a51b50f2d572dd3922d",
+      "size": 123068
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2813_cars_parking_label.jpg",
+      "sha256": "62a37bcb66db115655fee4b489ea813738b1dbd21009afc99abe6b82f268ca18",
+      "size": 31460
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2813_cars_parking_orig.jpg",
+      "sha256": "88c34f9988d0bf3e9c1936da7498634e961f680876d571797be0e58a67f81e44",
+      "size": 63265
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2813_crops.jpg",
+      "sha256": "7ef66ff077b54c4d2f76e428e2f5fa3c3fa27ec4dca697745a2bbb62fe9d8bca",
+      "size": 303774
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2813_pole_roof_edge_label.jpg",
+      "sha256": "14d077307086c1d15bf58605fd16acb374adc27057dfe439ff00f84d89a88a8a",
+      "size": 12488
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/crops/g2813_pole_roof_edge_orig.jpg",
+      "sha256": "2c1e9c235d293cd35bf57c190b86111b713a87e263f71801cf919c29b62de3c6",
+      "size": 153007
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g1331_full_compare.jpg",
+      "sha256": "d45b05c66174db149e79534c2f7dc1fcf2ed26c4ff941bdd26befa1a628111d7",
+      "size": 802618
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g1331_original.jpg",
+      "sha256": "435db5dd7d06f3b6ee1dcf2cae440095afbefac4c348920ca2c73cfd39bf8f4a",
+      "size": 1086318
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g1331_overlay.jpg",
+      "sha256": "65a8fe1913ccb4ad69c73ab4b2ae8336e3c0a8dd181a4b7aeef7454629340cee",
+      "size": 920493
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g1408_full_compare.jpg",
+      "sha256": "30f98fa66209808f2aebc9215ac9855f4367c53a0556568e9196cdde7c9fe707",
+      "size": 793454
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g1408_original.jpg",
+      "sha256": "a576fd0c45f6f1d1e114122c8fbf98bf1ad28d3d4d3cb207aa3b2649942c5634",
+      "size": 1077782
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g1408_overlay.jpg",
+      "sha256": "91e403193714e67f44c00b296492c0e937ba2ec4093ddb6a49c0487f4d05669f",
+      "size": 909413
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g1734_full_compare.jpg",
+      "sha256": "8f60a227eab4b24344a1cb3fcf7bd630116a3e4bdd908d2237b7c364a29545b7",
+      "size": 732347
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g1734_original.jpg",
+      "sha256": "d2b003a87bff7f643ebf2885ba2ad43ab2da7aa72927c81514f6f0cbbc3aca62",
+      "size": 964872
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g1734_overlay.jpg",
+      "sha256": "5e33b83e5d52d012c46a40ddfefb2b301c705e8f1bceee6097b681ac37c34792",
+      "size": 845739
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g2042_full_compare.jpg",
+      "sha256": "cb3eb7b67035bf800a25be2a66efddd4ca2f2f3e4ca170e992c17535e2421bc7",
+      "size": 680667
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g2042_original.jpg",
+      "sha256": "1c88debf11d3e3939f34a2701fec1ad1e902425e2c763a51745a31b529de8c93",
+      "size": 855606
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g2042_overlay.jpg",
+      "sha256": "1c881d8de334df269dcbd6bf0da50d4ecd2780973184f5c84db995e04a33ddcb",
+      "size": 760242
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g2813_full_compare.jpg",
+      "sha256": "279640babd96f5a7f21c8592a9b6e9dec96bb333c35b987a6d60b90f7a663323",
+      "size": 801937
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g2813_original.jpg",
+      "sha256": "57e91f8c15762ceded17a97cdfc2b224e04649b0ef003d5895e5da5101af6e33",
+      "size": 1125963
+    },
+    {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_miniA_3d/audit_2d/full/g2813_overlay.jpg",
+      "sha256": "7a0812bbe66d056f523e8bfaa0712744afa547224f0cb67cf984c7987a9d368f",
+      "size": 944807
+    }
+  ]
+}

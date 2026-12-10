@@ -1,0 +1,5 @@
+﻿frame_id,filename,class_id,class_name,score,frac,cap,reason,source,note
+1734,DJI_20260730091246_0736.JPG,13,car,0.36364689469337463,0.15285420959249085,0.1,area_cap,recheck8k,from seg_1734_meta.json rejected list; no box coordinates; not drawable
+1331,DJI_20260730090541_0333.JPG,15,traffic_utility_pole,0.3892562985420227,0.16188043727106227,0.1,area_cap,recheck8k,from seg_1331_meta.json rejected list; no box coordinates; not drawable
+1331,DJI_20260730090541_0333.JPG,17,metal_fence_railing,0.45057088136672974,0.05869820283882784,0.05,area_cap,tile,from seg_1331_meta.json rejected list; no box coordinates; not drawable
+1331,DJI_20260730090541_0333.JPG,18,construction_site_fence,0.5532035827636719,0.05914176968864469,0.05,area_cap,tile,from seg_1331_meta.json rejected list; no box coordinates; not drawable

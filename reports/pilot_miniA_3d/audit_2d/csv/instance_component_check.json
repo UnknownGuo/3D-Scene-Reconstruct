@@ -1,0 +1,42 @@
+{
+  "2813": {
+    "n_instances": 1682,
+    "n_components": 1682,
+    "n_instance_splits": 0,
+    "n_component_merges": 0,
+    "split_examples": [],
+    "merge_examples": []
+  },
+  "2042": {
+    "n_instances": 1239,
+    "n_components": 1239,
+    "n_instance_splits": 0,
+    "n_component_merges": 0,
+    "split_examples": [],
+    "merge_examples": []
+  },
+  "1734": {
+    "n_instances": 646,
+    "n_components": 646,
+    "n_instance_splits": 0,
+    "n_component_merges": 0,
+    "split_examples": [],
+    "merge_examples": []
+  },
+  "1331": {
+    "n_instances": 2536,
+    "n_components": 2536,
+    "n_instance_splits": 0,
+    "n_component_merges": 0,
+    "split_examples": [],
+    "merge_examples": []
+  },
+  "1408": {
+    "n_instances": 1305,
+    "n_components": 1305,
+    "n_instance_splits": 0,
+    "n_component_merges": 0,
+    "split_examples": [],
+    "merge_examples": []
+  }
+}
