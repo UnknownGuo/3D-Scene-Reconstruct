@@ -1,0 +1,261 @@
+{
+  "faces": 16168872,
+  "vertices": 8140888,
+  "area_m2": 367790.2,
+  "evidence_area": {
+    "unknown": {
+      "faces": 8224989,
+      "area_m2": 188943.4,
+      "pct": 51.37
+    },
+    "observed": {
+      "faces": 2100366,
+      "area_m2": 67485.8,
+      "pct": 18.35
+    },
+    "inferred": {
+      "faces": 5843517,
+      "area_m2": 111361.1,
+      "pct": 30.28
+    }
+  },
+  "classes": [
+    {
+      "id": 1,
+      "name": "building_facade_concrete",
+      "faces": 4023610,
+      "area_m2": 87757.4,
+      "pct": 23.861,
+      "observed_pct": 39.1
+    },
+    {
+      "id": 7,
+      "name": "tree_canopy",
+      "faces": 1381418,
+      "area_m2": 35157.6,
+      "pct": 9.559,
+      "observed_pct": 28.6
+    },
+    {
+      "id": 4,
+      "name": "asphalt_road",
+      "faces": 914710,
+      "area_m2": 20103.6,
+      "pct": 5.466,
+      "observed_pct": 36.0
+    },
+    {
+      "id": 9,
+      "name": "grass_lawn",
+      "faces": 915243,
+      "area_m2": 16936.8,
+      "pct": 4.605,
+      "observed_pct": 43.6
+    },
+    {
+      "id": 18,
+      "name": "construction_site_fence",
+      "faces": 223001,
+      "area_m2": 8025.6,
+      "pct": 2.182,
+      "observed_pct": 90.4
+    },
+    {
+      "id": 10,
+      "name": "farmland_plot",
+      "faces": 202110,
+      "area_m2": 3652.6,
+      "pct": 0.993,
+      "observed_pct": 12.5
+    },
+    {
+      "id": 8,
+      "name": "shrub_hedge",
+      "faces": 114043,
+      "area_m2": 2978.3,
+      "pct": 0.81,
+      "observed_pct": 6.0
+    },
+    {
+      "id": 11,
+      "name": "bare_soil_land",
+      "faces": 83958,
+      "area_m2": 2211.8,
+      "pct": 0.601,
+      "observed_pct": 14.6
+    },
+    {
+      "id": 3,
+      "name": "balcony_railing_metal",
+      "faces": 40833,
+      "area_m2": 849.2,
+      "pct": 0.231,
+      "observed_pct": 0.0
+    },
+    {
+      "id": 6,
+      "name": "sidewalk_pavement",
+      "faces": 21125,
+      "area_m2": 476.2,
+      "pct": 0.129,
+      "observed_pct": 16.0
+    },
+    {
+      "id": 16,
+      "name": "brick_compound_wall",
+      "faces": 8601,
+      "area_m2": 236.1,
+      "pct": 0.064,
+      "observed_pct": 2.0
+    },
+    {
+      "id": 5,
+      "name": "rooftop_structures",
+      "faces": 6324,
+      "area_m2": 159.8,
+      "pct": 0.043,
+      "observed_pct": 16.4
+    },
+    {
+      "id": 13,
+      "name": "car",
+      "faces": 2791,
+      "area_m2": 117.0,
+      "pct": 0.032,
+      "observed_pct": 97.1
+    },
+    {
+      "id": 17,
+      "name": "metal_fence_railing",
+      "faces": 1684,
+      "area_m2": 96.1,
+      "pct": 0.026,
+      "observed_pct": 68.1
+    },
+    {
+      "id": 12,
+      "name": "water_pond",
+      "faces": 4173,
+      "area_m2": 83.0,
+      "pct": 0.023,
+      "observed_pct": 0.0
+    },
+    {
+      "id": 15,
+      "name": "traffic_utility_pole",
+      "faces": 179,
+      "area_m2": 4.6,
+      "pct": 0.001,
+      "observed_pct": 97.1
+    },
+    {
+      "id": 2,
+      "name": "building_facade_glass",
+      "faces": 65,
+      "area_m2": 0.8,
+      "pct": 0.0,
+      "observed_pct": 0.0
+    },
+    {
+      "id": 14,
+      "name": "street_lamp",
+      "faces": 15,
+      "area_m2": 0.4,
+      "pct": 0.0,
+      "observed_pct": 73.7
+    }
+  ],
+  "zrel_bands": {
+    "0-1.5": {
+      "area_m2": 66033.2,
+      "building_pct": 4.21,
+      "unknown_pct": 40.17
+    },
+    "1.5-3": {
+      "area_m2": 35889.0,
+      "building_pct": 11.27,
+      "unknown_pct": 54.69
+    },
+    "3-6": {
+      "area_m2": 60655.9,
+      "building_pct": 26.92,
+      "unknown_pct": 55.75
+    },
+    "6-10": {
+      "area_m2": 69121.1,
+      "building_pct": 30.31,
+      "unknown_pct": 49.49
+    },
+    "10-20": {
+      "area_m2": 45151.7,
+      "building_pct": 37.3,
+      "unknown_pct": 44.78
+    },
+    "20-50": {
+      "area_m2": 57548.3,
+      "building_pct": 35.01,
+      "unknown_pct": 51.29
+    },
+    "50-1000000000.0": {
+      "area_m2": 33301.8,
+      "building_pct": 20.01,
+      "unknown_pct": 75.02
+    }
+  },
+  "submesh_area": {
+    "itu_concrete": {
+      "area_m2": 108573.28,
+      "observed_pct": 38.36,
+      "inferred_pct": 61.64,
+      "unknown_pct": 0.0
+    },
+    "itu_glass": {
+      "area_m2": 0.77,
+      "observed_pct": 0.0,
+      "inferred_pct": 100.0,
+      "unknown_pct": 0.0
+    },
+    "itu_metal": {
+      "area_m2": 9252.63,
+      "observed_pct": 80.67,
+      "inferred_pct": 19.33,
+      "unknown_pct": 0.0
+    },
+    "itu_wood": {
+      "area_m2": 38135.91,
+      "observed_pct": 26.8,
+      "inferred_pct": 73.2,
+      "unknown_pct": 0.0
+    },
+    "itu_medium_dry_ground": {
+      "area_m2": 16936.81,
+      "observed_pct": 43.56,
+      "inferred_pct": 56.44,
+      "unknown_pct": 0.0
+    },
+    "itu_very_dry_ground": {
+      "area_m2": 5864.44,
+      "observed_pct": 13.3,
+      "inferred_pct": 86.7,
+      "unknown_pct": 0.0
+    },
+    "itu_water": {
+      "area_m2": 83.03,
+      "observed_pct": 0.0,
+      "inferred_pct": 100.0,
+      "unknown_pct": 0.0
+    },
+    "unknown_wall_or_high": {
+      "area_m2": 159411.25,
+      "observed_pct": 0.0,
+      "inferred_pct": 0.0,
+      "unknown_pct": 100.0
+    },
+    "unknown_low_flat": {
+      "area_m2": 29532.14,
+      "observed_pct": 0.0,
+      "inferred_pct": 0.0,
+      "unknown_pct": 100.0
+    }
+  }
+}

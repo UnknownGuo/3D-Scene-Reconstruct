@@ -1,0 +1,22 @@
+class_id,class,default_em_material,submesh,faces,area_m2
+1,building_facade_concrete,itu_concrete,itu_concrete,4023610,87757.38
+2,building_facade_glass,itu_glass,itu_glass,65,0.77
+3,balcony_railing_metal,itu_metal,itu_metal,40833,849.18
+4,asphalt_road,itu_concrete,itu_concrete,914710,20103.59
+5,rooftop_structures,itu_metal,itu_metal,6324,159.79
+6,sidewalk_pavement,itu_concrete,itu_concrete,21125,476.19
+7,tree_canopy,itu_wood,itu_wood,1381418,35157.59
+8,shrub_hedge,itu_wood,itu_wood,114043,2978.31
+9,grass_lawn,itu_medium_dry_ground,itu_medium_dry_ground,915243,16936.81
+10,farmland_plot,itu_very_dry_ground,itu_very_dry_ground,202110,3652.61
+11,bare_soil_land,itu_very_dry_ground,itu_very_dry_ground,83958,2211.82
+12,water_pond,itu_water,itu_water,4173,83.03
+13,car,itu_metal,itu_metal,2791,116.97
+14,street_lamp,itu_metal,itu_metal,15,0.45
+15,traffic_utility_pole,itu_metal,itu_metal,179,4.59
+16,brick_compound_wall,itu_concrete,itu_concrete,8601,236.11
+17,metal_fence_railing,itu_metal,itu_metal,1684,96.08
+18,construction_site_fence,itu_metal,itu_metal,223001,8025.57
+19,pedestrian_bridge,itu_concrete,itu_concrete,0,0.0
+20,sports_court,itu_concrete,itu_concrete,0,0.0
+0,unknown,-,unknown_wall_or_high / unknown_low_flat,8224989,188943.39

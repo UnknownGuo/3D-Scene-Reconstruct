@@ -1,0 +1,6 @@
+band,faces,area_m2,submesh,default_material
+|nz|<0.5 vertical/oblique,4203414,108497.02,unknown_wall_or_high,itu_concrete
+z>=ground+2.5 high,2819141,50914.24,unknown_wall_or_high,itu_concrete
+low |nz|>=0.8 flat,889282,24642.54,unknown_low_flat,itu_medium_dry_ground
+low 0.5<=|nz|<0.8 band,313152,4889.6,unknown_low_flat,itu_medium_dry_ground
+total,8224989,188943.39,,

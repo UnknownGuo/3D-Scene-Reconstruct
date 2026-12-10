@@ -1,0 +1,149 @@
+{
+  "region": "A",
+  "source_npz": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/fullA_c2d/h3/A_04_mesh_attributes.npz",
+  "npz_sha256": "ad461bbea135b7ea0d77a99cde3af70e32d810f194fc72efad8b2c7fc6c35042",
+  "blocks": [
+    "Block_+007_+002",
+    "Block_+007_+003",
+    "Block_+007_+004",
+    "Block_+007_+005",
+    "Block_+007_+006",
+    "Block_+008_+002",
+    "Block_+008_+003",
+    "Block_+008_+004",
+    "Block_+008_+005",
+    "Block_+008_+006",
+    "Block_+009_+002",
+    "Block_+009_+003",
+    "Block_+009_+004",
+    "Block_+009_+005"
+  ],
+  "faces": 16168872,
+  "vertices": 8140888,
+  "area_m2": 367790.25,
+  "rules": {
+    "high_m": 2.5,
+    "ground_cell_m": 2.0,
+    "ground_radius_m": 25.0,
+    "unknown_split": "|nz|<0.5 or z>=local_ground+2.5 -> wall_or_high; else low_flat"
+  },
+  "local_ground": {
+    "p1": 0.25,
+    "p50": 8.19,
+    "p99": 82.03
+  },
+  "submeshes": [
+    {
+      "submesh": "itu_concrete",
+      "radio_material": "itu_concrete",
+      "itu_type": "concrete",
+      "faces": 4968046,
+      "area_m2": 108573.28,
+      "pct_area": 29.5204,
+      "observed": 1330308,
+      "inferred": 3637738,
+      "unknown_faces": 0,
+      "classes": "asphalt_road;brick_compound_wall;building_facade_concrete;sidewalk_pavement"
+    },
+    {
+      "submesh": "itu_glass",
+      "radio_material": "itu_glass",
+      "itu_type": "glass",
+      "faces": 65,
+      "area_m2": 0.77,
+      "pct_area": 0.0002,
+      "observed": 0,
+      "inferred": 65,
+      "unknown_faces": 0,
+      "classes": "building_facade_glass"
+    },
+    {
+      "submesh": "itu_metal",
+      "radio_material": "itu_metal",
+      "itu_type": "metal",
+      "faces": 274827,
+      "area_m2": 9252.63,
+      "pct_area": 2.5157,
+      "observed": 198478,
+      "inferred": 76349,
+      "unknown_faces": 0,
+      "classes": "balcony_railing_metal;car;construction_site_fence;metal_fence_railing;rooftop_structures;street_lamp;traffic_utility_pole"
+    },
+    {
+      "submesh": "itu_wood",
+      "radio_material": "itu_wood",
+      "itu_type": "wood",
+      "faces": 1495461,
+      "area_m2": 38135.91,
+      "pct_area": 10.3689,
+      "observed": 260442,
+      "inferred": 1235019,
+      "unknown_faces": 0,
+      "classes": "shrub_hedge;tree_canopy"
+    },
+    {
+      "submesh": "itu_medium_dry_ground",
+      "radio_material": "itu_medium_dry_ground",
+      "itu_type": "medium_dry_ground",
+      "faces": 915243,
+      "area_m2": 16936.81,
+      "pct_area": 4.605,
+      "observed": 294286,
+      "inferred": 620957,
+      "unknown_faces": 0,
+      "classes": "grass_lawn"
+    },
+    {
+      "submesh": "itu_very_dry_ground",
+      "radio_material": "itu_very_dry_ground",
+      "itu_type": "very_dry_ground",
+      "faces": 286068,
+      "area_m2": 5864.44,
+      "pct_area": 1.5945,
+      "observed": 16852,
+      "inferred": 269216,
+      "unknown_faces": 0,
+      "classes": "bare_soil_land;farmland_plot"
+    },
+    {
+      "submesh": "itu_water",
+      "radio_material": "itu_water",
+      "itu_type": "custom_water",
+      "faces": 4173,
+      "area_m2": 83.03,
+      "pct_area": 0.0226,
+      "observed": 0,
+      "inferred": 4173,
+      "unknown_faces": 0,
+      "classes": "water_pond"
+    },
+    {
+      "submesh": "unknown_wall_or_high",
+      "radio_material": "unknown_wall_or_high",
+      "itu_type": "concrete",
+      "faces": 7022555,
+      "area_m2": 159411.25,
+      "pct_area": 43.343,
+      "observed": 0,
+      "inferred": 0,
+      "unknown_faces": 7022555,
+      "classes": ""
+    },
+    {
+      "submesh": "unknown_low_flat",
+      "radio_material": "unknown_low_flat",
+      "itu_type": "medium_dry_ground",
+      "faces": 1202434,
+      "area_m2": 29532.14,
+      "pct_area": 8.0296,
+      "observed": 0,
+      "inferred": 0,
+      "unknown_faces": 1202434,
+      "classes": ""
+    }
+  ],
+  "totals": {
+    "faces": 16168872.0,
+    "area_m2": 367790.25
+  }
+}
