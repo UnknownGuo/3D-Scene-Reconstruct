@@ -1,0 +1,486 @@
+{
+  "mode": "diffuse",
+  "scatter": 0.5,
+  "freqs_GHz": [
+    1.35,
+    3.2,
+    4.9
+  ],
+  "max_depth": 3,
+  "solver": "PathSolver(deterministic=True)",
+  "specular": true,
+  "diffuse": true,
+  "diffraction": true,
+  "edge_diffraction": false,
+  "refraction": false,
+  "los": true,
+  "seed": 42,
+  "arrays": "PlanarArray 1x1 iso V",
+  "variants": [
+    "default",
+    "all_very_dry",
+    "all_absorber"
+  ],
+  "note": "dPL>0 表示该组材质更差（接收功率更低）",
+  "summary": {
+    "default|1.35|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 66.18,
+      "tau_mean": 9.8,
+      "unknown_share_mean": 0.12,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|1.35|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 104.53,
+      "tau_mean": 17.3,
+      "unknown_share_mean": 0.79,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|1.35|low": {
+      "n_links": 4,
+      "n_with_paths": 4,
+      "pl_mean": 111.03,
+      "tau_mean": 29.5,
+      "unknown_share_mean": 0.26,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|3.2|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 73.75,
+      "tau_mean": 11.3,
+      "unknown_share_mean": 0.16,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|3.2|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 108.78,
+      "tau_mean": 18.6,
+      "unknown_share_mean": 9.55,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|3.2|low": {
+      "n_links": 4,
+      "n_with_paths": 4,
+      "pl_mean": 116.12,
+      "tau_mean": 32.9,
+      "unknown_share_mean": 8.53,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|4.9|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 77.5,
+      "tau_mean": 11.4,
+      "unknown_share_mean": 2.08,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|4.9|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 112.49,
+      "tau_mean": 16.0,
+      "unknown_share_mean": 0.44,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|4.9|low": {
+      "n_links": 4,
+      "n_with_paths": 4,
+      "pl_mean": 120.08,
+      "tau_mean": 30.7,
+      "unknown_share_mean": 0.01,
+      "dPL": null,
+      "dtau": null
+    },
+    "all_very_dry|1.35|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 66.17,
+      "tau_mean": 10.0,
+      "unknown_share_mean": 2.15,
+      "dPL": {
+        "n": 6,
+        "mean": -0.0,
+        "median": -0.0,
+        "min": -0.01,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 6,
+        "mean": 0.16,
+        "median": 0.11,
+        "min": 0.08,
+        "max": 0.39
+      }
+    },
+    "all_very_dry|1.35|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 104.15,
+      "tau_mean": 19.4,
+      "unknown_share_mean": 47.46,
+      "dPL": {
+        "n": 6,
+        "mean": -0.38,
+        "median": -0.15,
+        "min": -1.7,
+        "max": 0.01
+      },
+      "dtau": {
+        "n": 6,
+        "mean": 2.15,
+        "median": 1.46,
+        "min": -0.05,
+        "max": 7.15
+      }
+    },
+    "all_very_dry|1.35|low": {
+      "n_links": 4,
+      "n_with_paths": 4,
+      "pl_mean": 110.51,
+      "tau_mean": 29.1,
+      "unknown_share_mean": 71.14,
+      "dPL": {
+        "n": 4,
+        "mean": -0.53,
+        "median": -0.52,
+        "min": -0.97,
+        "max": -0.09
+      },
+      "dtau": {
+        "n": 4,
+        "mean": -0.37,
+        "median": -0.3,
+        "min": -0.78,
+        "max": -0.08
+      }
+    },
+    "all_very_dry|3.2|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 73.76,
+      "tau_mean": 11.3,
+      "unknown_share_mean": 3.54,
+      "dPL": {
+        "n": 6,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.01
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -0.06,
+        "median": -0.05,
+        "min": -0.13,
+        "max": 0.0
+      }
+    },
+    "all_very_dry|3.2|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 108.72,
+      "tau_mean": 19.8,
+      "unknown_share_mean": 49.27,
+      "dPL": {
+        "n": 6,
+        "mean": -0.05,
+        "median": 0.0,
+        "min": -0.29,
+        "max": 0.1
+      },
+      "dtau": {
+        "n": 6,
+        "mean": 1.19,
+        "median": 0.52,
+        "min": -0.3,
+        "max": 3.71
+      }
+    },
+    "all_very_dry|3.2|low": {
+      "n_links": 4,
+      "n_with_paths": 4,
+      "pl_mean": 116.11,
+      "tau_mean": 33.0,
+      "unknown_share_mean": 85.23,
+      "dPL": {
+        "n": 4,
+        "mean": -0.01,
+        "median": -0.0,
+        "min": -0.09,
+        "max": 0.04
+      },
+      "dtau": {
+        "n": 4,
+        "mean": 0.18,
+        "median": 0.02,
+        "min": 0.02,
+        "max": 0.66
+      }
+    },
+    "all_very_dry|4.9|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 77.5,
+      "tau_mean": 11.4,
+      "unknown_share_mean": 0.06,
+      "dPL": {
+        "n": 6,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": -0.0,
+        "max": 0.01
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -0.04,
+        "median": -0.03,
+        "min": -0.12,
+        "max": -0.01
+      }
+    },
+    "all_very_dry|4.9|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 112.64,
+      "tau_mean": 17.0,
+      "unknown_share_mean": 0.01,
+      "dPL": {
+        "n": 6,
+        "mean": 0.15,
+        "median": 0.01,
+        "min": -0.07,
+        "max": 0.57
+      },
+      "dtau": {
+        "n": 6,
+        "mean": 1.01,
+        "median": 0.38,
+        "min": -0.06,
+        "max": 3.68
+      }
+    },
+    "all_very_dry|4.9|low": {
+      "n_links": 4,
+      "n_with_paths": 4,
+      "pl_mean": 120.22,
+      "tau_mean": 30.8,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 4,
+        "mean": 0.14,
+        "median": 0.09,
+        "min": -0.03,
+        "max": 0.39
+      },
+      "dtau": {
+        "n": 4,
+        "mean": 0.07,
+        "median": 0.07,
+        "min": -0.13,
+        "max": 0.28
+      }
+    },
+    "all_absorber|1.35|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 66.19,
+      "tau_mean": 9.5,
+      "unknown_share_mean": 0.06,
+      "dPL": {
+        "n": 6,
+        "mean": 0.01,
+        "median": 0.01,
+        "min": 0.01,
+        "max": 0.02
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -0.26,
+        "median": -0.28,
+        "min": -0.35,
+        "max": -0.15
+      }
+    },
+    "all_absorber|1.35|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 104.88,
+      "tau_mean": 14.4,
+      "unknown_share_mean": 0.01,
+      "dPL": {
+        "n": 6,
+        "mean": 0.35,
+        "median": 0.08,
+        "min": 0.0,
+        "max": 1.67
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -2.88,
+        "median": -0.98,
+        "min": -13.21,
+        "max": 0.0
+      }
+    },
+    "all_absorber|1.35|low": {
+      "n_links": 4,
+      "n_with_paths": 4,
+      "pl_mean": 111.36,
+      "tau_mean": 29.7,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 4,
+        "mean": 0.32,
+        "median": 0.29,
+        "min": 0.03,
+        "max": 0.68
+      },
+      "dtau": {
+        "n": 4,
+        "mean": 0.2,
+        "median": 0.15,
+        "min": 0.03,
+        "max": 0.44
+      }
+    },
+    "all_absorber|3.2|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 73.76,
+      "tau_mean": 11.0,
+      "unknown_share_mean": 3.54,
+      "dPL": {
+        "n": 6,
+        "mean": 0.01,
+        "median": 0.01,
+        "min": 0.01,
+        "max": 0.01
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -0.28,
+        "median": -0.3,
+        "min": -0.37,
+        "max": -0.17
+      }
+    },
+    "all_absorber|3.2|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 109.31,
+      "tau_mean": 12.6,
+      "unknown_share_mean": 51.97,
+      "dPL": {
+        "n": 6,
+        "mean": 0.53,
+        "median": 0.16,
+        "min": 0.0,
+        "max": 2.33
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -6.04,
+        "median": -1.59,
+        "min": -25.46,
+        "max": 0.0
+      }
+    },
+    "all_absorber|3.2|low": {
+      "n_links": 4,
+      "n_with_paths": 4,
+      "pl_mean": 116.54,
+      "tau_mean": 32.6,
+      "unknown_share_mean": 92.15,
+      "dPL": {
+        "n": 4,
+        "mean": 0.41,
+        "median": 0.37,
+        "min": 0.03,
+        "max": 0.89
+      },
+      "dtau": {
+        "n": 4,
+        "mean": -0.28,
+        "median": 0.07,
+        "min": -1.49,
+        "max": 0.22
+      }
+    },
+    "all_absorber|4.9|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 77.51,
+      "tau_mean": 11.1,
+      "unknown_share_mean": 4.56,
+      "dPL": {
+        "n": 6,
+        "mean": 0.01,
+        "median": 0.01,
+        "min": 0.01,
+        "max": 0.01
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -0.27,
+        "median": -0.29,
+        "min": -0.37,
+        "max": -0.16
+      }
+    },
+    "all_absorber|4.9|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 113.0,
+      "tau_mean": 9.9,
+      "unknown_share_mean": 4.07,
+      "dPL": {
+        "n": 6,
+        "mean": 0.52,
+        "median": 0.18,
+        "min": 0.0,
+        "max": 2.23
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -6.13,
+        "median": -2.16,
+        "min": -25.67,
+        "max": 0.0
+      }
+    },
+    "all_absorber|4.9|low": {
+      "n_links": 4,
+      "n_with_paths": 4,
+      "pl_mean": 120.47,
+      "tau_mean": 30.5,
+      "unknown_share_mean": 10.78,
+      "dPL": {
+        "n": 4,
+        "mean": 0.39,
+        "median": 0.37,
+        "min": 0.03,
+        "max": 0.78
+      },
+      "dtau": {
+        "n": 4,
+        "mean": -0.19,
+        "median": 0.06,
+        "min": -1.06,
+        "max": 0.18
+      }
+    }
+  }
+}

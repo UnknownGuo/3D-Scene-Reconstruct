@@ -1,0 +1,450 @@
+{
+  "mode": "spec",
+  "scatter": 0.0,
+  "freqs_GHz": [
+    1.35,
+    3.2,
+    4.9
+  ],
+  "max_depth": 3,
+  "solver": "PathSolver(deterministic=True)",
+  "specular": true,
+  "diffuse": false,
+  "diffraction": true,
+  "edge_diffraction": false,
+  "refraction": false,
+  "los": true,
+  "seed": 42,
+  "arrays": "PlanarArray 1x1 iso V",
+  "variants": [
+    "default",
+    "all_very_dry",
+    "all_absorber"
+  ],
+  "note": "dPL>0 表示该组材质更差（接收功率更低）",
+  "summary": {
+    "default|1.35|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 66.4,
+      "tau_mean": 5.5,
+      "unknown_share_mean": 0.02,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|1.35|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 2,
+      "pl_mean": 68.6,
+      "tau_mean": 0.1,
+      "unknown_share_mean": 0.0,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|1.35|low": {
+      "n_links": 4,
+      "n_with_paths": 1,
+      "pl_mean": 148.07,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 100.0,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|3.2|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 73.92,
+      "tau_mean": 6.9,
+      "unknown_share_mean": 0.0,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|3.2|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 2,
+      "pl_mean": 76.1,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 0.0,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|3.2|low": {
+      "n_links": 4,
+      "n_with_paths": 1,
+      "pl_mean": 154.49,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 0.0,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|4.9|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 77.68,
+      "tau_mean": 7.1,
+      "unknown_share_mean": 1.81,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|4.9|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 2,
+      "pl_mean": 79.8,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 0.0,
+      "dPL": null,
+      "dtau": null
+    },
+    "default|4.9|low": {
+      "n_links": 4,
+      "n_with_paths": 1,
+      "pl_mean": 163.75,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 0.0,
+      "dPL": null,
+      "dtau": null
+    },
+    "all_very_dry|1.35|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 66.4,
+      "tau_mean": 5.6,
+      "unknown_share_mean": 3.85,
+      "dPL": {
+        "n": 6,
+        "mean": -0.0,
+        "median": 0.0,
+        "min": -0.01,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 6,
+        "mean": 0.08,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.44
+      }
+    },
+    "all_very_dry|1.35|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 2,
+      "pl_mean": 68.6,
+      "tau_mean": 0.1,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 2,
+        "mean": 0.02,
+        "median": 0.02,
+        "min": 0.0,
+        "max": 0.04
+      }
+    },
+    "all_very_dry|1.35|low": {
+      "n_links": 4,
+      "n_with_paths": 1,
+      "pl_mean": 138.42,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 1,
+        "mean": -9.65,
+        "median": -9.65,
+        "min": -9.65,
+        "max": -9.65
+      },
+      "dtau": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "all_very_dry|3.2|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 73.92,
+      "tau_mean": 6.9,
+      "unknown_share_mean": 3.03,
+      "dPL": {
+        "n": 6,
+        "mean": -0.0,
+        "median": 0.0,
+        "min": -0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 6,
+        "mean": 0.02,
+        "median": 0.0,
+        "min": -0.03,
+        "max": 0.13
+      }
+    },
+    "all_very_dry|3.2|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 2,
+      "pl_mean": 76.1,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 2,
+        "mean": 0.01,
+        "median": 0.01,
+        "min": 0.0,
+        "max": 0.03
+      }
+    },
+    "all_very_dry|3.2|low": {
+      "n_links": 4,
+      "n_with_paths": 1,
+      "pl_mean": 150.19,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 1,
+        "mean": -4.3,
+        "median": -4.3,
+        "min": -4.3,
+        "max": -4.3
+      },
+      "dtau": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "all_very_dry|4.9|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 77.68,
+      "tau_mean": 7.1,
+      "unknown_share_mean": 2.52,
+      "dPL": {
+        "n": 6,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 6,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": -0.03,
+        "max": 0.03
+      }
+    },
+    "all_very_dry|4.9|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 2,
+      "pl_mean": 79.8,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 2,
+        "mean": 0.03,
+        "median": 0.03,
+        "min": 0.0,
+        "max": 0.05
+      }
+    },
+    "all_very_dry|4.9|low": {
+      "n_links": 4,
+      "n_with_paths": 1,
+      "pl_mean": 152.93,
+      "tau_mean": 0.0,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 1,
+        "mean": -10.82,
+        "median": -10.82,
+        "min": -10.82,
+        "max": -10.82
+      },
+      "dtau": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "all_absorber|1.35|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 66.4,
+      "tau_mean": 5.5,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 6,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -0.04,
+        "median": 0.0,
+        "min": -0.2,
+        "max": 0.0
+      }
+    },
+    "all_absorber|1.35|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 2,
+      "pl_mean": 68.6,
+      "tau_mean": 0.1,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 2,
+        "mean": 0.04,
+        "median": 0.04,
+        "min": 0.02,
+        "max": 0.05
+      }
+    },
+    "all_absorber|1.35|low": {
+      "n_links": 4,
+      "n_with_paths": 0,
+      "pl_mean": null,
+      "tau_mean": null,
+      "unknown_share_mean": null,
+      "dPL": null,
+      "dtau": null
+    },
+    "all_absorber|3.2|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 73.92,
+      "tau_mean": 6.8,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 6,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -0.05,
+        "median": -0.01,
+        "min": -0.23,
+        "max": 0.01
+      }
+    },
+    "all_absorber|3.2|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 2,
+      "pl_mean": 76.1,
+      "tau_mean": 0.1,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 2,
+        "mean": 0.05,
+        "median": 0.05,
+        "min": 0.03,
+        "max": 0.07
+      }
+    },
+    "all_absorber|3.2|low": {
+      "n_links": 4,
+      "n_with_paths": 0,
+      "pl_mean": null,
+      "tau_mean": null,
+      "unknown_share_mean": null,
+      "dPL": null,
+      "dtau": null
+    },
+    "all_absorber|4.9|LoS": {
+      "n_links": 6,
+      "n_with_paths": 6,
+      "pl_mean": 77.68,
+      "tau_mean": 7.1,
+      "unknown_share_mean": 0.01,
+      "dPL": {
+        "n": 6,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 6,
+        "mean": -0.05,
+        "median": -0.04,
+        "min": -0.19,
+        "max": 0.0
+      }
+    },
+    "all_absorber|4.9|NLoS": {
+      "n_links": 6,
+      "n_with_paths": 2,
+      "pl_mean": 79.8,
+      "tau_mean": 0.1,
+      "unknown_share_mean": 0.0,
+      "dPL": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "dtau": {
+        "n": 2,
+        "mean": 0.08,
+        "median": 0.08,
+        "min": 0.06,
+        "max": 0.1
+      }
+    },
+    "all_absorber|4.9|low": {
+      "n_links": 4,
+      "n_with_paths": 0,
+      "pl_mean": null,
+      "tau_mean": null,
+      "unknown_share_mean": null,
+      "dPL": null,
+      "dtau": null
+    }
+  }
+}

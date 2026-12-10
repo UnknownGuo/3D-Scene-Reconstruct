@@ -1,0 +1,111 @@
+{
+  "footprint": [
+    187.44143333333332,
+    233.09893333333332,
+    5.3563,
+    27.5498
+  ],
+  "min_clearance_m": 1.5,
+  "points": [
+    {
+      "name": "Tx_high",
+      "x": 210,
+      "y": -4,
+      "z": -45.31,
+      "z_rel_terrain": 65.0,
+      "z_rel_surface": 58.54,
+      "clearance_m": 99.0,
+      "dist_to_building_m": 7.1
+    },
+    {
+      "name": "Tx_mid",
+      "x": 215,
+      "y": -5,
+      "z": -92.23,
+      "z_rel_terrain": 18.0,
+      "z_rel_surface": 17.86,
+      "clearance_m": 99.0,
+      "dist_to_building_m": 8.1
+    },
+    {
+      "name": "Rx_LoS_1",
+      "x": 195,
+      "y": -6.5,
+      "z": -108.73,
+      "z_rel_terrain": 1.72,
+      "z_rel_surface": 1.5,
+      "clearance_m": 1.58,
+      "dist_to_building_m": 12.0
+    },
+    {
+      "name": "Rx_LoS_2",
+      "x": 215,
+      "y": -7.5,
+      "z": -108.54,
+      "z_rel_terrain": 1.62,
+      "z_rel_surface": 1.5,
+      "clearance_m": 1.52,
+      "dist_to_building_m": 11.0
+    },
+    {
+      "name": "Rx_LoS_3",
+      "x": 235,
+      "y": -6.5,
+      "z": -108.39,
+      "z_rel_terrain": 1.61,
+      "z_rel_surface": 1.5,
+      "clearance_m": 1.52,
+      "dist_to_building_m": 12.2
+    },
+    {
+      "name": "Rx_NLoS_1",
+      "x": 200,
+      "y": 36,
+      "z": -107.3,
+      "z_rel_terrain": 1.55,
+      "z_rel_surface": 1.5,
+      "clearance_m": 1.5,
+      "dist_to_building_m": 7.3
+    },
+    {
+      "name": "Rx_NLoS_2",
+      "x": 225,
+      "y": 37,
+      "z": -105.43,
+      "z_rel_terrain": 3.44,
+      "z_rel_surface": 1.5,
+      "clearance_m": 1.69,
+      "dist_to_building_m": 8.1
+    },
+    {
+      "name": "Rx_NLoS_3",
+      "x": 241,
+      "y": 8,
+      "z": -106.64,
+      "z_rel_terrain": 3.24,
+      "z_rel_surface": 1.5,
+      "clearance_m": 1.72,
+      "dist_to_building_m": 6.0
+    },
+    {
+      "name": "Rx_low_15",
+      "x": 212,
+      "y": 36,
+      "z": -93.85,
+      "z_rel_terrain": 15.0,
+      "z_rel_surface": 14.98,
+      "clearance_m": 99.0,
+      "dist_to_building_m": 7.1
+    },
+    {
+      "name": "Rx_low_30",
+      "x": 212,
+      "y": 36,
+      "z": -78.85,
+      "z_rel_terrain": 30.0,
+      "z_rel_surface": 29.98,
+      "clearance_m": 99.0,
+      "dist_to_building_m": 7.1
+    }
+  ]
+}
