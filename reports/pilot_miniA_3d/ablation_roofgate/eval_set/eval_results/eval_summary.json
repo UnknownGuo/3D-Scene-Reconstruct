@@ -1,0 +1,208 @@
+{
+  "n_total": 350,
+  "n_valid": 260,
+  "by_variant": {
+    "A": {
+      "S1_roof_gain": {
+        "area_acc": 7.39,
+        "face_acc": 13.0,
+        "n": 46,
+        "ci95": 9.7,
+        "sample_area": 1.437
+      },
+      "S2_upper_gain": {
+        "area_acc": 0.76,
+        "face_acc": 2.4,
+        "n": 41,
+        "ci95": 4.7,
+        "sample_area": 1.813
+      },
+      "S3_demoted": {
+        "area_acc": 10.7,
+        "face_acc": 12.5,
+        "n": 32,
+        "ci95": 11.5,
+        "sample_area": 3.445
+      },
+      "S4_roof_kept": {
+        "area_acc": 14.61,
+        "face_acc": 8.0,
+        "n": 25,
+        "ci95": 10.6,
+        "sample_area": 0.588
+      },
+      "S5_facade_building": {
+        "area_acc": 85.98,
+        "face_acc": 79.1,
+        "n": 43,
+        "ci95": 12.2,
+        "sample_area": 5.897
+      },
+      "S6_ground_kept": {
+        "area_acc": 37.13,
+        "face_acc": 44.1,
+        "n": 34,
+        "ci95": 16.7,
+        "sample_area": 2.961
+      },
+      "S7_small_kept": {
+        "area_acc": 62.91,
+        "face_acc": 43.6,
+        "n": 39,
+        "ci95": 15.6,
+        "sample_area": 1.651
+      },
+      "_overall_area_weighted": 61.03
+    },
+    "C2": {
+      "S1_roof_gain": {
+        "area_acc": 68.88,
+        "face_acc": 52.2,
+        "n": 46,
+        "ci95": 14.4,
+        "sample_area": 1.437
+      },
+      "S2_upper_gain": {
+        "area_acc": 81.92,
+        "face_acc": 56.1,
+        "n": 41,
+        "ci95": 15.2,
+        "sample_area": 1.813
+      },
+      "S3_demoted": {
+        "area_acc": 10.7,
+        "face_acc": 12.5,
+        "n": 32,
+        "ci95": 11.5,
+        "sample_area": 3.445
+      },
+      "S4_roof_kept": {
+        "area_acc": 14.61,
+        "face_acc": 8.0,
+        "n": 25,
+        "ci95": 10.6,
+        "sample_area": 0.588
+      },
+      "S5_facade_building": {
+        "area_acc": 85.98,
+        "face_acc": 79.1,
+        "n": 43,
+        "ci95": 12.2,
+        "sample_area": 5.897
+      },
+      "S6_ground_kept": {
+        "area_acc": 37.13,
+        "face_acc": 44.1,
+        "n": 34,
+        "ci95": 16.7,
+        "sample_area": 2.961
+      },
+      "S7_small_kept": {
+        "area_acc": 62.91,
+        "face_acc": 43.6,
+        "n": 39,
+        "ci95": 15.6,
+        "sample_area": 1.651
+      },
+      "_overall_area_weighted": 65.75
+    },
+    "C2D": {
+      "S1_roof_gain": {
+        "area_acc": 68.88,
+        "face_acc": 52.2,
+        "n": 46,
+        "ci95": 14.4,
+        "sample_area": 1.437
+      },
+      "S2_upper_gain": {
+        "area_acc": 81.92,
+        "face_acc": 56.1,
+        "n": 41,
+        "ci95": 15.2,
+        "sample_area": 1.813
+      },
+      "S3_demoted": {
+        "area_acc": 0.0,
+        "face_acc": 0.0,
+        "n": 32,
+        "ci95": 0.0,
+        "sample_area": 3.445
+      },
+      "S4_roof_kept": {
+        "area_acc": 14.61,
+        "face_acc": 8.0,
+        "n": 25,
+        "ci95": 10.6,
+        "sample_area": 0.588
+      },
+      "S5_facade_building": {
+        "area_acc": 85.98,
+        "face_acc": 79.1,
+        "n": 43,
+        "ci95": 12.2,
+        "sample_area": 5.897
+      },
+      "S6_ground_kept": {
+        "area_acc": 37.13,
+        "face_acc": 44.1,
+        "n": 34,
+        "ci95": 16.7,
+        "sample_area": 2.961
+      },
+      "S7_small_kept": {
+        "area_acc": 62.91,
+        "face_acc": 43.6,
+        "n": 39,
+        "ci95": 15.6,
+        "sample_area": 1.651
+      },
+      "_overall_area_weighted": 64.57
+    }
+  },
+  "cross_material": {
+    "A": {
+      "cross_material_area": 6.307,
+      "valid_area": 17.793,
+      "cross_pct": 35.45
+    },
+    "C2": {
+      "cross_material_area": 5.329,
+      "valid_area": 17.793,
+      "cross_pct": 29.95
+    },
+    "C2D": {
+      "cross_material_area": 7.598,
+      "valid_area": 17.793,
+      "cross_pct": 42.7
+    }
+  },
+  "material_accuracy": {
+    "A": {
+      "unknown_as_concrete": 72.2,
+      "unknown_kept": 71.14
+    },
+    "C2": {
+      "unknown_as_concrete": 73.13,
+      "unknown_kept": 73.13
+    },
+    "C2D": {
+      "unknown_as_concrete": 74.07,
+      "unknown_kept": 65.88
+    }
+  },
+  "s3": {
+    "人工=原小类": 4,
+    "人工=building": 19,
+    "人工=其他": 9
+  },
+  "s1": {
+    "rooftop_structures": 5,
+    "building_facade_concrete": 24,
+    "grass_lawn": 6,
+    "tree_canopy": 4,
+    "sidewalk_pavement": 1,
+    "metal_fence_railing": 4,
+    "building_facade_glass": 1,
+    "street_lamp": 1
+  }
+}
