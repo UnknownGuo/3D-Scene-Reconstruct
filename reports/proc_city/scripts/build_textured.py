@@ -1,0 +1,266 @@
+import json
+import math
+import os
+import random
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+BJ, GN, ATL = argv[0], argv[1], argv[2]
+PREFIX = argv[3] if len(argv) > 3 else ""
+VIEWS = (argv[4] if len(argv) > 4 else "sw").split(",")
+HALF = float(os.environ.get("HYB_HALF", "145"))
+
+for nm in ("buildings", "ground_fill", "buildings_tex"):
+    o = bpy.data.objects.get(nm)
+    if o:
+        bpy.data.objects.remove(o, do_unlink=True)
+
+# ---------- 地面填充（只补 Terra 空洞）
+g = np.load(GN)
+cls, zmap = g["cls"], g["z"]
+x0, y0, cell, nx, ny = float(g["x0"]), float(g["y0"]), float(g["cell"]), int(g["nx"]), int(g["ny"])
+z_flat = float(np.nanpercentile(zmap, 50))
+
+
+def mat(name, color, rough=0.9):
+    m = bpy.data.materials.get(name)
+    if m:
+        bpy.data.materials.remove(m, do_unlink=True)
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 60.0 if name != "grass_fill" else 120.0
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (*tuple(max(0.0, c * 0.72) for c in color), 1)
+    ramp.color_ramp.elements[1].color = (*tuple(min(1.0, c * 1.22) for c in color), 1)
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = rough
+    return m
+
+
+CLS = {4: ("asphalt", (0.13, 0.13, 0.14), -0.02), 6: ("pavement", (0.58, 0.56, 0.52), 0.04),
+       8: ("grass_fill", (0.25, 0.38, 0.17), 0.08), 9: ("grass_fill", (0.25, 0.38, 0.17), 0.08),
+       10: ("farmland", (0.38, 0.36, 0.22), 0.07), 11: ("bare_soil", (0.46, 0.39, 0.30), 0.06),
+       12: ("water_fill", (0.07, 0.20, 0.28), -0.15), 20: ("sports", (0.18, 0.32, 0.42), 0.05),
+       7: ("grass_fill", (0.25, 0.38, 0.17), 0.08)}
+cov = np.zeros((nx, ny), bool)
+for o in bpy.data.objects:
+    if o.type != "MESH" or not o.name.startswith("Block"):
+        continue
+    me_ = o.data
+    n = len(me_.polygons)
+    if n == 0:
+        continue
+    c = np.empty(n * 3, np.float32)
+    me_.polygons.foreach_get("center", c)
+    c = c.reshape(n, 3)
+    ii = np.clip(((c[:, 0] - x0) / cell).astype(int), 0, nx - 1)
+    jj = np.clip(((c[:, 1] - y0) / cell).astype(int), 0, ny - 1)
+    cov[ii, jj] = True
+print("terra coverage", int(cov.sum()), "of", cov.size, flush=True)
+
+names = {}
+for k, (nm, col, off) in CLS.items():
+    if nm not in names:
+        names[nm] = mat(nm, col)
+gv, gf, gm = [], [], []
+order_g = list(names.keys())
+for k, (nm, col, off) in CLS.items():
+    xs, ys = np.where((cls == k) & (~cov))
+    for xx, yy in zip(xs, ys):
+        X, Y = x0 + xx * cell, y0 + yy * cell
+        b = len(gv)
+        z = z_flat + off
+        gv.extend([(X, Y, z), (X + cell, Y, z), (X + cell, Y + cell, z), (X, Y + cell, z)])
+        gf.append((b, b + 1, b + 2, b + 3))
+        gm.append(order_g.index(nm))
+me_g = bpy.data.meshes.new("ground_fill")
+me_g.from_pydata(gv, [], gf)
+me_g.validate()
+for nm in order_g:
+    me_g.materials.append(names[nm])
+for p_, mi in zip(me_g.polygons, gm):
+    p_.material_index = mi
+bpy.context.collection.objects.link(bpy.data.objects.new("ground_fill", me_g))
+print("ground_fill", len(me_g.polygons), flush=True)
+
+# ---------- 建筑（贴图立面）
+B = json.load(open(BJ))["buildings"]
+IDX = {r["id"]: r for r in json.load(open(os.path.join(ATL, "index.json")))}
+
+base_mats = {}
+for nm, col, rough in (("plinth", (0.55, 0.53, 0.50), 0.85), ("roof", (0.45, 0.45, 0.46), 0.9),
+                       ("roofbox", (0.62, 0.63, 0.64), 0.8), ("pv", (0.08, 0.10, 0.16), 0.4),
+                       ("tank", (0.72, 0.72, 0.70), 0.6)):
+    base_mats[nm] = mat(nm, col, rough)
+tex_mats = {}
+for bid, rec in IDX.items():
+    p = os.path.join(ATL, rec["atlas"])
+    if not os.path.exists(p):
+        continue
+    m = bpy.data.materials.new(f"tex_b{bid:03d}")
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(p)
+    tex.interpolation = "Linear"
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    nt.links.new(uv.outputs[0], tex.inputs[0])
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.75
+    tex_mats[bid] = m
+
+v, f, fm, fuv = [], [], [], []
+MATS = []
+
+
+def midx(m):
+    if m not in MATS:
+        MATS.append(m)
+    return MATS.index(m)
+
+
+def quad(p0, p1, p2, p3, m, uvs=None):
+    b = len(v)
+    v.extend([p0, p1, p2, p3])
+    f.append((b, b + 1, b + 2, b + 3))
+    fm.append(midx(m))
+    fuv.append(uvs or [(0, 0), (1, 0), (1, 1), (0, 1)])
+
+
+def box(cx, cy, cz, sx, sy, sz, m, rot=0.0):
+    c, s = math.cos(rot), math.sin(rot)
+    pts = []
+    for dx, dy, dz in ((-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0),
+                       (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)):
+        x, y = dx * sx / 2, dy * sy / 2
+        pts.append((cx + x * c - y * s, cy + x * s + y * c, cz + dz * sz))
+    b = len(v)
+    v.extend(pts)
+    for q in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+        f.append(tuple(b + i for i in q))
+        fm.append(midx(m))
+        fuv.append([(0, 0), (1, 0), (1, 1), (0, 1)])
+
+
+FLOOR = 2.9
+n_tex = 0
+for bi, bd in enumerate(B):
+    poly = np.array(bd["poly"], float)
+    if len(poly) < 3:
+        continue
+    z0 = bd["base_z"]
+    H = max(bd["height"], 2.5)
+    z1 = z0 + H
+    nF = max(1, int(round(H / FLOOR)))
+    fh = H / nF
+    ctr = poly.mean(0)
+    tm = tex_mats.get(bd["id"])
+    if tm:
+        n_tex += 1
+    for i in range(len(poly)):
+        p, q = poly[i], poly[(i + 1) % len(poly)]
+        b = len(v)
+        v.extend([(ctr[0], ctr[1], z1), (p[0], p[1], z1), (q[0], q[1], z1)])
+        f.append((b, b + 1, b + 2))
+        fm.append(midx(base_mats["roof"]))
+        fuv.append([(0, 0), (1, 0), (0.5, 1)])
+    for si in range(len(poly)):
+        p, q = poly[si], poly[(si + 1) % len(poly)]
+        d = q - p
+        L = float(np.linalg.norm(d))
+        if L < 0.5:
+            continue
+        u = d / L
+        nout = np.array([u[1], -u[0]])
+        if np.dot(nout, (p + q) / 2 - ctr) < 0:
+            nout = -nout
+        # 贴图立面：整面一次 UV 铺到 atlas 单元
+        if tm:
+            u0 = 0.5 * (si % 2)
+            vtop = 1.0 - 0.5 * (si // 2)
+            row = si // 2
+            vlow = 1.0 - 0.5 * (row + 1)
+            for k in range(nF):
+                zz0 = z0 + k * fh
+                zz1 = zz0 + fh
+                t0 = (zz0 - z0) / H
+                t1 = (zz1 - z0) / H
+                quad((p[0], p[1], zz0), (q[0], q[1], zz0), (q[0], q[1], zz1), (p[0], p[1], zz1), tm,
+                     [(u0, vlow + (vtop - vlow) * 0.0 + (vtop - vlow) * t0),
+                      (u0 + 0.5, vlow + (vtop - vlow) * t0),
+                      (u0 + 0.5, vlow + (vtop - vlow) * t1),
+                      (u0, vlow + (vtop - vlow) * t1)])
+            # 底层勒脚遮住贴图下部的地面污染
+            quad((p[0], p[1], z0), (q[0], q[1], z0), (q[0], q[1], z0 + 1.1), (p[0], p[1], z0 + 1.1),
+                 base_mats["plinth"], None)
+        else:
+            for k in range(nF):
+                zz0 = z0 + k * fh
+                zz1 = zz0 + fh
+                quad((p[0], p[1], zz0), (q[0], q[1], zz0), (q[0], q[1], zz1), (p[0], p[1], zz1),
+                     base_mats["plinth"], None)
+        box((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z1, L, 0.35, 1.25, base_mats["roof"],
+            math.atan2(u[1], u[0]))
+    if bd["area_m2"] > 150:
+        r = random.Random(bd["id"])
+        for _ in range(3 if bd["area_m2"] > 800 else 1):
+            box(ctr[0] + r.uniform(-6, 6), ctr[1] + r.uniform(-6, 6), z1,
+                r.uniform(2.5, 5), r.uniform(2.5, 4), r.uniform(2.0, 3.6), base_mats["roofbox"], r.uniform(0, 3.14))
+        if bd["area_m2"] > 500 and H < 40:
+            for row in range(3):
+                for col in range(4):
+                    box(ctr[0] + (col - 1.5) * 3.2 + r.uniform(-0.3, 0.3),
+                        ctr[1] + (row - 1) * 2.6 + r.uniform(-0.3, 0.3),
+                        z1 + 0.05, 2.6, 1.1, 0.10, base_mats["pv"], 0.0)
+        if bd["area_m2"] > 600:
+            box(ctr[0] + r.uniform(-5, 5), ctr[1] + r.uniform(-5, 5), z1, 2.2, 2.2, 2.4, base_mats["tank"], 0.0)
+
+me = bpy.data.meshes.new("buildings_tex")
+me.from_pydata(v, [], f)
+me.validate()
+for m in MATS:
+    me.materials.append(m)
+for p_, mi in zip(me.polygons, fm):
+    p_.material_index = mi
+uvl = me.uv_layers.new(name="UVMap")
+for k, poly_ in enumerate(me.polygons):
+    uvs = fuv[k]
+    for j, li in enumerate(poly_.loop_indices):
+        uvl.data[li].uv = uvs[min(j, len(uvs) - 1)]
+bpy.context.collection.objects.link(bpy.data.objects.new("buildings_tex", me))
+print("textured buildings", n_tex, "faces", len(me.polygons), flush=True)
+
+sc = bpy.context.scene
+cx, cy, z0c, half = 252.5, -11.5, -112.0, HALF
+pos = {
+    "sw": ((cx + 0.9 * half, cy - 1.25 * half, z0c + 0.95 * half), (cx, cy, z0c + 5)),
+    "ne": ((cx - 0.95 * half, cy + 1.25 * half, z0c + 0.95 * half), (cx, cy, z0c + 5)),
+    "top": ((cx + 0.001, cy, z0c + 2.4 * half), (cx, cy, z0c)),
+    "detail": ((cx + 0.85 * 0.62 * half, cy - 1.15 * 0.62 * half, z0c + 0.42 * half), (cx, cy, z0c + 15)),
+}
+for kk, (pp, tt) in pos.items():
+    cam = bpy.data.objects.get("cam_" + kk)
+    if cam:
+        cam.location = Vector(pp)
+        cam.rotation_euler = (Vector(tt) - Vector(pp)).to_track_quat("-Z", "Y").to_euler()
+bpy.ops.wm.save_mainfile()
+print("saved", flush=True)
+if PREFIX:
+    for vw in VIEWS:
+        cam = bpy.data.objects.get("cam_" + vw)
+        if not cam:
+            continue
+        sc.camera = cam
+        sc.render.filepath = f"{PREFIX}_{vw}.png"
+        bpy.ops.render.render(write_still=True)
+        print("rendered", sc.render.filepath, flush=True)
+print("TEXBUILD_OK")
