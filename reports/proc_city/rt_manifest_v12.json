@@ -1,0 +1,48 @@
+{
+ "submeshes": [
+  {
+   "submesh": "itu_concrete",
+   "faces": 332068,
+   "vertices": 221455,
+   "area_m2": 390948.7,
+   "file": "meshes/itu_concrete.ply"
+  },
+  {
+   "submesh": "itu_glass",
+   "faces": 30272,
+   "vertices": 60544,
+   "area_m2": 50515.3,
+   "file": "meshes/itu_glass.ply"
+  },
+  {
+   "submesh": "itu_metal",
+   "faces": 1440,
+   "vertices": 960,
+   "area_m2": 1067.3,
+   "file": "meshes/itu_metal.ply"
+  },
+  {
+   "submesh": "itu_medium_dry_ground",
+   "faces": 79912,
+   "vertices": 55710,
+   "area_m2": 9989.0,
+   "file": "meshes/itu_medium_dry_ground.ply"
+  },
+  {
+   "submesh": "itu_very_dry_ground",
+   "faces": 31548,
+   "vertices": 19809,
+   "area_m2": 165943.2,
+   "file": "meshes/itu_very_dry_ground.ply"
+  },
+  {
+   "submesh": "itu_water",
+   "faces": 4,
+   "vertices": 8,
+   "area_m2": 0.5,
+   "file": "meshes/itu_water.ply"
+  }
+ ],
+ "total_faces": 475242,
+ "source": "procedural C2D city (build_city.py)"
+}
