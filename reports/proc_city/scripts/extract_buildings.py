@@ -104,27 +104,60 @@ def polygon_area(p):
     return 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
 
 
+def split_component(sel, target_area_cells):
+    """对过大的连通域做"腐蚀到分叉再长回"的拆分；返回若干子掩膜。"""
+    sub = sel
+    for _ in range(14):
+        er = ndimage.binary_erosion(sub, np.ones((3, 3)))
+        if not er.any():
+            break
+        lb, k = ndimage.label(er, structure=np.ones((3, 3)))
+        if k >= 2:
+            idx = ndimage.distance_transform_edt(lb == 0, return_distances=False, return_indices=True)
+            full = lb[idx[0], idx[1]]
+            out = []
+            for kk in range(1, k + 1):
+                m = (full == kk) & sel
+                if m.sum() >= target_area_cells * 0.25:
+                    out.append(m)
+            if len(out) >= 2:
+                merged = []
+                for m in out:
+                    merged.extend(split_component(m, target_area_cells) if m.sum() > target_area_cells else [m])
+                return merged
+            return [sel]
+        sub = er
+    return [sel]
+
+
 buildings = []
+MAX_CELLS = int(2500 / (CELL * CELL))
 for cid in range(1, n + 1):
     a = sizes[cid - 1] * area_cell
     if a < MIN_AREA:
         continue
-    xs, ys = np.where(lab2 == cid)   # np.where → (row=x_idx, col=y_idx)
-    px = x0 + (xs + 0.5) * CELL
-    py = y0 + (ys + 0.5) * CELL
-    pts = np.stack([px, py], 1)
-    rect = min_area_rect(pts)
-    fill = a / max(polygon_area(rect), 1e-9)
-    poly = rect
-    sel_pt = cid_of_pt == cid
-    zs = P[sel_pt, 2] if sel_pt.any() else P[:, 2]
-    base = float(np.percentile(zs, 2))
-    top = float(np.percentile(zs, 98))
-    buildings.append(dict(
-        id=len(buildings), poly=[[round(float(u), 2), round(float(v), 2)] for u, v in poly],
-        area_m2=round(float(a), 1), rect_fill=round(float(fill), 3),
-        base_z=round(base, 2), top_z=round(top, 2), height=round(top - base, 2),
-        kind="rect" if fill >= 0.45 else "poly"))
+    sel_full = lab2 == cid
+    pieces = split_component(sel_full, MAX_CELLS) if sel_full.sum() > MAX_CELLS else [sel_full]
+    for piece in pieces:
+        a = float(piece.sum()) * area_cell
+        if a < MIN_AREA:
+            continue
+        xs, ys = np.where(piece)
+        px = x0 + (xs + 0.5) * CELL
+        py = y0 + (ys + 0.5) * CELL
+        pts = np.stack([px, py], 1)
+        rect = min_area_rect(pts)
+        fill = a / max(polygon_area(rect), 1e-9)
+        poly = rect
+        sel_pt = piece[ix_all, iy_all]
+        zs = P[sel_pt, 2] if sel_pt.any() else P[:, 2]
+        base = float(np.percentile(zs, 2))
+        top = float(np.percentile(zs, 98))
+        buildings.append(dict(
+            id=len(buildings), poly=[[round(float(u), 2), round(float(v), 2)] for u, v in poly],
+            area_m2=round(float(a), 1), rect_fill=round(float(fill), 3),
+            base_z=round(base, 2), top_z=round(top, 2), height=round(top - base, 2),
+            kind="rect" if fill >= 0.45 else "poly"))
 
 buildings.sort(key=lambda b: -b["area_m2"])
 for i, b in enumerate(buildings):
