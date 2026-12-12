@@ -9,7 +9,7 @@ import numpy as np
 argv = sys.argv[sys.argv.index("--") + 1:]
 BJ, OUT = argv[0], argv[1]
 N = int(argv[2]) if len(argv) > 2 else 128
-CELL = 512
+CELL = int(argv[3]) if len(argv) > 3 else 512
 os.makedirs(OUT, exist_ok=True)
 
 B = json.load(open(BJ))["buildings"]

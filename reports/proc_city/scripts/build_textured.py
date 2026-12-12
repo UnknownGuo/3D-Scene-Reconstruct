@@ -260,56 +260,61 @@ for bi, bd in enumerate(B):
     z0 = bd["base_z"]
     H = max(bd["height"], 2.5)
     z1 = z0 + H
-    nF = max(1, int(round(H / FLOOR)))
-    fh = H / nF
     ctr = poly.mean(0)
     tm = tex_mats.get(bd["id"])
     if tm:
         n_tex += 1
-    for i in range(len(poly)):
-        p, q = poly[i], poly[(i + 1) % len(poly)]
-        b = len(v)
-        v.extend([(ctr[0], ctr[1], z1), (p[0], p[1], z1), (q[0], q[1], z1)])
-        f.append((b, b + 1, b + 2))
-        fm.append(midx(base_mats["roof"]))
-        fuv.append([(0, 0), (1, 0), (0.5, 1)])
-    for si in range(len(poly)):
-        p, q = poly[si], poly[(si + 1) % len(poly)]
-        d = q - p
-        L = float(np.linalg.norm(d))
-        if L < 0.5:
-            continue
-        u = d / L
-        nout = np.array([u[1], -u[0]])
-        if np.dot(nout, (p + q) / 2 - ctr) < 0:
-            nout = -nout
-        # 贴图立面：整面一次 UV 铺到 atlas 单元
-        if tm:
-            u0 = 0.5 * (si % 2)
-            vtop = 1.0 - 0.5 * (si // 2)
-            row = si // 2
-            vlow = 1.0 - 0.5 * (row + 1)
-            for k in range(nF):
-                zz0 = z0 + k * fh
-                zz1 = zz0 + fh
-                t0 = (zz0 - z0) / H
-                t1 = (zz1 - z0) / H
-                quad((p[0], p[1], zz0), (q[0], q[1], zz0), (q[0], q[1], zz1), (p[0], p[1], zz1), tm,
-                     [(u0, vlow + (vtop - vlow) * 0.0 + (vtop - vlow) * t0),
-                      (u0 + 0.5, vlow + (vtop - vlow) * t0),
-                      (u0 + 0.5, vlow + (vtop - vlow) * t1),
-                      (u0, vlow + (vtop - vlow) * t1)])
-            # 底层勒脚遮住贴图下部的地面污染
-            quad((p[0], p[1], z0), (q[0], q[1], z0), (q[0], q[1], z0 + 1.1), (p[0], p[1], z0 + 1.1),
-                 base_mats["plinth"], None)
-        else:
-            for k in range(nF):
-                zz0 = z0 + k * fh
-                zz1 = zz0 + fh
-                quad((p[0], p[1], zz0), (q[0], q[1], zz0), (q[0], q[1], zz1), (p[0], p[1], zz1),
+
+    # 退台：高层拆 2-3 段，逐段内收
+    if H >= 45:
+        tiers = [(0.0, 0.40, 0.0), (0.40, 0.72, 0.05), (0.72, 1.0, 0.10)]
+    elif H >= 24:
+        tiers = [(0.0, 0.62, 0.0), (0.62, 1.0, 0.06)]
+    else:
+        tiers = [(0.0, 1.0, 0.0)]
+
+    for (t0, t1, sb) in tiers:
+        pz0 = z0 + t0 * H
+        pz1 = z0 + t1 * H
+        tp = ctr + (poly - ctr) * (1.0 - sb)
+        # 该段顶板
+        for i in range(len(tp)):
+            p, q = tp[i], tp[(i + 1) % len(tp)]
+            bb = len(v)
+            v.extend([(ctr[0], ctr[1], pz1), (p[0], p[1], pz1), (q[0], q[1], pz1)])
+            f.append((bb, bb + 1, bb + 2))
+            fm.append(midx(base_mats["roof"]))
+            fuv.append([(0, 0), (1, 0), (0.5, 1)])
+        for si in range(len(tp)):
+            p, q = tp[si], tp[(si + 1) % len(tp)]
+            d = q - p
+            L = float(np.linalg.norm(d))
+            if L < 0.5:
+                continue
+            u = d / L
+            nout = np.array([u[1], -u[0]])
+            if np.dot(nout, (p + q) / 2 - ctr) < 0:
+                nout = -nout
+            if tm:
+                u0 = 0.5 * (si % 2)
+                row = si // 2
+                vtop = 1.0 - 0.5 * row
+                vlow = 1.0 - 0.5 * (row + 1)
+                quad((p[0], p[1], pz0), (q[0], q[1], pz0), (q[0], q[1], pz1), (p[0], p[1], pz1), tm,
+                     [(u0, vlow + (vtop - vlow) * t0), (u0 + 0.5, vlow + (vtop - vlow) * t0),
+                      (u0 + 0.5, vlow + (vtop - vlow) * t1), (u0, vlow + (vtop - vlow) * t1)])
+            else:
+                quad((p[0], p[1], pz0), (q[0], q[1], pz0), (q[0], q[1], pz1), (p[0], p[1], pz1),
                      base_mats["plinth"], None)
-        box((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z1, L, 0.35, 1.25, base_mats["roof"],
-            math.atan2(u[1], u[0]))
+            # 该段女儿墙
+            box((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, pz1, L, 0.40, 1.05, base_mats["roof"],
+                math.atan2(u[1], u[0]))
+        if t0 == 0.0:
+            for si in range(len(tp)):
+                p, q = tp[si], tp[(si + 1) % len(tp)]
+                quad((p[0], p[1], z0), (q[0], q[1], z0), (q[0], q[1], z0 + 1.1), (p[0], p[1], z0 + 1.1),
+                     base_mats["plinth"], None)
+
     if bd["area_m2"] > 150:
         r = random.Random(bd["id"])
         for _ in range(3 if bd["area_m2"] > 800 else 1):
