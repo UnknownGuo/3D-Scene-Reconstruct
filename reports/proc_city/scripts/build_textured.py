@@ -91,6 +91,80 @@ for i, uvc in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
 bpy.context.collection.objects.link(bpy.data.objects.new("ground_fill", _me))
 print("ground plane", nx * cell, "x", ny * cell, flush=True)
 
+# ---------- 人行道（车道腐蚀边界）+ 路缘 + 路灯
+road = (cls == 4)
+dil = road.copy()
+for dy in (-1, 0, 1):
+    for dx in (-1, 0, 1):
+        dil |= np.roll(np.roll(road, dy, axis=0), dx, axis=1)
+ring = dil & (~road)
+print("sidewalk cells", int(ring.sum()), flush=True)
+sw_mat = mat("sidewalk", (0.62, 0.60, 0.56), 0.9)
+curb_mat = mat("curb", (0.72, 0.71, 0.68), 0.85)
+lamp_mat = mat("lamp", (0.25, 0.26, 0.28), 0.6)
+sv, sf, sm, suv = [], [], [], []
+zs = z_flat + 0.12
+ys_, xs_ = np.where(ring)
+lamp_pts = []
+for k, (yy_, xx_) in enumerate(zip(ys_, xs_)):
+    X, Y = x0 + xx_ * cell, y0 + yy_ * cell
+    b = len(sv)
+    sv.extend([(X, Y, zs), (X + cell, Y, zs), (X + cell, Y + cell, zs), (X, Y + cell, zs)])
+    sf.append((b, b + 1, b + 2, b + 3))
+    sm.append(0)
+    suv.append([(0, 0), (1, 0), (1, 1), (0, 1)])
+    # 路缘：靠路一侧抬高 0.14
+    if road[yy_, xx_] is False and k % 7 == 0:
+        b2 = len(sv)
+        sv.extend([(X, Y, zs + 0.02), (X + cell, Y, zs + 0.02), (X + cell, Y + cell, zs + 0.02), (X, Y + cell, zs + 0.02)])
+        sf.append((b2, b2 + 1, b2 + 2, b2 + 3))
+        sm.append(1)
+        suv.append([(0, 0), (1, 0), (1, 1), (0, 1)])
+    if k % 173 == 0:
+        lamp_pts.append((X + cell * 0.5, Y + cell * 0.5))
+me_s = bpy.data.meshes.new("sidewalk")
+me_s.from_pydata(sv, [], sf)
+me_s.validate()
+me_s.materials.append(sw_mat)
+me_s.materials.append(curb_mat)
+for p_, mi in zip(me_s.polygons, sm):
+    p_.material_index = mi
+uvl_s = me_s.uv_layers.new(name="UVMap")
+for k, poly_ in enumerate(me_s.polygons):
+    for j, li in enumerate(poly_.loop_indices):
+        uvl_s.data[li].uv = suv[k][min(j, 3)]
+bpy.context.collection.objects.link(bpy.data.objects.new("sidewalk", me_s))
+print("sidewalk faces", len(me_s.polygons), "lamps", len(lamp_pts), flush=True)
+
+# 路灯（杆 + 灯头）
+lv, lf, lm = [], [], []
+for (lx, ly) in lamp_pts:
+    b = len(lv)
+    r = 0.14
+    lv.extend([(lx - r, ly - r, z_flat), (lx + r, ly - r, z_flat), (lx + r, ly + r, z_flat), (lx - r, ly + r, z_flat),
+               (lx - r, ly - r, z_flat + 6.2), (lx + r, ly - r, z_flat + 6.2),
+               (lx + r, ly + r, z_flat + 6.2), (lx - r, ly + r, z_flat + 6.2)])
+    for q in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+        lf.append(tuple(b + i for i in q)); lm.append(0)
+    b2 = len(lv)
+    hx = 0.55
+    lv.extend([(lx - hx, ly - 0.12, z_flat + 6.15), (lx + hx, ly - 0.12, z_flat + 6.15),
+               (lx + hx, ly + 0.12, z_flat + 6.15), (lx - hx, ly + 0.12, z_flat + 6.15),
+               (lx - hx, ly - 0.12, z_flat + 6.4), (lx + hx, ly - 0.12, z_flat + 6.4),
+               (lx + hx, ly + 0.12, z_flat + 6.4), (lx - hx, ly + 0.12, z_flat + 6.4)])
+    for q in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+        lf.append(tuple(b2 + i for i in q)); lm.append(1)
+me_l = bpy.data.meshes.new("lamps")
+me_l.from_pydata(lv, [], lf)
+me_l.validate()
+me_l.materials.append(lamp_mat)
+me_l.materials.append(mat("lamphead", (0.85, 0.83, 0.76), 0.4))
+for p_, mi in zip(me_l.polygons, lm):
+    p_.material_index = mi
+bpy.context.collection.objects.link(bpy.data.objects.new("lamps", me_l))
+print("lamp faces", len(me_l.polygons), flush=True)
+
+
 # ---------- 植被
 VEG = argv[5] if len(argv) > 5 else ""
 if VEG and os.path.exists(VEG):
