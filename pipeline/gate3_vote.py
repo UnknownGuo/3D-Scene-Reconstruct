@@ -141,6 +141,15 @@ def ray_dirs(K, D, Wd, H, scale):
     return dirs
 
 
+def camera_dirs_to_world(dirs, R_wc):
+    """相机系方向 -> 世界系方向。
+
+    R_wc 是 world->camera（x_cam = R_wc @ x_world，见 g3_export_poses.py）。
+    dirs 是行向量形式 (..., 3)，所以 d_world = d_cam @ R_wc。
+    """
+    return dirs @ R_wc
+
+
 def main():
     t_all = time.time()
     os.makedirs(f"{OUT}/logs", exist_ok=True)
@@ -209,7 +218,7 @@ def main():
                 log(f"[{tag}] {fr}: pose missing"); continue
             Rc = np.array(entry["R_wc"]); Cc = np.array(entry["C"])
             dirs = ray_dirs(K, Dcoef, Wd, H, scale)
-            dirs = dirs @ Rc.T
+            dirs = camera_dirs_to_world(dirs, Rc)
             dirs = dirs / np.linalg.norm(dirs, axis=2)[:, :, None]
             dirs_flat = dirs.reshape(-1, 3)
             rays = o3d.core.Tensor(np.concatenate(
