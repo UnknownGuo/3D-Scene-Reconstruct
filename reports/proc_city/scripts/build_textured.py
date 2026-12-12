@@ -35,7 +35,7 @@ def mat(name, color, rough=0.9):
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 60.0 if name != "grass_fill" else 120.0
+    noise.inputs["Scale"].default_value = 8.0 if name in ("roof", "plinth") else (120.0 if name == "grass_fill" else 60.0)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].color = (*tuple(max(0.0, c * 0.72) for c in color), 1)
     ramp.color_ramp.elements[1].color = (*tuple(min(1.0, c * 1.22) for c in color), 1)
@@ -45,11 +45,11 @@ def mat(name, color, rough=0.9):
     return m
 
 
-CLS = {4: ("asphalt", (0.13, 0.13, 0.14), -0.02), 6: ("pavement", (0.58, 0.56, 0.52), 0.04),
-       8: ("grass_fill", (0.25, 0.38, 0.17), 0.08), 9: ("grass_fill", (0.25, 0.38, 0.17), 0.08),
-       10: ("farmland", (0.38, 0.36, 0.22), 0.07), 11: ("bare_soil", (0.46, 0.39, 0.30), 0.06),
-       12: ("water_fill", (0.07, 0.20, 0.28), -0.15), 20: ("sports", (0.18, 0.32, 0.42), 0.05),
-       7: ("grass_fill", (0.25, 0.38, 0.17), 0.08)}
+CLS = {4: ("asphalt", (0.13, 0.13, 0.14), -0.02), 6: ("pavement", (0.58, 0.56, 0.52), -0.02),
+       8: ("grass_fill", (0.25, 0.38, 0.17), -0.02), 9: ("grass_fill", (0.25, 0.38, 0.17), -0.02),
+       10: ("farmland", (0.38, 0.36, 0.22), -0.02), 11: ("bare_soil", (0.46, 0.39, 0.30), -0.02),
+       12: ("water_fill", (0.07, 0.20, 0.28), -0.04), 20: ("sports", (0.18, 0.32, 0.42), -0.02),
+       7: ("grass_fill", (0.25, 0.38, 0.17), -0.02)}
 cov = np.zeros((nx, ny), bool)
 for o in bpy.data.objects:
     if o.type != "MESH" or not o.name.startswith("Block"):
@@ -96,7 +96,8 @@ VEG = argv[5] if len(argv) > 5 else ""
 if VEG and os.path.exists(VEG):
     V = json.load(open(VEG))
     trees = V.get("trees", V if isinstance(V, list) else [])
-    leaf = mat("leaf", (0.13, 0.26, 0.09), 0.95)
+    leaf = mat("leaf", (0.10, 0.22, 0.08), 0.95)
+    leaf2 = mat("leaf2", (0.17, 0.30, 0.10), 0.95)
     trunk = mat("trunk", (0.20, 0.15, 0.10), 0.9)
     tv, tf, tm = [], [], []
     rng = np.random.default_rng(3)
@@ -140,16 +141,24 @@ if VEG and os.path.exists(VEG):
                 return True
         return False
 
-    # 若无有效树，则按草地栅格程序化播撒
+    # 抖动网格播撒（7 m 间距），只落在草地类、避开建筑
     trees = []
-    gx, gy = np.where((cls == 8) | (cls == 9) | (cls == 10))
+    gmask = (cls == 8) | (cls == 9) | (cls == 10)
     rng2 = np.random.default_rng(11)
-    for k in range(len(gx)):
-        if k % 6:
-            continue
-        X = x0 + (gx[k] + 0.5) * cell
-        Y = y0 + (gy[k] + 0.5) * cell
-        trees.append(dict(x=float(X), y=float(Y), z=z_flat, h=float(rng2.uniform(6, 10)), r=float(rng2.uniform(2.2, 3.4))))
+    step = max(1, int(round(7.0 / cell)))
+    for gi in range(0, nx, step):
+        for gj in range(0, ny, step):
+            sub = gmask[gi:gi + step, gj:gj + step]
+            if not sub.any():
+                continue
+            X = x0 + (gi + 0.5) * cell + rng2.uniform(-1.8, 1.8)
+            Y = y0 + (gj + 0.5) * cell + rng2.uniform(-1.8, 1.8)
+            trees.append(dict(x=float(X), y=float(Y), z=z_flat,
+                              h=float(rng2.uniform(5.5, 10.5)), r=float(rng2.uniform(2.0, 3.2))))
+            if len(trees) >= 780:
+                break
+        if len(trees) >= 780:
+            break
     print("procedural trees", len(trees), flush=True)
     kept = 0
     for t in trees:
@@ -168,13 +177,15 @@ if VEG and os.path.exists(VEG):
         for q in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
             tf.append(tuple(b + i for i in q))
             tm.append(1)
-        octa(x, y, z + 0.45 * h, r, 0.62 * h, 0)
-        octa(x + rng.uniform(-0.3, 0.3) * r, y + rng.uniform(-0.3, 0.3) * r, z + 0.30 * h, 0.8 * r, 0.5 * h, 0)
+        mm = 0 if (kept % 3) else 2
+        octa(x, y, z + 0.45 * h, r, 0.62 * h, mm)
+        octa(x + rng.uniform(-0.3, 0.3) * r, y + rng.uniform(-0.3, 0.3) * r, z + 0.30 * h, 0.8 * r, 0.5 * h, mm)
     me_v = bpy.data.meshes.new("vegetation")
     me_v.from_pydata(tv, [], tf)
     me_v.validate()
     me_v.materials.append(leaf)
     me_v.materials.append(trunk)
+    me_v.materials.append(leaf2)
     for p_, mi in zip(me_v.polygons, tm):
         p_.material_index = mi
     bpy.context.collection.objects.link(bpy.data.objects.new("vegetation", me_v))
@@ -185,7 +196,7 @@ B = json.load(open(BJ))["buildings"]
 IDX = {r["id"]: r for r in json.load(open(os.path.join(ATL, "index.json")))}
 
 base_mats = {}
-for nm, col, rough in (("plinth", (0.55, 0.53, 0.50), 0.85), ("roof", (0.45, 0.45, 0.46), 0.9),
+for nm, col, rough in (("plinth", (0.55, 0.53, 0.50), 0.85), ("roof", (0.34, 0.335, 0.33), 0.92),
                        ("roofbox", (0.62, 0.63, 0.64), 0.8), ("pv", (0.08, 0.10, 0.16), 0.4),
                        ("tank", (0.72, 0.72, 0.70), 0.6)):
     base_mats[nm] = mat(nm, col, rough)
@@ -341,6 +352,12 @@ for kk, (pp, tt) in pos.items():
     if cam:
         cam.location = Vector(pp)
         cam.rotation_euler = (Vector(tt) - Vector(pp)).to_track_quat("-Z", "Y").to_euler()
+try:
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples = int(os.environ.get("HYB_SAMPLES", "64"))
+    sc.cycles.use_denoising = True
+except Exception as e:
+    print("render cfg", e, flush=True)
 bpy.ops.wm.save_mainfile()
 print("saved", flush=True)
 if PREFIX:
