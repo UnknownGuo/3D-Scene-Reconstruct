@@ -1,0 +1,10 @@
+stage,what,code_file,transform,evidence,status,applied
+0,WGS84->UTM50N->local,frozen/coordinate_frame.json,subtract local_origin [687571.328,3510032.541,132.204],"EPSG:32650; x=east,y=north,z=up",frozen,upstream
+1,COLMAP camera model,gate1/g1_model_io.py:63-77,"R_m=qvec2rotmat; C_m=-R_m.T@tvec","cams={1: OPENCV, 8192x5460, 8 params}",verified,yes
+2,COLMAP model->prior/local,gate3/g3_export_poses.py:37,"R,t=kabsch(C_m, manifest xyz)","chain_R angle=1.042 deg; chain_t=[272.078,-248.424,0.004]",verified,yes
+3,local camera center,gate3/g3_export_poses.py:46,C_local=chain_R@C_m+chain_t,max diff vs poses_local C = 2.8e-14,verified,yes
+4,local camera rotation,gate3/g3_export_poses.py:45,R_wc=R_m@chain_R.T,max diff vs poses_local R_wc = 1.1e-16; COLMAP reproj median ~1 px,verified,yes
+5,pose file,pilot_miniA_3d/gate/gate3/poses_local.json,27 frames R_wc/C/K/wh,identical R/C to full A/B for shared frames,verified,yes (chain already inside)
+6,Terra blocks->MINIA.obj,pipeline/build_miniA_mesh.py,"bbox/z face filter + unique vertices + remap + OBJ write (4 decimals)","429799 verts / 850876 faces; max vertex diff 5.34e-5; faces equal",verified,crop/reindex only; no transform
+7,local/prior frame->Terra mesh frame,NOT FOUND,"X_terra=Q X_local+q (Q,q unknown)","frozen CPs are Terra coords within 0.065-0.262 m of mesh vertices; R_wc/C reproj 200-451 px on 4 photos; R_wc projects mesh bbox outside image, R_wc.T inside",MISSING,no
+8,camera dir->world dir in vote,pipeline/gate3_vote.py:144-150,218-220,d_world=d_cam@R_wc,"C01 synthetic [1,1,2,2] pass; old [0,0,2,2] fail; real mini-A hit 0.20% vs 31.35%",fixed but blocked by #7,yes
