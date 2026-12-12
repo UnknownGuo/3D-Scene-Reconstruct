@@ -26,6 +26,12 @@ except Exception:
 sc.view_settings.look = "None"
 sc.view_settings.exposure = -1.9
 
+# Terra 摄影测量块不投影：锯齿阴影来自其粗网格轮廓
+for o in bpy.data.objects:
+    if o.type == "MESH" and o.name.startswith("Block"):
+        o.visible_shadow = False
+        print("no-shadow", o.name, flush=True)
+
 # 太阳：只保留一盏，软化 + 降强度
 suns = [o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN"]
 print("suns before", len(suns), [round(o.data.energy, 2) for o in suns], flush=True)
