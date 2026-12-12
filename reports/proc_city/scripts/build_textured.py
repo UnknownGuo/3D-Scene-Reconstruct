@@ -14,7 +14,7 @@ PREFIX = argv[3] if len(argv) > 3 else ""
 VIEWS = (argv[4] if len(argv) > 4 else "sw").split(",")
 HALF = float(os.environ.get("HYB_HALF", "145"))
 
-for nm in ("buildings", "ground_fill", "buildings_tex"):
+for nm in ("buildings", "ground_fill", "buildings_tex", "vegetation"):
     o = bpy.data.objects.get(nm)
     if o:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -90,6 +90,95 @@ for p_, mi in zip(me_g.polygons, gm):
     p_.material_index = mi
 bpy.context.collection.objects.link(bpy.data.objects.new("ground_fill", me_g))
 print("ground_fill", len(me_g.polygons), flush=True)
+
+# ---------- 植被
+VEG = argv[5] if len(argv) > 5 else ""
+if VEG and os.path.exists(VEG):
+    V = json.load(open(VEG))
+    trees = V.get("trees", V if isinstance(V, list) else [])
+    leaf = mat("leaf", (0.13, 0.26, 0.09), 0.95)
+    trunk = mat("trunk", (0.20, 0.15, 0.10), 0.9)
+    tv, tf, tm = [], [], []
+    rng = np.random.default_rng(3)
+
+    def octa(cx, cy, cz, r, h, mm):
+        base = len(tv)
+        top = (cx, cy, cz + h)
+        bot = (cx, cy, cz - 0.35 * h)
+        ring = [(cx + r, cy, cz), (cx, cy + r, cz), (cx - r, cy, cz), (cx, cy - r, cz)]
+        tv.extend([top, bot] + ring)
+        for i in range(4):
+            a = ring[i]
+            b = ring[(i + 1) % 4]
+            tf.append((base, base + 2 + i, base + 2 + (i + 1) % 4))
+            tf.append((base + 1, base + 2 + (i + 1) % 4, base + 2 + i))
+        for _ in range(8):
+            tm.append(mm)
+
+    B = json.load(open(BJ))["buildings"]
+    _paths = []
+    for _b in B:
+        _poly = np.array(_b["poly"], float)
+        if len(_poly) >= 3:
+            _paths.append((_poly, _b["base_z"] + _b["height"]))
+
+    def _in_poly(px, py, poly):
+        n = len(poly)
+        inside = False
+        for i in range(n):
+            x1, y1 = poly[i]
+            x2, y2 = poly[(i + 1) % n]
+            if (y1 > py) != (y2 > py):
+                xin = x1 + (py - y1) * (x2 - x1) / (y2 - y1 + 1e-9)
+                if px < xin:
+                    inside = not inside
+        return inside
+
+    def _on_building(x, y, z):
+        for _pp, _top in _paths:
+            if z < _top - 0.5 and _in_poly(x, y, _pp):
+                return True
+        return False
+
+    # 若无有效树，则按草地栅格程序化播撒
+    trees = []
+    gx, gy = np.where((cls == 8) | (cls == 9) | (cls == 10))
+    rng2 = np.random.default_rng(11)
+    for k in range(len(gx)):
+        if k % 6:
+            continue
+        X = x0 + (gx[k] + 0.5) * cell
+        Y = y0 + (gy[k] + 0.5) * cell
+        trees.append(dict(x=float(X), y=float(Y), z=z_flat, h=float(rng2.uniform(6, 10)), r=float(rng2.uniform(2.2, 3.4))))
+    print("procedural trees", len(trees), flush=True)
+    kept = 0
+    for t in trees:
+        x, y = float(t.get("x", t[0] if isinstance(t, (list, tuple)) else 0)), float(t.get("y", t[1] if isinstance(t, (list, tuple)) else 0))
+        z = float(t.get("z", t.get("ground_z", z_flat)))
+        if _on_building(x, y, z):
+            continue
+        kept += 1
+        h = float(t.get("h", t.get("height", rng.uniform(5, 11))))
+        r = float(t.get("r", 0.30 * h)) * 0.55
+        # 树干
+        b = len(tv)
+        tv.extend([(x - 0.18, y - 0.18, z), (x + 0.18, y - 0.18, z), (x + 0.18, y + 0.18, z), (x - 0.18, y + 0.18, z),
+                   (x - 0.14, y - 0.14, z + 0.55 * h), (x + 0.14, y - 0.14, z + 0.55 * h),
+                   (x + 0.14, y + 0.14, z + 0.55 * h), (x - 0.14, y + 0.14, z + 0.55 * h)])
+        for q in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+            tf.append(tuple(b + i for i in q))
+            tm.append(1)
+        octa(x, y, z + 0.45 * h, r, 0.62 * h, 0)
+        octa(x + rng.uniform(-0.3, 0.3) * r, y + rng.uniform(-0.3, 0.3) * r, z + 0.30 * h, 0.8 * r, 0.5 * h, 0)
+    me_v = bpy.data.meshes.new("vegetation")
+    me_v.from_pydata(tv, [], tf)
+    me_v.validate()
+    me_v.materials.append(leaf)
+    me_v.materials.append(trunk)
+    for p_, mi in zip(me_v.polygons, tm):
+        p_.material_index = mi
+    bpy.context.collection.objects.link(bpy.data.objects.new("vegetation", me_v))
+    print("vegetation faces", len(me_v.polygons), "trees kept", kept, "of", len(trees), flush=True)
 
 # ---------- 建筑（贴图立面）
 B = json.load(open(BJ))["buildings"]
