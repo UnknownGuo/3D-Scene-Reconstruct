@@ -33,7 +33,7 @@ for o in suns[1:]:
     bpy.data.objects.remove(o, do_unlink=True)
 if suns:
     s0 = suns[0]
-    s0.data.angle = np.radians(3.0)
+    s0.data.angle = np.radians(7.0)
     s0.data.energy = 1.0
     s0.data.color = (1.0, 0.96, 0.90)
 

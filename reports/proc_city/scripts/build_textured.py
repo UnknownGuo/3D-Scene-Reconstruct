@@ -66,30 +66,30 @@ for o in bpy.data.objects:
     cov[ii, jj] = True
 print("terra coverage", int(cov.sum()), "of", cov.size, flush=True)
 
-names = {}
-for k, (nm, col, off) in CLS.items():
-    if nm not in names:
-        names[nm] = mat(nm, col)
-gv, gf, gm = [], [], []
-order_g = list(names.keys())
-for k, (nm, col, off) in CLS.items():
-    xs, ys = np.where((cls == k) & (~cov))
-    for xx, yy in zip(xs, ys):
-        X, Y = x0 + xx * cell, y0 + yy * cell
-        b = len(gv)
-        z = z_flat + off
-        gv.extend([(X, Y, z), (X + cell, Y, z), (X + cell, Y + cell, z), (X, Y + cell, z)])
-        gf.append((b, b + 1, b + 2, b + 3))
-        gm.append(order_g.index(nm))
-me_g = bpy.data.meshes.new("ground_fill")
-me_g.from_pydata(gv, [], gf)
-me_g.validate()
-for nm in order_g:
-    me_g.materials.append(names[nm])
-for p_, mi in zip(me_g.polygons, gm):
-    p_.material_index = mi
-bpy.context.collection.objects.link(bpy.data.objects.new("ground_fill", me_g))
-print("ground_fill", len(me_g.polygons), flush=True)
+# 单一大平面 + 类别颜色贴图（平滑，无逐格台阶），略低于 Terra 以便只在空洞处露出
+gmat = bpy.data.materials.new("ground_class")
+gmat.use_nodes = True
+_nt = gmat.node_tree
+_bsdf = _nt.nodes["Principled BSDF"]
+_tex = _nt.nodes.new("ShaderNodeTexImage")
+_tex.image = bpy.data.images.load("tex/ground_class.png")
+_tex.interpolation = "Cubic"
+_uv = _nt.nodes.new("ShaderNodeUVMap")
+_nt.links.new(_uv.outputs[0], _tex.inputs[0])
+_nt.links.new(_tex.outputs["Color"], _bsdf.inputs["Base Color"])
+_bsdf.inputs["Roughness"].default_value = 0.92
+X0, Y0 = x0, y0
+X1, Y1 = x0 + nx * cell, y0 + ny * cell
+zg = z_flat - 0.35
+_me = bpy.data.meshes.new("ground_fill")
+_me.from_pydata([(X0, Y0, zg), (X1, Y0, zg), (X1, Y1, zg), (X0, Y1, zg)], [], [(0, 1, 2, 3)])
+_me.validate()
+_me.materials.append(gmat)
+_uvl = _me.uv_layers.new(name="UVMap")
+for i, uvc in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
+    _uvl.data[i].uv = uvc
+bpy.context.collection.objects.link(bpy.data.objects.new("ground_fill", _me))
+print("ground plane", nx * cell, "x", ny * cell, flush=True)
 
 # ---------- 植被
 VEG = argv[5] if len(argv) > 5 else ""
