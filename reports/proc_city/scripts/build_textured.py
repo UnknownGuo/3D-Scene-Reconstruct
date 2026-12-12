@@ -89,6 +89,10 @@ _uvl = _me.uv_layers.new(name="UVMap")
 for i, uvc in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
     _uvl.data[i].uv = uvc
 bpy.context.collection.objects.link(bpy.data.objects.new("ground_fill", _me))
+_bp = bpy.data.objects.get("base_plane")
+if _bp is not None:
+    _bp.location.z = zg - 2.0
+    print("base_plane z ->", round(zg - 2.0, 1), flush=True)
 print("ground plane", nx * cell, "x", ny * cell, flush=True)
 
 # ---------- 人行道（车道腐蚀边界）+ 路缘 + 路灯
@@ -331,7 +335,12 @@ for bi, bd in enumerate(B):
     poly = np.array(bd["poly"], float)
     if len(poly) < 3:
         continue
-    z0 = bd["base_z"]
+    # 用地形栅格的中值覆盖 base_z（原值有 37/50 栋与地形差 >1.5 m）
+    _ii = np.clip(((poly[:, 0] - x0) / cell).astype(int), 0, nx - 1)
+    _jj = np.clip(((poly[:, 1] - y0) / cell).astype(int), 0, ny - 1)
+    _zs = zmap[_ii, _jj]
+    _zs = _zs[np.isfinite(_zs)]
+    z0 = float(np.median(_zs)) - 0.15 if len(_zs) else float(bd["base_z"])
     H = max(bd["height"], 2.5)
     z1 = z0 + H
     ctr = poly.mean(0)
