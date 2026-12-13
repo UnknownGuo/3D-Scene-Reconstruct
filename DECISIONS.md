@@ -93,3 +93,10 @@
 | D-5 | 19 号楼 11cm 偏差：不补飞，记录"照片数据不足（60 张全侧拍）" | [仅限溧水特例] |
 | D-6 | 免密 ssh 暂不修，Mac 中转 | [环境特例] |
 | D-7 | 5090 转正范围收缩：仅"提特征+匹配"；求解不转正（实测打平） | [通用规则] |
+
+## 审计整改（2026-12-13 起）
+
+| # | 触发问题/现象 | 调整前 → 调整后 | 实测效果 | 通用性 |
+|---|---|---|---|---|
+| A-1 | C01 修复只存在于 Mac `e0cfab0`，lab 默认 `3b9fc1b` 仍用 `dirs @ Rc.T`；两端实际入口不一致 | 从 `3b9fc1b` 建 `audit/t01` 工作树，合入 `497013c`（`dirs @ R_wc`）；默认目录不动 | 修复版旋转单测/e2e `ALL_PASS`；旧文件作负例 wall `[0,0]` 按预期失败 | [通用规则]（位姿约定） |
+| A-2 | `common.load_config` 只有读 YAML，缺少运行覆盖、未知键拒绝、原子 run_meta；`gate3_vote` 顶层导入 Open3D、读 `/proc`、保留未用 `ray_w/ray_h` 与面中心 | 新增 `resolve_run`/`write_run_meta`/`memory_rss_mb`；`gate3_vote` 延迟导入 Open3D、启动写 run_meta、移除未用变量；默认配置删除未用 ray_w/ray_h | `tests/test_run_config.py` ALL_PASS；C01 旋转测试仍 ALL_PASS；`pipeline/selftest.py` 仍因旧邻接顺序 FAIL，留待 T03 | [通用规则]（配置/入口） |

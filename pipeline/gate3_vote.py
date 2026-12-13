@@ -30,11 +30,10 @@ import time
 from collections import Counter, defaultdict
 
 import numpy as np
-import open3d as o3d
 import cv2
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import load_config  # noqa: E402
+from common import load_config, memory_rss_mb, write_run_meta  # noqa: E402
 
 CFG = load_config()
 PROJECT = CFG["project"]
@@ -45,7 +44,6 @@ TERRA = os.environ.get("TERRA_DIR", PROJECT["terra_dir"])
 OUT = os.environ.get("VOTE_OUT", PATHS["pilot_vote"])
 SEG = os.environ.get("SEG_OUT", PATHS["pilot_seg"])
 D0 = float(VCFG["d0"])
-RAY_W, RAY_H = int(VCFG["ray_w"]), int(VCFG["ray_h"])
 HOLE_MARGIN = float(os.environ.get("HOLE_MARGIN", VCFG["hole_margin"]))
 HOLE_VOX = float(os.environ.get("HOLE_VOX", VCFG["hole_vox"]))
 HOLE_MAX_PER_FRAME = int(os.environ.get("HOLE_MAX_PER_FRAME", VCFG["hole_max_per_frame"]))
@@ -151,8 +149,12 @@ def camera_dirs_to_world(dirs, R_wc):
 
 
 def main():
+    import open3d as o3d
     t_all = time.time()
     os.makedirs(f"{OUT}/logs", exist_ok=True)
+    write_run_meta(OUT, CFG, "gate3_vote",
+                   inputs={"gate": GATE, "seg": SEG, "terra": TERRA},
+                   extra={"regions": os.environ.get("VOTE_REGIONS", "A,B").split(",")})
     poses = json.load(open(f"{GATE}/gate3/poses_local.json"))
     vocab = json.load(open(f"{GATE}/gate2/01_scene_vocab.json"))
     CLASSES = [c["label"] for c in vocab["classes"]]
@@ -169,11 +171,8 @@ def main():
         blocks, V, F, adj_pairs = load_region(tag)
         Nf = len(F)
         import gc; gc.collect()
-        rss = 0
-        with open("/proc/self/status") as f:
-            rss = [l for l in f if l.startswith("VmRSS")][0].split()[1]
         log(f"[{tag}] blocks={len(blocks)} verts={len(V)} faces={Nf} "
-            f"adj_pairs={len(adj_pairs)} rss={int(rss)//1024}MB")
+            f"adj_pairs={len(adj_pairs)} rss={memory_rss_mb()}MB")
 
         mesh_o3 = o3d.t.geometry.TriangleMesh(
             o3d.core.Tensor(V.astype(np.float32)),
@@ -184,7 +183,6 @@ def main():
         fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
         fn_len = np.linalg.norm(fn, axis=1); fn_len[fn_len == 0] = 1e-12
         fn = fn / fn_len[:, None]
-        fc = (V[F[:, 0]] + V[F[:, 1]] + V[F[:, 2]]) / 3.0
 
         ncls = len(CLASSES)
         W = np.zeros((Nf, ncls + 1), np.float32)
@@ -295,8 +293,7 @@ def main():
                             hole_vox[key] = item
                         item["frames"].add(gi)
             if (k + 1) % 10 == 0:
-                rss = [l for l in open("/proc/self/status") if l.startswith("VmRSS")][0].split()[1]
-                log(f"[{tag}] {k+1}/{len(frames)} rss={int(rss)//1024}MB "
+                log(f"[{tag}] {k+1}/{len(frames)} rss={memory_rss_mb()}MB "
                     f"elapsed={round(time.time()-t0)}s holes={len(hole_vox)}")
 
         # ---- 汇总：argmax / 证据 ----

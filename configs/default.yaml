@@ -101,8 +101,6 @@ gate3:
       max_rechecks: 2
   vote:
     d0: 80.0
-    ray_w: 1024
-    ray_h: 682
     horizontal_classes:
     - rooftop_structures
     - asphalt_road
