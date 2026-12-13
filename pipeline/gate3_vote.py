@@ -205,6 +205,8 @@ def main():
         VcntValid = np.zeros(Nf, np.uint16)       # 门控后有效帧数
 
         frames = sorted(f for f in os.listdir(f"{SEG}/{tag}") if f.endswith(".npz"))
+        if not frames:
+            raise FileNotFoundError(f"no segmentation NPZ in {SEG}/{tag}")
         entry_by_gi = {v["global_index"]: v for v in poses[tag]["frames"].values()}
         K = poses[tag]["K"]; wh_full = poses[tag]["wh"][0]
         Dcoef = poses[tag].get("D") or K[4:8]
