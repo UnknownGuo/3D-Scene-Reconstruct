@@ -1,4 +1,4 @@
-# T01–T14 execution report
+# T01–T15 execution report
 
 ## 结论
 
@@ -29,6 +29,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `10e4375` | T12 确定性 `smooth_faces`、observed 保护、`propagated_weight`、旧 6 值包装 |
 | `41211dc` | T13 空 seg 必须非零；L0 真实入口/属性回读；`L0_acceptance.md` |
 | `8b7ba98` | T14 全 A 1451 深度清单、fused/网格 SHA256；失败 0 |
+| `914e551` | T15 目标楼 70 m 裁剪：d9 4 分量、d10 6 分量，L1 不通过 |
 
 ## 验证结果
 
@@ -54,6 +55,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `python tests/test_vote_smoothing.py` | `ALL_PASS`：星形/乱序、observed 保护、两轮链、同权 id、传播权重 |
 | `python tests/test_stage1_e2e.py` | `ALL_PASS`：墙地 `[1,1,2,2]`、属性回读、缺 seg 返回非零 |
 | T14 全 A 产物盘点 | 1451/1451；photometric min 0.9566；geometric min 0.2890；失败 0 |
+| T15 目标楼 70 m | d9 324/515/4 分量；d10 1312/2294/6 分量；不启动扩展 |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -72,4 +74,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T15：L1 局部几何试验与接缝检查。锁定 g995 目标点与邻楼，去离群点、带余量裁剪、局部建网格；逐层比较深度、融合点、网格；仍不合格就记录阻塞，不扩展全 A。
+T16：L1 真实投票与单体提取。固定网格、帧和七类掩码，做聚合方式与帧计数消融；以可信建筑面为种子分栋，核验同栋多视角同号、邻楼不串号；几何不通过时只记录阻塞，不强行投票。
