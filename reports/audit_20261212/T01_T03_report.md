@@ -1,4 +1,4 @@
-# T01–T03 execution report
+# T01–T04 execution report
 
 ## 结论
 
@@ -18,6 +18,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `38ee711` | T01 `baseline.json` / `baseline_diff.md` |
 | `f325d8c` | T02 `resolve_run` / `write_run_meta` / `memory_rss_mb`，`gate3_vote` 延迟导入 Open3D、启动写 run_meta，移除未用 `ray_w/ray_h` 和面中心 |
 | `d0f03e6` | T03 `pipeline/selftest.py` 邻接规范化、ATTR_PATH 必填、缺失即 FAIL |
+| `3f54333` | T04 `pipeline/colmap_io.py` + `tests/test_colmap_io.py`：BIN/TXT 模型、K/D、C=-Rᵀt、project/unproject |
 
 ## 验证结果
 
@@ -28,6 +29,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `python pipeline/selftest.py /tmp/t03_attr.npz` | `ALL_PASS`（合成 attributes，3 面） |
 | `python pipeline/selftest.py`（无参数） | 按预期 exit 2，提示缺少 ATTR_PATH |
 | `python tests/test_v4.py` | **12/12 PASS** |
+| `python tests/test_colmap_io.py` | `ALL_PASS`：PINHOLE、非单位旋转往返、OPENCV、未知模型拒绝、TXT |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -46,4 +48,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T04：新增 `pipeline/colmap_io.py`，统一 `read_model` / `camera_for_image` / `project` / `unproject`，覆盖 OPENCV/PINHOLE、9/11 参数、缩放和 `C=-Rᵀt`，并交付 `tests/test_colmap_io.py`。先只在 `audit/t01` 工作树实现，不改 lab 默认目录。
+T05：冻结照片身份和语义划分，按注册图像名与相对路径联表，固定 `1451 = 1175 train + 136 val + 140 test`，保留 global_index 和 split；不按文件尾号拼路径。下一批仍在 `audit/t01` 工作树实现，不改 lab 默认目录。
