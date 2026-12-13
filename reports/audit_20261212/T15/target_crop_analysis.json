@@ -1,0 +1,150 @@
+{
+  "target": [
+    -25.8,
+    366.2,
+    -71.2
+  ],
+  "seam_y": 355.3,
+  "d9": {
+    "path": "/home/guo/data2/colmap_dense/fullA_mesh.ply",
+    "window_m": 70.0,
+    "target": [
+      -25.8,
+      366.2,
+      -71.2
+    ],
+    "stats": {
+      "vertices": 324,
+      "faces": 515,
+      "components": 4,
+      "bbox_min": [
+        -60.75,
+        331.3,
+        -106.16
+      ],
+      "bbox_max": [
+        7.11,
+        401.12,
+        -37.88
+      ],
+      "component_faces": [
+        270,
+        178,
+        62,
+        5
+      ]
+    },
+    "seam_y": 355.3,
+    "seam_low": {
+      "vertices": 156,
+      "faces": 240,
+      "components": 2,
+      "bbox_min": [
+        -30.23,
+        331.3,
+        -105.55
+      ],
+      "bbox_max": [
+        7.11,
+        347.85,
+        -37.88
+      ],
+      "component_faces": [
+        178,
+        62
+      ]
+    },
+    "seam_high": {
+      "vertices": 168,
+      "faces": 275,
+      "components": 2,
+      "bbox_min": [
+        -60.75,
+        382.66,
+        -106.16
+      ],
+      "bbox_max": [
+        7.11,
+        401.12,
+        -37.88
+      ],
+      "component_faces": [
+        270,
+        5
+      ]
+    }
+  },
+  "d10": {
+    "path": "/home/guo/data2/colmap_dense/fullA_mesh_d10.ply",
+    "window_m": 70.0,
+    "target": [
+      -25.8,
+      366.2,
+      -71.2
+    ],
+    "stats": {
+      "vertices": 1312,
+      "faces": 2294,
+      "components": 6,
+      "bbox_min": [
+        -60.77,
+        331.42,
+        -106.16
+      ],
+      "bbox_max": [
+        9.01,
+        401.0,
+        -37.88
+      ],
+      "component_faces": [
+        847,
+        736,
+        391,
+        251,
+        68,
+        1
+      ]
+    },
+    "seam_y": 355.3,
+    "seam_low": {
+      "vertices": 569,
+      "faces": 988,
+      "components": 3,
+      "bbox_min": [
+        -58.23,
+        331.42,
+        -106.0
+      ],
+      "bbox_max": [
+        7.58,
+        348.74,
+        -37.88
+      ],
+      "component_faces": [
+        736,
+        251,
+        1
+      ]
+    },
+    "seam_high": {
+      "vertices": 743,
+      "faces": 1306,
+      "components": 3,
+      "bbox_min": [
+        -60.77,
+        382.66,
+        -106.16
+      ],
+      "bbox_max": [
+        9.01,
+        401.0,
+        -37.88
+      ],
+      "component_faces": [
+        847,
+        391,
+        68
+      ]
+    }
+  }
+}
