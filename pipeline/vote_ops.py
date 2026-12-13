@@ -109,34 +109,75 @@ def sample_hole_candidates(candidates, max_total=500):
 
 
 
-def smooth_edge_aware(lab_best, w_best, evi, conf, adj_pairs, fn,
-                      class_cnt=None, rounds=2, min_angle_deg=30.0):
-    """Exact edge-aware smoothing. Returns updated arrays and flip counts."""
-    lab = lab_best.copy(); ev = evi.copy(); cf = conf.copy()
+def smooth_faces(lab_best, w_best, evi, conf, adj_pairs, fn,
+                 class_cnt=None, rounds=2, min_angle_deg=30.0):
+    """Deterministic edge-aware smoothing.
+
+    Each round uses one snapshot.  A direct observed face is never changed.
+    A target chooses the strongest adjacent source (strictly greater weight);
+    equal strongest sources are resolved by the lower face id.  The result
+    carries ``propagated_weight`` separately from the direct ``w_best``.
+    """
+    lab = lab_best.copy()
+    ev = evi.copy()
+    cf = conf.copy()
     cnt = class_cnt.copy() if class_cnt is not None else None
     smoothed = np.zeros(len(lab), np.uint8)
+    prop_w = np.zeros(len(lab), np.float32)
     flips = []
     cos_thr = np.cos(np.radians(min_angle_deg))
+    n = len(lab)
+    adj = [[] for _ in range(n)]
+    if len(adj_pairs):
+        for a, b in np.asarray(adj_pairs, np.int64):
+            adj[int(a)].append(int(b))
+            adj[int(b)].append(int(a))
+        for lst in adj:
+            lst.sort()
     for _ in range(rounds):
-        if len(adj_pairs) == 0:
-            flips.append(0); continue
-        a, b = adj_pairs[:, 0], adj_pairs[:, 1]
-        same = np.einsum("ij,ij->i", fn[a], fn[b]) > cos_thr
-        a, b = a[same], b[same]
-        if len(a) == 0:
-            flips.append(0); continue
-        wa, wb = w_best[a], w_best[b]
-        weaker = np.where(wa < wb, a, b)
-        stronger = np.where(wa < wb, b, a)
-        flippable = ((lab[weaker] != lab[stronger]) & (ev[weaker] != 1)
-                     & (ev[stronger] > 0) & (lab[stronger] > 0))
-        idx = weaker[flippable]; src = stronger[flippable]
-        if len(idx):
-            lab[idx] = lab[src]
-            ev[idx] = 2
-            cf[idx] = cf[src] * 0.5
-            smoothed[idx] = 1
+        snap_lab = lab.copy()
+        snap_ev = ev.copy()
+        snap_cf = cf.copy()
+        snap_w = np.asarray(w_best).copy()
+        changed = []
+        for target in range(n):
+            if snap_ev[target] == 1 or snap_lab[target] == 0:
+                continue
+            best = None
+            best_w = float(snap_w[target])
+            for src in adj[target]:
+                if int(src) == int(target):
+                    continue
+                if snap_ev[src] <= 0 or snap_lab[src] == 0:
+                    continue
+                if np.dot(fn[target], fn[src]) <= cos_thr:
+                    continue
+                if snap_lab[src] == snap_lab[target]:
+                    continue
+                sw = float(snap_w[src])
+                if sw <= float(snap_w[target]):
+                    continue
+                if best is None or sw > best_w or (sw == best_w and src < best):
+                    best = int(src)
+                    best_w = sw
+            if best is None:
+                continue
+            lab[target] = snap_lab[best]
+            ev[target] = 2
+            cf[target] = snap_cf[best] * 0.5
+            prop_w[target] = snap_w[best] * 0.5
+            smoothed[target] = 1
             if cnt is not None:
-                cnt[idx] = 0
-        flips.append(int(len(idx)))
-    return lab, ev, cf, smoothed, cnt, flips
+                cnt[target] = 0
+            changed.append(target)
+        flips.append(len(changed))
+    return lab, ev, cf, smoothed, cnt, flips, prop_w
+
+
+def smooth_edge_aware(lab_best, w_best, evi, conf, adj_pairs, fn,
+                      class_cnt=None, rounds=2, min_angle_deg=30.0):
+    """Backward-compatible 6-value wrapper around :func:`smooth_faces`."""
+    lab, ev, cf, sm, cnt, flips, _ = smooth_faces(
+        lab_best, w_best, evi, conf, adj_pairs, fn,
+        class_cnt=class_cnt, rounds=rounds, min_angle_deg=min_angle_deg)
+    return lab, ev, cf, sm, cnt, flips

@@ -332,33 +332,13 @@ def main():
             observed_min_views=OBS_MIN_VIEWS,
             observed_min_class_views=OBS_MIN_CLASS_VIEWS)
 
-        # ---- 保边平滑：面 ID 邻接，同步 evi/conf/smoothed ----
-        smoothed = np.zeros(Nf, np.uint8)
-        flips_per_round = []
-        for rnd in range(2):
-            if len(adj_pairs) == 0:
-                flips_per_round.append(0); continue
-            a, b = adj_pairs[:, 0], adj_pairs[:, 1]
-            same = np.einsum("ij,ij->i", fn[a], fn[b]) > np.cos(np.radians(30))
-            a, b = a[same], b[same]
-            if len(a) == 0:
-                flips_per_round.append(0); continue
-            wa = w_best[a]; wb = w_best[b]
-            weaker = np.where(wa < wb, a, b)
-            stronger = np.where(wa < wb, b, a)
-            flippable = ((lab_best[weaker] != lab_best[stronger]) &
-                         (evi[weaker] != 1) & (evi[stronger] > 0) &
-                         (lab_best[stronger] > 0))
-            idx = weaker[flippable]
-            src = stronger[flippable]
-            if len(idx):
-                lab_best[idx] = lab_best[src]
-                evi[idx] = 2
-                conf_out[idx] = conf_out[src] * 0.5
-                smoothed[idx] = 1
-                class_cnt[idx] = 0
-            flips_per_round.append(int(len(idx)))
-            log(f"[{tag}] smoothing round {rnd+1}: flips={len(idx)}")
+        # ---- 保边平滑：确定性、保护 observed、传播权重单存 ----
+        lab_best, evi, conf_out, smoothed, class_cnt, flips_per_round, propagated_weight = \
+            vote_ops.smooth_faces(
+                lab_best, w_best, evi, conf_out, adj_pairs, fn,
+                class_cnt=class_cnt, rounds=2)
+        for rnd, nflip in enumerate(flips_per_round):
+            log(f"[{tag}] smoothing round {rnd+1}: flips={nflip}")
         assert int(((evi == 0) & (lab_best > 0)).sum()) == 0, "colored unknown found"
 
         # ---- 证据落盘 ----
@@ -373,6 +353,7 @@ def main():
             evidence_type=evi.astype(np.uint8),
             smoothed=smoothed.astype(np.uint8),
             weight_best=w_best.astype(np.float32),
+            propagated_weight=propagated_weight.astype(np.float32),
             classes=np.array(CLASSES),
             face_count=np.array([Nf], np.int64),
             face_order_sha1=np.array([hashlib.sha1(F.tobytes()).hexdigest()]),
