@@ -1,4 +1,4 @@
-# T01–T10 execution report
+# T01–T11 execution report
 
 ## 结论
 
@@ -25,6 +25,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `3b01535` | T08 `gate3_segment.py` macro7 profile、逐帧 JSON、RESUME 统计回填；3 帧真实 smoke |
 | `f37b56c` | T09 `mesh_io.py`：三角 PLY 校验/digest；`gate3_vote` 支持 `MESH_MANIFEST` |
 | `85375cf` | T10 `vote_ops.aggregate_frame` / `classify_evidence`，帧内归一、`valid_view_count`、observed 门槛 |
+| `7087d5b` | T11 局部地面、共享破洞预算、`gate_rejections.csv`、macro7 building 不硬门控 |
 
 ## 验证结果
 
@@ -46,6 +47,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `python tests/test_mesh_io.py` | `ALL_PASS`：ASCII/BIN、面序 digest、点云/非三角/坏索引/退化拒绝 |
 | `python tests/test_gate3_ply_region.py` | `ALL_PASS`；真实 d9 网格 25,646/50,296 加载成功 |
 | `python tests/test_vote_counts.py` | `ALL_PASS`：近远权重 0.941 vs 1.242、复制像素不增量、证据 1/2/0 |
+| `python tests/test_surface_rules.py` | `ALL_PASS`：局部地面、1501→467 去重候选、building roof+wall |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -64,4 +66,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T11：建筑门控与缺口诊断。改 `normal_ok`，增加局部地面估计和破洞候选采样；测试平顶/斜顶/坡地/墙脚/树冠贴墙；整类静默放行或把所有建筑当破洞时停止。
+T12：确定性平滑与逐面属性。把重复邻接/平滑实现归入 `vote_ops.smooth_faces`，固定邻居决定、保护 observed、传播不增真实帧；回读逐面属性并验证翻转数。
