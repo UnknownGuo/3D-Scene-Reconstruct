@@ -1,4 +1,4 @@
-# T01–T13 execution report
+# T01–T14 execution report
 
 ## 结论
 
@@ -28,6 +28,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `7087d5b` | T11 局部地面、共享破洞预算、`gate_rejections.csv`、macro7 building 不硬门控 |
 | `10e4375` | T12 确定性 `smooth_faces`、observed 保护、`propagated_weight`、旧 6 值包装 |
 | `41211dc` | T13 空 seg 必须非零；L0 真实入口/属性回读；`L0_acceptance.md` |
+| `8b7ba98` | T14 全 A 1451 深度清单、fused/网格 SHA256；失败 0 |
 
 ## 验证结果
 
@@ -52,6 +53,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `python tests/test_surface_rules.py` | `ALL_PASS`：局部地面、1501→467 去重候选、building roof+wall |
 | `python tests/test_vote_smoothing.py` | `ALL_PASS`：星形/乱序、observed 保护、两轮链、同权 id、传播权重 |
 | `python tests/test_stage1_e2e.py` | `ALL_PASS`：墙地 `[1,1,2,2]`、属性回读、缺 seg 返回非零 |
+| T14 全 A 产物盘点 | 1451/1451；photometric min 0.9566；geometric min 0.2890；失败 0 |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -70,4 +72,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T14：核验 Hermes 产物并隔离几何基线。核对 1451 个参考图名、geometric 深度/法线、尺寸/可读性/非空率；输出 `depth_inventory.csv`、`fusion_manifest.json` 和失败清单，不触发 SfM 或全量重算。
+T15：L1 局部几何试验与接缝检查。锁定 g995 目标点与邻楼，去离群点、带余量裁剪、局部建网格；逐层比较深度、融合点、网格；仍不合格就记录阻塞，不扩展全 A。
