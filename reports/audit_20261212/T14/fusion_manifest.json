@@ -1,0 +1,41 @@
+{
+  "task": "T14",
+  "reference_images": 1451,
+  "expected_reference_images": 1451,
+  "photo_depth": {
+    "count": 1451,
+    "min_valid_fraction": 0.956585,
+    "median_valid_fraction": 0.999994,
+    "failures": 0
+  },
+  "geometric_depth": {
+    "count": 1451,
+    "min_valid_fraction": 0.289026,
+    "median_valid_fraction": 0.946943,
+    "normals_in_depth_files": false,
+    "normals_note": "COLMAP depth files contain depth only; fused.ply is the normal source."
+  },
+  "fusion": {
+    "fused": {
+      "path": "D:\\colmap_fullA\\dense_2048\\fused.ply",
+      "bytes": 4383146392,
+      "sha256": "67a86a6ef36e2c1b5c0c1dddd2866b06d4e54755189dbd7493a71ffb212e004b"
+    },
+    "d9_trim10": {
+      "path": "D:\\colmap_fullA\\dense_2048\\meshed-poisson.ply",
+      "bytes": 1142189,
+      "sha256": "2c97abee5d16dcf3ec41ef3d60496d1b34f0b2e2249507beceea819fd0b51142"
+    },
+    "d10_trim5": {
+      "path": "D:\\colmap_fullA\\dense_2048\\meshed-poisson-d10.ply",
+      "bytes": 5227198,
+      "sha256": "f32092d25b07ecee2229381744161a2c03d3c82de5adae7a7c10f95aa109988a"
+    }
+  },
+  "failures": [],
+  "paths": {
+    "root": "D:\\colmap_fullA",
+    "depth": "D:\\colmap_fullA\\dense_2048\\stereo\\depth_maps",
+    "out": "D:\\colmap_fullA\\T14"
+  }
+}
