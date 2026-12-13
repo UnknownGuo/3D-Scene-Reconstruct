@@ -1,7 +1,7 @@
 # Full A COLMAP-only dense reconstruction — RUN SUMMARY
 
 **Status: 已完成但几何不达标。**
-全 A 的 1451 个 photometric 深度图已全部生成，`stereo_fusion` 得到 162,338,746 点；Poisson 候选网格已生成。但 COLMAP 的 geometric 第二遍只完成一部分，当前网格不能作为“可进入下一轮逐面语义投票”的几何。
+全 A 的 1451 个 photometric 深度图和 1451 个 geometric 深度图均已生成；`stereo_fusion`（photometric）得到 162,338,746 点，Poisson 候选网格已生成。但 geometric 融合和 geometric Poisson 尚未执行，当前网格仍是 photometric 基线，不能作为“可进入下一轮逐面语义投票”的几何。
 
 ## 1. 输入与预检
 
@@ -22,7 +22,7 @@
 |---|---|---|
 | `image_undistorter` | 1451 张，最大边 2048，exit 0 | 2.596 min |
 | `patch_match_stereo` photometric | 1451/1451 深度图，min 有效率 95.66%，中位 100%，近空 0 | 约 4 h 27 min（12:15:35 起） |
-| `patch_match_stereo` geometric 第二遍 | 17:30 时 185/1451，未完成 | 进行中 |
+| `patch_match_stereo` geometric 第二遍 | 1451/1451，22:46:05 exit 0；min 有效率 28.9%，中位 94.69%，近空 0 | 约 6 h 03 min（16:43–22:46） |
 | `stereo_fusion`（photometric） | 162,338,746 点，`fused.ply` 4,383,146,392 B | 11.828 min（写盘至 16:59） |
 | `poisson_mesher` depth 9 / trim 10 | 25,646 顶点 / 50,296 面 | 5.4 min |
 | `poisson_mesher` depth 10 / trim 5（对照） | 116,363 顶点 / 231,940 面 | 5.5 min |
@@ -38,7 +38,7 @@
 
 1. **冒烟配置 `2048 vs 0`**：此前显式源图 + junction 配置触发 `image.GetWidth() == depth_map.GetWidth()` 失败。改为从全模型过滤出 6 张图的独立子模型（images/points/frames 同步过滤），让 COLMAP 生成 6 块 `__auto__` 配置；冒烟 1.569 min、exit 0、12 张深度图。
 2. **冒烟局部空深度**：6 帧中 g993/g995/g997/g327 的 geometric 深度有效率为 68–78%，但 g040/g726 仅 0.2–0.4%。正式全量的 photometric 深度图没有近空图；g040/g726 的目标点深度分别为 199.1 m 和 107.9 m。
-3. **geometric 第二遍未完成**：photometric 1451 张在 16:43 完成，随后 COLMAP 自动进入 geometric 输出第二遍；17:30 为 185/1451。按当前速度无法在 8 小时预算内完成，因此本轮交付的是 photometric 基线，不能称为“已开启几何一致性的完整结果”。
+3. **geometric 第二遍已完成，但尚未 geometric 融合**：photometric 1451 张在 16:43 完成，随后 COLMAP 自动进入 geometric 输出第二遍；22:46:05 完成 1451/1451，exit 0。geometric 深度图 min 有效率 28.9%，中位 94.69%，近空 0。由于本轮已超过 8 小时预算，没有继续启动全 A 的 geometric fusion/Poisson；当前 `fused.ply` 和两个网格仍是 photometric 基线。
 4. **Poisson 对照的伪影**：depth 9/trim 10 更干净但明显偏平滑、分辨率低；depth 10/trim 5 内部建筑更清楚，但出现漂浮碎块和边缘跨空补面。
 
 ## 5. 产物与点数
@@ -47,7 +47,7 @@
 - 点云 bbox：`[-1286.2, -1781.2, -958.5]` 到 `[1163.5, 1115.3, -13.3]`；z 的 1–99% 分位为 `-113.1` 到 `-33.6`。这说明融合点云含远处离群点，也是 Poisson 外围碎片和跨空补面的重要来源。
 - 主候选网格：`D:\colmap_fullA\dense_2048\meshed-poisson.ply`（depth 9，trim 10），25,646 顶点 / 50,296 面，1,142,189 B
 - 对照网格：`D:\colmap_fullA\dense_2048\meshed-poisson-d10.ply`（depth 10，trim 5），116,363 顶点 / 231,940 面，5,227,198 B
-- 深度图：`D:\colmap_fullA\dense_2048\stereo\depth_maps`，1451 张 photometric，无 0 字节 / 近空图
+- 深度图：`D:\colmap_fullA\dense_2048\stereo\depth_maps`，1451 张 photometric（min 0.9566）+ 1451 张 geometric（min 0.2890，median 0.9469），均无近空图
 - 深度覆盖率：`D:\colmap_fullA\depth_coverage.csv`（1451 行；min 0.9566，median 1.0）
 - 代表帧检查：`D:\colmap_fullA\region_depth_checks.csv`
 - 分块预案：`D:\colmap_fullA\block_plan.csv`（按相机 bbox 的 4×4 网格，15 m 重叠）
