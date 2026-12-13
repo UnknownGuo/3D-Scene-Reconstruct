@@ -12,8 +12,10 @@ import gate3_vote as v  # noqa: E402
 def test_adjacency():
     F = np.array([[0, 1, 2], [0, 2, 3]], np.int32)
     adj = v.face_adjacency_lean(F)
-    assert adj.tolist() == [[0, 1]], adj
-    print("PASS adjacency", adj.tolist())
+    # 无向边按端点规范化后比较；生产实现允许返回 (b,a)。
+    norm = np.sort(adj, axis=1).tolist()
+    assert norm == [[0, 1]], adj
+    print("PASS adjacency", adj.tolist(), "normalized", norm)
 
 
 def test_undistort():
@@ -38,8 +40,7 @@ def test_normal_gate():
 
 def test_attributes(path):
     if not os.path.exists(path):
-        print("SKIP attributes", path)
-        return
+        raise FileNotFoundError(f"required attributes artifact missing: {path}")
     z = np.load(path)
     need = ["label_id", "confidence", "visible_view_count", "class_view_count",
             "evidence_type", "smoothed", "weight_best", "face_count"]
@@ -52,9 +53,11 @@ def test_attributes(path):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("FAIL attributes: pass ATTR_PATH to the current run artifact")
+        raise SystemExit(2)
     test_adjacency()
     test_undistort()
     test_normal_gate()
-    test_attributes(sys.argv[1] if len(sys.argv) > 1 else
-                    "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/gate3_vote_v2_A/A_04_mesh_attributes.npz")
+    test_attributes(sys.argv[1])
     print("ALL_PASS")

@@ -100,3 +100,4 @@
 |---|---|---|---|---|
 | A-1 | C01 修复只存在于 Mac `e0cfab0`，lab 默认 `3b9fc1b` 仍用 `dirs @ Rc.T`；两端实际入口不一致 | 从 `3b9fc1b` 建 `audit/t01` 工作树，合入 `497013c`（`dirs @ R_wc`）；默认目录不动 | 修复版旋转单测/e2e `ALL_PASS`；旧文件作负例 wall `[0,0]` 按预期失败 | [通用规则]（位姿约定） |
 | A-2 | `common.load_config` 只有读 YAML，缺少运行覆盖、未知键拒绝、原子 run_meta；`gate3_vote` 顶层导入 Open3D、读 `/proc`、保留未用 `ray_w/ray_h` 与面中心 | 新增 `resolve_run`/`write_run_meta`/`memory_rss_mb`；`gate3_vote` 延迟导入 Open3D、启动写 run_meta、移除未用变量；默认配置删除未用 ray_w/ray_h | `tests/test_run_config.py` ALL_PASS；C01 旋转测试仍 ALL_PASS；`pipeline/selftest.py` 仍因旧邻接顺序 FAIL，留待 T03 | [通用规则]（配置/入口） |
+| A-3 | `pipeline/selftest.py` 把邻接方向写死为 `[[0,1]]`，把历史属性路径当默认值且缺失时 SKIP，导致真实入口无法作为回归门 | 邻接按无向边排序后比较；ATTR_PATH 改为必填，缺失直接 FAIL/exit 2；保留旋转、去畸变、法向断言 | 无参数 exit 2；合成 attributes ALL_PASS；`tests/test_v4.py` 12/12 PASS；C01 旋转测试 ALL_PASS | [通用规则]（测试入口） |
