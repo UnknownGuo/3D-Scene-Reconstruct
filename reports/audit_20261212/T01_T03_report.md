@@ -1,0 +1,49 @@
+# T01–T03 execution report
+
+## 结论
+
+T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认目录 `main@3b9fc1b` 和 Mac 审阅分支均未修改，未推送、未合并。
+
+- 起点：`3b9fc1b`
+- 工作树：`/home/guo/data2/worktrees/3D-Scene-Construct_t01`
+- 分支：`audit/t01`
+- 最新提交：`d0f03e6`
+- Python：`/home/guo/data/rt_venvs/gt_seg/bin/python` 3.12.3
+
+## 提交
+
+| 提交 | 内容 |
+|---|---|
+| `e562f00` | 合入 C01：`dirs @ R_wc`，并加入旋转回归测试 |
+| `38ee711` | T01 `baseline.json` / `baseline_diff.md` |
+| `f325d8c` | T02 `resolve_run` / `write_run_meta` / `memory_rss_mb`，`gate3_vote` 延迟导入 Open3D、启动写 run_meta，移除未用 `ray_w/ray_h` 和面中心 |
+| `d0f03e6` | T03 `pipeline/selftest.py` 邻接规范化、ATTR_PATH 必填、缺失即 FAIL |
+
+## 验证结果
+
+| 命令 | 结果 |
+|---|---|
+| `python tests/test_run_config.py` | `ALL_PASS` |
+| `python tests/test_gate3_vote_rotation.py` | `ALL_PASS`（wall=1, floor=2） |
+| `python pipeline/selftest.py /tmp/t03_attr.npz` | `ALL_PASS`（合成 attributes，3 面） |
+| `python pipeline/selftest.py`（无参数） | 按预期 exit 2，提示缺少 ATTR_PATH |
+| `python tests/test_v4.py` | **12/12 PASS** |
+| 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
+| `git diff --check` | 通过 |
+
+## 已验证的行为
+
+- C01：生产 helper 返回 `d_cam @ R_wc`；旧转置作为负例被捕获。
+- T02：显式配置路径 > `GATE_CONFIG` > 默认；未知覆盖键 `KeyError`；`write_run_meta` 原子写入且只在显式调用时创建目录；`gate3_vote` 导入不再加载 Open3D。
+- T03：邻接按无向边规范化比较；属性文件缺失不再 SKIP；`tests/test_v4.py` 真实 12 项通过。
+
+## 未完成 / 风险
+
+- T02 只改了 `gate3_vote`；`gate3_segment` 仍在模块顶层导入 torch/transformers/sam2，尚未完成“模型导入移入入口”。
+- `pipeline/selftest.py` 只有一条共享边样例；T03 的“无向边数量与重复边”覆盖仍可在 T04/T13 扩展。
+- 所有测试使用合成数据；尚未用真实 A 区相机模型、真实 NPZ 或真实网格验收。
+- 当前 photometric 全 A 网格仍不能进入逐面投票；与本整改无关。
+
+## 下一步
+
+T04：新增 `pipeline/colmap_io.py`，统一 `read_model` / `camera_for_image` / `project` / `unproject`，覆盖 OPENCV/PINHOLE、9/11 参数、缩放和 `C=-Rᵀt`，并交付 `tests/test_colmap_io.py`。先只在 `audit/t01` 工作树实现，不改 lab 默认目录。
