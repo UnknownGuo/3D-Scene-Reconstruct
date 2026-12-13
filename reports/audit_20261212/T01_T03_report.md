@@ -1,4 +1,4 @@
-# T01–T08 execution report
+# T01–T09 execution report
 
 ## 结论
 
@@ -23,6 +23,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `c5c90ab` | T06 `coverage.py` + `coverage_report.py`：Kabsch 本地化、2 m 覆盖网格、核心 C、E 与 `selected_train.csv` |
 | `f8870cb` | T07 `scene_vocab_macro7.json` + `vocab_validate.py`：7 类 ID 1–7、严格顺序/字段/阈值校验 |
 | `3b01535` | T08 `gate3_segment.py` macro7 profile、逐帧 JSON、RESUME 统计回填；3 帧真实 smoke |
+| `f37b56c` | T09 `mesh_io.py`：三角 PLY 校验/digest；`gate3_vote` 支持 `MESH_MANIFEST` |
 
 ## 验证结果
 
@@ -41,6 +42,8 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `python tests/test_vocab.py` | `ALL_PASS`：macro7、重复/重排、字段错误、无水词表、旧 20 类 |
 | macro7 校验报告 | `ok=true`，expected IDs `[1..7]` |
 | T08 3 帧 smoke | 干净 35.7 s、续跑 13.6 s；npz/JSON/summary 一致；类别 building/hard_ground/woody_vegetation/grass/bare_soil |
+| `python tests/test_mesh_io.py` | `ALL_PASS`：ASCII/BIN、面序 digest、点云/非三角/坏索引/退化拒绝 |
+| `python tests/test_gate3_ply_region.py` | `ALL_PASS`；真实 d9 网格 25,646/50,296 加载成功 |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -59,4 +62,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T09：接入三角 PLY 并验证全局遮挡。新增 `mesh_io.py` 的 `load_mesh`/`mesh_digest`，改 `gate3_vote.load_region`，拒绝点云、错坐标、同面数重排和损坏索引；用墙地小场景验证最近正距离面。仍不改 lab 默认目录。
+T10：帧内投票与证据计数。把 `vote_ops.aggregate_frame`/`classify_evidence` 接入 `gate3_vote.main`，按面归一、有效帧去重、observed 需 ≥3 有效帧且赢家 ≥2；用合成墙地验证 500px@20m 与 9×5px@200m 的权重。
