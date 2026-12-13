@@ -1,4 +1,4 @@
-# T01–T04 execution report
+# T01–T05 execution report
 
 ## 结论
 
@@ -19,6 +19,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `f325d8c` | T02 `resolve_run` / `write_run_meta` / `memory_rss_mb`，`gate3_vote` 延迟导入 Open3D、启动写 run_meta，移除未用 `ray_w/ray_h` 和面中心 |
 | `d0f03e6` | T03 `pipeline/selftest.py` 邻接规范化、ATTR_PATH 必填、缺失即 FAIL |
 | `3f54333` | T04 `pipeline/colmap_io.py` + `tests/test_colmap_io.py`：BIN/TXT 模型、K/D、C=-Rᵀt、project/unproject |
+| `2b27aab` | T05 `pipeline/manifest_io.py` + `freeze_manifest.py`：真实 A 模型 1451 匹配、1175/136/140，产出 `frames.csv` / `split_audit.csv` |
 
 ## 验证结果
 
@@ -30,6 +31,8 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `python pipeline/selftest.py`（无参数） | 按预期 exit 2，提示缺少 ATTR_PATH |
 | `python tests/test_v4.py` | **12/12 PASS** |
 | `python tests/test_colmap_io.py` | `ALL_PASS`：PINHOLE、非单位旋转往返、OPENCV、未知模型拒绝、TXT |
+| `python tests/test_manifest.py` | `ALL_PASS`：1451 冻结、重复索引、歧义 basename、空 flight/非法 split、缺失/多余 |
+| 真实 A 清单冻结 | `frames=1451`、`missing=0`、`1175/136/140`；g0995=994 train，g0996=995 val |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -48,4 +51,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T05：冻结照片身份和语义划分，按注册图像名与相对路径联表，固定 `1451 = 1175 train + 136 val + 140 test`，保留 global_index 和 split；不按文件尾号拼路径。下一批仍在 `audit/t01` 工作树实现，不改 lab 默认目录。
+T06：冻结空间边界并修正抽帧。以 1451 个注册相机、参考高程、正深度、实际画幅和多向支持估计全区 E，固定核心区 C（局部东向 217.3–417.3 m、北向 −161.6–138.4 m），输出 `aoi.geojson`、`coverage.csv`、`selected_train.csv`；仍不改 lab 默认目录。
