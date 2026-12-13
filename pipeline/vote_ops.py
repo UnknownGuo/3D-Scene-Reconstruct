@@ -62,6 +62,53 @@ def classify_evidence(valid_view_count, class_view_count, w_best,
     return evi
 
 
+def estimate_local_ground(points_xyz, xy, radius=15.0, percentile=5.0):
+    """Estimate local ground height from nearby points, or None if unsupported.
+
+    ``points_xyz`` is (N,3); ``xy`` is a 2-vector.  A single global percentile
+    is not used: a local neighborhood is required so a slope or a tall wall
+    cannot silently set the ground for the whole mesh.
+    """
+    p = np.asarray(points_xyz, np.float64)
+    q = np.asarray(xy, np.float64).reshape(2)
+    if p.ndim != 2 or p.shape[1] != 3 or len(p) == 0:
+        return None
+    d2 = (p[:, 0] - q[0]) ** 2 + (p[:, 1] - q[1]) ** 2
+    near = p[d2 <= radius * radius, 2]
+    if len(near) < 3:
+        return None
+    return float(np.percentile(near, percentile))
+
+
+def sample_hole_candidates(candidates, max_total=500):
+    """Deterministically sample candidates with a shared per-frame budget.
+
+    Candidates are dicts/tuples in scan order.  Identical (frame, pixel) pairs
+    are deduplicated before sampling; the result never exceeds max_total.
+    """
+    max_total = max(0, int(max_total))
+    if max_total == 0:
+        return []
+    seen = set()
+    unique = []
+    for c in candidates:
+        if isinstance(c, dict):
+            key = (c.get("frame"), c.get("pixel"))
+        elif isinstance(c, (tuple, list)) and len(c) >= 2:
+            key = (c[0], c[1])
+        else:
+            key = id(c)
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(c)
+    if len(unique) <= max_total:
+        return unique
+    step = max(1, int(np.ceil(len(unique) / max_total)))
+    return unique[::step][:max_total]
+
+
+
 def smooth_edge_aware(lab_best, w_best, evi, conf, adj_pairs, fn,
                       class_cnt=None, rounds=2, min_angle_deg=30.0):
     """Exact edge-aware smoothing. Returns updated arrays and flip counts."""

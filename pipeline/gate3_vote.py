@@ -266,7 +266,9 @@ def main():
                 Vcnt[np.unique(fids)] += 1
 
             # 破洞候选：只统计玻璃/水面未命中，并做内边界/朝天/多视角过滤
-            hole_lab = {CID["water_pond"], CID["building_facade_glass"]}
+            hole_labels = [x for x in ("water", "water_pond", "building_facade_glass")
+                           if x in CID]
+            hole_lab = {CID[x] for x in hole_labels}
             miss = (~hit) & (lab > 0) & np.isin(lab, list(hole_lab))
             if miss.any():
                 midx = np.where(miss)[0]
@@ -284,6 +286,7 @@ def main():
                               (p[ok_t, 1] >= ymin + HOLE_MARGIN) &
                               (p[ok_t, 1] <= ymax - HOLE_MARGIN))
                 valid = ok_t & (~oob)
+                cand = []
                 for L in np.unique(lab[midx]):
                     m0 = lab[midx] == L
                     cls = CLASSES[int(L) - 1]
@@ -293,22 +296,25 @@ def main():
                     hole_counts[(cls, "oob")] += int((m0 & oob).sum())
                     hole_counts[(cls, "valid")] += int((m0 & valid).sum())
                     vpos = np.where(m0 & valid)[0]
-                    if len(vpos) == 0:
-                        continue
-                    step = max(1, len(vpos) // HOLE_MAX_PER_FRAME)
-                    for j in vpos[::step]:
-                        pp = p[j]; fi = int(midx[j])
-                        vox = (int(round(pp[0] / HOLE_VOX)),
-                               int(round(pp[1] / HOLE_VOX)),
-                               int(round(pp[2] / HOLE_VOX)))
-                        key = (cls, vox)
-                        item = hole_vox.get(key)
-                        if item is None:
-                            item = {"frames": set(), "point": pp.tolist(),
-                                    "class": cls, "ray_origin": Cc.tolist(),
-                                    "ray_dir": dirs_flat[fi].tolist()}
-                            hole_vox[key] = item
-                        item["frames"].add(gi)
+                    if len(vpos):
+                        for j in vpos:
+                            cand.append({"frame": gi, "pixel": int(midx[j]),
+                                         "class": cls, "idx": int(j),
+                                         "point": p[j]})
+                selected = vote_ops.sample_hole_candidates(cand, HOLE_MAX_PER_FRAME)
+                for c in selected:
+                    pp = c["point"]; fi = c["idx"]; cls = c["class"]
+                    vox = (int(round(pp[0] / HOLE_VOX)),
+                           int(round(pp[1] / HOLE_VOX)),
+                           int(round(pp[2] / HOLE_VOX)))
+                    key = (cls, vox)
+                    item = hole_vox.get(key)
+                    if item is None:
+                        item = {"frames": set(), "point": pp.tolist(),
+                                "class": cls, "ray_origin": Cc.tolist(),
+                                "ray_dir": dirs_flat[fi].tolist()}
+                        hole_vox[key] = item
+                    item["frames"].add(gi)
             if (k + 1) % 10 == 0:
                 log(f"[{tag}] {k+1}/{len(frames)} rss={memory_rss_mb()}MB "
                     f"elapsed={round(time.time()-t0)}s holes={len(hole_vox)}")
@@ -444,6 +450,14 @@ def main():
         }
         json.dump(stats, open(f"{OUT}/{tag}_04_stats.json", "w"),
                   ensure_ascii=False, indent=2)
+
+        with open(f"{OUT}/{tag}_gate_rejections.csv", "w", newline="") as f:
+            wcsv = csv.writer(f)
+            wcsv.writerow(["region", "gate", "class", "count"])
+            for cls, cnt in sorted(normal_rejected.items()):
+                wcsv.writerow([tag, "normal", cls, cnt])
+            for (cls, reason), cnt in sorted(hole_counts.items()):
+                wcsv.writerow([tag, "hole_" + reason, cls, cnt])
 
         with open(f"{OUT}/{tag}_04_face_stats.csv", "w", newline="") as f:
             wcsv = csv.writer(f)
