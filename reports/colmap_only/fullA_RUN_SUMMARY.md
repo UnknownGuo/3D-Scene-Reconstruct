@@ -22,7 +22,7 @@
 |---|---|---|
 | `image_undistorter` | 1451 张，最大边 2048，exit 0 | 2.596 min |
 | `patch_match_stereo` photometric | 1451/1451 深度图，min 有效率 95.66%，中位 100%，近空 0 | 约 4 h 27 min（12:15:35 起） |
-| `patch_match_stereo` geometric 第二遍 | 17:26 时 172/1451，未完成 | 进行中 |
+| `patch_match_stereo` geometric 第二遍 | 17:30 时 185/1451，未完成 | 进行中 |
 | `stereo_fusion`（photometric） | 162,338,746 点，`fused.ply` 4,383,146,392 B | 11.828 min（写盘至 16:59） |
 | `poisson_mesher` depth 9 / trim 10 | 25,646 顶点 / 50,296 面 | 5.4 min |
 | `poisson_mesher` depth 10 / trim 5（对照） | 116,363 顶点 / 231,940 面 | 5.5 min |
@@ -38,12 +38,13 @@
 
 1. **冒烟配置 `2048 vs 0`**：此前显式源图 + junction 配置触发 `image.GetWidth() == depth_map.GetWidth()` 失败。改为从全模型过滤出 6 张图的独立子模型（images/points/frames 同步过滤），让 COLMAP 生成 6 块 `__auto__` 配置；冒烟 1.569 min、exit 0、12 张深度图。
 2. **冒烟局部空深度**：6 帧中 g993/g995/g997/g327 的 geometric 深度有效率为 68–78%，但 g040/g726 仅 0.2–0.4%。正式全量的 photometric 深度图没有近空图；g040/g726 的目标点深度分别为 199.1 m 和 107.9 m。
-3. **geometric 第二遍未完成**：photometric 1451 张在 16:43 完成，随后 COLMAP 自动进入 geometric 输出第二遍；17:26 为 172/1451。按当前速度无法在 8 小时预算内完成，因此本轮交付的是 photometric 基线，不能称为“已开启几何一致性的完整结果”。
+3. **geometric 第二遍未完成**：photometric 1451 张在 16:43 完成，随后 COLMAP 自动进入 geometric 输出第二遍；17:30 为 185/1451。按当前速度无法在 8 小时预算内完成，因此本轮交付的是 photometric 基线，不能称为“已开启几何一致性的完整结果”。
 4. **Poisson 对照的伪影**：depth 9/trim 10 更干净但明显偏平滑、分辨率低；depth 10/trim 5 内部建筑更清楚，但出现漂浮碎块和边缘跨空补面。
 
 ## 5. 产物与点数
 
 - 点云：`D:\colmap_fullA\dense_2048\fused.ply`，162,338,746 点，4,383,146,392 B
+- 点云 bbox：`[-1286.2, -1781.2, -958.5]` 到 `[1163.5, 1115.3, -13.3]`；z 的 1–99% 分位为 `-113.1` 到 `-33.6`。这说明融合点云含远处离群点，也是 Poisson 外围碎片和跨空补面的重要来源。
 - 主候选网格：`D:\colmap_fullA\dense_2048\meshed-poisson.ply`（depth 9，trim 10），25,646 顶点 / 50,296 面，1,142,189 B
 - 对照网格：`D:\colmap_fullA\dense_2048\meshed-poisson-d10.ply`（depth 10，trim 5），116,363 顶点 / 231,940 面，5,227,198 B
 - 深度图：`D:\colmap_fullA\dense_2048\stereo\depth_maps`，1451 张 photometric，无 0 字节 / 近空图
@@ -55,7 +56,7 @@
 
 ## 6. 质量判断
 
-- **点云**：全 A 有连续的 16,233 万点，覆盖建筑、道路和地面的大面；photometric 深度有效率很高。
+- **点云**：全 A 有 1.62 亿点，photometric 深度有效率很高；但 bbox 被远处离群点拉到约 2.4 km × 2.9 km，z 主体集中在约 `-113` 到 `-34 m`。因此点云不是干净的全区点云，使用前需要按 z/空间范围剔除离群点。
 - **网格**：depth 9 网格是一整块偏平滑的“地毯/薄壳”，建筑立面、屋顶边缘和道路边界明显糊化；depth 10 网格内部更清楚，但外围有明显漂浮碎块和跨空补面，trim 5 不足以清除。
 - **目标楼 g995 附近 70 m 裁剪**（depth 10）：1,312 顶点 / 2,294 面；目视是弯曲薄片和幕布状补面，没有可确认的屋顶、立面或清晰转角，不能用于逐面语义投票。
 - **结论**：程序跑完，且点云可作为后续实验输入；但当前 Poisson 网格只能算候选，**不能进入下一轮正式投票验收**。不应改正式投票代码来迁就它。
