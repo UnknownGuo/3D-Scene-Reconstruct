@@ -1,0 +1,76 @@
+{
+  "task": "T01",
+  "generated_at": "2026-12-13T23:00:00+08:00",
+  "purpose": "Lock the production version and historical evidence before repair work; do not change algorithms.",
+  "repositories": {
+    "mac_review": {
+      "path": "/Users/unknown_guo/Documents/南航读博/19.code/3D-Scene-Reconstruct-git",
+      "branch": "feat/colmap-only-mesh",
+      "commit": "e0cfab0",
+      "role": "review and report only; no code changes"
+    },
+    "lab_default": {
+      "path": "/home/guo/data/南航读博/19.code/3D-Scene-Construct",
+      "branch": "main",
+      "commit": "3b9fc1b",
+      "role": "historical/default checkout; old C01 formula present"
+    },
+    "lab_worktree": {
+      "path": "/home/guo/data2/worktrees/3D-Scene-Construct_t01",
+      "branch": "audit/t01",
+      "commit": "e562f00",
+      "parent": "3b9fc1b",
+      "role": "isolated T01/T02 worktree; C01 fix applied from Mac commit 497013c"
+    }
+  },
+  "files": {
+    "pipeline/gate3_vote.py": {
+      "mac_sha256": "7925670aa9c59402c0c8614d4afe120cc76f288462de2a34c6a224dff42c6de1",
+      "lab_default_sha256": "3d48d82bb09a56410aef10d534c893994892aab53065e8b17bac6058f8a309b3",
+      "lab_worktree_sha256": "7925670aa9c59402c0c8614d4afe120cc76f288462de2a34c6a224dff42c6de1"
+    },
+    "tests/test_gate3_vote_rotation.py": {
+      "mac_sha256": "d84a96c763d68f5f6aba288734ca6356fe01cddb62eb1e4692057927841802fb",
+      "lab_default": "absent",
+      "lab_worktree_sha256": "d84a96c763d68f5f6aba288734ca6356fe01cddb62eb1e4692057927841802fb"
+    },
+    "configs/default.yaml": {
+      "mac_sha256": "dc598480055e6813ed1b2795b8b3e334c2b9b11ff297814d97ca049bb08b970d",
+      "lab_worktree_sha256": "dc598480055e6813ed1b2795b8b3e334c2b9b11ff297814d97ca049bb08b970d"
+    },
+    "AGENTS.md": {
+      "mac_sha256": "9289f8860c2ad772ca113ec07b685edd769129a9fa7b576bc3283ea8ecd15d28",
+      "lab_worktree_sha256": "9289f8860c2ad772ca113ec07b685edd769129a9fa7b576bc3283ea8ecd15d28"
+    },
+    "DECISIONS.md": {
+      "mac_sha256": "c6977f78073669805d40f1522eea3b58652d8c8255635b2d6aedd55e629113b0",
+      "lab_worktree_sha256": "c6977f78073669805d40f1522eea3b58652d8c8255635b2d6aedd55e629113b0"
+    }
+  },
+  "c01_backprojection": {
+    "contract": "R_wc maps world -> camera: x_cam = R_wc @ x_world; row-vector camera direction maps as d_world = d_cam @ R_wc",
+    "production_function": "pipeline/gate3_vote.py::camera_dirs_to_world",
+    "mac_commit": "497013c",
+    "lab_default_formula": "dirs @ Rc.T (old, wrong)",
+    "lab_worktree_formula": "dirs @ Rc (fixed)",
+    "unit_test": "PASS",
+    "e2e_fixed": "PASS: wall=1 floor=2 labels=[1,1,2,2]",
+    "e2e_old_negative": "FAIL as expected: wall=[0,0], all wall rays miss"
+  },
+  "python": {
+    "lab_interpreter": "/home/guo/data/rt_venvs/gt_seg/bin/python",
+    "version": "3.12.3",
+    "deps": "numpy, cv2, yaml import successfully"
+  },
+  "verification_commands": [
+    "cd /home/guo/data2/worktrees/3D-Scene-Construct_t01",
+    "/home/guo/data/rt_venvs/gt_seg/bin/python tests/test_gate3_vote_rotation.py",
+    "GATE3_VOTE=\"/home/guo/data/南航读博/19.code/3D-Scene-Construct/pipeline/gate3_vote.py\" /home/guo/data/rt_venvs/gt_seg/bin/python tests/test_gate3_vote_rotation.py e2e"
+  ],
+  "known_gaps": [
+    "T02 run_meta/config resolution not implemented yet.",
+    "pipeline/selftest.py still depends on /proc and a history-specific attributes path.",
+    "No real NPZ / attributes artifact used by T01 tests.",
+    "T01 worktree is isolated; lab default main and Mac branch were not modified."
+  ]
+}
