@@ -1,4 +1,4 @@
-# T01–T06 execution report
+# T01–T07 execution report
 
 ## 结论
 
@@ -21,6 +21,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `3f54333` | T04 `pipeline/colmap_io.py` + `tests/test_colmap_io.py`：BIN/TXT 模型、K/D、C=-Rᵀt、project/unproject |
 | `2b27aab` | T05 `pipeline/manifest_io.py` + `freeze_manifest.py`：真实 A 模型 1451 匹配、1175/136/140，产出 `frames.csv` / `split_audit.csv` |
 | `c5c90ab` | T06 `coverage.py` + `coverage_report.py`：Kabsch 本地化、2 m 覆盖网格、核心 C、E 与 `selected_train.csv` |
+| `f8870cb` | T07 `scene_vocab_macro7.json` + `vocab_validate.py`：7 类 ID 1–7、严格顺序/字段/阈值校验 |
 
 ## 验证结果
 
@@ -36,6 +37,8 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | 真实 A 清单冻结 | `frames=1451`、`missing=0`、`1175/136/140`；g0995=994 train，g0996=995 val |
 | `python tests/test_coverage.py` | `ALL_PASS`：核心面积、E、相机背后无 footprint、方位扇区 |
 | 真实 A 覆盖冻结 | E 258,528 m²；核心 C 58,108/60,000 m²（96.85%）；选中 train 1107 |
+| `python tests/test_vocab.py` | `ALL_PASS`：macro7、重复/重排、字段错误、无水词表、旧 20 类 |
+| macro7 校验报告 | `ok=true`，expected IDs `[1..7]` |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -54,4 +57,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T07：冻结七类词表与校验规则。以 `building/hard_ground/woody_vegetation/grass/bare_soil/water/vehicle` 固定 ID 1–7、0 未知；校验提示词、阈值、area_cap、priority、版本摘要，输出冻结词表、`vocab_validation_report.json` 和 `tests/test_vocab.py`。
+T08：七类分割、仲裁与可恢复运行。把宏七类配置接入分割入口，逐帧记录检测分数/SAM 质量/截断/拒绝原因，三帧中间删除续跑与干净运行一致；输出 `seg_<gi>.npz`、`seg_<gi>.json`、`seg_summary.json`。仍不改 lab 默认目录。
