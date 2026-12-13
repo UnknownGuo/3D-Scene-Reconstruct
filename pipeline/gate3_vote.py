@@ -34,6 +34,7 @@ import cv2
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import load_config, memory_rss_mb, write_run_meta  # noqa: E402
+import vote_ops  # noqa: E402
 
 CFG = load_config()
 PROJECT = CFG["project"]
@@ -200,7 +201,8 @@ def main():
         ncls = len(CLASSES)
         W = np.zeros((Nf, ncls + 1), np.float32)
         C = np.zeros((Nf, ncls + 1), np.uint16)   # 逐类帧数
-        Vcnt = np.zeros(Nf, np.uint16)            # 任意类命中帧数
+        Vcnt = np.zeros(Nf, np.uint16)            # 任意类命中帧数（legacy visible）
+        VcntValid = np.zeros(Nf, np.uint16)       # 门控后有效帧数
 
         frames = sorted(f for f in os.listdir(f"{SEG}/{tag}") if f.endswith(".npz"))
         entry_by_gi = {v["global_index"]: v for v in poses[tag]["frames"].values()}
@@ -244,20 +246,22 @@ def main():
             fids = prim[sel]; d = t_hit[sel]; cs = conf[sel]
             cosv = np.abs(np.einsum("ij,ij->i", pnorm[sel], dirs_flat[sel]))
             wgt = cs * np.clip(cosv, 0, 1) / (1.0 + (d / D0) ** 2)
-            # 逐类累加权重 + 逐类帧计数
+            # 逐类法向门控；先求整帧每面有效像素数，再做帧内归一。
+            valid = np.zeros(len(fids), bool)
             for L in np.unique(lab[sel]):
                 mk = lab[sel] == L
                 cls = CLASSES[int(L) - 1]
-                f = fids[mk]; w = wgt[mk]
-                ok = normal_ok(cls, fn[f, 2])
+                ok = normal_ok(cls, fn[fids[mk], 2])
+                valid[mk] = ok
                 if not ok.all():
                     normal_rejected[cls] += int((~ok).sum())
-                    f = f[ok]; w = w[ok]
-                if len(f) == 0:
-                    continue
-                np.add.at(W[:, int(L)], f, w.astype(np.float32))
-                uf = np.unique(f)
-                C[uf, int(L)] += 1
+            if valid.any():
+                add, _, _ = vote_ops.aggregate_frame(
+                    fids[valid], lab[sel][valid], wgt[valid], Nf, ncls)
+                W += add.astype(np.float32)
+                for L in np.unique(lab[sel][valid]):
+                    C[np.unique(fids[valid][lab[sel][valid] == L]), int(L)] += 1
+                VcntValid[np.unique(fids[valid])] += 1
             if len(fids):
                 Vcnt[np.unique(fids)] += 1
 
@@ -317,10 +321,10 @@ def main():
         del Wtmp
         conf_out = (w_best / np.maximum(w_best + w_2nd, 1e-9)).astype(np.float32)
         class_cnt = C[np.arange(Nf), lab_best].astype(np.uint16)
-        evi = np.zeros(Nf, np.uint8)
-        observed = (Vcnt >= OBS_MIN_VIEWS) & (class_cnt >= OBS_MIN_CLASS_VIEWS) & (w_best > 0)
-        inferred = (Vcnt >= 1) & (w_best > 0) & (~observed)
-        evi[observed] = 1; evi[inferred] = 2
+        evi = vote_ops.classify_evidence(
+            VcntValid, class_cnt, w_best,
+            observed_min_views=OBS_MIN_VIEWS,
+            observed_min_class_views=OBS_MIN_CLASS_VIEWS)
 
         # ---- 保边平滑：面 ID 邻接，同步 evi/conf/smoothed ----
         smoothed = np.zeros(Nf, np.uint8)
@@ -358,6 +362,7 @@ def main():
             label_id=lab_best.astype(np.uint8),
             confidence=conf_out.astype(np.float32),
             visible_view_count=Vcnt.astype(np.uint16),
+            valid_view_count=VcntValid.astype(np.uint16),
             class_view_count=class_cnt.astype(np.uint16),
             evidence_type=evi.astype(np.uint8),
             smoothed=smoothed.astype(np.uint8),
@@ -495,7 +500,9 @@ def main():
                         "vertical": sorted(VERT_CLASSES),
                         "horizontal_abs_nz_gt": HGT,
                         "vertical_abs_nz_lt": VLT},
-        "evidence": {"observed_min_views": OBS_MIN_VIEWS, "observed_min_class_views": OBS_MIN_CLASS_VIEWS},
+        "evidence": {"observed_min_views": OBS_MIN_VIEWS,
+                     "observed_min_class_views": OBS_MIN_CLASS_VIEWS,
+                     "valid_view_count": "gate-passed frames; one per face/frame"},
         "hole_filter": {"margin_m": HOLE_MARGIN, "voxel_m": HOLE_VOX,
                         "min_frames": HOLE_MIN_FRAMES},
         "regions": os.environ.get("VOTE_REGIONS", "A,B").split(","),

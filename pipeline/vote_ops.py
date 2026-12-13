@@ -19,6 +19,49 @@ def face_adjacency_lean(F):
     return np.stack([a[ok], b[ok]], axis=1).astype(np.int32)
 
 
+def aggregate_frame(fids, labs, weights, nf, ncls):
+    """Aggregate one frame by face/class with per-face pixel normalization.
+
+    Returns:
+      add        (nf, ncls+1) mean weight per face/class for this frame
+      face_pixels(nf,) number of valid pixels on each face
+      class_faces (ncls+1,) faces with at least one valid pixel of that class
+    """
+    fids = np.asarray(fids, np.int64)
+    labs = np.asarray(labs, np.int64)
+    weights = np.asarray(weights, np.float64)
+    add = np.zeros((nf, ncls + 1), np.float64)
+    if len(fids) == 0:
+        return add, np.zeros(nf, np.int64), np.zeros(ncls + 1, np.int64)
+    face_pixels = np.bincount(fids, minlength=nf).astype(np.int64)
+    denom = np.maximum(face_pixels, 1)
+    for L in np.unique(labs):
+        if L <= 0 or L > ncls:
+            continue
+        m = labs == L
+        sums = np.bincount(fids[m], weights=weights[m], minlength=nf)
+        add[:, L] = sums / denom
+    class_faces = np.zeros(ncls + 1, np.int64)
+    for L in np.unique(labs):
+        if 0 < L <= ncls:
+            class_faces[L] = len(np.unique(fids[labs == L]))
+    return add, face_pixels, class_faces
+
+
+def classify_evidence(valid_view_count, class_view_count, w_best,
+                      observed_min_views=3, observed_min_class_views=2):
+    """0 unknown, 1 direct observed, 2 inferred; never promotes zero weight."""
+    v = np.asarray(valid_view_count)
+    c = np.asarray(class_view_count)
+    w = np.asarray(w_best)
+    evi = np.zeros(len(w), np.uint8)
+    obs = (v >= observed_min_views) & (c >= observed_min_class_views) & (w > 0)
+    inf = (v >= 1) & (w > 0) & (~obs)
+    evi[obs] = 1
+    evi[inf] = 2
+    return evi
+
+
 def smooth_edge_aware(lab_best, w_best, evi, conf, adj_pairs, fn,
                       class_cnt=None, rounds=2, min_angle_deg=30.0):
     """Exact edge-aware smoothing. Returns updated arrays and flip counts."""
