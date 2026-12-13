@@ -1,0 +1,22 @@
+{
+  "frames_path": "runs/T05_A/frames.csv",
+  "audit_path": "runs/T05_A/split_audit.csv",
+  "audit": {
+    "region": "A",
+    "model_images": 1451,
+    "manifest_region_rows": 1451,
+    "matched": 1451,
+    "missing_model_images": 0,
+    "missing_sample": [],
+    "extra_manifest_images": 0,
+    "extra_sample": [],
+    "extra_model_images": 0,
+    "extra_model_sample": [],
+    "splits": {
+      "train": 1175,
+      "val": 136,
+      "test": 140
+    },
+    "ambiguous_basenames": 0
+  }
+}

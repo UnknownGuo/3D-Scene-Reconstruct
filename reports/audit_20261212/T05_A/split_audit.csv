@@ -1,0 +1,2 @@
+region,model_images,manifest_region_rows,matched,missing_model_images,missing_sample,extra_manifest_images,extra_sample,extra_model_images,extra_model_sample,splits,ambiguous_basenames
+A,1451,1451,1451,0,[],0,[],0,[],"{'train': 1175, 'val': 136, 'test': 140}",0
