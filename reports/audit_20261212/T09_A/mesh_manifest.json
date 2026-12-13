@@ -1,0 +1,21 @@
+{
+  "meshes": {
+    "A": {
+      "path": "/home/guo/data2/colmap_dense/fullA_mesh.ply",
+      "digest": "8d929f1184e35b545043380900253afd7e600abf4d41e3fb30912dc8dabe47ad",
+      "vertices": 25646,
+      "faces": 50296,
+      "bbox_min": [
+        -548.1927490234375,
+        -247.0879364013672,
+        -167.9222412109375
+      ],
+      "bbox_max": [
+        228.0173797607422,
+        692.9977416992188,
+        -26.017822265625
+      ],
+      "degenerate_faces": 0
+    }
+  }
+}

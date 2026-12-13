@@ -41,6 +41,7 @@ PATHS = CFG["paths"]
 VCFG = CFG["gate3"]["vote"]
 GATE = os.environ.get("GATE_DIR", PROJECT["stage1_sem"])
 TERRA = os.environ.get("TERRA_DIR", PROJECT["terra_dir"])
+MESH_MANIFEST = os.environ.get("MESH_MANIFEST")
 OUT = os.environ.get("VOTE_OUT", PATHS["pilot_vote"])
 SEG = os.environ.get("SEG_OUT", PATHS["pilot_seg"])
 D0 = float(VCFG["d0"])
@@ -104,6 +105,18 @@ def face_adjacency_lean(F):
 
 
 def load_region(tag):
+    if MESH_MANIFEST:
+        import mesh_io
+        manifest = json.load(open(MESH_MANIFEST, encoding="utf-8"))
+        entry = manifest["meshes"][tag]
+        mesh = mesh_io.load_mesh(entry["path"])
+        digest = mesh_io.mesh_digest(mesh)
+        if entry.get("digest") and digest != entry["digest"]:
+            raise ValueError(f"mesh digest mismatch for {tag}: manifest={entry['digest']} actual={digest}")
+        V = np.asarray(mesh["vertices"], np.float32)
+        F = np.asarray(mesh["faces"], np.int32)
+        adj = face_adjacency_lean(F).astype(np.int64)
+        return [entry["path"]], V, F, adj
     need = [l.split() for l in open(f"{GATE}/gate3/need_blocks.txt") if l.split()[0] == tag]
     blocks = [b[1] for b in need]
     V_list, F_list, adj_list = [], [], []
@@ -486,6 +499,7 @@ def main():
         "hole_filter": {"margin_m": HOLE_MARGIN, "voxel_m": HOLE_VOX,
                         "min_frames": HOLE_MIN_FRAMES},
         "regions": os.environ.get("VOTE_REGIONS", "A,B").split(","),
+        "mesh_manifest": MESH_MANIFEST,
     }
     json.dump(run_meta, open(f"{OUT}/run_meta.json", "w"), ensure_ascii=False, indent=2)
     log(f"=== all done {round(time.time()-t_all,1)}s ===")
