@@ -1,0 +1,18 @@
+{
+  "grid": {
+    "x0": -121.781,
+    "y0": -325.658,
+    "step": 2.0,
+    "nx": 333,
+    "ny": 307
+  },
+  "core_area_m2": 60000.0,
+  "effective_area_m2": 258528.0,
+  "core_effective_area_m2": 58108.0,
+  "core_effective_fraction": 0.9685,
+  "train_frames": 1175,
+  "selected_train_frames": 1107,
+  "ground_z": -113.37431851263756,
+  "E_min_views": 3,
+  "E_min_dirs": 2
+}

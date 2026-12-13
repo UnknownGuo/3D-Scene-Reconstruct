@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Run the T06 coverage freeze for one region in local model coordinates."""
+import argparse
+import csv
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gate1"))
+from colmap_io import ColmapModel  # noqa: E402
+from coverage import analyze  # noqa: E402
+from g1_benchmark import kabsch  # noqa: E402
+
+
+class LocalModel:
+    """Wrap a COLMAP model with the model->local Kabsch transform."""
+
+    def __init__(self, model, Rmap, tmap):
+        self.model = model
+        self.Rmap = Rmap
+        self.tmap = tmap
+        self.images = model.images
+        self.cameras = model.cameras
+
+    def camera_for_image(self, image):
+        return self.model.camera_for_image(image)
+
+    def pose(self, image):
+        if isinstance(image, str):
+            image = next(v for v in self.images.values() if v["name"] == image)
+        Rm, tm, Cm = self.model.pose(image)
+        R = Rm @ self.Rmap.T
+        C = self.Rmap @ Cm + self.tmap
+        return R, -R @ C, C
+
+
+def fit_local(model, manifest):
+    names = []
+    M = []
+    P = []
+    by_name = {v["name"]: v for v in model.images.values()}
+    for row in manifest.values():
+        name = row["filename"]
+        if name not in by_name:
+            continue
+        names.append(name)
+        M.append(model.pose(by_name[name])[2])
+        P.append([float(row["x"]), float(row["y"]), float(row["z"])])
+    if len(M) < 3:
+        raise ValueError("not enough matched cameras for local fit")
+    return kabsch(np.asarray(M), np.asarray(P))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--frames", required=True)
+    ap.add_argument("--manifest", required=True)
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--step", type=float, default=2.0)
+    ap.add_argument("--ground-z", type=float, default=None)
+    args = ap.parse_args()
+    frames = [dict(r) for r in csv.DictReader(open(args.frames))]
+    for r in frames:
+        r["global_index"] = int(r["global_index"])
+        r["image_id"] = int(r["image_id"])
+    manifest = {int(r["global_index"]): r for r in csv.DictReader(open(args.manifest))}
+    model = ColmapModel.load(args.model)
+    Rmap, tmap = fit_local(model, manifest)
+    lm = LocalModel(model, Rmap, tmap)
+    if args.ground_z is None:
+        pts = np.asarray([p["xyz"] for p in model.points3D.values()])
+        pts = (Rmap @ pts.T).T + tmap
+        ground_z = float(np.percentile(pts[:, 2], 1.0))
+        print("ground_z from sparse p1", round(ground_z, 3))
+    else:
+        ground_z = args.ground_z
+    summary = analyze(lm, frames, manifest, args.out, ground_z=ground_z, step=args.step)
+    print(summary)
+
+
+if __name__ == "__main__":
+    main()
