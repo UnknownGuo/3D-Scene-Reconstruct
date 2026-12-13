@@ -1,4 +1,4 @@
-# T01–T05 execution report
+# T01–T06 execution report
 
 ## 结论
 
@@ -20,6 +20,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `d0f03e6` | T03 `pipeline/selftest.py` 邻接规范化、ATTR_PATH 必填、缺失即 FAIL |
 | `3f54333` | T04 `pipeline/colmap_io.py` + `tests/test_colmap_io.py`：BIN/TXT 模型、K/D、C=-Rᵀt、project/unproject |
 | `2b27aab` | T05 `pipeline/manifest_io.py` + `freeze_manifest.py`：真实 A 模型 1451 匹配、1175/136/140，产出 `frames.csv` / `split_audit.csv` |
+| `c5c90ab` | T06 `coverage.py` + `coverage_report.py`：Kabsch 本地化、2 m 覆盖网格、核心 C、E 与 `selected_train.csv` |
 
 ## 验证结果
 
@@ -33,6 +34,8 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `python tests/test_colmap_io.py` | `ALL_PASS`：PINHOLE、非单位旋转往返、OPENCV、未知模型拒绝、TXT |
 | `python tests/test_manifest.py` | `ALL_PASS`：1451 冻结、重复索引、歧义 basename、空 flight/非法 split、缺失/多余 |
 | 真实 A 清单冻结 | `frames=1451`、`missing=0`、`1175/136/140`；g0995=994 train，g0996=995 val |
+| `python tests/test_coverage.py` | `ALL_PASS`：核心面积、E、相机背后无 footprint、方位扇区 |
+| 真实 A 覆盖冻结 | E 258,528 m²；核心 C 58,108/60,000 m²（96.85%）；选中 train 1107 |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -51,4 +54,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T06：冻结空间边界并修正抽帧。以 1451 个注册相机、参考高程、正深度、实际画幅和多向支持估计全区 E，固定核心区 C（局部东向 217.3–417.3 m、北向 −161.6–138.4 m），输出 `aoi.geojson`、`coverage.csv`、`selected_train.csv`；仍不改 lab 默认目录。
+T07：冻结七类词表与校验规则。以 `building/hard_ground/woody_vegetation/grass/bare_soil/water/vehicle` 固定 ID 1–7、0 未知；校验提示词、阈值、area_cap、priority、版本摘要，输出冻结词表、`vocab_validation_report.json` 和 `tests/test_vocab.py`。
