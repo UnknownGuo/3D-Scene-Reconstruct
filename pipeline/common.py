@@ -132,7 +132,10 @@ def load_vocab(path):
 
 def class_tables(vocab):
     classes = [c["label"] for c in vocab["classes"]]
-    cid = {c: i + 1 for i, c in enumerate(classes)}
+    ids = [int(c.get("class_id", i + 1)) for i, c in enumerate(vocab["classes"])]
+    if ids != list(range(1, len(classes) + 1)):
+        raise ValueError(f"class_id must be contiguous 1..N in order; got {ids}")
+    cid = {c: i for c, i in zip(classes, ids)}
     prompts = {c["label"]: c["prompt"] for c in vocab["classes"]}
     thresholds = {c["label"]: float(c["threshold"]) for c in vocab["classes"]}
     caps = {c["label"]: float(c["area_cap"]) for c in vocab["classes"]}

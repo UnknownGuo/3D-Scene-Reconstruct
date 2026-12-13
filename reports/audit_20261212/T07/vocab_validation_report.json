@@ -1,0 +1,23 @@
+{
+  "vocab": "/home/guo/data2/worktrees/3D-Scene-Construct_t01/configs/scene_vocab_macro7.json",
+  "expected_labels": [
+    "building",
+    "hard_ground",
+    "woody_vegetation",
+    "grass",
+    "bare_soil",
+    "water",
+    "vehicle"
+  ],
+  "expected_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "errors": [],
+  "ok": true
+}

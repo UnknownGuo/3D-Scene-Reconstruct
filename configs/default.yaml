@@ -17,6 +17,18 @@ paths:
   pilot_vote: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30/vote
   prior_pkl: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_建筑孪生v7/poses/prior_cams_all.pkl
 gate2:
+  macro7:
+    vocab: configs/scene_vocab_macro7.json
+    system_prompt: configs/vocab_system_prompt_macro7.md
+    expected_classes:
+    - building
+    - hard_ground
+    - woody_vegetation
+    - grass
+    - bare_soil
+    - water
+    - vehicle
+    class_ids: [1, 2, 3, 4, 5, 6, 7]
   system_prompt: configs/vocab_system_prompt.md
   expected_classes:
   - building_facade_concrete
