@@ -1,4 +1,4 @@
-# T01–T09 execution report
+# T01–T10 execution report
 
 ## 结论
 
@@ -24,6 +24,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `f8870cb` | T07 `scene_vocab_macro7.json` + `vocab_validate.py`：7 类 ID 1–7、严格顺序/字段/阈值校验 |
 | `3b01535` | T08 `gate3_segment.py` macro7 profile、逐帧 JSON、RESUME 统计回填；3 帧真实 smoke |
 | `f37b56c` | T09 `mesh_io.py`：三角 PLY 校验/digest；`gate3_vote` 支持 `MESH_MANIFEST` |
+| `85375cf` | T10 `vote_ops.aggregate_frame` / `classify_evidence`，帧内归一、`valid_view_count`、observed 门槛 |
 
 ## 验证结果
 
@@ -44,6 +45,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | T08 3 帧 smoke | 干净 35.7 s、续跑 13.6 s；npz/JSON/summary 一致；类别 building/hard_ground/woody_vegetation/grass/bare_soil |
 | `python tests/test_mesh_io.py` | `ALL_PASS`：ASCII/BIN、面序 digest、点云/非三角/坏索引/退化拒绝 |
 | `python tests/test_gate3_ply_region.py` | `ALL_PASS`；真实 d9 网格 25,646/50,296 加载成功 |
+| `python tests/test_vote_counts.py` | `ALL_PASS`：近远权重 0.941 vs 1.242、复制像素不增量、证据 1/2/0 |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -62,4 +64,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T10：帧内投票与证据计数。把 `vote_ops.aggregate_frame`/`classify_evidence` 接入 `gate3_vote.main`，按面归一、有效帧去重、observed 需 ≥3 有效帧且赢家 ≥2；用合成墙地验证 500px@20m 与 9×5px@200m 的权重。
+T11：建筑门控与缺口诊断。改 `normal_ok`，增加局部地面估计和破洞候选采样；测试平顶/斜顶/坡地/墙脚/树冠贴墙；整类静默放行或把所有建筑当破洞时停止。
