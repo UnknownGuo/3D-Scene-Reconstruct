@@ -50,7 +50,13 @@ from sam2.sam2_image_predictor import SAM2ImagePredictor  # noqa: E402
 GATE = os.environ.get("GATE_DIR", PROJECT["stage1_sem"])
 PHOTO_ROOT = os.environ.get("PHOTO_ROOT", PROJECT["photo_root"])
 OUT = os.environ.get("SEG_OUT", PATHS["pilot_seg"])
-VOCAB_PATH = os.environ.get("VOCAB_PATH", os.path.join(GATE, "gate2", "01_scene_vocab.json"))
+VOCAB_PROFILE = os.environ.get("SEG_VOCAB_PROFILE", "legacy20")
+if VOCAB_PROFILE == "macro7":
+    VOCAB_PATH = os.environ.get("SEG_VOCAB", os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "configs", "scene_vocab_macro7.json"))
+else:
+    VOCAB_PATH = os.environ.get("VOCAB_PATH", os.path.join(GATE, "gate2", "01_scene_vocab.json"))
 VOCAB = json.load(open(VOCAB_PATH))
 CLASSES, CID, PROMPTS, THRESH, AREA_CAP, PRIORITY = class_tables(VOCAB)
 cls_list = list(CID.keys())
@@ -68,7 +74,7 @@ MAX_PER_CLASS = int(os.environ.get("SEG_MAX_PER_CLASS", SCFG["max_per_class"]))
 MAX_BOXES = int(os.environ.get("SEG_MAX_BOXES", SCFG["max_boxes"]))
 RESUME = int(os.environ.get("SEG_RESUME", 0))
 LIMIT = int(os.environ.get("SEG_LIMIT", 0))
-REGIONS = os.environ.get("SEG_REGIONS", "A,B").split(",")
+REGIONS = os.environ.get("SEG_REGIONS", "A" if VOCAB_PROFILE == "macro7" else "A,B").split(",")
 DTYPE = os.environ.get("SEG_DTYPE", SCFG.get("dtype", "fp16"))
 
 PALETTE = np.array([
@@ -267,7 +273,25 @@ def main():
             gi = int(r["global_index"])
             npz_path = f"{OUT}/{tag}/seg_{gi}.npz"
             if RESUME and os.path.exists(npz_path):
+                z = np.load(npz_path)
+                lm_old = z["label_map"]
+                c_old = np.bincount(lm_old.ravel(), minlength=len(CLASSES) + 1)
                 stats["frames"] += 1
+                stats["pixels_total"] += int(lm_old.size)
+                stats["bg_pixels"] += int(c_old[0])
+                for j in range(1, len(CLASSES) + 1):
+                    if c_old[j]:
+                        stats["pixels_by_class"][CLASSES[j - 1]] += int(c_old[j])
+                jpath = npz_path.replace(".npz", ".json")
+                if os.path.exists(jpath):
+                    meta_old = json.load(open(jpath, encoding="utf-8"))
+                    stats["boxes_total"] += int(meta_old.get("boxes", 0))
+                    for lab_old in meta_old.get("box_labels", []):
+                        stats["boxes_by_class"][lab_old] += 1
+                    for lab_old in meta_old.get("kept", []):
+                        stats["masks_kept_by_class"][lab_old] += 1
+                    for lab_old in meta_old.get("dropped_area_cap", []):
+                        stats["masks_dropped_cap_by_class"][lab_old] += 1
                 continue
             rel = r["flight"] + "/" + r["filename"]
             p = os.path.join(PHOTO_ROOT, rel)
@@ -312,8 +336,9 @@ def main():
                 if not ok:
                     stats["masks_dropped_cap_by_class"][cls] += 1
 
-            # 建筑掩码并集：用于屋顶设备门控
-            building_ids = {CID["building_facade_concrete"], CID["building_facade_glass"]}
+            # 建筑掩码并集：用于屋顶设备门控（旧 20 类与 macro7 共存）
+            building_labels = ("building", "building_facade_concrete", "building_facade_glass")
+            building_ids = {CID[x] for x in building_labels if x in CID}
             building_union = np.zeros((H, W), bool)
             for i, cid in enumerate(labs):
                 if cid in building_ids and cap_ok[i]:
@@ -355,6 +380,23 @@ def main():
             sc_s = cv2.resize(score_map.astype(np.float32), (W // 2, H // 2),
                               interpolation=cv2.INTER_NEAREST).astype(np.float16)
             np.savez_compressed(npz_path, label_map=lm_s, conf_map=cf_s, score_map=sc_s)
+            counts = np.bincount(lm_s.ravel(), minlength=len(CLASSES) + 1)
+            frame_meta = {
+                "global_index": gi,
+                "image": rel,
+                "shape_hw": [int(H), int(W)],
+                "vocab_profile": VOCAB_PROFILE,
+                "vocab_path": VOCAB_PATH,
+                "boxes": len(boxes),
+                "box_labels": [CLASSES[cid - 1] for cid in labs],
+                "box_scores": [round(float(v), 6) for v in scs],
+                "kept": [CLASSES[labs[i] - 1] for i in keep],
+                "dropped_area_cap": [CLASSES[labs[i] - 1] for i in range(len(labs)) if not cap_ok[i]],
+                "pixels_by_class": {CLASSES[j - 1]: int(counts[j])
+                                    for j in range(1, len(CLASSES) + 1) if counts[j]},
+            }
+            json.dump(frame_meta, open(npz_path.replace(".npz", ".json"), "w"),
+                      ensure_ascii=False, indent=2)
 
             # 真实叠图：只用最终 lm_s + 固定调色板
             rgb_s = cv2.resize(rgb, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
@@ -372,7 +414,6 @@ def main():
                 cv2.rectangle(ov, (x0, y0), (x1, y1), col, 1)
                 cv2.putText(ov, f"{cls[:22]} {scs[i]:.2f}", (x0, max(12, y0 - 3)),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.38, col, 1)
-            counts = np.bincount(lm_s.ravel(), minlength=len(CLASSES) + 1)
             total_px = int(lm_s.size); bg_px = int(counts[0])
             top = sorted(((counts[j] / total_px, CLASSES[j - 1])
                           for j in range(1, len(CLASSES) + 1) if counts[j] > 0),
@@ -440,6 +481,7 @@ def main():
         "generated": time.strftime("%Y-%m-%d %H:%M:%S"),
         "git_commit": git_commit,
         "vocab_path": VOCAB_PATH,
+        "vocab_profile": VOCAB_PROFILE,
         "classes": CLASSES,
         "prompts": PROMPTS,
         "thresholds": THRESH,
@@ -460,7 +502,8 @@ def main():
         "regions": REGIONS,
         "limit": LIMIT,
     }
-    json.dump({"classes": CLASSES, "regions": summary, "run_meta": run_meta},
+    json.dump({"classes": CLASSES, "vocab_profile": VOCAB_PROFILE,
+               "regions": summary, "run_meta": run_meta},
               open(f"{OUT}/seg_summary.json", "w"), ensure_ascii=False, indent=2)
     json.dump(run_meta, open(f"{OUT}/run_meta.json", "w"), ensure_ascii=False, indent=2)
     print("[done]", round(time.time() - t_all, 1), "s", flush=True)
