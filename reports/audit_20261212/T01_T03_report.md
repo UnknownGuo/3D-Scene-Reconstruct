@@ -1,4 +1,4 @@
-# T01–T12 execution report
+# T01–T13 execution report
 
 ## 结论
 
@@ -27,6 +27,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `85375cf` | T10 `vote_ops.aggregate_frame` / `classify_evidence`，帧内归一、`valid_view_count`、observed 门槛 |
 | `7087d5b` | T11 局部地面、共享破洞预算、`gate_rejections.csv`、macro7 building 不硬门控 |
 | `10e4375` | T12 确定性 `smooth_faces`、observed 保护、`propagated_weight`、旧 6 值包装 |
+| `41211dc` | T13 空 seg 必须非零；L0 真实入口/属性回读；`L0_acceptance.md` |
 
 ## 验证结果
 
@@ -50,6 +51,7 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 | `python tests/test_vote_counts.py` | `ALL_PASS`：近远权重 0.941 vs 1.242、复制像素不增量、证据 1/2/0 |
 | `python tests/test_surface_rules.py` | `ALL_PASS`：局部地面、1501→467 去重候选、building roof+wall |
 | `python tests/test_vote_smoothing.py` | `ALL_PASS`：星形/乱序、observed 保护、两轮链、同权 id、传播权重 |
+| `python tests/test_stage1_e2e.py` | `ALL_PASS`：墙地 `[1,1,2,2]`、属性回读、缺 seg 返回非零 |
 | 旧 `dirs @ Rc.T` 负例 | 按预期 FAIL：wall `[0,0]`，全部射线 miss |
 | `git diff --check` | 通过 |
 
@@ -68,4 +70,4 @@ T01、T02、T03 已在隔离工作树 `audit/t01` 完成并提交；lab 默认�
 
 ## 下一步
 
-T13：L0 端到端验收与历史兼容。用冻结小样串联清单、相机、七类分割、射线、投票和回读；检查错误旋转/错词表/错模型/错面序/缺输入均阻断；旧 30+4 只作历史回归。
+T14：核验 Hermes 产物并隔离几何基线。核对 1451 个参考图名、geometric 深度/法线、尺寸/可读性/非空率；输出 `depth_inventory.csv`、`fusion_manifest.json` 和失败清单，不触发 SfM 或全量重算。
