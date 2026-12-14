@@ -9,6 +9,7 @@
 | local colmap80_2048 | **PASS** — 80/80 paired, depth valid median 12.86%, normal length >0.9 at 100% |
 | local cluster_0859_2048 | **FAIL** — 47 pairs exist but **20 depth maps have no positive pixel**; not reusable |
 | reuse existing fusion | **NOT CLAIMED** — full A unavailable; local fusion is usable only as a diagnostic (see T15) |
+| PatchMatch end logs (local 50/80) | **NOT PRESERVED** — only depth/normal outputs remain; natural completion cannot be proven from logs |
 | PatchMatch restart | **NOT RUN** — forbidden this round |
 
 The previous "normal efficiency 8.8–10.1%" conclusion is **withdrawn**.  COLMAP
