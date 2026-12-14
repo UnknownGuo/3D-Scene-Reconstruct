@@ -1,0 +1,72 @@
+{
+  "patchmatch": {
+    "path": "D:\\colmap_fullA\\logs\\patchmatch_full.log",
+    "first_ts": "20261213 12:15:35",
+    "last_ts": "20261213 22:46:03",
+    "geom_consistency_values": {
+      "0": 1451,
+      "1": 1451
+    },
+    "filter_values": {
+      "1": 2902
+    },
+    "by_hour": {
+      "20261213 12": {
+        "0": 242
+      },
+      "20261213 13": {
+        "0": 319
+      },
+      "20261213 14": {
+        "0": 330
+      },
+      "20261213 15": {
+        "0": 329
+      },
+      "20261213 16": {
+        "0": 231,
+        "1": 67
+      },
+      "20261213 17": {
+        "1": 237
+      },
+      "20261213 18": {
+        "1": 238
+      },
+      "20261213 19": {
+        "1": 243
+      },
+      "20261213 20": {
+        "1": 246
+      },
+      "20261213 21": {
+        "1": 236
+      },
+      "20261213 22": {
+        "1": 184
+      }
+    },
+    "writing_photometric": 1451,
+    "writing_geometric": 1451,
+    "processing_view_lines": 2902,
+    "warnings": 2902,
+    "errors": 0,
+    "first_geometric_write": null,
+    "last_geometric_write": null
+  },
+  "fusion": {
+    "path": "D:\\colmap_fullA\\logs\\fusion.log",
+    "first_ts": "20261213 16:45:03",
+    "last_ts": "20261213 16:58:31",
+    "geom_consistency_values": {},
+    "filter_values": {},
+    "by_hour": {},
+    "writing_photometric": 0,
+    "writing_geometric": 0,
+    "processing_view_lines": 0,
+    "warnings": 0,
+    "errors": 0,
+    "first_geometric_write": null,
+    "last_geometric_write": null
+  }
+}

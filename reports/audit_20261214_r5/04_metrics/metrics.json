@@ -1,0 +1,53 @@
+{
+  "fullA_mesh_vs_fullA_cloud": {
+    "mesh": "/home/guo/data2/colmap_dense/fullA_mesh.ply",
+    "cloud": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/target_fullA_roi.ply",
+    "pad_m": 2.0,
+    "mesh_faces": 576,
+    "cloud_points": 3540491,
+    "p50_p90_max_m": [
+      0.392,
+      1.065,
+      3.145
+    ],
+    "faces_gt_2m": 8
+  },
+  "union_bands": {
+    "near_ground_z_le_-100": {
+      "faces": 31821,
+      "area_m2": 370.91
+    },
+    "middle_-100_to_-32": {
+      "faces": 6380,
+      "area_m2": 72.39
+    },
+    "top_z_gt_-32": {
+      "faces": 26584,
+      "area_m2": 361.74
+    },
+    "horizontal_total": 805.04
+  },
+  "union_distances": {
+    "cloud": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/roofsouth25_2048/fused.ply",
+    "cloud_points": 380814,
+    "face_uniform_p50_p90_max_m": [
+      0.08,
+      0.37,
+      3.533
+    ],
+    "area_uniform_p50_p90_max_m": [
+      0.105,
+      0.864,
+      3.083
+    ],
+    "area_sample_n": 100000,
+    "seed": 851,
+    "direction": "mesh->cloud"
+  },
+  "fullA_poisson_components": {
+    "components": 1093,
+    "main_faces": 4235195,
+    "total_faces": 4336087,
+    "main_fraction": 0.9767
+  }
+}

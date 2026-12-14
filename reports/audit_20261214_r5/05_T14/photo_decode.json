@@ -1,0 +1,17 @@
+{
+  "expected": 1451,
+  "checked": 1451,
+  "decode_fail": 0,
+  "sizes": {
+    "8192x5460": 1451
+  },
+  "truncated_test": {
+    "size_before_load": [
+      8192,
+      5460
+    ],
+    "load": "FAIL",
+    "error": "image file is truncated (119 bytes not processed)"
+  },
+  "truncated_file": "D:\\colmap_fullA\\T14\\a5\\truncated_sample.jpg"
+}

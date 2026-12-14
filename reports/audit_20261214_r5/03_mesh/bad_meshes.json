@@ -1,0 +1,106 @@
+{
+  "roof15": {
+    "path": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/roof15_2048/meshed-roof15.ply",
+    "size": 23716347,
+    "load_mesh": "FAIL",
+    "load_mesh_error": "mesh has non-finite vertex coordinates",
+    "vertices": 531419,
+    "faces": 1047558,
+    "nonfinite_vertices": 6,
+    "faces_with_nonfinite": 20,
+    "nonfinite_indices": [
+      400726,
+      400986,
+      400999,
+      401000,
+      401345,
+      401346
+    ],
+    "faces_indices": [
+      829359,
+      829384,
+      829480,
+      829541,
+      829599,
+      829640,
+      829645,
+      829651,
+      829652,
+      829688,
+      829689,
+      829691,
+      830059,
+      830060,
+      830070,
+      830082,
+      830089,
+      830123,
+      830129,
+      830130
+    ],
+    "finite_neighbor_mean": [
+      -13.97,
+      341.59,
+      -84.98
+    ],
+    "adjacent_finite_mean": [
+      2.53,
+      348.32,
+      -60.35
+    ],
+    "non_manifold_edges": 0
+  },
+  "roofsouth25": {
+    "path": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/roofsouth25_2048/meshed-roofsouth25.ply",
+    "size": 60562169,
+    "load_mesh": "FAIL",
+    "load_mesh_error": "mesh has non-finite vertex coordinates",
+    "vertices": 1354170,
+    "faces": 2679367,
+    "nonfinite_vertices": 3,
+    "faces_with_nonfinite": 12,
+    "nonfinite_indices": [
+      868438,
+      868491,
+      868492
+    ],
+    "faces_indices": [
+      998468,
+      998471,
+      998472,
+      998473,
+      998476,
+      998477,
+      998479,
+      998481,
+      998482,
+      998488,
+      998493,
+      998494
+    ],
+    "finite_neighbor_mean": [
+      -22.99,
+      317.09,
+      -87.95
+    ],
+    "adjacent_finite_mean": [
+      -52.14,
+      260.55,
+      -83.65
+    ],
+    "non_manifold_edges": 0
+  },
+  "target_fullA_roi": {
+    "path": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/target_fullA_roi_poisson.ply",
+    "size": 167008757,
+    "load_mesh": "FAIL",
+    "load_mesh_error": "mesh contains 3 degenerate faces",
+    "vertices": 2169398,
+    "faces": 4336087,
+    "nonfinite_vertices": 0,
+    "faces_with_nonfinite": 0,
+    "nonfinite_indices": [],
+    "faces_indices": [],
+    "non_manifold_edges": 494
+  }
+}

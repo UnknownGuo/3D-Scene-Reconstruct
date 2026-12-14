@@ -1,0 +1,19 @@
+{
+  "rule": "panel aspect must equal 2048/1355 within 0.01, and no vertical stretch",
+  "old_r4_panel": {
+    "width": 900,
+    "height": 2399,
+    "aspect": 0.3752,
+    "expected_aspect": 1.5114,
+    "pass": false,
+    "cause": "2048 PINHOLE camera parameters applied to an 8192x5460 original; panel height scaled from the 2048 model instead of preserving the original aspect"
+  },
+  "r5_panels": {
+    "width": 2048,
+    "height": 1355,
+    "aspect": 1.5114,
+    "expected_aspect": 1.5114,
+    "pass": true,
+    "note": "full frame, no crop, no resize"
+  }
+}

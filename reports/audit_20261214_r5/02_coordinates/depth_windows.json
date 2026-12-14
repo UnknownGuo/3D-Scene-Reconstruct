@@ -1,0 +1,114 @@
+{
+  "depth": "/home/guo/data2/colmap_dense/colmap80_2048/stereo/depth_maps/DJI_20260730085940_0995.JPG.geometric.bin",
+  "shape": [
+    1355,
+    2048
+  ],
+  "window": 11,
+  "points": {
+    "north_mid": {
+      "xyz": [
+        -4.5,
+        349.2,
+        -65.0
+      ],
+      "uv": [
+        485,
+        590
+      ],
+      "camera_z_m": 127.03,
+      "window": [
+        480,
+        585,
+        491,
+        596
+      ],
+      "pixels": 121,
+      "positive_pixels": 121,
+      "positive_fraction": 1.0,
+      "median_positive_m": 108.56,
+      "min_positive_m": 108.21,
+      "max_positive_m": 108.73,
+      "closer_than_point": true,
+      "status": "occluded/foreground"
+    },
+    "playground": {
+      "xyz": [
+        -25.8,
+        366.2,
+        -108.3
+      ],
+      "uv": [
+        811,
+        786
+      ],
+      "camera_z_m": 173.5,
+      "window": [
+        806,
+        781,
+        817,
+        792
+      ],
+      "pixels": 121,
+      "positive_pixels": 108,
+      "positive_fraction": 0.893,
+      "median_positive_m": 123.96,
+      "min_positive_m": 123.46,
+      "max_positive_m": 124.23,
+      "closer_than_point": true,
+      "status": "occluded/foreground"
+    },
+    "old_target": {
+      "xyz": [
+        -25.8,
+        366.2,
+        -71.2
+      ],
+      "uv": [
+        409,
+        816
+      ],
+      "camera_z_m": 147.51,
+      "window": [
+        404,
+        811,
+        415,
+        822
+      ],
+      "pixels": 121,
+      "positive_pixels": 118,
+      "positive_fraction": 0.975,
+      "median_positive_m": 105.42,
+      "min_positive_m": 104.82,
+      "max_positive_m": 106.46,
+      "closer_than_point": true,
+      "status": "occluded/foreground"
+    },
+    "a_south_mid": {
+      "xyz": [
+        -4.5,
+        328.9,
+        -65.0
+      ],
+      "uv": [
+        666,
+        682
+      ],
+      "camera_z_m": 113.21,
+      "window": [
+        661,
+        677,
+        672,
+        688
+      ],
+      "pixels": 121,
+      "positive_pixels": 102,
+      "positive_fraction": 0.843,
+      "median_positive_m": 116.92,
+      "min_positive_m": 112.21,
+      "max_positive_m": 142.46,
+      "closer_than_point": false,
+      "status": "visible-or-near"
+    }
+  }
+}
