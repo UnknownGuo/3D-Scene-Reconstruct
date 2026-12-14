@@ -1,0 +1,29 @@
+{
+  "stage": "gate3_vote",
+  "status": "failed",
+  "started_at": "2026-12-14T10:06:07+0800",
+  "pid": 3330462,
+  "argv": [
+    "pipeline/gate3_vote.py"
+  ],
+  "env": {
+    "GATE_DIR": null,
+    "SEG_OUT": "runs/20261214_r2/l0c_seg",
+    "VOTE_OUT": "runs/20261214_r2/l0c_vote",
+    "FRAMES_CSV": "reports/audit_20261214_r2/frozen/l0c_frames.csv",
+    "MESH_MANIFEST": "runs/20261214_r2/l0c_input/mesh_manifest.json",
+    "VOTE_VOCAB": null,
+    "VOTE_VOCAB_PROFILE": "macro7",
+    "VOTE_REGIONS": "A"
+  },
+  "inputs": {
+    "seg": "runs/20261214_r2/l0c_seg",
+    "gate": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem",
+    "frames_csv": "/home/guo/data2/worktrees/3D-Scene-Construct_r2/reports/audit_20261214_r2/frozen/l0c_frames.csv",
+    "mesh_manifest": "/home/guo/data2/worktrees/3D-Scene-Construct_r2/runs/20261214_r2/l0c_input/mesh_manifest.json",
+    "vocab": "/home/guo/data2/worktrees/3D-Scene-Construct_r2/configs/scene_vocab_macro7.json"
+  },
+  "error": "ValueError: [A] pose-mesh registration mismatch: only 0.00% of mesh vertices project into the median registered frame (need >= 1.0%). R_wc.T would give 100.00%; a transpose is not accepted as a fix without an independent control point check.",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/guo/data2/worktrees/3D-Scene-Construct_r2/pipeline/gate3_vote.py\", line 802, in main\n    summary = run()\n              ^^^^^\n  File \"/home/guo/data2/worktrees/3D-Scene-Construct_r2/pipeline/gate3_vote.py\", line 401, in run\n    raise ValueError(\nValueError: [A] pose-mesh registration mismatch: only 0.00% of mesh vertices project into the median registered frame (need >= 1.0%). R_wc.T would give 100.00%; a transpose is not accepted as a fix without an independent control point check.\n",
+  "elapsed_s": 1.9
+}

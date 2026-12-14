@@ -805,6 +805,9 @@ def main():
                        traceback=traceback.format_exc(), elapsed_s=round(time.time() - t0, 2))
         with open(f"{OUT}/vote_failure.json", "w", encoding="utf-8") as f:
             json.dump(failure, f, ensure_ascii=False, indent=2)
+        write_run_meta(OUT, CFG, "gate3_vote", inputs=started["inputs"],
+                       extra={"state": "failed", "error": failure["error"],
+                              "failure_record": os.path.join(OUT, "vote_failure.json")})
         print(f"FAILED: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
         traceback.print_exc()
         return 1

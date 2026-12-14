@@ -1,0 +1,129 @@
+{
+  "region": "A",
+  "faces": 419238,
+  "blocks": [
+    "/home/guo/data2/worktrees/3D-Scene-Construct_r2/runs/20261214_r2/l0c_input/target50_mesh_colmap.ply"
+  ],
+  "vocab_profile": "macro7",
+  "vocab_version": "macro7-v1",
+  "vocab_sha256": "29bf1c09d876f23378f4decd2269be5348beeb79bbb6b084e5719eba8a2cd78b",
+  "classes": [
+    "building",
+    "hard_ground",
+    "woody_vegetation",
+    "grass",
+    "bare_soil",
+    "water",
+    "vehicle"
+  ],
+  "class_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "frames": {
+    "read_frames": 5,
+    "projected_frames": 5,
+    "pixel_hits": 1211902,
+    "pixel_labelled_hits": 430506,
+    "valid_frames": 5,
+    "valid_pixels": 426182,
+    "planned_frames": 5
+  },
+  "frames_used": 5,
+  "frames_planned": 5,
+  "frames_matched": 5,
+  "frame_table": "/home/guo/data2/worktrees/3D-Scene-Construct_r2/reports/audit_20261214_r2/frozen/l0c_target50_frames.csv",
+  "adj_pairs": 623375,
+  "smoothing_flips_per_round": [
+    1516,
+    389
+  ],
+  "smoothing_flips_total": 1905,
+  "normal_gate_rejected_votes": {
+    "grass": 1882,
+    "bare_soil": 22,
+    "hard_ground": 2420
+  },
+  "label_face_counts": {
+    "hard_ground": 21978,
+    "building": 42593,
+    "grass": 17743,
+    "bare_soil": 2939,
+    "vehicle": 318
+  },
+  "label_face_area_m2": {
+    "building": 1809.9,
+    "hard_ground": 1027.4,
+    "woody_vegetation": 0.0,
+    "grass": 536.7,
+    "bare_soil": 117.1,
+    "water": 0.0,
+    "vehicle": 16.9
+  },
+  "evidence_counts": {
+    "unknown": 333667,
+    "inferred": 66576,
+    "observed": 18995
+  },
+  "observed_ratio": 0.0453,
+  "inferred_ratio": 0.1588,
+  "unknown_ratio": 0.7959,
+  "attributes_file": "A_04_mesh_attributes.npz",
+  "face_order_sha1": "06c5bf16723417fae28b413db6ad311163e576c7",
+  "mesh": {
+    "path": "/home/guo/data2/worktrees/3D-Scene-Construct_r2/runs/20261214_r2/l0c_input/target50_mesh_colmap.ply",
+    "digest": "fc395247dd0a90b776cf7f4899cab1c1c3cd967193a7f126d0efc5ee23985232",
+    "coordinate_frame": "colmap_model",
+    "units": "m",
+    "up_axis": "z",
+    "transform": {
+      "type": "matrix4",
+      "matrix": [
+        [
+          0.999834565002728,
+          -0.01818907897494205,
+          5.643527108456039e-06,
+          272.07772185454155
+        ],
+        [
+          0.01818907916230224,
+          0.9998345643975943,
+          -3.5143996580779494e-05,
+          -248.42374420112682
+        ],
+        [
+          -5.003356538847203e-06,
+          3.524083309513083e-05,
+          0.999999999366525,
+          0.004099590443489287
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "camera_centre_bbox_fraction": 1.0,
+    "checkpoint_residuals_m": [
+      1.4242899999833987e-05,
+      5.1693227823675365e-06,
+      7.191090906942128e-06
+    ]
+  },
+  "hole_filter": {
+    "margin_m": 20.0,
+    "voxel_m": 0.5,
+    "min_frames": 2,
+    "local_ground_radius_m": 15.0,
+    "local_ground_percentile": 5.0,
+    "raw_by_class_reason": {},
+    "kept_voxels_by_class": {}
+  }
+}
