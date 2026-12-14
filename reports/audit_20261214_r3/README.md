@@ -7,9 +7,9 @@
 ## 软件与真实五帧
 
 - Linux gt_seg 环境执行 `python -m pytest tests/ -q -ra`，106 passed。另执行 `python tests/test_v4.py` 12/12、`python tests/test_gate3_vote_rotation.py` 和 `python pipeline/selftest.py <属性NPZ>` 通过，统计不相加。缺历史文件现在会显式跳过，独立 v4 入口对不完整结果退出非零。
-- 用 R2 frozen/l0c_target50_frames.csv、macro7、SEG_TILES=1、FINE_CROP=0 验证新分割。干净运行重算 5，续跑复用 5，移走测试副本 GI 1711 JSON 后复用 4、重算 1。三次逐帧 NPZ 数组及 JSON 一致。旧缓存缺少身份字段需重算。
+- 用 R2 frozen/l0c_target50_frames.csv、macro7、SEG_TILES=1、SEG_FINE_CROP=0 验证新分割。干净运行重算 5，续跑复用 5，移走测试副本 GI 1711 JSON 后复用 4、重算 1。三次逐帧 NPZ 数组及 JSON 一致。旧缓存缺少身份字段需重算。
 - 仅修证据链时原 14 个属性数组逐项一致。随后修复 8192×5460 到 1024×682 的纵横比例，纵轴使用 682/5460。相较 R2，18,804 个最终标签改变。新结果见 A_04_stats.json，419,238 面中直接观测 19,003，推断 66,722，未知 333,513。两轮变化 1558、387 次，涉及 1596 个不同面。单次 CPU 投票峰值 RSS 585400 KiB，不能据此估算全 A。
-- 独立检查将标签像素中心分别乘原图宽高与标签宽高之比，再用 OpenCV 去畸变、世界系射线和 Open3D 最近命中，按正置信度和法向门控逐帧去重。命中 1,211,958，带标签 430,180，有效 425,858。全部面的 valid_view_count 差异为零。面 366378 在 GI 1711 的实际命中像素为 (673,239)，旧 (672,234) 未命中；四帧权重和 0.14951625。366370 无命中。readback.json 记录质心投影，质心所在像素与实际贡献像素须分开。计数一致不证明语义正确。
+- 执行 `python scratch/r2/check_target50_counts.py RUN poses_local.json`，RUN 下应有 l0c_input、l0c_target_seg、l0c_target_vote。独立检查将标签像素中心分别乘原图宽高与标签宽高之比，再用 OpenCV 去畸变、世界系射线和 Open3D 最近命中，按正置信度和法向门控逐帧去重。命中 1,211,958，带标签 430,180，有效 425,858。全部面的 valid_view_count 差异为零。面 366378 在 GI 1711 的实际命中像素为 (673,239)，旧 (672,234) 未命中；四帧权重和 0.14951625。366370 无命中。readback.json 记录质心投影，质心所在像素与实际贡献像素须分开。计数一致不证明语义正确。
 - coverage_summary.json 基于 2 m 栅格、稀疏点高程 P1 和原 60,000 m² 核心区。1451 帧几何覆盖 332244 m²，核心 59944 m²。1175 个 train 帧语义可观测范围 328888 m²，核心 59820 m²。坐标为本地米制 XY。选帧表通过分割预检和投票读表，未全量推理。平面估算不代表真实楼面覆盖。
 
 ## 几何与后续验收
