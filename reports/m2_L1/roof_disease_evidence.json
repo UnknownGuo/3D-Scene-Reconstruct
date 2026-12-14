@@ -1,0 +1,43 @@
+{
+  "evidence": "L1 roof mislabel disease (macro7-v1), 2026-12-14",
+  "context": "M2 first real macro7 vote on the L1 mesh (273,336 faces, 340 train frames). Vote-wide: observed=0.6169, unknown=0.2196. But no building instance appeared within 116 m of the L1 center (terra_local 364.8,-57.9) while 14 buildings instantiated elsewhere in the mesh extent.",
+  "measurements": {
+    "L1_roof_faces_within_40m": {
+      "count": 2685,
+      "selection": "|nz|>0.5 & z>-90 (COLMAP frame, terra_local z)",
+      "labels_full340_vote": {
+        "hard_ground": 2132,
+        "bare_soil": 373,
+        "building": 103,
+        "unknown": 52,
+        "woody_vegetation": 21,
+        "vehicle": 4
+      },
+      "labels_oblique187_vote": {
+        "hard_ground": 1990,
+        "bare_soil": 415,
+        "unknown": 244,
+        "building": 12,
+        "vehicle": 24
+      }
+    },
+    "west_building_b6_roof_faces_within_40m_same_vote": {
+      "count": 665,
+      "labels": {"building": 635, "unknown": 21, "hard_ground": 7, "vehicle": 2}
+    }
+  },
+  "diagnosis": "Cameras overfly the L1 buildings near-nadir; roof pixels (flat bright concrete) match 'concrete pavement/public plaza' (hard_ground) and 'bare soil' prompts, while the v1 building prompt ('residential building . apartment house . commercial building') does not fire on roof-only pixels. Far buildings seen at grazing angles show facades and label correctly. Removing nadir frames (oblique-only revote) did NOT cure it: the oblique lenses still view the nearby L1 buildings mostly from above. Root cause is the 2D vocabulary, not the frame mix - the same disease as the L0-C acceptance failure (879 observed roof faces vs 13,465 wall faces).",
+  "remedy": "macro7-v2: building prompt gains rooftop phrases ('building flat roof . building rooftop surface . apartment building roof'); class ids, order, thresholds, rgb unchanged; vocab_validate ok; full re-segmentation + re-vote chain (seg_v2 -> vote_v2 -> instances_v2 -> sionna_v2).",
+  "vocab_sha": {
+    "macro7-v1": "29bf1c09d876f23378f4decd2269be5348beeb79bbb6b084e5719eba8a2cd78b",
+    "macro7-v2": "bec34c4112f96c1b439527b07ab976418f73a3be37f40f47e26acd1867b6017c"
+  },
+  "experiment_log": [
+    {"exp": "v2 vocab (rooftop phrases appended)", "result": "REJECTED - global regression: west roofs building 635->9 of 665 (GroundingDINO caption dilution), L1 roofs unchanged; vote observed 61.7%->56.0%; instances 14->1. Vocab reverted to macro7-v1."},
+    {"exp": "far grazing frames (140-420 m, 12-frame probe)", "result": "DEAD - far frames produce no detections at all (L1 roofs 2683/2685 unknown, 0 hard_ground)."},
+    {"exp": "medium-range ring frames (141-157 m, 12-frame probe)", "result": "MECHANISM CONFIRMED - L1 roofs hard_ground 2132->15, building 596/2685. The west buildings label correctly exactly because they sit at this range in the L1 frames."},
+    {"exp": "full augmentation (340 near + 95 ring = 435 frames)", "result": "ADOPTED as the M2 deliverable - vote observed 61.7%->68.1%, unknown 22.0%->17.0%; but per-face majority still favors the 340 near frames on L1 roofs (building 157/2685, hard_ground 2293) - the L1 trio therefore still does not instantiate."}
+  ],
+  "open_issue_for_M3": "Near-range concrete roofs are labeled hard_ground by GroundingDINO under the frozen macro7-v1 prompt; frame-mix augmentation improves the vote globally but cannot outvote the near-frame majority on the L1 sample's own roofs. M3 options: (a) pilot-harness A/B on minimal building-prompt variants (swap, not append - appended phrases dilute scores); (b) deterministic 3D gate demoting horizontal labels >4 m above local ground to unknown + geometry-proposed/2D-confirmed roof cores; (c) per-region frame-mix policy with near-frame downweighting. Evidence files: v1_*/aug_* artifacts in this directory.",
+  "thickness_note": "sionna_rt22 ITU materials in this build do not expose a settable thickness attribute; single-layer + thickness is deferred to M3 (logged honestly in 06_sionna_check.log as 'skipped (attr unavailable)')."
+}

@@ -1,0 +1,98 @@
+{
+  "region": "A",
+  "mesh_digest": "f331a8bfe355994626d706df3a2f1633c7f890d282c5b08649e5a73393c566b3",
+  "coordinate_frame": "terra_local_metric (poses_local.json)",
+  "units": "m",
+  "up_axis": "z",
+  "ground_z": -108.58,
+  "vocab": "macro7-v1",
+  "high_m": 2.5,
+  "unknown_split": "|nz|<0.5 or z>=local_ground+2.5 -> wall_or_high; else low_flat",
+  "submeshes": [
+    {
+      "submesh": "itu_concrete",
+      "itu_type": "concrete",
+      "faces": 47470,
+      "area_m2": 52963.2,
+      "pct_area": 17.5811,
+      "observed": 33483,
+      "inferred": 13987,
+      "unknown_faces": 0
+    },
+    {
+      "submesh": "itu_medium_dry_ground",
+      "itu_type": "medium_dry_ground",
+      "faces": 103292,
+      "area_m2": 121088.61,
+      "pct_area": 40.1954,
+      "observed": 87675,
+      "inferred": 15617,
+      "unknown_faces": 0
+    },
+    {
+      "submesh": "itu_wood",
+      "itu_type": "wood",
+      "faces": 19003,
+      "area_m2": 18996.92,
+      "pct_area": 6.306,
+      "observed": 13058,
+      "inferred": 5945,
+      "unknown_faces": 0
+    },
+    {
+      "submesh": "itu_very_dry_ground",
+      "itu_type": "very_dry_ground",
+      "faces": 41491,
+      "area_m2": 48899.09,
+      "pct_area": 16.2321,
+      "observed": 32727,
+      "inferred": 8764,
+      "unknown_faces": 0
+    },
+    {
+      "submesh": "itu_water",
+      "itu_type": "",
+      "faces": 268,
+      "area_m2": 381.03,
+      "pct_area": 0.1265,
+      "observed": 263,
+      "inferred": 5,
+      "unknown_faces": 0
+    },
+    {
+      "submesh": "itu_metal",
+      "itu_type": "metal",
+      "faces": 1797,
+      "area_m2": 2036.35,
+      "pct_area": 0.676,
+      "observed": 1414,
+      "inferred": 383,
+      "unknown_faces": 0
+    },
+    {
+      "submesh": "unknown_wall_or_high",
+      "itu_type": "",
+      "faces": 36103,
+      "area_m2": 36054.1,
+      "pct_area": 11.9682,
+      "observed": 0,
+      "inferred": 0,
+      "unknown_faces": 36103
+    },
+    {
+      "submesh": "unknown_low_flat",
+      "itu_type": "",
+      "faces": 23912,
+      "area_m2": 20830.97,
+      "pct_area": 6.9148,
+      "observed": 0,
+      "inferred": 0,
+      "unknown_faces": 23912
+    }
+  ],
+  "totals": {
+    "faces": 273336.0,
+    "area_m2": 301250.25
+  },
+  "scene_xml": "A_L1_scene.xml"
+}

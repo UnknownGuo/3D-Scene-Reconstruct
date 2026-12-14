@@ -32,33 +32,53 @@ MAX_DEPTH = 3
 
 
 def links_from_scene(scene, tag="A"):
-    """Pick Tx/Rx from building index centroids; fall back to mesh bbox."""
+    """Pick Tx/Rx from the largest accepted buildings; ground z comes from
+    the export manifest (median z of the hard-ground submesh vertices)."""
     pts = {}
     idx_csv = os.path.join(INST_OUT, f"{tag}_building_index.csv")
+    man_json = os.path.join(SIONNA_OUT, f"{tag}_manifest.json")
+    man = json.load(open(man_json, encoding="utf-8")) if os.path.exists(man_json) else {}
+    ground_z = man.get("ground_z")
     bld = []
     if os.path.exists(idx_csv):
         import csv
         for r in csv.DictReader(open(idx_csv, encoding="utf-8")):
             if r["kind"] == "building" and r["status"] == "accepted":
                 bld.append((float(r["centroid_x"]), float(r["centroid_y"]),
-                            float(r["centroid_z"]), float(r["height_span_m"])))
+                            float(r["centroid_z"]), float(r["height_span_m"]),
+                            float(r["area_m2"])))
     bb = scene.mi_scene.bbox()
     lo, hi = np.asarray(bb.min), np.asarray(bb.max)
+    if ground_z is None:
+        ground_z = float(lo[2]) + 2.0
     if not bld:
-        # fallback: two ends of the mesh, 30 m above the low corner
         tx = [lo[0] + (hi[0] - lo[0]) * 0.3, lo[1] + (hi[1] - lo[1]) * 0.3,
-              lo[2] + 30.0]
+              float(lo[2]) + 30.0]
         rx = [lo[0] + (hi[0] - lo[0]) * 0.7, lo[1] + (hi[1] - lo[1]) * 0.7,
-              lo[2] + 1.5]
+              float(ground_z) + 1.5]
         return dict(Tx_los=dict(x=tx[0], y=tx[1], z=tx[2]),
                     Rx_los=dict(x=rx[0], y=rx[1], z=rx[2]))
-    bld.sort(key=lambda b: -b[1])
+    # tallest sane bodies first (span 12-60 m, bounded area): the largest-area
+    # body can be a mesh-border skirt slab, not a building
+    bld = [b for b in bld if 12.0 <= b[3] <= 60.0 and b[4] <= 8000.0]
+    if not bld:
+        return dict(Tx_los=dict(x=float(lo[0] + (hi[0] - lo[0]) * 0.3),
+                                y=float(lo[1] + (hi[1] - lo[1]) * 0.3),
+                                z=float(lo[2]) + 30.0),
+                    Rx_los=dict(x=float(lo[0] + (hi[0] - lo[0]) * 0.7),
+                                y=float(lo[1] + (hi[1] - lo[1]) * 0.7),
+                                z=float(ground_z) + 1.5))
+    bld.sort(key=lambda b: -b[3])
     b1, b2 = bld[0], (bld[1] if len(bld) > 1 else bld[0])
-    ground_z = b1[2] - b1[3] * 0.5          # building centroid sits mid-height
     roof1 = b1[2] + b1[3] * 0.5 + 2.0       # roof + clearance
+    roof2 = b2[2] + b2[3] * 0.5 + 1.0        # roof-to-rofT clear line
+    # NLoS receiver: 15 m outside b2's far wall, on the Tx->b2 bearing
+    d = np.asarray([b2[0] - b1[0], b2[1] - b1[1]], float)
+    d = d / max(float(np.linalg.norm(d)), 1e-9)
+    nx, ny = b2[0] + d[0] * 15.0, b2[1] + d[1] * 15.0
     return dict(Tx_los=dict(x=b1[0], y=b1[1], z=roof1),
-                Rx_los=dict(x=b1[0] + 60.0, y=b1[1], z=ground_z + 1.5),
-                Rx_nlos=dict(x=b2[0], y=b2[1], z=ground_z + 1.5))
+                Rx_los=dict(x=b2[0], y=b2[1], z=roof2),
+                Rx_nlos=dict(x=float(nx), y=float(ny), z=float(ground_z) + 1.5))
 
 
 def main():

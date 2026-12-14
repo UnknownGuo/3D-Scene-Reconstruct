@@ -56,7 +56,8 @@ def main():
         z = bi.load_attributes(os.path.join(VOTE, f"{tag}_04_mesh_attributes.npz"), F)
         lab = z["label_id"].astype(np.int64)
         evi = z["evidence_type"].astype(np.int64)
-        vocab_sha = hashlib.sha256(open(VOCAB, "rb").read()).hexdigest()
+        from common import vocab_digest
+        vocab_sha = vocab_digest(vocab)
         if str(z["vocab_sha256"][0]) != vocab_sha:
             raise ValueError("vote attributes were built with a different vocab")
 
@@ -86,7 +87,9 @@ def main():
         key[unk_low] = "unknown_low_flat"
         assert all(k is not None and k != "" for k in key.tolist())
 
-        names = list(EM_BY_ID.values()) + ["unknown_wall_or_high", "unknown_low_flat"]
+        # one submesh per EM material (grass+hard_ground share medium_dry_ground)
+        names = list(dict.fromkeys(EM_BY_ID.values())) + \
+            ["unknown_wall_or_high", "unknown_low_flat"]
         rows = []
         tot_f = tot_a = 0.0
         for name in names:
@@ -113,6 +116,7 @@ def main():
         mdir = os.path.join(OUT, "meshes")
         os.makedirs(mdir, exist_ok=True)
         shapes = []
+        ground_z = None
         for name in names:
             m = key == name
             if not m.any():
@@ -121,6 +125,9 @@ def main():
             uniq, inv = np.unique(f_idx, return_inverse=True)
             vv = V[uniq].astype(np.float32)
             ff = inv.reshape(-1, 3).astype(np.int64)
+            if name == "itu_medium_dry_ground" and ground_z is None:
+                # median z of road/lawn vertices = site ground reference
+                ground_z = round(float(np.median(V[uniq][:, 2].astype(np.float64))), 2)
             p = os.path.join(mdir, f"{tag}_{name}.ply")
             bi.write_ply(p, vv, ff)
             shapes.append((name, os.path.basename(p), len(vv), len(ff)))
@@ -149,7 +156,7 @@ def main():
             f.write("</scene>\n")
         man = dict(region=tag, mesh_digest=entry["digest"],
                    coordinate_frame="terra_local_metric (poses_local.json)",
-                   units="m", up_axis="z",
+                   units="m", up_axis="z", ground_z=ground_z,
                    vocab="macro7-v1", high_m=HIGH_M,
                    unknown_split="|nz|<0.5 or z>=local_ground+2.5 -> wall_or_high; "
                                  "else low_flat",

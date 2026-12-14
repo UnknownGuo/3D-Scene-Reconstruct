@@ -1,0 +1,103 @@
+{
+  "scene": "/home/guo/data2/colmap_dense/m2/sionna_aug/A_L1_scene.xml",
+  "freqs_GHz": [
+    1.35,
+    3.2,
+    4.9
+  ],
+  "links": {
+    "Tx_los": {
+      "x": 184.86,
+      "y": -78.13,
+      "z": -72.35
+    },
+    "Rx_los": {
+      "x": 155.31,
+      "y": 66.78,
+      "z": -67.58
+    },
+    "Rx_nlos": {
+      "x": 152.3128850664499,
+      "y": 81.47752707346005,
+      "z": -107.08
+    }
+  },
+  "materials": {
+    "objects": 8,
+    "without_radio_material": [],
+    "names": [
+      "itu_concrete",
+      "itu_medium_dry_ground",
+      "itu_metal",
+      "itu_very_dry_ground",
+      "itu_wood",
+      "unknown_low_flat",
+      "unknown_wall_or_high",
+      "water_placeholder"
+    ]
+  },
+  "thickness_set": {
+    "mat-itu_concrete": "skipped (attr unavailable)",
+    "mat-itu_medium_dry_ground": "skipped (attr unavailable)",
+    "mat-itu_very_dry_ground": "skipped (attr unavailable)",
+    "mat-itu_wood": "skipped (attr unavailable)",
+    "mat-itu_metal": "skipped (attr unavailable)"
+  },
+  "paths": [
+    {
+      "freq_GHz": 1.35,
+      "rx": "Rx_los",
+      "n_valid_paths": 28,
+      "total_power_W": 1.430359919396551e-08,
+      "pl_dB": 78.45,
+      "elapsed_s": 0.1
+    },
+    {
+      "freq_GHz": 1.35,
+      "rx": "Rx_nlos",
+      "n_valid_paths": 4,
+      "total_power_W": 1.0204066324542849e-13,
+      "pl_dB": 129.91,
+      "elapsed_s": 0.1
+    },
+    {
+      "freq_GHz": 3.2,
+      "rx": "Rx_los",
+      "n_valid_paths": 28,
+      "total_power_W": 2.5451292184897056e-09,
+      "pl_dB": 85.94,
+      "elapsed_s": 0.1
+    },
+    {
+      "freq_GHz": 3.2,
+      "rx": "Rx_nlos",
+      "n_valid_paths": 4,
+      "total_power_W": 1.2894313946383486e-14,
+      "pl_dB": 138.9,
+      "elapsed_s": 0.1
+    },
+    {
+      "freq_GHz": 4.9,
+      "rx": "Rx_los",
+      "n_valid_paths": 28,
+      "total_power_W": 1.0850250697913566e-09,
+      "pl_dB": 89.65,
+      "elapsed_s": 0.1
+    },
+    {
+      "freq_GHz": 4.9,
+      "rx": "Rx_nlos",
+      "n_valid_paths": 4,
+      "total_power_W": 4.952973490059739e-15,
+      "pl_dB": 143.05,
+      "elapsed_s": 0.1
+    }
+  ],
+  "elapsed_s": 0.6,
+  "los_freqs_with_paths": [
+    1.35,
+    3.2,
+    4.9
+  ],
+  "status": "PASS"
+}

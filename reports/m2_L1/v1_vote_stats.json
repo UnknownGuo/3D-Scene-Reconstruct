@@ -1,0 +1,132 @@
+{
+  "region": "A",
+  "faces": 273336,
+  "blocks": [
+    "/home/guo/data2/colmap_dense/m1/meshed-poisson-d10t10_face_exclusion_candidate.ply"
+  ],
+  "vocab_profile": "macro7",
+  "vocab_version": "macro7-v1",
+  "vocab_sha256": "29bf1c09d876f23378f4decd2269be5348beeb79bbb6b084e5719eba8a2cd78b",
+  "classes": [
+    "building",
+    "hard_ground",
+    "woody_vegetation",
+    "grass",
+    "bare_soil",
+    "water",
+    "vehicle"
+  ],
+  "class_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "frames": {
+    "read_frames": 340,
+    "projected_frames": 340,
+    "pixel_hits": 236653237,
+    "pixel_labelled_hits": 139364256,
+    "valid_frames": 340,
+    "valid_pixels": 125219669,
+    "planned_frames": 340
+  },
+  "frames_used": 340,
+  "frames_planned": 340,
+  "frames_matched": 340,
+  "frame_table": "/home/guo/data2/colmap_dense/m2/input/L1_frames.csv",
+  "inference_config": "a07ec975e23437558436ea770595c015853c2f3932b94f055ca9ee5ad9360d2a",
+  "adj_pairs": 408213,
+  "smoothing_flips_per_round": [
+    5953,
+    4212
+  ],
+  "smoothing_flips_total": 10165,
+  "unique_smoothed_faces": 7341,
+  "normal_gate_rejected_votes": {
+    "hard_ground": 8524373,
+    "grass": 3183286,
+    "bare_soil": 2436159,
+    "water": 769
+  },
+  "label_face_counts": {
+    "grass": 56869,
+    "building": 47470,
+    "woody_vegetation": 19003,
+    "hard_ground": 46423,
+    "bare_soil": 41491,
+    "vehicle": 1797,
+    "water": 268
+  },
+  "label_face_area_m2": {
+    "building": 52963.2,
+    "hard_ground": 53938.0,
+    "woody_vegetation": 18996.9,
+    "grass": 67150.7,
+    "bare_soil": 48899.1,
+    "water": 381.0,
+    "vehicle": 2036.3
+  },
+  "evidence_counts": {
+    "unknown": 60015,
+    "observed": 168620,
+    "inferred": 44701
+  },
+  "observed_ratio": 0.6169,
+  "inferred_ratio": 0.1635,
+  "unknown_ratio": 0.2196,
+  "attributes_file": "A_04_mesh_attributes.npz",
+  "face_order_sha1": "b241ce0bd90700dea6593e1230f80c949e960acf",
+  "mesh": {
+    "path": "/home/guo/data2/colmap_dense/m1/meshed-poisson-d10t10_face_exclusion_candidate.ply",
+    "digest": "f331a8bfe355994626d706df3a2f1633c7f890d282c5b08649e5a73393c566b3",
+    "coordinate_frame": "colmap_model",
+    "units": "m",
+    "up_axis": "z",
+    "transform": {
+      "type": "matrix4",
+      "matrix": [
+        [
+          0.9998345650027287,
+          -0.018189078974942336,
+          5.6435271084462e-06,
+          272.07772185454155
+        ],
+        [
+          0.018189079162302422,
+          0.9998345643975945,
+          -3.5143996580772555e-05,
+          -248.42374420112702
+        ],
+        [
+          -5.003356538839722e-06,
+          3.5240833095139506e-05,
+          0.999999999366525,
+          0.004099590443491508
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "camera_centre_bbox_fraction": 1.0,
+    "checkpoint_residuals_m": [
+      7.568776668522035e-06
+    ]
+  },
+  "hole_filter": {
+    "margin_m": 20.0,
+    "voxel_m": 0.5,
+    "min_frames": 2,
+    "local_ground_radius_m": 15.0,
+    "local_ground_percentile": 5.0,
+    "raw_by_class_reason": {},
+    "kept_voxels_by_class": {}
+  }
+}
