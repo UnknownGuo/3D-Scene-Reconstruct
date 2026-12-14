@@ -86,17 +86,18 @@ is the next cheap test, not 4096.
 
 ### 6. Did L0-C really pass?
 
-**No.**  New target L0-C is **NOT_RUN** (carrier fails C2–C4; task forbids
-acceptance on an unreliable carrier).  The old five-frame run is **FAIL** and
-is not the target building; it is preserved only as a regression baseline.
+**No.**  New target L0-C is **NOT_RUN**: the target is unconfirmed and the
+existing carrier fails C2–C4; the union carrier is usable for roof/south/north
+but still weak on east/west.  The task forbids acceptance on a partial or
+unconfirmed carrier.  The old five-frame run is **FAIL** and is not the target
+building; it is preserved only as a regression baseline.
 
 ### 7. Is there enough evidence to justify a local 4096 experiment?
 
-**No.**  The controlled 2048 test recovered the roof with the right views;
-resolution was not the blocker.  A 4096 run before the 2048 union test would
-mix view selection with resolution and cannot answer the question.  Also,
-4096 on the 12 GB 3060 is likely to exceed memory; it would need the 5090 and
-explicit approval.
+**No.**  The controlled 2048 tests recovered roof + south + north; resolution
+was not the blocker.  A 4096 run would only address the remaining east/west
+gap, and 4096 on the 12 GB 3060 is likely to exceed memory; it would need the
+5090 and explicit approval.
 
 ### 8. If it still fails, what is the cheapest highest-value next experiment?
 
