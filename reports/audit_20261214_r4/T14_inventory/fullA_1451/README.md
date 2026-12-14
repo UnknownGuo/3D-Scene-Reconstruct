@@ -30,13 +30,13 @@ exit code file `0`. Log ends with `Elapsed time: 630.466 [minutes]` and
 `Writing geometric output for DJI_20260730102330_0319.JPG`. The second
 (geometric) pass ran 16:42:40–22:46:03 and wrote 1451 geometric outputs.
 
-**Caveat:** the requested `--PatchMatchStereo.geom_consistency 1` is printed in
-the actual run as **`geom_consistency: 0`** (every view). The geometric files
-exist and are complete, but this build did not run the left-right consistency
-filter as requested. The inventory proves file presence/finite/unit normals,
-not multi-view depth consistency. Treat the "geometric" label as
-"second-pass output with geom_consistency flag 0" until a build/flag issue is
-resolved.
+**Correction after full-log analysis:** the log contains **two passes**:
+photometric 1451 views with `geom_consistency: 0` (12:15–16:43) and geometric
+1451 views with `geom_consistency: 1` (16:42–22:46); totals are 0:1451 and
+1:1451, `filter_geom_consistency: 1` for 2902 lines. The earlier "the whole run
+printed 0" reading was from the first pass only. The geometric second pass did
+run with consistency enabled; this is a file/data PASS. The remaining problem
+is the **fusion product** timing/provenance, not the geometric depth pass.
 
 ## Current fused.ply / meshes are not the final geometric product
 

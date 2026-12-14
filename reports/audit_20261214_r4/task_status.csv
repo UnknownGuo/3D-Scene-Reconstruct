@@ -1,6 +1,6 @@
 id,task,status,evidence,notes
 T14-local,"local depth/normal inventory",PASS,"reports/audit_20261214_r4/T14_inventory; target50 50/50, colmap80 80/80, cluster 20 empty depth","channel-planar decode; normal length 1.0 at valid depth; cluster FAIL as data set"
-T14-fullA,"full A 1451 inventory",PASS,"1451/1451 depth+normal, 0 empty, 2048x1355, valid min/med 0.2890/0.9469, normals 1.0","geom_consistency log=0 despite request 1; data complete, consistency not filtered"
+T14-fullA,"full A 1451 inventory",PASS,"1451/1451 depth+normal, 0 empty, 2048x1355, valid min/med 0.2890/0.9469, normals 1.0","two passes: photometric 0 (1451), geometric 1 (1451); data complete, second pass consistent"
 T14-reuse,"full-A fusion product provenance",FAIL,"fused.ply 16:58 vs geometric pass 16:42-22:46; RUN_SUMMARY says photometric","needs one geometric fusion over completed 1451 maps; full-A fusion forbidden this round"
 T15-target,"g995 target localization",BLOCKED,"g995=photo tail 0995/index 994; 4x 0995 names; candidate A=id18 south slab at playground","needs user confirmation of A vs B and independent manual corner picks"
 T15-C1,"SfM/pose diagnostics",PASS,"101 views, 12/12 sectors, P50 1.18 px, 11,615 sparse points","SfM is healthy"

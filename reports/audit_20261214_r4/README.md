@@ -30,8 +30,10 @@ This round did **not** run SfM, full-A PatchMatch, full-A fusion, 4096, or T16.
 **Data: yes. Product: not yet.** The 5090 was online this attempt; the fixed
 inventory passes 1451/1451 (0 empty, all 2048x1355, depth 1ch / normal 3ch,
 normals unit; depth valid min 28.9%, median 94.69%).  PatchMatch exited 0 after
-630.5 min with 1451/1451 geometric outputs, but the log prints
-`geom_consistency: 0` despite requesting 1.  More importantly, `fused.ply` was
+630.5 min; its log has two passes: photometric 1451 views with
+`geom_consistency: 0` and geometric 1451 views with `geom_consistency: 1`
+(16:42–22:46), so the second pass did run with consistency enabled.  More
+importantly, `fused.ply` was
 written at **16:58**, while the geometric pass ran **16:42–22:46**; it cannot
 be a fusion of the completed geometric set, and `RUN_SUMMARY.md` says the
 formal fusion was photometric.  A correct full-A geometric fusion has not been
