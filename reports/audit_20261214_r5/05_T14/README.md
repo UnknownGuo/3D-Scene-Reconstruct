@@ -8,9 +8,13 @@ Windows `D:\colmap_fullA\photos`，1451 个文件，逐文件 SHA-256 + PIL 实�
 - 解码失败：**0**
 - 尺寸：**8192×5460 × 1451**
 - 字节/哈希：`photo_decode.csv`（每行 name/bytes/sha256/width/height/decode）
-- 负例：把一张原始 JPEG 截断到 2/3，PIL 仍能 `Image.open` 返回 **8192×5460**，但 `load()` 失败：`image file is truncated (119 bytes not processed)`。这证明只读 `im.size` 不足以签解码完整性；本轮已对全部 1451 张实际解码。
+- **跨主机逐文件核验**：在 Linux 上对全部 1451 张原始照片逐一重算 SHA-256 并与 Windows `photo_decode.csv` 比对：**1451/1451 完全一致，0 缺失、0 字节差异、0 哈希不匹配**。
+- 负例与回归：`scratch/r2/t14_inventory.py` 的 PIL 分支已补 `im.load()`，并由 `tests/test_r5_runner.py::test_pil_rejects_truncated_pixels_with_valid_header` 证明：头合法但像素截断的 JPEG 会被判定 `FAIL` 并阻断。
+- 本地局部工作区配对复核（`t14_inventory.py`，严格按参考清单核验深度+法线+单位法向）：
+  - `roof15_2048`：**15/15 PASS**，0 异常，正深度 min `0.0258` / median `0.4023`，`normal_len_gt_0_9_min = 1.0`（见 `roof15_inventory.json`）。
+  - `roofsouth25_2048`：**25/25 PASS**，0 异常，正深度 min `0.0835` / median `0.5608`，`normal_len_gt_0_9_min = 1.0`（见 `roofsouth25_inventory.json`）。
 
-深度/法线清单见 R4 `T14_inventory/fullA_1451/`：1451/1451 配对、0 空、1/3 通道、2048×1355、法线单位。
+全 A 深度/法线清单见 R4 `T14_inventory/fullA_1451/`：1451/1451 配对、0 空、1/3 通道、2048×1355、法线单位。
 
 ## 2. PatchMatch 两遍日志（不能只看第一条 0）
 
@@ -46,22 +50,18 @@ Windows `D:\colmap_fullA\photos`，1451 个文件，逐文件 SHA-256 + PIL 实�
 - `run_roof15.sh`：首次 fusion 0 点，`poisson_mesher` **SIGSEGV**，脚本仍打印 `EXIT=0`；`roof15_pm.log` 为空。
 - `run_roofsouth25.sh`：末尾无条件 `DONE`，不检查产物。
 
-已在本轮 `scratch/r5/checked_run.sh` 提供检查式 runner：拒绝预存产物（20）、缺依赖（127）、上游非零（原样返回）、空/缺产物（30）；成功必须存在非空产物。模拟负例实测：
+已将 `scratch/r4/run_roof15.sh` 与 `scratch/r4/run_roofsouth25.sh` 正式收口到 `scratch/r4/run_dense_checked.sh`：
 
-```text
-PASS ok
-REFUSE stale (20)
-MISSING nope (127)
-FAIL fail (7)
-ALL NEGATIVE TESTS PASS (stale=20 missing=127 upstream=7)
-```
-
-`run_roof15.sh`/`run_roofsouth25.sh` 的正式修复应由 Codex 用同一模式落盘；Hermes 未改生产脚本、未重跑。
+- `set -Eeuo pipefail` + `ERR` trap，逐步 `record_step` 打印起止时间、完整命令与退出码；
+- 预检依赖（`colmap` / `R5_PYTHON` / `mesh_io`，缺依赖退出 `127`）、拒绝复用已有工作区（退出 `20`）、校验图像清单非空/无重复/无路径穿越（退出 `21`）；
+- `stereo_fusion` 后通过 `mesh_io._header` + `_vertex_dtype` 校验 `fused.ply` 顶点数 > 0 且坐标有限（拒绝空顶点与仅头文件）；
+- `poisson_mesher` 后调用未放宽的 `mesh_io.load_mesh` 校验三角网格，任何一步失败立即非零退出并阻断下游；
+- `tests/test_r5_runner.py` 用伪造 `colmap` 覆盖成功、上游失败（退出 `7` 且不生成 `fused.ply`）、旧工作区拒绝（`20`）、0 顶点与仅头文件 PLY 拒绝、重复清单拒绝（`21`）、缺 `colmap` 预检（`127`）及 `a5_log_summary.py` 日志解析负例。
 
 ## 5. 归档导入依赖
 
-R4 的 `c2_fullA.py` 归档后直接运行缺 `colmap_io`；本轮把 `colmap_io.py` 与脚本放在同一目录并显式 `sys.path`，Windows 实测可运行。正式归档需把 `pipeline/` 作为包或提供明确的 `PYTHONPATH`，不能依赖当前工作目录。
+已修复 `scratch/r4/c2_fullA.py`：显式把 `REPO/pipeline` 加入 `sys.path`，强制要求显式传入 `C2_MODEL`/`C2_WS`/`C2_OUTDIR`（不再硬编码 Windows 默认路径），按 `sx`/`sy` 分别缩放像素坐标，并输出全量 `per_view`（不再截断前 60）。
 
 ## 结论
 
-**A5：文件/解码 PASS；第二遍来源 PASS；现有融合复用 FAIL/UNKNOWN；脚本退出码修复 PASS（检查式 runner），原脚本待 Codex 落盘。**
+**A5：1451 照片跨主机解码/哈希 PASS；第二遍 geometric 日志来源 PASS；现有全 A `fused.ply` 复用 FAIL/UNKNOWN；本地 `roof15`/`roofsouth25` 配对盘点 PASS；检查式脚本退出码与 `c2_fullA.py` 导入依赖修复 PASS（已落盘并纳入 pytest 回归）。**

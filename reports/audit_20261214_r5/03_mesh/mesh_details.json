@@ -1,43 +1,43 @@
 {
   "roof15": {
     "nonfinite_vertices": 6,
-    "faces_with_nonfinite": 60,
+    "faces_with_nonfinite": 20,
     "bad_vertices": [
       [
         400726,
-        NaN,
-        NaN,
-        NaN
+        null,
+        null,
+        null
       ],
       [
         400986,
-        NaN,
-        NaN,
-        NaN
+        null,
+        null,
+        null
       ],
       [
         400999,
-        NaN,
-        NaN,
-        NaN
+        null,
+        null,
+        null
       ],
       [
         401000,
-        NaN,
-        NaN,
-        NaN
+        null,
+        null,
+        null
       ],
       [
         401345,
-        NaN,
-        NaN,
-        NaN
+        null,
+        null,
+        null
       ],
       [
         401346,
-        NaN,
-        NaN,
-        NaN
+        null,
+        null,
+        null
       ]
     ],
     "adjacent_finite_mean": [
@@ -48,25 +48,25 @@
   },
   "roofsouth25": {
     "nonfinite_vertices": 3,
-    "faces_with_nonfinite": 36,
+    "faces_with_nonfinite": 12,
     "bad_vertices": [
       [
         868438,
-        NaN,
-        NaN,
-        NaN
+        null,
+        null,
+        null
       ],
       [
         868491,
-        NaN,
-        NaN,
-        NaN
+        null,
+        null,
+        null
       ],
       [
         868492,
-        NaN,
-        NaN,
-        NaN
+        null,
+        null,
+        null
       ]
     ],
     "adjacent_finite_mean": [

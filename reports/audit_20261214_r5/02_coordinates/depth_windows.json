@@ -29,8 +29,9 @@
       "median_positive_m": 108.56,
       "min_positive_m": 108.21,
       "max_positive_m": 108.73,
-      "closer_than_point": true,
-      "status": "occluded/foreground"
+      "in_frame": true,
+      "depth_delta_m": -18.47,
+      "status": "foreground-occlusion"
     },
     "playground": {
       "xyz": [
@@ -55,8 +56,9 @@
       "median_positive_m": 123.96,
       "min_positive_m": 123.46,
       "max_positive_m": 124.23,
-      "closer_than_point": true,
-      "status": "occluded/foreground"
+      "in_frame": true,
+      "depth_delta_m": -49.54,
+      "status": "foreground-occlusion"
     },
     "old_target": {
       "xyz": [
@@ -81,8 +83,9 @@
       "median_positive_m": 105.42,
       "min_positive_m": 104.82,
       "max_positive_m": 106.46,
-      "closer_than_point": true,
-      "status": "occluded/foreground"
+      "in_frame": true,
+      "depth_delta_m": -42.09,
+      "status": "foreground-occlusion"
     },
     "a_south_mid": {
       "xyz": [
@@ -107,8 +110,9 @@
       "median_positive_m": 116.92,
       "min_positive_m": 112.21,
       "max_positive_m": 142.46,
-      "closer_than_point": false,
-      "status": "visible-or-near"
+      "in_frame": true,
+      "depth_delta_m": 3.7,
+      "status": "behind/inconsistent"
     }
   }
 }

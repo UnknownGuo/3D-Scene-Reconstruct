@@ -1,0 +1,21 @@
+{
+  "workspace": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/roof15_2048",
+  "input_type": "geometric",
+  "normal_length_tolerance": 0.001,
+  "depth_files": 15,
+  "reference_sha256": "4c6e89382c31dda73342e1c1ff55105ca1c882ee4af571a2c8da4bae9f8eebf0",
+  "expected": 15,
+  "paired_files": 15,
+  "examined": 15,
+  "normal_files": 15,
+  "paired_ok": 15,
+  "failed": 0,
+  "extra_normals": 0,
+  "depth_valid_fraction_min": 0.065767,
+  "depth_valid_fraction_median": 0.402317,
+  "normal_len_gt_0_9_min": 1.0,
+  "normal_len_gt_0_9_median": 1.0,
+  "anomalies": [],
+  "depth_inventory_csv": "runs/r5/review/roof15/depth_inventory.csv",
+  "verdict": "PASS"
+}

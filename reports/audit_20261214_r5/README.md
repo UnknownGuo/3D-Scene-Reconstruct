@@ -1,20 +1,20 @@
-# R5-A — 真实几何专项：目标照片、坐标、网格与统计复核
+# R5-A — 真实几何专项：目标照片、坐标、网格、统计复核与代码整改收尾
 
-基线：`audit/t01-r2@7dec428`。本轮只做**只读核对、原数据复算、可视化、离线反例与回归**；没有启动 SfM、PatchMatch、融合、Poisson、正式 L0-C 或 T16。
+基线：`audit/t01-r2@268dc60`（承接 R4 `7dec428`）。本轮只做**只读盘点、原数据复算、代码整改、显式候选映射、离线反例与回归**；未启动 SfM、PatchMatch、融合、Poisson、全量语义、正式 L0-C、4096 或 T16。
 
-**第一交付物是 `01_target/` 的真实照片对照。请先确认目标楼 A 或 B；确认前 T15 不通过、L0-C 保持 NOT_RUN。**
+**R5-A 全部技术复核、代码整改与 130 项回归已完成。** 按更新后的 R5 任务书，先沿用种子照片指向的南楼 **A（`id18`）** 作局部诊断，北楼 **B（`id40`）** 作邻楼对照（不代表用户已确认最终参考真值，也不缩小全 A + 核心区最终验收范围）。在完成 R5-B 独立参考冻结与 R5-C 局部几何验证前，**T15 保持未通过、L0-C 保持 NOT_RUN、T16/4096/全 A 融合持续冻结**。
 
 ## 一眼结论
 
 | 项 | 结论 |
 |---|---|
-| A1 真实照片 | **PASS（交付）**：5 个 train 视角，保留纵横比 2048×1355；A 红、B 蓝、游乐场绿；0713 总览 + 0745 反方向 + 0995 种子立面 + 0040 北侧 + 0330 屋顶；目标身份 **BLOCKED**，待用户选 A/B |
-| A2 坐标/投影 | **PASS（独立复验）**：1451 相机配对；直接中心差 P50 366.534 m；proper rigid 拟合中心/姿态残差 0（P90 1.7e-6°）；回归点误差 0.000366 m；identity/转置/重复/逆变换四种错误均可识别 |
-| A3 网格 | **FAIL（原始文件）**：roof15 6 NaN 顶点/60 原始关联面；roofsouth25 3/36；target_fullA_roi 3 退化面 + 494 非流形边；正式 `load_mesh` 原样拒绝；修复版 **NOT_RUN（Codex）** |
-| A4 指标 | **PASS（重算/诊断）**：fullA 576 面 vs 3,540,491 同源点 **0.392/1.065 m**；25 帧 805.04 m² 分带 370.91/72.39/361.74；面积抽样 0.105/0.864 m；C2 全 1451 视角、逐格、1/2/3 m 敏感性已交；缺面率 **NOT_RUN**（无独立参考） |
-| A5 T14 | 文件/解码 **PASS**（1451/1451，8192×5460，0 解码失败）；第二遍 geometric **PASS**（`geom_consistency` 0:1451 与 1:1451 两遍）；现有 `fused.ply` 复用 **FAIL/UNKNOWN**（16:58 早于 22:46）；脚本退出码修复 **PASS（检查式 runner）** |
-| 回归 | **106 passed + v4 12 passed** |
-| R5-B/C/D、L0-C、T16 | **NOT_RUN / FROZEN** |
+| A1 真实照片与候选 | **PASS（视觉辨认） / 测量真值 NOT_RUN**：5 个 train 视角 2048×1355 投影复算 `<0.05 px`；已修正 `01_target/index.md` 坐标系误标；`marker_windows.csv` 证实 0995 四红框角点 3 无深度 + 1 偏 `7.45 m`，仅可认楼、不可当真值；已筛 20 张空间分离留出候选 `pilot_candidates.csv` 供 R5-B 标定 |
+| A2 坐标/投影/遮挡 | **PASS（代码已修+复验）**：1451 相机配对；直接中心差 P50 366.534 m；proper rigid 残差 `<5e-7 m`；`t15_feature_table.py` 已改为完整精度正逆变换并往返校验；`a2_depth_windows.py` 改对称 `±1 m` 分类（A 南立面中点 `+3.70 m` 修正为 `behind/inconsistent`）；`a2_reprojection.py` 复现 `zmax=-25.4`（11,578/53,428）与 R4 `-22.0`（11,615/53,537）37 点差异并校验 `linked==pid` |
+| A3 坏网格与候选 | **原始文件 FAIL（按预期拒绝） / 显式剔除候选与映射 PASS（诊断用途）**：修正原交接 3× 误计，真实坏面为 roof15 **6 NaN / 20 非有限面 + 98 退化面**、roofsouth25 **3 NaN / 12 非有限面 + 292 退化面**、target_fullA_roi **3 退化面 + 494 非流形边（367 在 0 m ROI 内）**；`mesh_repair.py` 输出独立候选并原样通过 `load_mesh`，`mapping_check.json` 证实顶点/面号 100% 精确可回溯且重复运行字节一致；`target_fullA_roi` 禁用平滑 |
+| A4 指标与 C2 | **PASS（SHA-256 绑定+诊断） / 缺面率 NOT_RUN**：`a4_metrics.py` 强制绑定 `input_digests.json` 字节摘要，复算 fullA 同源 **0.392/1.065 m**、25 帧分带 370.91/72.39/361.74=805.04 m²、面积抽样 0.105/0.864 m、主分量 4,235,192/4,336,084=97.67%；`a4_c2_full.py` 补全 `roofsouth25` 逐格方向对门控（西立面 `ge3=0%`）；缺面率需 R5-B 独立参考 |
+| A5 T14 与脚本 | **照片跨主机/第二遍日志/本地工作区/检查式脚本 PASS；全 A `fused.ply` 复用 FAIL/UNKNOWN**：1451 张 Linux 原图逐文件 SHA-256 与 Windows 0 差异；`t14_inventory.py` 补 PIL `im.load()` 与截断负例，`roof15` 15/15 PASS、`roofsouth25` 25/25 PASS；`run_roof15.sh`/`run_roofsouth25.sh` 正式收口到 `run_dense_checked.sh`；`c2_fullA.py` 修复归档导入依赖 |
+| 回归 | **130 passed in 16.02 s + v4 12 passed in 0.21 s**（原 106 + R5 新增 24；Open3D 懒加载隔离通过；`bash -n` 与 `git diff --check` 通过） |
+| R5-B/C/D、L0-C、T15、T16 | **NOT_RUN / FROZEN**（待进入 R5-B 冻结独立参考与 `acceptance_spec.yaml`） |
 
 ## 目标照片（请先看）
 
@@ -43,18 +43,20 @@
 | `task_status.csv` | 每项 PASS/FAIL/BLOCKED/NOT_RUN |
 | `handoff.md` | 给 Codex 的修复清单、给用户的确认项 |
 
-## 需要用户确认
+## 已完成的 R5-A 整改清单
 
-**A=`id18`（游乐场南侧长楼）** 或 **B=`id40`（北侧楼）**。建议先看 0713 总览和 0995 南立面；确认 A 不代表认可几何质量。若选 B，A 的 C2–C4 指标全部重算。
+1. `scratch/r4/t15_feature_table.py`：改为完整精度 `transform.json` 正逆刚体变换并做往返断言；输出 `02_coordinates/feature_projections.{csv,json}`。
+2. `scratch/r5/mesh_repair.py` + `topology_location.py`：保留原坏网格（仍被 `load_mesh` 拒绝），生成字节可复现的显式剔除候选与精确索引映射（归档于 `labwire:/home/guo/data2/r5_codex_268dc60.0rcUsdkf/candidates/`），并核验 `mapping_check.json` 与 ROI 内 367/494 非流形边位置。
+3. `scratch/r5/a4_c2_full.py` + `scratch/r4/c2_fullA.py`：校验工作区/模型 SHA-256、补全逐格方向对门控（`angle ≥ 10°, baseline ≥ 3 m`）、修复 `c2_fullA.py` 归档导入依赖与全视角输出；证实 `roofsouth25` 西立面 3 视角支持为 0。
+4. `scratch/r5/a4_metrics.py` + `scratch/r5/input_digests.json`：强制校验 mesh/cloud/model SHA-256 字节摘要，提取 `horizontal_candidates`，懒加载 Open3D，撤回 805 m² 真实屋顶、81.8% 覆盖率与 6.10 m 自身误差。
+5. `scratch/r4/run_dense_checked.sh` + `run_roof15.sh`/`run_roofsouth25.sh` + `scratch/r2/t14_inventory.py`：统一检查式退出码（stale 20 / list 21 / missing 127 / upstream 原码）、`fused.ply` 有效载荷校验、`load_mesh` 校验与 PIL `im.load()` 截断拒绝。
+6. 现有全 A `fused.ply`（16:58）早于 geometric 结束（22:46）且 `RUN_SUMMARY` 记为 photometric，继续禁止复用为最终 geometric 融合。
 
-## 需要 Codex 修复/复验
+## 下一步（R5-B 入口条件）
 
-1. `local_to_colmap` 原样返回输入（R4）→ 用完整精度 R/t、明确源/目标/单位/左右乘、逆变换；防重复变换。
-2. `mesh_io.load_mesh` 对原文件的拒绝是正确的；修复版必须独立命名、通过未放宽入口，并提供旧面号→新面号、孔洞/边界/退化/非流形/分量变化；禁止填零/静默删面。
-3. C2 统计必须区分 tested/facing/in_frame/depth-valid/direction-valid，保留全部视角和逐格支持；3 m 不是正式阈值。
-4. 面积/覆盖/距离必须绑定 mesh/cloud/input type/model/ROI；撤回 805 m² 真实屋顶、81.8% 覆盖率、6.10 m 自身误差。
-5. `run_roof15.sh`/`run_roofsouth25.sh` 用检查式退出码；原脚本 SIGSEGV 后 `EXIT=0`、无条件 `DONE` 必须修。
-6. 现有 `fused.ply` 不是最终 geometric 融合；如复用需重新生成并记录来源。
+1. 当前以南楼 `id18` 作局部诊断、北楼 `id40` 作邻楼对照（用户如改选其他楼栋需重算局部指标）；最终仍覆盖全 A 1451 有效观测范围并单列核心区。
+2. 进入 **R5-B**：使用 `01_target/pilot_candidates.csv` 中的留出互补 `train` 视角（优先补齐西立面与屋角）完成多视角人工标定、三角化与留出回投，按重复标注误差校准并冻结 `acceptance_spec.yaml`。
+3. 严禁跳过 R5-B 启动 R5-C 重建/融合、R5-D L0-C、4096 或 T16。
 
 ## 未做/禁止
 

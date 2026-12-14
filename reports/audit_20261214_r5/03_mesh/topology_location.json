@@ -1,0 +1,53 @@
+{
+  "source": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/target_fullA_roi_poisson.ply",
+  "nonmanifold_edges": 494,
+  "finite_midpoints": 494,
+  "nonfinite_midpoints": 0,
+  "roi_xyz": [
+    [
+      -26.1,
+      17.2
+    ],
+    [
+      328.9,
+      349.2
+    ],
+    [
+      -108.3,
+      -27.4
+    ]
+  ],
+  "counts": {
+    "0m": {
+      "inside": 367,
+      "outside": 127,
+      "inside_fraction": 0.742914979757085,
+      "inside_bbox_min": [
+        -25.651171684265137,
+        329.0771942138672,
+        -107.92156982421875
+      ],
+      "inside_bbox_max": [
+        17.05474853515625,
+        349.19935607910156,
+        -27.909996032714844
+      ]
+    },
+    "2m": {
+      "inside": 404,
+      "outside": 90,
+      "inside_fraction": 0.8178137651821862,
+      "inside_bbox_min": [
+        -27.82432270050049,
+        327.8990478515625,
+        -108.2231674194336
+      ],
+      "inside_bbox_max": [
+        18.350505828857422,
+        350.8868408203125,
+        -26.535240173339844
+      ]
+    }
+  },
+  "smoothing_implication": "The original mesh retains non-manifold edges. Smoothing can mix neighborhoods across edges incident to more than two faces and propagate displacement beyond the edge; ROI location alone cannot bound propagation. Keep smoothing disabled for this candidate until topology is repaired and neighborhood effects are measured."
+}

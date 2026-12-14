@@ -1,0 +1,44 @@
+{
+  "roof15": {
+    "original_faces": 1047558,
+    "retained_faces": 1047440,
+    "nonfinite_faces": 20,
+    "degenerate_faces": 98,
+    "retained_vertex_and_face_mapping_exact": true,
+    "new_boundary_edges": 180,
+    "closed_new_rings": 37,
+    "irregular_open_groups": 0,
+    "projected_new_closed_ring_area_m2": 0.08908999117276847,
+    "nonmanifold_edges_after": 0,
+    "roof15_face_exclusion_candidate.ply": "db69e53e5a938d46263ae931f202158aeff0dba7db53f6a5a4345b7d428ce383",
+    "roof15_mapping.npz": "8b4a24c73f37fa490c6990d1000796d019896a474b462daed8546c4957f2572e"
+  },
+  "roofsouth25": {
+    "original_faces": 2679367,
+    "retained_faces": 2679063,
+    "nonfinite_faces": 12,
+    "degenerate_faces": 292,
+    "retained_vertex_and_face_mapping_exact": true,
+    "new_boundary_edges": 530,
+    "closed_new_rings": 116,
+    "irregular_open_groups": 1,
+    "projected_new_closed_ring_area_m2": 0.047354592991738394,
+    "nonmanifold_edges_after": 0,
+    "roofsouth25_face_exclusion_candidate.ply": "e8a52ecbe14637eb90482c7e1df093fc0b842055d9cbfb0534a4efc52a04d400",
+    "roofsouth25_mapping.npz": "10dbafa559d810a162e9401f179289c0758d1d723a79e4626cc563b9afc0f3c2"
+  },
+  "target_fullA_roi": {
+    "original_faces": 4336087,
+    "retained_faces": 4336084,
+    "nonfinite_faces": 0,
+    "degenerate_faces": 3,
+    "retained_vertex_and_face_mapping_exact": true,
+    "new_boundary_edges": 9,
+    "closed_new_rings": 3,
+    "irregular_open_groups": 0,
+    "projected_new_closed_ring_area_m2": 0.0,
+    "nonmanifold_edges_after": 494,
+    "target_fullA_roi_face_exclusion_candidate.ply": "a595153d15f08b8c9a0d24e014a2df91cab40bf42ec3c4536e92ef62d4c24f7a",
+    "target_fullA_roi_mapping.npz": "6bade3e1fa009fcc19bbd863d1694e514889f3212e0b50c9670080d39cd5ca7e"
+  }
+}
