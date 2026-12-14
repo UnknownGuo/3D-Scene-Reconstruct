@@ -8,10 +8,18 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gate1"))
 from colmap_io import ColmapModel  # noqa: E402
 from coverage import analyze  # noqa: E402
-from g1_benchmark import kabsch  # noqa: E402
+
+
+def kabsch(src, dst):
+    x, y = src - src.mean(0), dst - dst.mean(0)
+    if np.linalg.matrix_rank(x) < 2 or np.linalg.matrix_rank(y) < 2:
+        raise ValueError("degenerate camera centre geometry")
+    u, _, vt = np.linalg.svd(x.T @ y)
+    correction = np.diag([1., 1., np.sign(np.linalg.det(vt.T @ u.T))])
+    rotation = vt.T @ correction @ u.T
+    return rotation, dst.mean(0) - rotation @ src.mean(0)
 
 
 class LocalModel:
@@ -69,6 +77,17 @@ def main():
         r["image_id"] = int(r["image_id"])
     manifest = {int(r["global_index"]): r for r in csv.DictReader(open(args.manifest))}
     model = ColmapModel.load(args.model)
+    selected = {}
+    for fr in frames:
+        gi = fr["global_index"]
+        row = manifest[gi]
+        im = model.images[fr["image_id"]]
+        if (gi in selected or any(row[k] != fr[k] for k in ("flight", "filename", "split"))
+                or im["name"] not in (fr["filename"], fr["relative_path"])
+                or im["camera_id"] != int(fr["camera_id"])):
+            raise ValueError(f"inconsistent camera identity for {gi}")
+        selected[gi] = dict(row, filename=im["name"])
+    manifest = selected
     Rmap, tmap = fit_local(model, manifest)
     lm = LocalModel(model, Rmap, tmap)
     by_name = {v["name"]: v for v in model.images.values()}

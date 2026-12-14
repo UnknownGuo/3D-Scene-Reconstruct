@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import tempfile
+from unittest import SkipTest
 
 import cv2
 import numpy as np
@@ -223,7 +224,7 @@ def test_smoothing_exact():
 def test_seg_summary():
     p = os.path.join(S, "pilot_30", "seg", "seg_summary.json")
     if not os.path.exists(p):
-        print("SKIP seg_summary", p); return
+        raise SkipTest(f"missing seg_summary {p}")
     d = json.load(open(p))
     assert "A" in d.get("regions", {}) and "B" in d["regions"], d.keys()
     assert d["regions"]["A"]["frames"] > 0 and d["regions"]["B"]["frames"] > 0
@@ -233,7 +234,7 @@ def test_seg_summary():
 def test_schema_diff():
     p = os.path.join(S, "gate3_vote_v2_A", "A_04_mesh_attributes.npz")
     if not os.path.exists(p):
-        print("SKIP schema_diff", p); return
+        raise SkipTest(f"missing schema_diff {p}")
     z = np.load(p)
     expected = ["label_id", "confidence", "visible_view_count", "class_view_count",
                 "evidence_type", "smoothed", "weight_best", "face_count"]
@@ -267,6 +268,9 @@ if __name__ == "__main__":
         t = time.time()
         try:
             fn(); results.append({"test": name, "status": "PASS", "seconds": round(time.time() - t, 3)})
+        except SkipTest as e:
+            results.append({"test": name, "status": "SKIP", "reason": str(e)})
+            print("SKIP", name, e)
         except Exception as e:
             results.append({"test": name, "status": "FAIL", "error": repr(e), "seconds": round(time.time() - t, 3)})
             print("FAIL", name, repr(e))

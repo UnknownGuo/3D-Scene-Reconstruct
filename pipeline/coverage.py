@@ -27,7 +27,7 @@ E_MIN_VIEWS = 3
 E_MIN_DIRS = 2
 MIN_DIR_ANGLE_DEG = 10.0
 MIN_BASELINE_M = 3.0
-MAX_ACCEPTED = 8
+
 
 
 def core_mask(xx, yy):
@@ -91,9 +91,12 @@ def direction_support(model, frames, x0, y0, step, shape, ground_z, use):
     xx, yy = np.meshgrid(x0 + (np.arange(nx) + 0.5) * step,
                          y0 + (np.arange(ny) + 0.5) * step)
     count = np.zeros(shape, np.uint16)
-    acc_az = np.full((MAX_ACCEPTED,) + shape, np.nan, np.float64)
-    acc_cx = np.full((MAX_ACCEPTED,) + shape, np.nan, np.float64)
-    acc_cy = np.full((MAX_ACCEPTED,) + shape, np.nan, np.float64)
+    # Retain every candidate until a qualifying pair exists. A greedy
+    # representative can hide a valid pair on opposite sides of its azimuth.
+    if E_MIN_DIRS != 2:
+        raise ValueError("coverage requires a two-direction support rule")
+    paired = np.zeros(shape, bool)
+    previous = []
     rows = []
     min_ang = math.radians(MIN_DIR_ANGLE_DEG)
     for fr in frames:
@@ -108,33 +111,24 @@ def direction_support(model, frames, x0, y0, step, shape, ground_z, use):
         mask = rasterize(poly, x0, y0, step, shape).astype(bool)
         area = float(mask.sum()) * step * step
         _, _, C = model.pose(image)
-        iy, ix = np.nonzero(mask)
-        px = xx[iy, ix]; py = yy[iy, ix]
-        az = np.arctan2(py - C[1], px - C[0])
-        existing = np.isfinite(acc_az[:, iy, ix])
-        any_existing = existing.any(axis=0)
-        ang_ok = np.ones(len(px), bool)
-        base_ok = np.ones(len(px), bool)
-        for k in range(MAX_ACCEPTED):
-            e = existing[k]
-            if not e.any():
+        pending = np.flatnonzero(mask & ~paired)
+        for prev_x, prev_y, prev_mask in reversed(previous):
+            if not pending.size:
+                break
+            if np.hypot(C[0] - prev_x, C[1] - prev_y) < MIN_BASELINE_M:
                 continue
-            a = _angdiff(az, np.where(e, acc_az[k, iy, ix], az + np.pi))
-            b = np.hypot(C[0] - np.where(e, acc_cx[k, iy, ix], C[0] + 1e6),
-                         C[1] - np.where(e, acc_cy[k, iy, ix], C[1] + 1e6))
-            ang_ok[e] &= a[e] >= min_ang
-            base_ok[e] &= b[e] >= MIN_BASELINE_M
-        accept = (~any_existing) | (ang_ok & base_ok)
-        if accept.any():
-            ex = existing[:, accept]
-            has_free = (~ex).any(axis=0)
-            slot = np.argmax(~ex, axis=0)
-            sel_iy = iy[accept][has_free]
-            sel_ix = ix[accept][has_free]
-            slot = slot[has_free]
-            acc_az[slot, sel_iy, sel_ix] = az[accept][has_free]
-            acc_cx[slot, sel_iy, sel_ix] = C[0]
-            acc_cy[slot, sel_iy, sel_ix] = C[1]
+            iy, ix = np.unravel_index(pending[prev_mask[pending]], shape)
+            if not len(ix):
+                continue
+            px, py = xx[iy, ix], yy[iy, ix]
+            dx, dy = px - C[0], py - C[1]
+            ex, ey = px - prev_x, py - prev_y
+            angle = np.arctan2(np.abs(dx * ey - dy * ex), dx * ex + dy * ey)
+            good = angle >= min_ang
+            paired[iy[good], ix[good]] = True
+            pending = pending[~paired.ravel()[pending]]
+        if pending.size:
+            previous.append((C[0], C[1], mask.ravel()))
         count += mask.astype(np.uint16)
         fwd = model.pose(image)[0][2, :2]
         if np.linalg.norm(fwd) < 1e-6:
@@ -142,7 +136,7 @@ def direction_support(model, frames, x0, y0, step, shape, ground_z, use):
         rows.append({**fr, "footprint_m2": round(area, 1),
                      "in_core": int((mask & core_mask(xx, yy)).sum()),
                      "in_E": 0, "azimuth_bin": azimuth_bin(fwd)})
-    dir_count = np.isfinite(acc_az).sum(axis=0).astype(np.uint8)
+    dir_count = (count > 0).astype(np.uint8) + paired
     E = (count >= E_MIN_VIEWS) & (dir_count >= E_MIN_DIRS)
     return E, rows, dir_count
 
@@ -213,37 +207,23 @@ def analyze(model, frames, manifest_by_gi, out_dir, ground_z=0.0, step=2.0,
             [CORE["x1"], CORE["y1"]], [CORE["x0"], CORE["y1"]],
             [CORE["x0"], CORE["y0"]]]]},
     }]
-    contours, hierarchy = cv2.findContours(E_geom.astype(np.uint8), cv2.RETR_CCOMP,
-                                           cv2.CHAIN_APPROX_SIMPLE)
-    if hierarchy is not None:
-        hierarchy = hierarchy[0]
-        for i, c in enumerate(contours):
-            if len(c) < 3 or hierarchy[i][3] != -1:
-                continue  # only outer rings; holes attached below
-            rings = []
-            for ring in (i,):
-                pts = contours[ring].reshape(-1, 2).astype(float) * step + np.array([x0, y0])
-                pts = cv2.approxPolyDP(pts.astype(np.float32).reshape(-1, 1, 2),
-                                       1.0, True).reshape(-1, 2)
-                rings.append([[float(p[0]), float(p[1])] for p in pts])
-            child = hierarchy[i][2]
-            while child != -1:
-                if len(contours[child]) >= 3:
-                    pts = contours[child].reshape(-1, 2).astype(float) * step + \
-                        np.array([x0, y0])
-                    pts = cv2.approxPolyDP(pts.astype(np.float32).reshape(-1, 1, 2),
-                                           1.0, True).reshape(-1, 2)
-                    rings.append([[float(p[0]), float(p[1])] for p in pts])
-                child = hierarchy[child][0]
-            for r in rings:
-                if r[0] != r[-1]:
-                    r.append(r[0])
-            features.append({"type": "Feature",
-                             "properties": {"name": f"effective_E_geometry_{i}"},
-                             "geometry": {"type": "Polygon", "coordinates": rings}})
+    # Exact raster footprints as disjoint horizontal strips. Holes remain
+    # empty, including single-cell holes and diagonal contacts.
+    for kind, raster in (("geometry", E_geom), ("semantic", E_sem)):
+        for iy, row in enumerate(raster):
+            edges = np.flatnonzero(np.diff(np.r_[False, row, False]))
+            for left, right in edges.reshape(-1, 2):
+                a, b = x0 + left * step, x0 + right * step
+                y = y0 + iy * step
+                ring = [[a, y], [b, y], [b, y + step], [a, y + step], [a, y]]
+                features.append({"type": "Feature", "properties": {"name": "E_" + kind},
+                                 "geometry": {"type": "Polygon", "coordinates": [ring]}})
     with open(os.path.join(out_dir, "aoi.geojson"), "w", encoding="utf-8") as f:
-        json.dump({"type": "FeatureCollection", "features": features}, f,
-                  ensure_ascii=False, indent=2)
+        json.dump({"type": "FeatureCollection", "features": features,
+                   "coordinate_frame": "local_metric_xy_m (not WGS84)",
+                   "crs": {"type": "name", "properties": {"name": "LOCAL_METRIC_XY"}}}, f)
+    np.savez_compressed(os.path.join(out_dir, "coverage_masks.npz"),
+                        geometry=E_geom, semantic=E_sem, core=cell_core)
     summary = {
         "grid": {"x0": x0, "y0": y0, "step": step, "nx": nx, "ny": ny},
         "core_area_m2": round(core_cells * step * step, 1),
@@ -262,7 +242,7 @@ def analyze(model, frames, manifest_by_gi, out_dir, ground_z=0.0, step=2.0,
         "selected_train_frames": len(selected),
         "direction_rule": {"min_angle_deg": MIN_DIR_ANGLE_DEG,
                            "min_baseline_m": MIN_BASELINE_M,
-                           "max_accepted": MAX_ACCEPTED},
+                           "directions_capped_at": E_MIN_DIRS},
         "transform_residual_m": transform_residuals,
         "E_min_views": E_MIN_VIEWS, "E_min_dirs": E_MIN_DIRS,
         "notes": "E_geometry uses all registered photos; E_semantic uses train only. "

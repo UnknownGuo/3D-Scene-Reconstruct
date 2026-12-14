@@ -57,6 +57,8 @@ FRAMES_CSV = os.environ.get("FRAMES_CSV") or VCFG.get("frames_selected")
 if FRAMES_CSV and not os.path.isabs(FRAMES_CSV):
     FRAMES_CSV = os.path.join(REPO, FRAMES_CSV)
 VOCAB_PROFILE = os.environ.get("VOTE_VOCAB_PROFILE") or VCFG.get("vocab_profile", "macro7")
+if VOCAB_PROFILE not in ("macro7", "legacy20"):
+    raise ValueError("unknown vote vocabulary profile")
 if VOCAB_PROFILE == "macro7":
     VOCAB_PATH = os.environ.get("VOTE_VOCAB") or VCFG.get("vocab") or os.path.join(
         REPO, "configs", "scene_vocab_macro7.json")
@@ -114,21 +116,7 @@ def lean_obj(path):
     return V, F
 
 
-def face_adjacency_lean(F):
-    """返回共享整条边的两个三角面 ID（不是顶点 ID）。"""
-    if len(F) == 0:
-        return np.zeros((0, 2), np.int32)
-    nf = len(F)
-    tri = np.tile(np.arange(nf, dtype=np.int64), 3)
-    e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], axis=0).astype(np.int64)
-    e.sort(axis=1)
-    key = e[:, 0] * (int(F.max()) + 1) + e[:, 1]
-    order = np.argsort(key)
-    key = key[order]; tri = tri[order]
-    dup = np.where(np.diff(key) == 0)[0]
-    a = tri[dup]; b = tri[dup + 1]
-    ok = a != b
-    return np.stack([a[ok], b[ok]], axis=1).astype(np.int32)
+face_adjacency_lean = vote_ops.face_adjacency_lean
 
 
 def _apply_transform(V, spec):
@@ -179,6 +167,8 @@ def load_region(tag):
         adj = face_adjacency_lean(F).astype(np.int64)
         info = {"entry": entry, "transform": M, "digest": digest}
         return [entry["path"]], V.astype(np.float32), F, adj, info
+    if VOCAB_PROFILE == "macro7":
+        raise ValueError("macro7 requires a COLMAP mesh manifest")
     need = [l.split() for l in open(f"{GATE}/gate3/need_blocks.txt") if l.split()[0] == tag]
     blocks = [b[1] for b in need]
     V_list, F_list, adj_list = [], [], []
@@ -209,13 +199,23 @@ def camera_of(entry, poses_region):
         D = poses_region.get("D")
     if D is None:
         D = K[4:8]
-    wh = entry.get("wh") or poses_region["wh"][0]
+    model = entry.get("camera_model", poses_region.get("camera_model", "OPENCV"))
+    if model not in ("OPENCV", "FULL_OPENCV", "PINHOLE", "SIMPLE_PINHOLE"):
+        raise ValueError(f"unsupported vote camera model: {model}")
+    if model.endswith("PINHOLE") and np.any(D):
+        raise ValueError("pinhole camera with distortion")
+    wh = entry.get("wh") or poses_region["wh"]
+    if np.isscalar(wh):
+        wh = [wh, poses_region["wh"][1]]
+    if len(wh) != 2 or min(wh) <= 0:
+        raise ValueError("invalid camera dimensions")
     return np.asarray(K, np.float64), np.asarray(D, np.float64), wh
 
 
 def ray_dirs(K, D, Wd, H, scale):
     """用 cv2.undistortPoints 生成去畸变的相机系方向（+z 前向）。"""
-    fx, fy, cx, cy = [float(K[i]) * scale for i in (0, 1, 2, 3)]
+    sx, sy = (scale, scale) if np.isscalar(scale) else scale
+    fx, fy, cx, cy = np.asarray(K[:4]) * [sx, sy, sx, sy]
     Kmat = np.array([[fx, 0.0, cx], [0.0, fy, cy], [0.0, 0.0, 1.0]], np.float64)
     Darr = np.asarray(D, np.float64) if D is not None and len(D) > 0 else np.zeros(4, np.float64)
     us = np.arange(Wd, dtype=np.float64); vs = np.arange(H, dtype=np.float64)
@@ -327,6 +327,36 @@ def check_npz_vocab(z, table, path, profile):
                              f"{saved[:12]} != {table.digest[:12]}")
 
 
+def check_frame_artifacts(path, z, row, table, expected_config):
+    """Bind a prediction to the actual source, selection and completed inference."""
+    from common import _sha256_file
+    gi = int(row["global_index"])
+    rel = os.path.join(row["flight"], row["filename"])
+    if row.get("relative_path", rel) != rel:
+        raise ValueError(f"source path mismatch for {gi}")
+    src = os.path.join(os.environ.get("PHOTO_ROOT") or PROJECT["photo_root"], rel)
+    keys = {"global_index": gi, "image": rel, "source_sha256": _sha256_file(src)}
+    meta_path = path[:-4] + ".json"
+    with open(meta_path, encoding="utf-8") as f:
+        meta = json.load(f)
+    with open(path[:-4] + ".done.json", encoding="utf-8") as f:
+        done = json.load(f)
+    config = meta.get("config_sha256")
+    if not config or (expected_config and config != expected_config):
+        raise ValueError(f"inconsistent inference config for {gi}")
+    keys.update(config_sha256=config, vocab_sha256=table.digest)
+    for k, value in keys.items():
+        if (k not in z.files or z[k].item() != value or meta.get(k) != value
+                or done.get(k) != value):
+            raise ValueError(f"segmentation identity mismatch for {gi}: {k}")
+    if (done.get("status") != "complete" or done.get("npz_sha256") != _sha256_file(path)
+            or done.get("json_sha256") != _sha256_file(meta_path)):
+        raise ValueError(f"incomplete or modified prediction for {gi}")
+    if list(z["label_map"].shape[::-1]) != meta["label_wh"]:
+        raise ValueError(f"label shape mismatch for {gi}")
+    return config
+
+
 def run():
     import open3d as o3d
     t_all = time.time()
@@ -399,9 +429,9 @@ def run():
                 xc = (Ruse @ (vv - Cc).T).T
                 z = xc[:, 2]
                 ok = z > 0.1
-                u = Kc[0] * xc[:, 0] / np.maximum(z, 1e-9) + Kc[2]
-                v = Kc[1] * xc[:, 1] / np.maximum(z, 1e-9) + Kc[3]
-                inb = ok & (u >= 0) & (u < whc) & (v >= 0) & (v < whc)
+                mat = np.array([[Kc[0], 0, Kc[2]], [0, Kc[1], Kc[3]], [0, 0, 1]])
+                uv = cv2.projectPoints(xc, np.zeros(3), np.zeros(3), mat, Dc)[0][:, 0]
+                inb = ok & ((uv >= 0) & (uv < whc)).all(axis=1)
                 bucket.append(float(inb.mean()))
         med_new = float(np.median(fr_new))
         min_new = float(np.min(fr_new))
@@ -462,6 +492,7 @@ def run():
                        if x in CID]
         hole_label_ids = {CID[x] for x in hole_labels}
 
+        inference_config = None
         for k, (row, name, entry) in enumerate(matched):
             gi = int(row["global_index"])
             fr = seg_by_gi[gi]
@@ -479,9 +510,12 @@ def run():
             if lm.min() < 0 or lm.max() > NCLS:
                 bad_id = int(lm.min() if lm.min() < 0 else lm.max())
                 raise ValueError(f"{fr}: label id {bad_id} not in vocabulary")
+            if VOCAB_PROFILE == "macro7":
+                inference_config = check_frame_artifacts(
+                    f"{SEG}/{tag}/{fr}", z, row, table, inference_config)
             H, Wd = lm.shape
             K, D, wh_full = camera_of(entry, poses[tag])
-            scale = Wd / float(wh_full)
+            scale = (Wd / wh_full[0], H / wh_full[1])
             Rc = np.array(entry["R_wc"]); Cc = np.array(entry["C"])
             dirs = ray_dirs(K, D, Wd, H, scale)
             dirs = camera_dirs_to_world(dirs, Rc)
@@ -535,6 +569,7 @@ def run():
                 rd = dirs_flat[midx]
                 up = rd[:, 2] >= -0.05
                 t = np.full(len(midx), np.inf)
+                behind = np.zeros(len(midx), bool)
                 ground_ok = np.zeros(len(midx), bool)
                 for jj in range(len(midx)):
                     if up[jj]:
@@ -552,6 +587,7 @@ def run():
                             break
                         tt = (zg - Cc[2]) / rd[jj, 2]
                         if tt <= 0:
+                            behind[jj] = True
                             break
                         pxy = Cc[:2] + tt * rd[jj, :2]
                         zg2, kind = ground_grid.query(pxy)
@@ -566,7 +602,6 @@ def run():
                         tt = None
                     if ground_ok[jj]:
                         t[jj] = tt
-                behind = ground_ok & (t <= 0)
                 ok_t = ground_ok & (~behind)
                 p = np.zeros((len(midx), 3), np.float64)
                 p[ok_t] = Cc[None, :] + t[ok_t, None] * rd[ok_t]
@@ -582,7 +617,7 @@ def run():
                     cls = ID2LABEL[int(L)]
                     hole_counts[(cls, "candidate")] += int(m0.sum())
                     hole_counts[(cls, "upward")] += int((m0 & up).sum())
-                    hole_counts[(cls, "no_local_ground")] += int((m0 & (~ground_ok)).sum())
+                    hole_counts[(cls, "no_local_ground")] += int((m0 & ~(ground_ok | up | behind)).sum())
                     hole_counts[(cls, "behind")] += int((m0 & behind).sum())
                     hole_counts[(cls, "oob")] += int((m0 & oob).sum())
                     hole_counts[(cls, "valid")] += int((m0 & valid).sum())
@@ -605,7 +640,7 @@ def run():
                         item = {"frames": set(), "point": [float(v) for v in pp],
                                 "class": cls, "ray_origin": [float(v) for v in Cc],
                                 "ray_dir": [float(v) for v in dirs_flat[pi]],
-                                "pixel": int(pi)}
+                                "pixel": int(pi), "ray_frame": gi}
                         hole_vox[key] = item
                     item["frames"].add(gi)
             if (k + 1) % 10 == 0:
@@ -705,7 +740,7 @@ def run():
             "frames": {k: int(v) for k, v in counters.items()},
             "frames_used": int(counters["valid_frames"]),
             "frames_planned": int(len(planned)), "frames_matched": int(len(matched)),
-            "frame_table": FRAMES_CSV,
+            "frame_table": FRAMES_CSV, "inference_config": inference_config,
             "adj_pairs": int(len(adj_pairs)),
             "smoothing_flips_per_round": flips_per_round,
             "smoothing_flips_total": int(sum(flips_per_round)),
@@ -759,14 +794,15 @@ def run():
         with open(f"{OUT}/{tag}_04_face_stats.csv", "w", newline="") as f:
             wcsv = csv.writer(f)
             wcsv.writerow(["class", "faces", "area_m2", "observed_faces",
-                           "inferred_faces", "mean_conf", "mean_views"])
+                           "inferred_faces", "mean_conf", "mean_views", "mean_valid_views"])
             for c in CLASSES:
                 m = (lab_best == CID[c]) & (evi > 0)
                 wcsv.writerow([c, int(m.sum()), round(float(area[m].sum()), 1),
                                int(((evi == 1) & (lab_best == CID[c])).sum()),
                                int(((evi == 2) & (lab_best == CID[c])).sum()),
                                round(float(conf_out[m].mean()) if m.any() else 0.0, 4),
-                               round(float(Vcnt[m].mean()) if m.any() else 0.0, 2)])
+                               round(float(Vcnt[m].mean()) if m.any() else 0.0, 2),
+                               round(float(VcntValid[m].mean()) if m.any() else 0.0, 2)])
 
         kept = []
         for (cls, vox), item in hole_vox.items():
@@ -776,7 +812,7 @@ def run():
                     "ground_point": item["point"], "n_frames": len(item["frames"]),
                     "frames": sorted(item["frames"]),
                     "ray_origin": item["ray_origin"], "ray_dir": item["ray_dir"],
-                    "pixel": item["pixel"],
+                    "pixel": item["pixel"], "ray_frame": item["ray_frame"],
                 })
                 hole_kept_counts[cls] += 1
         kept.sort(key=lambda x: (x["class"], -x["n_frames"]))

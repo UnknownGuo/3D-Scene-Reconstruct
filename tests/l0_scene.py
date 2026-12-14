@@ -152,10 +152,16 @@ def write_scene(root, n_frames=5, frame_ids=None, split="train", region="miniA",
         lm[m] = face_label[fi[m]]
         cf = m.astype(np.float32)
         gi = (frame_ids[idx] if frame_ids else 100 + idx)
+        import hashlib
+        photo = root / f"{name}.jpg"
+        photo.write_bytes(name.encode())
         np.savez_compressed(root / "seg" / region / f"seg_{gi}.npz",
+                            global_index=gi, image=photo.name, config_sha256="fixture",
+                            source_sha256=hashlib.sha256(photo.read_bytes()).hexdigest(),
                             label_map=lm, conf_map=cf, score_map=cf,
                             classes=np.array(table.classes),
                             vocab_sha256=np.array([table.digest]))
+        seal_frame(root / "seg" / region / f"seg_{gi}.npz")
         poses[region]["frames"][f"{name}.jpg"] = {
             "R_wc": R.tolist(), "C": C.tolist(), "global_index": gi, "split": split}
         frames.append({"global_index": gi, "filename": f"{name}.jpg", "flight": "",
@@ -179,6 +185,19 @@ def write_scene(root, n_frames=5, frame_ids=None, split="train", region="miniA",
         "transform": {"type": "identity"},
         "checkpoints": [{"mesh": [6.0, 0.0, 6.0], "model": [6.0, 0.0, 6.0]}]}}}
     return root, manifest, table, face_label, V, F, poses
+
+
+def seal_frame(p):
+    import hashlib
+    with np.load(p) as z:
+        meta = {k: z[k].item() for k in ("global_index", "image", "source_sha256",
+                                         "config_sha256", "vocab_sha256")}
+        meta["label_wh"] = list(z["label_map"].shape[::-1])
+    j = p.with_suffix(".json")
+    j.write_text(json.dumps(meta))
+    p.with_suffix(".done.json").write_text(json.dumps(dict(
+        meta, status="complete", npz_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),
+        json_sha256=hashlib.sha256(j.read_bytes()).hexdigest())))
 
 
 def mesh_digest_for_obj(obj_path):
@@ -223,6 +242,7 @@ def run_vote(root, manifest, region="miniA", extra_env=None):
     (root / "config.yaml").write_text(json.dumps(cfg))
     env = os.environ.copy()
     env.update({
+        "PHOTO_ROOT": str(root),
         "GATE_CONFIG": str(root / "config.yaml"),
         "GATE_DIR": str(root / "gate"),
         "TERRA_DIR": str(root / "terra"),

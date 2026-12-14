@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """L0-C readback: overlays and a per-face ledger for the real target50 sample."""
 import csv
+import hashlib
 import json
 import os
 import sys
@@ -15,7 +16,7 @@ import mesh_io  # noqa: E402
 import vote_ops  # noqa: E402
 from common import ClassTable, load_vocab  # noqa: E402
 
-RUN = os.path.join(REPO, "runs", "20261214_r2")
+RUN = os.environ.get("READBACK_RUN", os.path.join(REPO, "runs", "20261214_r3"))
 MESH_MANIFEST = os.path.join(RUN, "l0c_input", "l0c_mesh_manifest.json")
 ATTR = os.path.join(RUN, "l0c_target_vote", "A_04_mesh_attributes.npz")
 SEG = os.path.join(RUN, "l0c_target_seg", "A")
@@ -27,13 +28,18 @@ OUT = os.path.join(RUN, "l0c_readback")
 D0 = 80.0
 
 
+def project(K, D, point):
+    mat = np.array([[K[0], 0, K[2]], [0, K[1], K[3]], [0, 0, 1]])
+    return cv2.projectPoints(point.reshape(1, 3), np.zeros(3), np.zeros(3), mat, D)[0][0, 0]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     table = ClassTable(load_vocab(os.path.join(REPO, "configs", "scene_vocab_macro7.json")))
     pal = table.palette()
     manifest = json.load(open(MESH_MANIFEST))
     entry = manifest["meshes"]["A"]
-    mesh = mesh_io.load_mesh(entry["path"])
+    mesh = mesh_io.load_mesh(entry["path"], allow_degenerate=False)
     V0 = np.asarray(mesh["vertices"], np.float64)
     F = np.asarray(mesh["faces"], np.int64)
     M = np.asarray(entry["transform"]["matrix"], np.float64)
@@ -41,6 +47,10 @@ def main():
     fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
     fn = fn / np.linalg.norm(fn, axis=1, keepdims=True)
     z = np.load(ATTR)
+    if hashlib.sha1(F.astype(np.int32).tobytes()).hexdigest() != z["face_order_sha1"].item():
+        raise ValueError("mesh face order mismatch")
+    if len(F) != len(z["label_id"]):
+        raise ValueError("mesh/attributes face count mismatch")
     lab = z["label_id"]; ev = z["evidence_type"]; wbest = z["weight_best"]
     poses = json.load(open(POSES))["A"]
     rows = list(csv.DictReader(open(FRAMES)))
@@ -74,11 +84,11 @@ def main():
             if zc[2] <= 1e-6:
                 rec["frames"].append({"frame": gi, "status": "behind"})
                 continue
-            u = K[0] * zc[0] / zc[2] + K[2]; vv = K[1] * zc[1] / zc[2] + K[3]
+            u, vv = project(K, D, zc)
             seg = np.load(os.path.join(SEG, f"seg_{gi}.npz"))
             lm = seg["label_map"]; cf = seg["conf_map"]
-            sc = lm.shape[1] / float(whc)
-            uu = int(u * sc); vp = int(vv * sc)
+            sc = lm.shape[::-1] / np.asarray(whc)
+            uu, vp = map(int, np.floor([u, vv] * sc))
             inside = 0 <= uu < lm.shape[1] and 0 <= vp < lm.shape[0]
             pix_lab = int(lm[vp, uu]) if inside else -1
             hit = {"frame": gi, "uv_full": [round(float(u), 1), round(float(vv), 1)],
@@ -117,7 +127,7 @@ def main():
     K, D, whc = v.camera_of(e, poses)
     lm = np.load(os.path.join(SEG, f"seg_{gi}.npz"))["label_map"]
     H, W = lm.shape
-    sc = W / float(whc)
+    sc = np.array([W, H]) / whc
     dirs = v.ray_dirs(K, D, W, H, sc).reshape(-1, 3)
     dirs = v.camera_dirs_to_world(dirs, Rc)
     dirs = dirs / np.linalg.norm(dirs, axis=1, keepdims=True)
@@ -132,20 +142,20 @@ def main():
     src_s = cv2.resize(src, (W, H), interpolation=cv2.INTER_AREA)
     out = src_s.copy()
     m = overlay > 0
-    out[m] = (0.5 * pal[overlay[m]].astype(np.float32) +
+    out[m] = (0.5 * pal[overlay[m]][:, ::-1].astype(np.float32) +
               0.5 * out[m].astype(np.float32)).astype(np.uint8)
     tl = M[:3, :3] @ target + M[:3, 3]
     zc = Rc @ (tl - Cc)
-    if zc[2] > 0:
-        u = int((K[0] * zc[0] / zc[2] + K[2]) * sc)
-        vv = int((K[1] * zc[1] / zc[2] + K[3]) * sc)
+    uv = project(K, D, zc)
+    if zc[2] > 0 and np.all((uv >= 0) & (uv < whc)):
+        u, vv = map(int, uv * sc)
         cv2.drawMarker(out, (u, vv), (0, 0, 255), cv2.MARKER_CROSS, 30, 2)
         half = 260
         x0 = max(0, u - half); x1 = min(W, u + half)
         y0 = max(0, vv - half); y1 = min(H, vv + half)
         cv2.imwrite(os.path.join(OUT, f"target_crop_{gi}.jpg"), out[y0:y1, x0:x1],
                     [cv2.IMWRITE_JPEG_QUALITY, 90])
-        cx, cy = int(u * whc / W), int(vv * whc / H)
+        cx, cy = map(int, uv)
         cv2.drawMarker(src, (cx, cy), (0, 0, 255), cv2.MARKER_CROSS, 60, 5)
         cv2.imwrite(os.path.join(OUT, f"source_crop_{gi}.jpg"),
                     src[max(0, cy - 900):cy + 900, max(0, cx - 900):cx + 900],

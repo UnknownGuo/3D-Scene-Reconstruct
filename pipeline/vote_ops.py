@@ -13,7 +13,9 @@ def face_adjacency_lean(F):
     key = e[:, 0] * (int(F.max()) + 1) + e[:, 1]
     order = np.argsort(key)
     key = key[order]; tri = tri[order]
-    dup = np.where(np.diff(key) == 0)[0]
+    # Only edges incident to exactly two faces are traversable.
+    starts = np.flatnonzero(np.r_[True, key[1:] != key[:-1]])
+    dup = starts[np.diff(np.r_[starts, len(key)]) == 2]
     a = tri[dup]; b = tri[dup + 1]
     ok = a != b
     return np.stack([a[ok], b[ok]], axis=1).astype(np.int32)

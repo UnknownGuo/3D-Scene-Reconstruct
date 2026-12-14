@@ -102,6 +102,8 @@ def test_all_unknown_blocked():
         z["label_map"] = np.zeros_like(z["label_map"])
         z["conf_map"] = np.zeros_like(z["conf_map"])
         np.savez_compressed(p, **z)
+        if "vocab_sha256" in z:
+            l0_scene.seal_frame(p)
     _expect_fail(root, manifest, "no positive-weight vote")
     print("PASS all_unknown_blocked")
 

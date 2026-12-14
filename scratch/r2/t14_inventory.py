@@ -4,6 +4,7 @@
 Read-only.  Verifies header, channels, resolution, finite values, valid-depth
 fraction, normal length at valid depth, pair completeness and image size.
 """
+from pathlib import Path
 import argparse
 import csv
 import hashlib
@@ -33,26 +34,37 @@ def read_array(path):
         parts.append(int(raw[i:j]))
         i = j + 1
     w, h, c = parts
-    arr = np.frombuffer(raw[i:], np.float32)
+    arr = np.frombuffer(raw[i:], "<f4")
     if arr.size != w * h * c:
         raise ValueError(f"{path}: header {w}x{h}x{c} but {arr.size} floats")
     return arr.reshape(c, h, w).transpose(1, 2, 0), i
 
 
-def inventory(ws, out_dir, image_limit=None):
+def inventory(ws, out_dir, image_limit=None, references=None):
     depth_dir = os.path.join(ws, "stereo", "depth_maps")
     normal_dir = os.path.join(ws, "stereo", "normal_maps")
     image_dir = os.path.join(ws, "images")
     os.makedirs(out_dir, exist_ok=True)
-    depths = sorted(f for f in os.listdir(depth_dir) if f.endswith(".geometric.bin"))
+    suffix = ".geometric.bin"
+    def files(root, pattern):
+        return {f.relative_to(root).as_posix(): str(f)
+                for f in Path(root).rglob(pattern) if f.is_file()}
+    depths = sorted(files(depth_dir, "*" + suffix))
+    normals = set(files(normal_dir, "*" + suffix))
+    images = files(image_dir, "*")
+    expected = {n + suffix for n in images if Path(n).suffix.lower() in
+                {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}}
+    if references:
+        refs = [n.strip() for n in Path(references).read_text(encoding="utf-8-sig").splitlines() if n.strip()]
+        if not refs or len(set(refs)) != len(refs):
+            raise ValueError("empty or duplicate reference list")
+        expected = {n + suffix for n in refs}
+    rows = []
+    anomalies = [{"image": n, "reason": "missing depth or unexpected reference"}
+                 for n in sorted(expected.symmetric_difference(depths))]
+    all_depths = set(depths)
     if image_limit:
         depths = depths[:image_limit]
-    normals = set(f for f in os.listdir(normal_dir) if f.endswith(".geometric.bin")) \
-        if os.path.isdir(normal_dir) else set()
-    images = {f: os.path.join(image_dir, f) for f in os.listdir(image_dir)} \
-        if os.path.isdir(image_dir) else {}
-    rows = []
-    anomalies = []
     for i, name in enumerate(depths):
         rec = {"image": name, "ok": 1, "notes": ""}
         dp = os.path.join(depth_dir, name)
@@ -108,7 +120,7 @@ def inventory(ws, out_dir, image_limit=None):
                     raise ValueError(f"image {im.shape[1]}x{im.shape[0]} != depth")
             if not valid.any():
                 raise ValueError("no valid depth")
-            if not finite.all() or not nfin.all() or not (ln > 0).all():
+            if not finite.all() or not nfin.all() or not (np.abs(ln - 1) < 0.001).all():
                 raise ValueError("nonfinite depth or invalid normal at valid depth")
         except Exception as e:  # noqa: BLE001
             rec["ok"] = 0
@@ -117,7 +129,7 @@ def inventory(ws, out_dir, image_limit=None):
         rows.append(rec)
         if (i + 1) % 50 == 0:
             print(f"[{i+1}/{len(depths)}]", flush=True)
-    extra_normals = sorted(normals - set(depths))
+    extra_normals = sorted(normals - all_depths)
     for name in extra_normals:
         anomalies.append({"image": name, "reason": "normal map without depth map"})
     fields = ["image", "ok", "notes", "depth_bytes", "depth_sha256", "width", "height",
@@ -137,8 +149,14 @@ def inventory(ws, out_dir, image_limit=None):
     normal_cov = [r["normal_len_gt_0_9_fraction"] for r in rows
                   if r.get("ok") and r.get("normal_len_gt_0_9_fraction") is not None]
     summary = {
-        "workspace": ws,
-        "depth_files": len(depths),
+        "workspace": str(ws),
+        "input_type": "geometric",
+        "normal_length_tolerance": 0.001,
+        "depth_files": len(all_depths),
+        "reference_sha256": sha256(references) if references else None,
+        "expected": len(expected),
+        "paired_files": len(all_depths & normals & expected),
+        "examined": len(rows),
         "normal_files": len(normals),
         "paired_ok": sum(1 for r in rows if r.get("ok")),
         "failed": sum(1 for r in rows if not r.get("ok")),
@@ -149,7 +167,7 @@ def inventory(ws, out_dir, image_limit=None):
         "normal_len_gt_0_9_median": float(np.median(normal_cov)) if normal_cov else None,
         "anomalies": anomalies[:50],
         "depth_inventory_csv": csv_path,
-        "verdict": "PASS" if not anomalies and rows else "FAIL",
+        "verdict": "PASS" if not anomalies and rows and len(rows) == len(expected) else "FAIL",
     }
     json.dump(summary, open(os.path.join(out_dir, "fusion_manifest.json"), "w"),
               ensure_ascii=False, indent=2)
@@ -161,8 +179,9 @@ def main():
     ap.add_argument("--workspace", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--references", help="frozen image names, one per line; defaults to workspace images")
     a = ap.parse_args()
-    s = inventory(a.workspace, a.out, a.limit or None)
+    s = inventory(a.workspace, a.out, a.limit or None, a.references)
     print(json.dumps(s, ensure_ascii=False, indent=2)[:4000])
     if s["verdict"] != "PASS":
         sys.exit(1)

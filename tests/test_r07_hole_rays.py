@@ -48,6 +48,7 @@ def test_hole_pixel_and_ray_agree():
     z["label_map"] = lm.reshape(l0_scene.H, l0_scene.W)
     z["conf_map"] = cf.reshape(l0_scene.H, l0_scene.W)
     np.savez_compressed(p, **z)
+    l0_scene.seal_frame(p)
     proc = l0_scene.run_vote(root, manifest,
                              extra_env={"HOLE_MIN_FRAMES": "1", "HOLE_MARGIN": "0"})
     assert proc.returncode == 0, proc.stdout + proc.stderr

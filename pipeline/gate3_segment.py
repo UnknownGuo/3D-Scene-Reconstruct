@@ -46,6 +46,8 @@ GATE = os.environ.get("GATE_DIR", PROJECT["stage1_sem"])
 PHOTO_ROOT = os.environ.get("PHOTO_ROOT", PROJECT["photo_root"])
 OUT = os.environ.get("SEG_OUT", PATHS["pilot_seg"])
 VOCAB_PROFILE = os.environ.get("SEG_VOCAB_PROFILE", SCFG.get("vocab_profile", "macro7"))
+if VOCAB_PROFILE not in ("macro7", "legacy20"):
+    raise ValueError("unknown segmentation vocabulary profile")
 if VOCAB_PROFILE == "macro7":
     VOCAB_PATH = os.environ.get("SEG_VOCAB", os.path.join(REPO, "configs", "scene_vocab_macro7.json"))
     if not os.path.isabs(VOCAB_PATH):
@@ -288,7 +290,7 @@ def preflight():
     return report
 
 
-def npz_is_current(npz_path, gi, rel, img_shape, model_shape, config_sha):
+def npz_is_current(npz_path, gi, rel, img_shape, model_shape, config_sha, source_sha=None):
     """A resumable cache must prove photo, vocabulary, preprocessing and shape (R10)."""
     jpath = npz_path.replace(".npz", ".json")
     done = npz_path.replace(".npz", ".done.json")
@@ -302,6 +304,17 @@ def npz_is_current(npz_path, gi, rel, img_shape, model_shape, config_sha):
         if not {"label_map", "conf_map", "score_map"} <= keys:
             return False, f"npz keys {sorted(keys)}"
         lm = z["label_map"]
+        if lm.shape != (model_shape[1] // 2, model_shape[0] // 2):
+            return False, "label shape mismatch"
+        if any(z[key].shape != lm.shape for key in ("conf_map", "score_map")):
+            return False, "confidence shape mismatch"
+        if source_sha is not None:
+            if meta.get("source_sha256") != source_sha:
+                return False, "source content mismatch"
+            for key, want in (("global_index", gi), ("image", rel),
+                              ("source_sha256", source_sha), ("config_sha256", config_sha)):
+                if key not in keys or z[key].item() != want or mark.get(key) != want:
+                    return False, f"inconsistent {key}"
         if "classes" not in keys or [str(x) for x in z["classes"].tolist()] != CLASSES:
             return False, "classes mismatch"
         if "vocab_sha256" not in keys or str(z["vocab_sha256"].tolist()[0]) != TABLE.digest:
@@ -365,7 +378,18 @@ def main():
         logf.write(msg + "\n"); logf.flush()
         print(msg, flush=True)
 
-    config_sha = CFG["_config_sha256"]
+    from transformers.utils import cached_file
+    weights = cached_file("IDEA-Research/grounding-dino-base", "model.safetensors",
+                          local_files_only=True)
+    signature = {
+        "config": CFG["_config_sha256"], "code": _sha256_file(__file__),
+        "gdino": _sha256_file(weights),
+        "sam2": _sha256_file(os.environ.get("SAM2_CKPT", PROJECT["sam2_ckpt"])),
+        "sam2_cfg": os.environ.get("SAM2_CFG", PROJECT["sam2_cfg"]),
+        "settings": [TXT_TH, CHUNK, IMG_SIZE, N_TILES, TILE_FRAC, TILE_SIZE,
+                     FULL_IMAGE, FINE_CROP, MAX_PER_CLASS, MAX_BOXES, DTYPE],
+    }
+    config_sha = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
     summary = {}
     for tag in REGIONS:
         rows, frames_path = load_selected_frames(tag)
@@ -392,12 +416,13 @@ def main():
             img0 = cv2.imread(p)
             if img0 is None:
                 raise FileNotFoundError(f"[{tag}] selected photo unreadable: {rel}")
+            source_sha = _sha256_file(p)
             h0, w0 = img0.shape[:2]
             s = min(1.0, float(IMG_SIZE) / max(h0, w0))
             H = int(round(h0 * s)) if s < 1.0 else h0
             W = int(round(w0 * s)) if s < 1.0 else w0
             if RESUME and os.path.exists(npz_path):
-                ok, why = npz_is_current(npz_path, gi, rel, (w0, h0), (W, H), config_sha)
+                ok, why = npz_is_current(npz_path, gi, rel, (w0, h0), (W, H), config_sha, source_sha)
                 if ok:
                     z = np.load(npz_path)
                     lm_old = z["label_map"]
@@ -437,11 +462,12 @@ def main():
             for cid in labs:
                 stats["boxes_by_class"][ID2LABEL[int(cid)]] += 1
 
-            m_list, areas = [], []
+            m_list, areas, sam_quality = [], [], []
             if boxes:
                 sam.set_image(rgb)
                 for b in boxes:
-                    mk, _, _ = sam.predict(box=np.array(b, dtype=np.float32), multimask_output=False)
+                    mk, quality, _ = sam.predict(box=np.array(b, dtype=np.float32), multimask_output=False)
+                    sam_quality.append(float(quality[0]))
                     m = mk[0] > 0
                     m_list.append(m); areas.append(int(m.sum()))
                 if FINE_CROP:
@@ -458,7 +484,7 @@ def main():
                 b = boxes[i]
                 bw = max(1.0, float(b[2] - b[0])); bh = max(1.0, float(b[3] - b[1]))
                 trunc = bool(b[0] <= 0.5 or b[1] <= 0.5 or b[2] >= W - 0.5 or b[3] >= H - 0.5)
-                mask_quality.append({"class": cls, "area_px": int(areas[i]),
+                mask_quality.append({"class": cls, "sam_predicted_iou": sam_quality[i], "area_px": int(areas[i]),
                                      "area_fraction": round(float(frac), 6),
                                      "box_wh": [round(bw, 2), round(bh, 2)],
                                      "truncated": trunc,
@@ -511,7 +537,9 @@ def main():
             sc_s = cv2.resize(score_map.astype(np.float32), (W // 2, H // 2),
                               interpolation=cv2.INTER_NEAREST).astype(np.float16)
             tmp_npz = npz_path + ".tmp.npz"
-            np.savez_compressed(tmp_npz, label_map=lm_s, conf_map=cf_s, score_map=sc_s,
+            np.savez_compressed(tmp_npz, global_index=gi, image=rel,
+                                config_sha256=config_sha, source_sha256=source_sha,
+                                label_map=lm_s, conf_map=cf_s, score_map=sc_s,
                                 classes=np.array(CLASSES), vocab_sha256=np.array([TABLE.digest]),
                                 vocab_version=np.array([TABLE.version]))
             os.replace(tmp_npz, npz_path)
@@ -519,6 +547,7 @@ def main():
             frame_meta = {
                 "global_index": gi,
                 "image": rel,
+                "source_sha256": source_sha,
                 "source_wh": [int(w0), int(h0)],
                 "model_wh": [int(W), int(H)],
                 "label_wh": [int(W // 2), int(H // 2)],
@@ -546,6 +575,7 @@ def main():
             done = npz_path.replace(".npz", ".done.json")
             tmp_done = done + ".tmp"
             json.dump({"status": "complete", "global_index": gi, "image": rel,
+                       "source_sha256": source_sha,
                        "npz_sha256": _sha256_file(npz_path),
                        "json_sha256": _sha256_file(jpath),
                        "vocab_sha256": TABLE.digest, "config_sha256": config_sha},
@@ -630,7 +660,7 @@ def main():
     run_meta = {
         "gate": "Gate3 Step2 segmentation v3",
         "config_path": CFG["_config_path"],
-        "config_sha256": CFG["_config_sha256"],
+        "config_sha256": config_sha, "inference_signature": signature,
         "config": CFG,
         "generated": time.strftime("%Y-%m-%d %H:%M:%S"),
         "git_commit": git_commit,
