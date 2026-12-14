@@ -20,7 +20,7 @@ If B is intended, C2–C4 must be recomputed for B; do not reuse A's numbers.
 - **roof15 at 2048**: roof ≥3-view 0% → 26.0%, 69,144 roof points, 684 m²
   roof mesh.  This rules out resolution as the first cause.
 - **union 25 at 2048**: roof 26.1%, south 39.1%, north 21.6%, 380,814 points,
-  9,132 m² mesh (~63% envelope), main component 99%.  This is a usable
+  9,132 m² mesh (~81.8% envelope), main component 99%.  This is a usable
   roof+south+north carrier; west/east remain weak (west ≥3-view 0%).
 
 ## 3. Lowest-cost, highest-information next experiment

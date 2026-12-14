@@ -8,7 +8,7 @@ and the geometry carrier is basically reliable.  This round:
 - target candidate A (`id18`) is photo/geometry-consistent but still awaiting
   user confirmation (see `../T15_target_localization/README.md`);
 - the existing 2048 carrier fails C2–C4 (roof 0% ≥3-view, no roof points,
-  ~9% envelope);
+  ~11.8% envelope);
 - the new **local union carrier** (`roofsouth25_2048`) now covers roof 26.1%,
   south 39.1% and north 21.6% ≥3-view, with 380,814 points and a 9,132 m²
   Poisson mesh (main component 800,917 / 809,928 faces).  This is usable for

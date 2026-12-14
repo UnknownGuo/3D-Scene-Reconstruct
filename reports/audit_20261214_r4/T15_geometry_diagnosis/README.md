@@ -68,8 +68,8 @@ target building fails.
 
 The full-A mesh is far from the dense cloud (P50 6.1 m) and has only 576 faces
 in the ROI; it is not a usable surface.  The target50 Poisson mesh follows its
-own sparse cloud, but covers only ~1,315 m² of a ~14,600 m² building envelope
-(~9%) and is split into 8 components.  Roof faces exist (12,661) but only
+own sparse cloud, but covers only ~1,315 m² of a ~11,169 m² building envelope
+(~11.8%) and is split into 8 components.  Roof faces exist (12,661) but only
 268.7 m²; most are Poisson bridging in the empty roof gap.
 
 ## C5 — attribution (pre-experiment)
@@ -79,7 +79,7 @@ Order of evidence:
 1. **C2 geometric depth** is the first failing layer: roof has 0% ≥3-view
    coverage; west facade 1.9%; north 20%; south 40%.
 2. **C3 fusion** inherits it: no roof points; single-side clouds.
-3. **C4 meshing** inherits it: 8 components, ~9% envelope, bridging faces.
+3. **C4 meshing** inherits it: 8 components, ~11.8% envelope, bridging faces.
 4. **C1 SfM/pose is healthy**: 101 views, 12 sectors, 1.18 px reprojection;
    coordinate transform residual 2.6e-13 m (fitted, not independent).
 5. Resolution/4096 is **not** supported as the first cause by this evidence;
@@ -131,7 +131,7 @@ setup, local 2048 fusion + Poisson (`roofsouth25_2048/`).
 | mesh-to-fused P50/P90 | — | 0.11 / 0.49 m | **0.08 / 0.37 m** |
 
 The union recovers roof + south + north at 2048 and covers ~9,132 m² of the
-~14,600 m² envelope (~63%).  East/west remain weak (no ≥3-view west cells) and
+~11,169 m² envelope (~81.8%).  East/west remain weak (no ≥3-view west cells) and
 the mesh still has 27 small satellite components, so this is a **usable
 diagnostic carrier for roof/south/north**, not a complete shell.  No 4096 was
 needed to reach it.

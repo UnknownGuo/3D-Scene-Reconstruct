@@ -15,7 +15,7 @@ This round did **not** run SfM, full-A PatchMatch, full-A fusion, 4096, or T16.
 | T15 C1 SfM | **PASS** — 101 views, 12/12 sectors, 1.18 px reprojection |
 | T15 C2 depth | **FAIL** — roof 0% ≥3-view coverage, west 1.9%, north 20.5%, south 40.5% |
 | T15 C3 cloud | **FAIL** — no roof points in existing clouds; single-side bias |
-| T15 C4 mesh | **FAIL** — ~9% envelope, 8 components, bridging faces |
+| T15 C4 mesh | **FAIL** — ~11.8% envelope, 8 components, bridging faces |
 | T15 C5 attribution | **PASS** — first failure is C2, driven by frame/source selection; 2048 roof15 test proves roof is recoverable at 2048 |
 | L0-C new target | **NOT_RUN** — target confirmation pending; union carrier now covers roof+south+north, west/east weak; no vote was run |
 | L0-C old five frames | **FAIL** (historical) — observed 19,003 / inferred 66,722 / unknown 333,513; not the target building |
@@ -63,21 +63,21 @@ C4 inherit this: no roof points, single-side clouds, 8 mesh components.
 ### 4. What can the existing 2048 data achieve?
 
 - Existing 5/50/80 products: partial facades only; no roof; target50 Poisson
-  covers ~1,315 m² of a ~14,600 m² envelope (~9%) in 8 components; fullA mesh
+  covers ~1,315 m² of a ~11,169 m² envelope (~11.8%) in 8 components; fullA mesh
   is 6.1 m (P50) away from the dense cloud.
 - **Controlled 2048 roof15** (15 roof-visible frames, explicit sources):
   roof ≥3-view coverage **0% → 26.0%**, 69,144 roof-band points, 684 m² roof
   mesh, 490k faces, mesh-to-fused P50 0.11 m.
 - **25-frame union at 2048** (roof15 + 10 south frames): roof ≥3-view
   **26.1%**, south **39.1%**, north 21.6%, 380,814 fused points, 9,132 m²
-  mesh (~63% of the envelope), roof mesh 805 m², main component 800,917 of
+  mesh (~81.8% of the envelope), roof mesh 805 m², main component 800,917 of
   809,928 faces.  So **2048 can reconstruct roof + south + north when the
   right views are used**; east/west stay weak (west ≥3-view 0%).
 
 ### 5. Can the current geometry carrier support reliable per-face semantic voting?
 
 **Not yet.**  The existing carrier has no roof, almost no north/west depth, 8
-components and only ~9% of the envelope; voting on it would be voting on
+components and only ~11.8% of the envelope; voting on it would be voting on
 Poisson bridging, not observed surfaces.  The 2048 union carrier covers roof +
 south + north (26/39/22% ≥3-view, main component 99%), but east/west remain
 weak (west 0%) and the target identity is unconfirmed.  L0-C is therefore
