@@ -30,26 +30,26 @@ def read_points_with_tracks(path):
     return pts
 
 
-def main():
-    m = colmap_io.ColmapModel.load(MODEL)
-    pts = read_points_with_tracks(os.path.join(MODEL, "points3D.bin"))
+def evaluate(m, pts, zmax):
     X0, X1 = -28.1, 19.2
     Y0, Y1 = 326.9, 351.2
-    Z0, Z1 = -110.3, -25.4
-    roi = [p for p in pts.values()
+    Z0, Z1 = -110.3, zmax
+    roi = [(pid, p) for pid, p in pts.items()
            if X0 <= p["xyz"][0] <= X1 and Y0 <= p["xyz"][1] <= Y1
            and Z0 <= p["xyz"][2] <= Z1]
     per_obs = []
     per_pt = []
     missing = 0
-    for p in roi:
+    for pid, p in roi:
         errs = []
         for iid, idx in p["track"]:
             img = m.images.get(iid)
             if img is None or idx >= len(img["points2D"]):
                 missing += 1
                 continue
-            x, y, _ = img["points2D"][idx]
+            x, y, linked = img["points2D"][idx]
+            if linked != pid:
+                raise ValueError("image/point correspondence mismatch")
             uv, z = m.project(img, p["xyz"][None, :])
             if z[0] <= 0:
                 missing += 1
@@ -71,7 +71,19 @@ def main():
                                  "max": round(float(b.max()), 3)},
            "point_error_field_px": {"p50": round(float(np.percentile(efield, 50)), 3),
                                     "p90": round(float(np.percentile(efield, 90)), 3)}}
-    json.dump(rec, open(OUT, "w"), ensure_ascii=False, indent=2)
+    rec["bounds_with_padding_xyz_m"] = [[X0, Y0, Z0], [X1, Y1, Z1]]
+    rec["point_error_field_scope"] = "all model points, native field"
+    return rec
+
+
+def main():
+    m = colmap_io.ColmapModel.load(MODEL)
+    pts = read_points_with_tracks(os.path.join(MODEL, "points3D.bin"))
+    rec = evaluate(m, pts, -25.4)
+    rec["r4_c1_comparison"] = evaluate(m, pts, -22.0)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w") as target:
+        json.dump(rec, target, ensure_ascii=False, indent=2, allow_nan=False)
     print(json.dumps(rec, indent=1))
 
 

@@ -11,7 +11,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "pipeline"))
 import colmap_io  # noqa: E402
 
-OUT = os.path.join(REPO, "runs", "r4", "T15_target_localization")
+OUT = os.environ.get("FEATURE_OUT", os.path.join(REPO, "runs", "r4", "T15_target_localization"))
 MODEL = "/home/guo/data2/colmap_dense/colmap80_2048/sparse"
 
 FEATURES = {
@@ -32,28 +32,37 @@ PHOTOS = [
     "DJI_20260730091240_0729.JPG",  # near-nadir
 ]
 
-# local = R @ colmap + t  (fitted from 1451 cameras; residual 2.6e-13 m)
-TH = np.deg2rad(1.0422)
-R = np.array([[np.cos(TH), -np.sin(TH), 0],
-              [np.sin(TH), np.cos(TH), 0], [0, 0, 1.0]])
-T = np.array([272.078, -248.424, 0.004])
+# Full precision rigid transform from the R5 A2 pose-chain audit.
+TRANSFORM_JSON = os.path.join(REPO, "reports", "audit_20261214_r5", "02_coordinates", "transform.json")
+with open(TRANSFORM_JSON) as f:
+    _transform = json.load(f)
+R = np.asarray(_transform["chain_R"], dtype=float)
+T = np.asarray(_transform["chain_t"], dtype=float)
+if not np.allclose(R.T @ R, np.eye(3), atol=1e-9) or not np.isclose(np.linalg.det(R), 1.0, atol=1e-9):
+    raise ValueError("A2 coordinate transform is not a proper rigid rotation")
+
+
+def colmap_to_local(p):
+    return R @ np.asarray(p, float) + T
 
 
 def local_to_colmap(p):
-    # colmap80/sparse is already expressed in terra_local_metric (camera centres
-    # match poses_local to <1e-3 m); no extra rigid transform is applied.
-    return np.asarray(p, float)
+    # Orthogonal proper rigid transform; inverse is R.T @ (p_local - T).
+    return R.T @ (np.asarray(p, float) - T)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     m = colmap_io.ColmapModel.load(MODEL)
     rows = []
-    for fname, lp in FEATURES.items():
-        cp = local_to_colmap(lp)
+    for fname, cp0 in FEATURES.items():
+        cp = np.asarray(cp0, dtype=float)  # source features are in COLMAP world coordinates
+        lp = colmap_to_local(cp)
+        if not np.allclose(local_to_colmap(lp), cp, atol=1e-9, rtol=0):
+            raise ValueError(f"coordinate round-trip failed for {fname}")
         rec = {"feature": fname, "local_x": lp[0], "local_y": lp[1], "local_z": lp[2],
-               "colmap_x": round(float(cp[0]), 3), "colmap_y": round(float(cp[1]), 3),
-               "colmap_z": round(float(cp[2]), 3)}
+               "colmap_x": float(cp[0]), "colmap_y": float(cp[1]),
+               "colmap_z": float(cp[2])}
         for ph in PHOTOS:
             img = m.by_name.get(ph)
             if img is None:
@@ -70,7 +79,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader(); w.writerows(rows)
     json.dump({"features": FEATURES, "photos": PHOTOS,
-               "transform": {"Rz_deg": 1.0422, "t_m": T.tolist()},
+               "transform": {"source": "COLMAP world", "target": "terra_local_metric", "equation": "p_local=R@p_colmap+t", "inverse_equation": "p_colmap=R.T@(p_local-t)", "R": R.tolist(), "t_m": T.tolist()},
                "rows": rows}, open(os.path.join(OUT, "feature_projections.json"), "w"),
               ensure_ascii=False, indent=2)
     print(path)

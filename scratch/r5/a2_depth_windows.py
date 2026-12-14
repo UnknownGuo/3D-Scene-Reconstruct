@@ -12,7 +12,7 @@ import colmap_io  # noqa: E402
 
 MODEL = "/home/guo/data2/colmap_dense/colmap80_2048/sparse"
 DEPTH = "/home/guo/data2/colmap_dense/colmap80_2048/stereo/depth_maps/DJI_20260730085940_0995.JPG.geometric.bin"
-OUT = os.path.join(REPO, "runs", "r5", "A2", "depth_windows.json")
+OUT = os.environ.get("DEPTH_OUT", os.path.join(REPO, "runs", "r5", "A2", "depth_windows.json"))
 POINTS = {
     "north_mid": [-4.5, 349.2, -65.0],
     "playground": [-25.8, 366.2, -108.3],
@@ -32,6 +32,19 @@ def read_depth(path):
     return a.transpose(1, 2, 0)[..., 0]
 
 
+def classify_depth(in_frame, positive_depths, camera_z, tolerance=1.0):
+    if not in_frame:
+        return "out-of-frame"
+    if not len(positive_depths):
+        return "no-depth"
+    delta = float(np.median(positive_depths)) - float(camera_z)
+    if delta < -tolerance:
+        return "foreground-occlusion"
+    if delta > tolerance:
+        return "behind/inconsistent"
+    return "depth-supported"
+
+
 def main():
     m = colmap_io.ColmapModel.load(MODEL)
     img = m.by_name["DJI_20260730085940_0995.JPG"]
@@ -45,6 +58,7 @@ def main():
         v0, v1 = max(0, v - r), min(dm.shape[0], v + r + 1)
         win = dm[v0:v1, u0:u1]
         pos = win[np.isfinite(win) & (win > 0)]
+        is_inside = 0 <= u < dm.shape[1] and 0 <= v < dm.shape[0] and float(z[0]) > 0
         rec["points"][k] = {
             "xyz": p, "uv": [u, v], "camera_z_m": round(float(z[0]), 2),
             "window": [int(u0), int(v0), int(u1), int(v1)],
@@ -53,10 +67,11 @@ def main():
             "median_positive_m": round(float(np.median(pos)), 2) if pos.size else None,
             "min_positive_m": round(float(pos.min()), 2) if pos.size else None,
             "max_positive_m": round(float(pos.max()), 2) if pos.size else None,
-            "closer_than_point": bool(pos.size and np.median(pos) < z[0] - 1.0),
-            "status": ("occluded/foreground" if pos.size and np.median(pos) < z[0] - 1.0
-                       else "visible-or-near" if pos.size else "no-depth"),
+            "in_frame": bool(is_inside),
+            "depth_delta_m": round(float(np.median(pos) - z[0]), 2) if pos.size else None,
+            "status": classify_depth(is_inside, pos, z[0]),
         }
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(rec, open(OUT, "w"), ensure_ascii=False, indent=2)
     print(json.dumps(rec, ensure_ascii=False, indent=1))
 

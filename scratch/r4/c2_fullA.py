@@ -7,13 +7,15 @@ import sys
 import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "pipeline"))
 import colmap_io  # noqa: E402
 
-MODEL = os.environ.get("C2_MODEL", r"D:\colmap_fullA\dense_2048\sparse")
-WS = os.environ.get("C2_WS", r"D:\colmap_fullA\dense_2048").split(",")
+MODEL = os.environ.get("C2_MODEL")
+WS = os.environ.get("C2_WS", "").split(",")
 OUT_NAME = os.environ.get("C2_OUT", "C2_depth_fullA.json")
-OUT = os.environ.get("C2_OUTDIR", r"D:\colmap_fullA\T14\c2")
+OUT = os.environ.get("C2_OUTDIR")
+if not MODEL or not WS[0] or not OUT:
+    raise RuntimeError("Set C2_MODEL, C2_WS and C2_OUTDIR to the intended inputs/output")
 X0, X1 = -26.1, 17.2
 Y0, Y1 = 328.9, 349.2
 Z0, Z1 = -108.3, -27.4
@@ -82,8 +84,9 @@ def main():
             if np.dot(np.asarray(normal, float), C - center) <= 0:
                 continue
             uv, z = m.project(img, P)
-            s = dm.shape[1] / float(cam["width"])
-            u = np.round(uv[:, 0] * s).astype(int); v = np.round(uv[:, 1] * s).astype(int)
+            sx = dm.shape[1] / float(cam["width"])
+            sy = dm.shape[0] / float(cam["height"])
+            u = np.round(uv[:, 0] * sx).astype(int); v = np.round(uv[:, 1] * sy).astype(int)
             inside = (z > 0) & (u >= 0) & (u < dm.shape[1]) & (v >= 0) & (v < dm.shape[0])
             d = np.full(len(P), np.nan)
             d[inside] = dm[v[inside], u[inside]]
@@ -114,8 +117,7 @@ def main():
             "cell_coverage_ge3": round(float((s["hits"] >= 3).mean()), 4),
         }
     summary["views_with_any_valid_surface"] = len(per_view)
-    summary["per_view"] = sorted(per_view, key=lambda r: -sum(
-        f["valid"] for f in r["faces"].values()))[:60]
+    summary["per_view"] = sorted(per_view, key=lambda r: r["image"])
     json.dump(summary, open(os.path.join(OUT, OUT_NAME), "w"),
               ensure_ascii=False, indent=2)
     print(json.dumps({k: v for k, v in summary.items() if k != "per_view"},

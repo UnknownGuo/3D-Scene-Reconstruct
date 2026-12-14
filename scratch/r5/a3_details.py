@@ -57,10 +57,10 @@ def main():
                               ("roofsouth25", ROOF25, [-52.14, 260.55, -83.65])):
         V, F, _, _ = raw(path)
         bad = np.where(~np.isfinite(V).all(1))[0]
-        badf = np.where(~np.isfinite(V[F]).all(1))[0] if len(bad) else np.array([], int)
+        badf = np.where(~np.isfinite(V[F]).all(axis=(1, 2)))[0] if len(bad) else np.array([], int)
         rec[key] = {"nonfinite_vertices": int(len(bad)),
                     "faces_with_nonfinite": int(len(badf)),
-                    "bad_vertices": [[int(i), *[float(x) for x in V[i]]] for i in bad],
+                    "bad_vertices": [[int(i), *[float(x) if np.isfinite(x) else None for x in V[i]]] for i in bad],
                     "adjacent_finite_mean": [round(float(x), 2) for x in
                                              V[np.unique(F[badf].ravel())[np.isfinite(
                                                  V[np.unique(F[badf].ravel())]).all(1)]].mean(0)]
@@ -88,8 +88,8 @@ def main():
         "non_manifold_outside_5m_pad": int((~inside).sum()),
         "non_manifold_midpoints_first20": mids[:20].round(2).tolist(),
     }
-    json.dump(rec, open(os.path.join(OUT, "mesh_details.json"), "w"), ensure_ascii=False, indent=2)
-    print(json.dumps(rec, ensure_ascii=False, indent=1))
+    json.dump(rec, open(os.path.join(OUT, "mesh_details_strict.json"), "w"), ensure_ascii=False, indent=2, allow_nan=False)
+    print(json.dumps(rec, ensure_ascii=False, indent=1, allow_nan=False))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,74 @@
+{
+  "roof15": {
+    "meshed-roof15.ply": "26dde23c0b593bf6c545b7e24fad31c5ec65ce4361a17c581f277552ac8e3fa8",
+    "fused.ply": "994937caec50e2dfa315de2e2b291b45146454f3a119e195054dd27875d15ecf",
+    "sparse/cameras.bin": "4d6cc71545fd8220b0d33bd1ee39a5c9d2bde4ddbc661bc73eb75f76ed60eba2",
+    "sparse/images.bin": "f403b2c9485a7886efb2cc10167f6d7386b1930f732f627372c5ccefac6f1940",
+    "sparse/points3D.bin": "a4a9e1f34601c850a4ed26e64bfa9d4ac2e211a299a9457f6e74745c0fe42198",
+    "stereo/patch-match.cfg": "c8a32c5121321c901796e6b9ed07bb798dfb8bd676e2e85026599dbbe2f4a619"
+  },
+  "roofsouth25": {
+    "meshed-roofsouth25.ply": "54e3d7b48c1a3c0959bcbe5dad63d47983218373d6d0b906294f5a9d1d84a8ef",
+    "fused.ply": "746355b0480f53aca82c9ee124a7546c182f772bf3621f84e36f6772f6b87c13",
+    "sparse/cameras.bin": "4d6cc71545fd8220b0d33bd1ee39a5c9d2bde4ddbc661bc73eb75f76ed60eba2",
+    "sparse/images.bin": "f403b2c9485a7886efb2cc10167f6d7386b1930f732f627372c5ccefac6f1940",
+    "sparse/points3D.bin": "a4a9e1f34601c850a4ed26e64bfa9d4ac2e211a299a9457f6e74745c0fe42198",
+    "stereo/patch-match.cfg": "0884d584349a2e4d8c97ba861ea2abeed1ceb7ab8d1741e1341e865bc336e9ce"
+  },
+  "historical": {
+    "target_fullA_roi.ply": "aac48869914850c504aa11f17f5353def7d73168a4cd1a4d6d740cf10499bf4e",
+    "target_fullA_roi_poisson.ply": "8bb6b3a082ef944816fcf5d19b0b4b680b4949bc61d1e36d5574d7a3c92b11ad",
+    "fullA_mesh.ply": "2c97abee5d16dcf3ec41ef3d60496d1b34f0b2e2249507beceea819fd0b51142"
+  },
+  "fullA_mesh_vs_fullA_cloud": {
+    "mesh": "/home/guo/data2/colmap_dense/fullA_mesh.ply",
+    "cloud": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/target_fullA_roi.ply",
+    "input_type": "fullA_mesh_cloud_pair",
+    "roi": {
+      "x0": -26.1,
+      "x1": 17.2,
+      "y0": 328.9,
+      "y1": 349.2,
+      "z0": -108.3,
+      "z1": -27.4
+    },
+    "pad_m": 2.0,
+    "model_coordinate_reference": "/home/guo/data2/colmap_dense/colmap80_2048/sparse",
+    "sha256": {
+      "cloud": "aac48869914850c504aa11f17f5353def7d73168a4cd1a4d6d740cf10499bf4e",
+      "mesh": "2c97abee5d16dcf3ec41ef3d60496d1b34f0b2e2249507beceea819fd0b51142",
+      "model": {
+        "cameras.bin": "4d6cc71545fd8220b0d33bd1ee39a5c9d2bde4ddbc661bc73eb75f76ed60eba2",
+        "images.bin": "f403b2c9485a7886efb2cc10167f6d7386b1930f732f627372c5ccefac6f1940",
+        "points3D.bin": "a4a9e1f34601c850a4ed26e64bfa9d4ac2e211a299a9457f6e74745c0fe42198"
+      }
+    }
+  },
+  "roofsouth25_mesh_vs_roofsouth25_cloud": {
+    "mesh": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/roofsouth25_2048/meshed-roofsouth25.ply",
+    "cloud": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/roofsouth25_2048/fused.ply",
+    "input_type": "roofsouth25_geometric_cloud",
+    "roi": {
+      "x0": -26.1,
+      "x1": 17.2,
+      "y0": 328.9,
+      "y1": 349.2,
+      "z0": -108.3,
+      "z1": -27.4
+    },
+    "pad_m": 2.0,
+    "model_coordinate_reference": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/roofsouth25_2048/sparse",
+    "sha256": {
+      "cloud": "746355b0480f53aca82c9ee124a7546c182f772bf3621f84e36f6772f6b87c13",
+      "mesh": "54e3d7b48c1a3c0959bcbe5dad63d47983218373d6d0b906294f5a9d1d84a8ef",
+      "model": {
+        "cameras.bin": "4d6cc71545fd8220b0d33bd1ee39a5c9d2bde4ddbc661bc73eb75f76ed60eba2",
+        "images.bin": "f403b2c9485a7886efb2cc10167f6d7386b1930f732f627372c5ccefac6f1940",
+        "points3D.bin": "a4a9e1f34601c850a4ed26e64bfa9d4ac2e211a299a9457f6e74745c0fe42198"
+      }
+    }
+  },
+  "historical_fullA_poisson_diagnostic": {
+    "mesh": "8bb6b3a082ef944816fcf5d19b0b4b680b4949bc61d1e36d5574d7a3c92b11ad"
+  }
+}

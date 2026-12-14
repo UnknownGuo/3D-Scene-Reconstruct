@@ -7,7 +7,7 @@ import re
 PLOG = r"D:\colmap_fullA\logs\patchmatch_full.log"
 FLOG = r"D:\colmap_fullA\logs\fusion.log"
 OUT = r"D:\colmap_fullA\T14\a5\stage_logs.json"
-TS = re.compile(r"^[IWE](\d{8}) (\d\d):(\d\d):(\d\d)\.")
+TS = re.compile(r"^([IWE])(\d{8}) (\d\d):(\d\d):(\d\d)\.")
 
 
 def parse(path):
@@ -18,30 +18,32 @@ def parse(path):
     warns = errors = 0
     first = last = first_geo = last_geo = None
     geom_first_ts = None
+    geo_seen = False
+    geo_unknown_ts = 0
     for line in open(path, encoding="utf-8", errors="ignore"):
-        if line.startswith("W"):
-            warns += 1
-        if line.startswith("E"):
-            errors += 1
         m = TS.match(line)
         ts = None
         if m:
-            ts = f"{m.group(1)} {m.group(2)}:{m.group(3)}:{m.group(4)}"
+            level = m.group(1)
+            warns += level == "W"
+            errors += level == "E"
+            ts = f"{m.group(2)} {m.group(3)}:{m.group(4)}:{m.group(5)}"
             first = first or ts; last = ts
-        if "geom_consistency:" in line:
-            v = line.rsplit(":", 1)[-1].strip()
-            vals[v] += 1
-            if ts:
-                hours[ts[:11]][v] += 1
-        if "filter_geom_consistency" in line:
-            filt[line.rsplit(":", 1)[-1].strip()] += 1
+        opt = re.search(r"(?<![\w])geom_consistency:\s*([^\s,]+)", line)
+        if opt and "filter_geom_consistency:" not in line:
+            v = opt.group(1); vals[v] += 1
+            if ts: hours[ts[:11]][v] += 1
+        fopt = re.search(r"(?<![\w])filter_geom_consistency:\s*([^\s,]+)", line)
+        if fopt: filt[fopt.group(1)] += 1
         if "Writing photometric output" in line:
             photo += 1
         if "Writing geometric output" in line:
             geo += 1
-            if first_geo is None:
+            if not geo_seen:
                 first_geo = ts
+                geo_seen = True
             last_geo = ts
+            geo_unknown_ts += ts is None
         if "Processing view" in line:
             views += 1
     return {"path": path, "first_ts": first, "last_ts": last,
@@ -49,7 +51,8 @@ def parse(path):
             "by_hour": {k: dict(v) for k, v in sorted(hours.items())},
             "writing_photometric": photo, "writing_geometric": geo,
             "processing_view_lines": views, "warnings": warns, "errors": errors,
-            "first_geometric_write": first_geo, "last_geometric_write": last_geo}
+            "first_geometric_write": first_geo, "last_geometric_write": last_geo,
+            "geometric_writes_without_timestamp": geo_unknown_ts}
 
 
 def main():

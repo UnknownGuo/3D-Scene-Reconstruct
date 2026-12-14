@@ -122,6 +122,7 @@ def inventory(ws, out_dir, image_limit=None, references=None):
                     from PIL import Image
                     with Image.open(img) as im:
                         shape = im.size
+                        im.load()  # Validate pixel data, not just the image header.
                 rec["image_size"] = f"{shape[0]}x{shape[1]}" if shape else "unreadable"
                 if shape is None:
                     raise ValueError("unreadable image")
