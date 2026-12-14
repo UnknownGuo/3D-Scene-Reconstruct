@@ -217,9 +217,14 @@ def load_mesh(path, allow_degenerate=False):
     degenerate = int((area <= 1e-12).sum())
     if degenerate and not allow_degenerate:
         raise ValueError(f"mesh contains {degenerate} degenerate faces")
+    e = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]], axis=0)
+    e.sort(axis=1)
+    _, counts = np.unique(e, axis=0, return_counts=True)
+    non_manifold = int((counts > 2).sum())
     return {"vertices": verts, "faces": faces.astype(np.int64), "colors": colors,
             "face_colors": face_colors,
-            "degenerate_faces": degenerate, "path": os.path.abspath(path)}
+            "degenerate_faces": degenerate, "non_manifold_edges": non_manifold,
+            "path": os.path.abspath(path)}
 
 
 def mesh_digest(mesh):
@@ -242,6 +247,7 @@ def mesh_stats(mesh):
         "bbox_min": [float(v) for v in V.min(0)],
         "bbox_max": [float(v) for v in V.max(0)],
         "degenerate_faces": int(mesh.get("degenerate_faces", 0)),
+        "non_manifold_edges": int(mesh.get("non_manifold_edges", 0)),
     }
 
 

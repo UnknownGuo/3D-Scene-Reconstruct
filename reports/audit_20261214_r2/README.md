@@ -19,7 +19,7 @@ Status date: 2026-12-14
 
 ## Summary
 
-- 87 pytest tests pass (52 at baseline); all new tests were written against the
+- 89 pytest tests pass (52 at baseline); all new tests were written against the
   reviewed defects before the fixes.
 - Synthetic L0-A/B passes; L0-C real sample executed but roof/category agreement
   fails; L0-D historical 30+4 not run.

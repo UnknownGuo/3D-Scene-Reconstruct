@@ -16,7 +16,7 @@ python pipeline/gate3_vote.py   # 5 real frames, target50 mesh, see below
 python pipeline/gate3_segment.py  # SEG_PREFLIGHT=1 and real 5-frame macro7 run
 ```
 
-Results: pytest **87 passed** (old suite was 52); rotation e2e still
+Results: pytest **89 passed** (old suite was 52); rotation e2e still
 `wall=1 floor=2`; `test_v4.py` 12/12; selftest reads the real target50
 attributes and passes the recomputed observed rule; `git diff --check` clean.
 

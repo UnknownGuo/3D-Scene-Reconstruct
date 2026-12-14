@@ -79,6 +79,30 @@ def test_declared_four_supplied_three_rejected():
             raise AssertionError("4-index face with 3 indices accepted")
 
 
+def test_non_manifold_edge_counted():
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "nm.ply"
+        verts = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1)]
+        faces = [[0, 1, 2], [1, 0, 3], [0, 1, 4]]
+        _write_ascii(p, verts, faces)
+        m = mesh_io.load_mesh(p)
+        assert m["non_manifold_edges"] == 1, m
+        assert mesh_io.mesh_stats(m)["non_manifold_edges"] == 1
+        print("PASS non_manifold_counted")
+
+
+def _write_ascii(path, verts, faces):
+    lines = ["ply", "format ascii 1.0", "element vertex %d" % len(verts),
+             "property float x", "property float y", "property float z",
+             "element face %d" % len(faces),
+             "property list uchar int vertex_indices", "end_header"]
+    for v in verts:
+        lines.append(" ".join(str(x) for x in v))
+    for f in faces:
+        lines.append("%d " % len(f) + " ".join(str(x) for x in f))
+    Path(path).write_text("\n".join(lines) + "\n", encoding="ascii")
+
+
 def test_non_finite_vertex_rejected():
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "nan.ply"
@@ -110,6 +134,7 @@ if __name__ == "__main__":
     test_colored_binary_roundtrip()
     test_extra_face_property_skipped()
     test_declared_four_supplied_three_rejected()
+    test_non_manifold_edge_counted()
     test_non_finite_vertex_rejected()
     test_truncated_binary_rejected()
     print("ALL_PASS")

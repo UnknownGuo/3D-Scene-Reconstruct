@@ -37,6 +37,19 @@ def test_generic_tables_with_gap_and_22_classes():
     print("PASS generic_tables", t.ids, tb.n_slots)
 
 
+def test_disabled_water_keeps_id6():
+    v = json.load(open(REPO / "configs" / "scene_vocab_macro7.json"))
+    for c in v["classes"]:
+        if c["label"] == "water":
+            c["enabled"] = False
+    t = common.class_table(v)
+    assert t.enabled["water"] is False
+    assert t.id2label[6] == "water"
+    assert t.palette().shape == (8, 3) and t.palette()[6].tolist() == [60, 110, 200]
+    print("PASS disabled_water_keeps_id6")
+    print("PASS generic_tables_sentinel")
+
+
 def test_production_rejects_incomplete_table():
     base = json.load(open(REPO / "configs" / "scene_vocab_macro7.json"))
     bad = json.loads(json.dumps(base))
@@ -103,6 +116,7 @@ def test_macro7_e2e_scene():
 
 if __name__ == "__main__":
     test_generic_tables_with_gap_and_22_classes()
+    test_disabled_water_keeps_id6()
     test_production_rejects_incomplete_table()
     test_self_validation_rejected()
     test_macro7_e2e_scene()
