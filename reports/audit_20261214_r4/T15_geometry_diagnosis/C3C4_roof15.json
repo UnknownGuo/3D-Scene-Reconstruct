@@ -1,0 +1,72 @@
+{
+  "bbox": [
+    -26.1,
+    328.9,
+    -108.3,
+    17.2,
+    349.2,
+    -27.4
+  ],
+  "fused": {
+    "roof15": {
+      "path": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/roof15_2048/fused.ply",
+      "points": 246193,
+      "z_p1_p50_p99": [
+        -108.0,
+        -45.2,
+        -25.5
+      ],
+      "xy_bbox": [
+        -28.1,
+        329.0,
+        19.2,
+        351.2
+      ],
+      "surface_bands": {
+        "roof_band": 69144.0,
+        "south_band": 1596.0,
+        "north_band": 48962.0,
+        "west_band": 2019.0,
+        "east_band": 1677.0,
+        "ground_le_-100": 20796,
+        "building_z_gt_-100": 225397
+      },
+      "z_hist_10m": {
+        "-110..-100": 20796,
+        "-100..-90": 11258,
+        "-90..-80": 14870,
+        "-80..-70": 18261,
+        "-70..-60": 20407,
+        "-60..-50": 24389,
+        "-50..-40": 30826,
+        "-40..-30": 37945,
+        "-30..-20": 67441
+      }
+    }
+  },
+  "mesh": {
+    "roof15_poisson": {
+      "path": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/roof15_2048/meshed-roof15.ply",
+      "faces_in_roi": 490132,
+      "area_m2": 7270.9,
+      "roof_faces_nz_gt_0.7": 50732,
+      "wall_faces_nz_lt_0.3": 392140,
+      "roof_area_m2": 684.2,
+      "wall_area_m2": 5871.4,
+      "components": 27,
+      "largest_components": [
+        482938,
+        1272,
+        1270,
+        978,
+        885
+      ],
+      "faces_gt_2m_from_fused": 237,
+      "fused_dist_p50_p90_max_m": [
+        0.11,
+        0.49,
+        2.72
+      ]
+    }
+  }
+}

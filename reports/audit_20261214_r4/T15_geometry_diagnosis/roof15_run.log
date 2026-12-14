@@ -1,0 +1,339 @@
++ source /home/guo/data2/tools/colmap/env.sh
+++ export PATH=/home/guo/data2/tools/colmap/bin:/usr/local/cuda-12.8/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ PATH=/home/guo/data2/tools/colmap/bin:/usr/local/cuda-12.8/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ export LD_LIBRARY_PATH=/usr/local/cuda-12.8/lib64:
+++ LD_LIBRARY_PATH=/usr/local/cuda-12.8/lib64:
++ cd /home/guo/data2/worktrees/3D-Scene-Construct_r4
++ W=runs/r4/T15_geometry_diagnosis/roof15_2048
++ A=/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1/A_images
++ S=/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1/outA_prior/0
++ L=runs/r4/T15_geometry_diagnosis/roof15_images.txt
++ date
+2026年 12月 14日 星期一 12:13:30 CST
++ colmap image_undistorter --image_path /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1/A_images --input_path /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1/outA_prior/0 --output_path runs/r4/T15_geometry_diagnosis/roof15_2048 --image_list_path runs/r4/T15_geometry_diagnosis/roof15_images.txt --max_image_size 2048 --output_type COLMAP
+I20261214 12:13:30.857302 3354686 misc.cc:44]
+==============================================================================
+Reading reconstruction
+==============================================================================
+I20261214 12:13:31.962819 3354686 image.cc:361] => Reconstruction with 1451 images and 909426 points
+I20261214 12:13:31.962978 3354686 misc.cc:44]
+==============================================================================
+Image undistortion
+==============================================================================
+I20261214 12:13:31.965708 3354686 undistortion.cc:197] Undistorting image [1/15]
+I20261214 12:13:38.924974 3354686 undistortion.cc:197] Undistorting image [2/15]
+I20261214 12:13:39.255193 3354686 undistortion.cc:197] Undistorting image [3/15]
+I20261214 12:13:39.255234 3354686 undistortion.cc:197] Undistorting image [4/15]
+I20261214 12:13:39.255241 3354686 undistortion.cc:197] Undistorting image [5/15]
+I20261214 12:13:39.255249 3354686 undistortion.cc:197] Undistorting image [6/15]
+I20261214 12:13:39.255254 3354686 undistortion.cc:197] Undistorting image [7/15]
+I20261214 12:13:39.255259 3354686 undistortion.cc:197] Undistorting image [8/15]
+I20261214 12:13:39.255265 3354686 undistortion.cc:197] Undistorting image [9/15]
+I20261214 12:13:39.337661 3354686 undistortion.cc:197] Undistorting image [10/15]
+I20261214 12:13:39.337677 3354686 undistortion.cc:197] Undistorting image [11/15]
+I20261214 12:13:39.337683 3354686 undistortion.cc:197] Undistorting image [12/15]
+I20261214 12:13:39.337689 3354686 undistortion.cc:197] Undistorting image [13/15]
+I20261214 12:13:39.337695 3354686 undistortion.cc:197] Undistorting image [14/15]
+I20261214 12:13:39.337700 3354686 undistortion.cc:197] Undistorting image [15/15]
+I20261214 12:13:39.337706 3354686 undistortion.cc:207] Writing reconstruction...
+I20261214 12:13:41.845485 3354686 undistortion.cc:212] Writing configuration...
+I20261214 12:13:41.845582 3354686 undistortion.cc:216] Writing scripts...
+I20261214 12:13:41.845641 3354686 timer.cc:91] Elapsed time: 0.165 [minutes]
++ mkdir -p runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/normal_maps
++ date
+2026年 12月 14日 星期一 12:13:42 CST
++ colmap patch_match_stereo --workspace_path runs/r4/T15_geometry_diagnosis/roof15_2048 --workspace_format COLMAP --PatchMatchStereo.geom_consistency 1 --PatchMatchStereo.max_image_size 2048 --PatchMatchStereo.gpu_index 0
+I20261214 12:13:42.182941 3354718 patch_match.cc:205] Reading workspace...
+I20261214 12:13:43.697647 3354718 patch_match.cc:235] Reading configuration...
+I20261214 12:13:47.268424 3354718 patch_match.cc:366] Configuration has 15 problems...
+I20261214 12:13:47.306736 3354724 misc.cc:44]
+==============================================================================
+Processing view 1 / 15 for DJI_20260730090038_0030.JPG
+==============================================================================
+I20261214 12:13:47.307214 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.336539 3354724 patch_match.cc:479] Missing image or map dependency for image 460: DJI_20260730090030_0021.JPG
+E20261214 12:13:47.336560 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.336730 3354724 misc.cc:44]
+==============================================================================
+Processing view 2 / 15 for DJI_20260730090538_0330.JPG
+==============================================================================
+I20261214 12:13:47.336825 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.361603 3354724 patch_match.cc:479] Missing image or map dependency for image 587: DJI_20260730090544_0337.JPG
+E20261214 12:13:47.361615 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.361668 3354724 misc.cc:44]
+==============================================================================
+Processing view 3 / 15 for DJI_20260730090541_0333.JPG
+==============================================================================
+I20261214 12:13:47.361719 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.386927 3354724 patch_match.cc:479] Missing image or map dependency for image 624: DJI_20260730090635_0374.JPG
+E20261214 12:13:47.386938 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.386988 3354724 misc.cc:44]
+==============================================================================
+Processing view 4 / 15 for DJI_20260730090632_0371.JPG
+==============================================================================
+I20261214 12:13:47.387030 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.411520 3354724 patch_match.cc:479] Missing image or map dependency for image 331: DJI_20260730085521_0733.JPG
+E20261214 12:13:47.411532 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.411581 3354724 misc.cc:44]
+==============================================================================
+Processing view 5 / 15 for DJI_20260730091144_0685.JPG
+==============================================================================
+I20261214 12:13:47.411623 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.436569 3354724 patch_match.cc:479] Missing image or map dependency for image 755: DJI_20260730091227_0715.JPG
+E20261214 12:13:47.436581 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.436630 3354724 misc.cc:44]
+==============================================================================
+Processing view 6 / 15 for DJI_20260730091147_0688.JPG
+==============================================================================
+I20261214 12:13:47.436669 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.436684 3354724 patch_match.cc:479] Missing image or map dependency for image 619: DJI_20260730090630_0369.JPG
+E20261214 12:13:47.436690 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.436734 3354724 misc.cc:44]
+==============================================================================
+Processing view 7 / 15 for DJI_20260730091148_0689.JPG
+==============================================================================
+I20261214 12:13:47.436771 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.436782 3354724 patch_match.cc:479] Missing image or map dependency for image 719: DJI_20260730091139_0679.JPG
+E20261214 12:13:47.436789 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.436833 3354724 misc.cc:44]
+==============================================================================
+Processing view 8 / 15 for DJI_20260730091150_0691.JPG
+==============================================================================
+I20261214 12:13:47.436870 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.460666 3354724 patch_match.cc:479] Missing image or map dependency for image 719: DJI_20260730091139_0679.JPG
+E20261214 12:13:47.460688 3354724 image.cc:59] Check failed: width_ == bitmap_.Width() (2048 vs. 0)
+I20261214 12:13:47.478480 3354724 misc.cc:44]
+==============================================================================
+Processing view 9 / 15 for DJI_20260730091151_0693.JPG
+==============================================================================
+I20261214 12:13:47.478538 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.502391 3354724 patch_match.cc:479] Missing image or map dependency for image 749: DJI_20260730091221_0709.JPG
+E20261214 12:13:47.502403 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.502454 3354724 misc.cc:44]
+==============================================================================
+Processing view 10 / 15 for DJI_20260730091225_0713.JPG
+==============================================================================
+I20261214 12:13:47.502492 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.502501 3354724 patch_match.cc:479] Missing image or map dependency for image 761: DJI_20260730091233_0721.JPG
+E20261214 12:13:47.502507 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.502553 3354724 misc.cc:44]
+==============================================================================
+Processing view 11 / 15 for DJI_20260730091236_0725.JPG
+==============================================================================
+I20261214 12:13:47.502590 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.502602 3354724 patch_match.cc:479] Missing image or map dependency for image 734: DJI_20260730091152_0694.JPG
+E20261214 12:13:47.502609 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.502651 3354724 misc.cc:44]
+==============================================================================
+Processing view 12 / 15 for DJI_20260730091254_0745.JPG
+==============================================================================
+I20261214 12:13:47.502689 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.527251 3354724 patch_match.cc:479] Missing image or map dependency for image 781: DJI_20260730091250_0741.JPG
+E20261214 12:13:47.527262 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.527312 3354724 misc.cc:44]
+==============================================================================
+Processing view 13 / 15 for DJI_20260730091701_0995.JPG
+==============================================================================
+I20261214 12:13:47.527350 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.553149 3354724 patch_match.cc:479] Missing image or map dependency for image 722: DJI_20260730091142_0682.JPG
+E20261214 12:13:47.553162 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.553212 3354724 misc.cc:44]
+==============================================================================
+Processing view 14 / 15 for DJI_20260730091703_0998.JPG
+==============================================================================
+I20261214 12:13:47.553254 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.553268 3354724 patch_match.cc:479] Missing image or map dependency for image 893: DJI_20260730091755_0040.JPG
+E20261214 12:13:47.553274 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.553318 3354724 misc.cc:44]
+==============================================================================
+Processing view 15 / 15 for DJI_20260730091706_0002.JPG
+==============================================================================
+I20261214 12:13:47.553355 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.553364 3354724 patch_match.cc:479] Missing image or map dependency for image 958: DJI_20260730092731_0090.JPG
+E20261214 12:13:47.553370 3354724 bitmap.cc:706] 'ptr' Must be non NULL
+I20261214 12:13:47.553445 3354724 misc.cc:44]
+==============================================================================
+Processing view 1 / 15 for DJI_20260730090038_0030.JPG
+==============================================================================
+I20261214 12:13:47.553494 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.553504 3354724 patch_match.cc:479] Missing image or map dependency for image 469: DJI_20260730090038_0030.JPG
+E20261214 12:13:47.553900 3354724 mat.cc:44] Check failed: (file).is_open() Could not open runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps/DJI_20260730090038_0030.JPG.photometric.bin. Is the path a directory or does the parent dir not exist?
+I20261214 12:13:47.553953 3354724 misc.cc:44]
+==============================================================================
+Processing view 2 / 15 for DJI_20260730090538_0330.JPG
+==============================================================================
+I20261214 12:13:47.553997 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.554010 3354724 patch_match.cc:479] Missing image or map dependency for image 580: DJI_20260730090538_0330.JPG
+E20261214 12:13:47.554381 3354724 mat.cc:44] Check failed: (file).is_open() Could not open runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps/DJI_20260730090538_0330.JPG.photometric.bin. Is the path a directory or does the parent dir not exist?
+I20261214 12:13:47.554430 3354724 misc.cc:44]
+==============================================================================
+Processing view 3 / 15 for DJI_20260730090541_0333.JPG
+==============================================================================
+I20261214 12:13:47.554476 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.554486 3354724 patch_match.cc:479] Missing image or map dependency for image 583: DJI_20260730090541_0333.JPG
+E20261214 12:13:47.554863 3354724 mat.cc:44] Check failed: (file).is_open() Could not open runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps/DJI_20260730090541_0333.JPG.photometric.bin. Is the path a directory or does the parent dir not exist?
+I20261214 12:13:47.554909 3354724 misc.cc:44]
+==============================================================================
+Processing view 4 / 15 for DJI_20260730090632_0371.JPG
+==============================================================================
+I20261214 12:13:47.554951 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.554965 3354724 patch_match.cc:479] Missing image or map dependency for image 621: DJI_20260730090632_0371.JPG
+E20261214 12:13:47.555347 3354724 mat.cc:44] Check failed: (file).is_open() Could not open runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps/DJI_20260730090632_0371.JPG.photometric.bin. Is the path a directory or does the parent dir not exist?
+I20261214 12:13:47.555397 3354724 misc.cc:44]
+==============================================================================
+Processing view 5 / 15 for DJI_20260730091144_0685.JPG
+==============================================================================
+I20261214 12:13:47.555438 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.555452 3354724 patch_match.cc:479] Missing image or map dependency for image 725: DJI_20260730091144_0685.JPG
+E20261214 12:13:47.555784 3354724 mat.cc:44] Check failed: (file).is_open() Could not open runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps/DJI_20260730091144_0685.JPG.photometric.bin. Is the path a directory or does the parent dir not exist?
+I20261214 12:13:47.555830 3354724 misc.cc:44]
+==============================================================================
+Processing view 6 / 15 for DJI_20260730091147_0688.JPG
+==============================================================================
+I20261214 12:13:47.555871 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.555883 3354724 patch_match.cc:479] Missing image or map dependency for image 619: DJI_20260730090630_0369.JPG
+E20261214 12:13:47.555889 3354724 image.cc:59] Check failed: width_ == bitmap_.Width() (2048 vs. 0)
+I20261214 12:13:47.555932 3354724 misc.cc:44]
+==============================================================================
+Processing view 7 / 15 for DJI_20260730091148_0689.JPG
+==============================================================================
+I20261214 12:13:47.555982 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.555990 3354724 patch_match.cc:479] Missing image or map dependency for image 719: DJI_20260730091139_0679.JPG
+E20261214 12:13:47.555995 3354724 image.cc:59] Check failed: width_ == bitmap_.Width() (2048 vs. 0)
+I20261214 12:13:47.556037 3354724 misc.cc:44]
+==============================================================================
+Processing view 8 / 15 for DJI_20260730091150_0691.JPG
+==============================================================================
+I20261214 12:13:47.556079 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.556089 3354724 patch_match.cc:479] Missing image or map dependency for image 731: DJI_20260730091150_0691.JPG
+E20261214 12:13:47.556442 3354724 mat.cc:44] Check failed: (file).is_open() Could not open runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps/DJI_20260730091150_0691.JPG.photometric.bin. Is the path a directory or does the parent dir not exist?
+I20261214 12:13:47.556489 3354724 misc.cc:44]
+==============================================================================
+Processing view 9 / 15 for DJI_20260730091151_0693.JPG
+==============================================================================
+I20261214 12:13:47.556532 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.556541 3354724 patch_match.cc:479] Missing image or map dependency for image 733: DJI_20260730091151_0693.JPG
+E20261214 12:13:47.556892 3354724 mat.cc:44] Check failed: (file).is_open() Could not open runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps/DJI_20260730091151_0693.JPG.photometric.bin. Is the path a directory or does the parent dir not exist?
+I20261214 12:13:47.556938 3354724 misc.cc:44]
+==============================================================================
+Processing view 10 / 15 for DJI_20260730091225_0713.JPG
+==============================================================================
+I20261214 12:13:47.556980 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.556988 3354724 patch_match.cc:479] Missing image or map dependency for image 761: DJI_20260730091233_0721.JPG
+E20261214 12:13:47.556993 3354724 image.cc:59] Check failed: width_ == bitmap_.Width() (2048 vs. 0)
+I20261214 12:13:47.557034 3354724 misc.cc:44]
+==============================================================================
+Processing view 11 / 15 for DJI_20260730091236_0725.JPG
+==============================================================================
+I20261214 12:13:47.557076 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.557083 3354724 patch_match.cc:479] Missing image or map dependency for image 734: DJI_20260730091152_0694.JPG
+E20261214 12:13:47.557088 3354724 image.cc:59] Check failed: width_ == bitmap_.Width() (2048 vs. 0)
+I20261214 12:13:47.557130 3354724 misc.cc:44]
+==============================================================================
+Processing view 12 / 15 for DJI_20260730091254_0745.JPG
+==============================================================================
+I20261214 12:13:47.557178 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.557188 3354724 patch_match.cc:479] Missing image or map dependency for image 785: DJI_20260730091254_0745.JPG
+E20261214 12:13:47.557526 3354724 mat.cc:44] Check failed: (file).is_open() Could not open runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps/DJI_20260730091254_0745.JPG.photometric.bin. Is the path a directory or does the parent dir not exist?
+I20261214 12:13:47.557574 3354724 misc.cc:44]
+==============================================================================
+Processing view 13 / 15 for DJI_20260730091701_0995.JPG
+==============================================================================
+I20261214 12:13:47.557614 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.557623 3354724 patch_match.cc:479] Missing image or map dependency for image 849: DJI_20260730091701_0995.JPG
+E20261214 12:13:47.557955 3354724 mat.cc:44] Check failed: (file).is_open() Could not open runs/r4/T15_geometry_diagnosis/roof15_2048/stereo/depth_maps/DJI_20260730091701_0995.JPG.photometric.bin. Is the path a directory or does the parent dir not exist?
+I20261214 12:13:47.557999 3354724 misc.cc:44]
+==============================================================================
+Processing view 14 / 15 for DJI_20260730091703_0998.JPG
+==============================================================================
+I20261214 12:13:47.558041 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.558049 3354724 patch_match.cc:479] Missing image or map dependency for image 893: DJI_20260730091755_0040.JPG
+E20261214 12:13:47.558054 3354724 image.cc:59] Check failed: width_ == bitmap_.Width() (2048 vs. 0)
+I20261214 12:13:47.558096 3354724 misc.cc:44]
+==============================================================================
+Processing view 15 / 15 for DJI_20260730091706_0002.JPG
+==============================================================================
+I20261214 12:13:47.558143 3354724 patch_match.cc:461] Reading inputs...
+E20261214 12:13:47.558152 3354724 patch_match.cc:479] Missing image or map dependency for image 958: DJI_20260730092731_0090.JPG
+E20261214 12:13:47.558156 3354724 image.cc:59] Check failed: width_ == bitmap_.Width() (2048 vs. 0)
+I20261214 12:13:47.558197 3354718 timer.cc:91] Elapsed time: 0.090 [minutes]
++ date
+2026年 12月 14日 星期一 12:13:47 CST
++ colmap stereo_fusion --workspace_path runs/r4/T15_geometry_diagnosis/roof15_2048 --workspace_format COLMAP --input_type geometric --output_path runs/r4/T15_geometry_diagnosis/roof15_2048/fused.ply --StereoFusion.max_image_size 2048
+I20261214 12:13:47.616863 3354726 misc.cc:51]
+StereoFusion::Options
+---------------------
+I20261214 12:13:47.616904 3354726 fusion.cc:76] mask_path:
+I20261214 12:13:47.616912 3354726 fusion.cc:77] max_image_size: 2048
+I20261214 12:13:47.616916 3354726 fusion.cc:78] min_num_pixels: 5
+I20261214 12:13:47.616921 3354726 fusion.cc:79] max_num_pixels: 10000
+I20261214 12:13:47.616925 3354726 fusion.cc:80] max_traversal_depth: 100
+I20261214 12:13:47.616930 3354726 fusion.cc:81] max_reproj_error: 2
+I20261214 12:13:47.616940 3354726 fusion.cc:82] max_depth_error: 0.01
+I20261214 12:13:47.616945 3354726 fusion.cc:83] max_normal_error: 10
+I20261214 12:13:47.616948 3354726 fusion.cc:84] check_num_images: 50
+I20261214 12:13:47.616952 3354726 fusion.cc:85] use_cache: 0
+I20261214 12:13:47.616957 3354726 fusion.cc:86] cache_size: 32
+I20261214 12:13:47.616961 3354726 fusion.cc:89] bbox_min: -3.40282e+38 -3.40282e+38 -3.40282e+38
+I20261214 12:13:47.616968 3354726 fusion.cc:90] bbox_max: 3.40282e+38 3.40282e+38 3.40282e+38
+I20261214 12:13:47.616974 3354726 fusion.cc:140] Reading workspace...
+I20261214 12:13:48.978159 3354726 workspace.cc:98] Loading workspace data with 16 threads...
+W20261214 12:13:48.978217 3354726 workspace.cc:105] Ignoring image DJI_20260730090038_0030.JPG, because input does not exist.
+W20261214 12:13:48.978232 3354726 workspace.cc:105] Ignoring image DJI_20260730090538_0330.JPG, because input does not exist.
+W20261214 12:13:48.978241 3354726 workspace.cc:105] Ignoring image DJI_20260730090541_0333.JPG, because input does not exist.
+W20261214 12:13:48.978250 3354726 workspace.cc:105] Ignoring image DJI_20260730090632_0371.JPG, because input does not exist.
+W20261214 12:13:48.978259 3354726 workspace.cc:105] Ignoring image DJI_20260730091144_0685.JPG, because input does not exist.
+W20261214 12:13:48.978267 3354726 workspace.cc:105] Ignoring image DJI_20260730091147_0688.JPG, because input does not exist.
+W20261214 12:13:48.978276 3354726 workspace.cc:105] Ignoring image DJI_20260730091148_0689.JPG, because input does not exist.
+W20261214 12:13:48.978284 3354726 workspace.cc:105] Ignoring image DJI_20260730091150_0691.JPG, because input does not exist.
+W20261214 12:13:48.978294 3354726 workspace.cc:105] Ignoring image DJI_20260730091151_0693.JPG, because input does not exist.
+W20261214 12:13:48.978303 3354726 workspace.cc:105] Ignoring image DJI_20260730091225_0713.JPG, because input does not exist.
+W20261214 12:13:48.978317 3354726 workspace.cc:105] Ignoring image DJI_20260730091236_0725.JPG, because input does not exist.
+W20261214 12:13:48.978327 3354726 workspace.cc:105] Ignoring image DJI_20260730091254_0745.JPG, because input does not exist.
+W20261214 12:13:48.978335 3354726 workspace.cc:105] Ignoring image DJI_20260730091701_0995.JPG, because input does not exist.
+W20261214 12:13:48.978343 3354726 workspace.cc:105] Ignoring image DJI_20260730091703_0998.JPG, because input does not exist.
+W20261214 12:13:48.978351 3354726 workspace.cc:105] Ignoring image DJI_20260730091706_0002.JPG, because input does not exist.
+I20261214 12:13:48.978356 3354726 timer.cc:91] Elapsed time: 0.000 [minutes]
+I20261214 12:13:48.978636 3354726 fusion.cc:175] Reading configuration...
+W20261214 12:13:52.647667 3354726 fusion.cc:205] Ignoring image DJI_20260730090038_0030.JPG, because input does not exist.
+W20261214 12:13:52.647713 3354726 fusion.cc:205] Ignoring image DJI_20260730090538_0330.JPG, because input does not exist.
+W20261214 12:13:52.647723 3354726 fusion.cc:205] Ignoring image DJI_20260730090541_0333.JPG, because input does not exist.
+W20261214 12:13:52.647732 3354726 fusion.cc:205] Ignoring image DJI_20260730090632_0371.JPG, because input does not exist.
+W20261214 12:13:52.647740 3354726 fusion.cc:205] Ignoring image DJI_20260730091144_0685.JPG, because input does not exist.
+W20261214 12:13:52.647749 3354726 fusion.cc:205] Ignoring image DJI_20260730091147_0688.JPG, because input does not exist.
+W20261214 12:13:52.647758 3354726 fusion.cc:205] Ignoring image DJI_20260730091148_0689.JPG, because input does not exist.
+W20261214 12:13:52.647766 3354726 fusion.cc:205] Ignoring image DJI_20260730091150_0691.JPG, because input does not exist.
+W20261214 12:13:52.647774 3354726 fusion.cc:205] Ignoring image DJI_20260730091151_0693.JPG, because input does not exist.
+W20261214 12:13:52.647783 3354726 fusion.cc:205] Ignoring image DJI_20260730091225_0713.JPG, because input does not exist.
+W20261214 12:13:52.647791 3354726 fusion.cc:205] Ignoring image DJI_20260730091236_0725.JPG, because input does not exist.
+W20261214 12:13:52.647799 3354726 fusion.cc:205] Ignoring image DJI_20260730091254_0745.JPG, because input does not exist.
+W20261214 12:13:52.647809 3354726 fusion.cc:205] Ignoring image DJI_20260730091701_0995.JPG, because input does not exist.
+W20261214 12:13:52.647816 3354726 fusion.cc:205] Ignoring image DJI_20260730091703_0998.JPG, because input does not exist.
+W20261214 12:13:52.647825 3354726 fusion.cc:205] Ignoring image DJI_20260730091706_0002.JPG, because input does not exist.
+I20261214 12:13:52.647830 3354726 fusion.cc:243] Starting fusion with 16 threads
+I20261214 12:13:52.648928 3354726 fusion.cc:279] Fusing image [1/1451] with index 0
+I20261214 12:13:52.648941 3354726 fusion.cc:306]  in 0.000s (0 points)
+W20261214 12:13:52.648950 3354726 fusion.cc:327] Could not fuse any points. This is likely caused by incorrect settings - filtering must be enabled for the last call to patch match stereo.
+I20261214 12:13:52.648954 3354726 fusion.cc:333] Number of fused points: 0
+I20261214 12:13:52.648958 3354726 timer.cc:91] Elapsed time: 0.084 [minutes]
+I20261214 12:13:53.770058 3354726 mvs.cc:203] Writing output: runs/r4/T15_geometry_diagnosis/roof15_2048/fused.ply
++ date
+2026年 12月 14日 星期一 12:13:53 CST
++ colmap poisson_mesher --input_path runs/r4/T15_geometry_diagnosis/roof15_2048/fused.ply --output_path runs/r4/T15_geometry_diagnosis/roof15_2048/meshed-poisson.ply --PoissonMeshing.trim 10
+*** Aborted at 1797221634 (unix time) try "date -d @1797221634" if you are using GNU date ***
+PC: @                0x0 (unknown)
+*** SIGSEGV (@0x10) received by PID 3354766 (TID 0x71e0ce5cf000) from PID 16; stack trace: ***
+    @     0x71e0d2112206 (unknown)
+    @     0x71e0cfe45330 (unknown)
+    @     0x592fed3f508e Execute<>()
+    @     0x592fed048014 colmap::mvs::PoissonMeshing()
+    @     0x592fec691067 colmap::RunPoissonMesher()
+    @     0x592fec644f79 main
+    @     0x71e0cfe2a1ca (unknown)
+    @     0x71e0cfe2a28b __libc_start_main
+    @     0x592fec64b0b5 _start
+scratch/r4/run_roof15.sh: 第 22 行： 3354766 段错误               （核心已转储） colmap poisson_mesher --input_path "$W/fused.ply" --output_path "$W/meshed-poisson.ply" --PoissonMeshing.trim 10
++ date
+2026年 12月 14日 星期一 12:13:55 CST
++ echo EXIT=0
+EXIT=0

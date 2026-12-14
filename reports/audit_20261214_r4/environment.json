@@ -1,0 +1,114 @@
+{
+  "run_id": "20261214_r4",
+  "generated_at": "2026-12-14T12:20:00+08:00",
+  "purpose": "real 3D geometry diagnosis and L0-C acceptance",
+  "review_host": {
+    "name": "MacBook (unknown_guo)",
+    "role": "review, commit, push",
+    "worktree": "/Users/unknown_guo/Documents/南航读博/19.code/3D-Scene-Reconstruct-audit",
+    "branch": "audit/t01-r2",
+    "head": "393177c"
+  },
+  "execution_host": {
+    "name": "guo-System-Product-Name",
+    "role": "Linux execution",
+    "worktree": "/home/guo/data2/worktrees/3D-Scene-Construct_r4",
+    "branch": "audit/t01-r4",
+    "baseline": "393177c",
+    "python": "/home/guo/data/rt_venvs/gt_seg/bin/python 3.12.3",
+    "packages": {
+      "numpy": "2.5.4",
+      "open3d": "0.20.0",
+      "opencv": "5.1.0",
+      "matplotlib": "3.11.2",
+      "torch": "2.5.1+cu121"
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3060",
+      "driver": "580.196.07",
+      "memory_mib": 12288,
+      "state_at_start": "56 MiB used, 0% utilisation"
+    },
+    "colmap": {
+      "version": "3.12.6",
+      "cuda": "12.8",
+      "prefix": "/home/guo/data2/tools/colmap"
+    },
+    "disk": {
+      "/home/guo/data2": {
+        "size": "246G",
+        "used": "54G",
+        "avail": "180G"
+      },
+      "/home/guo/data3": {
+        "size": "3.6T",
+        "used": "1.6T",
+        "avail": "1.9T"
+      }
+    }
+  },
+  "windows_5090": {
+    "tailscale_host": "lab-5090",
+    "state": "offline, last seen 6 h ago",
+    "ssh": "timeout / no route",
+    "fullA_dense": "D:\\colmap_fullA\\dense_2048 (not accessible)",
+    "consequence": "T14 full A BLOCKED"
+  },
+  "running_jobs_at_start": "none (nvidia-smi 0%, no tmux sessions, no colmap/python gate3 processes)",
+  "inputs": {
+    "colmap_model_80": {
+      "path": "/home/guo/data2/colmap_dense/colmap80_2048/sparse",
+      "images": 1451,
+      "points3D": 909426,
+      "camera_model": "PINHOLE 2048x1355"
+    },
+    "colmap_model_fullres": {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1/outA_prior/0",
+      "images": 1451,
+      "camera_model": "OPENCV 8192x5460"
+    },
+    "poses_local": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/gate3/poses_local.json",
+    "manifest": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/photo_split_manifest.csv",
+    "dense_workspaces": {
+      "target50_2048": {
+        "depth": 50,
+        "normal": 50
+      },
+      "colmap80_2048": {
+        "depth": 80,
+        "normal": 80
+      },
+      "cluster_0859_2048": {
+        "depth": 47,
+        "normal": 47,
+        "empty_depth": 20
+      }
+    },
+    "old_target": [
+      -25.8,
+      366.2,
+      -71.2
+    ],
+    "g995_clarification": {
+      "seed_image": "DJI_20260730085940_0995.JPG",
+      "global_index": 994,
+      "flight": "DJI_202607300833_001_溧水",
+      "other_0995_in_A": "DJI_20260730091701_0995.JPG (global_index 1993)",
+      "note": "four 0995 images exist in the full manifest; g995 is a photo tail number, not global index 995"
+    }
+  },
+  "workspace_sizes": {
+    "target50_2048": "4.7G",
+    "colmap80_2048": "7.3G",
+    "cluster_0859_2048": "4.4G",
+    "fullA_mesh.ply": "1.1M",
+    "roof15_2048": "1.8G",
+    "roofsouth25_2048": "1.6G"
+  },
+  "runtime_resources": {
+    "t14_inventory": "CPU only, ~40 s per workspace",
+    "roof15_2048": "GPU RTX 3060 12G, ~1.5G peak, ~8 min PatchMatch + fusion/Poisson",
+    "roofsouth25_2048": "GPU RTX 3060 12G, ~1.5G peak, ~12 min PatchMatch + fusion/Poisson",
+    "disk_after_runs": "176G free on /home/guo/data2"
+  }
+}

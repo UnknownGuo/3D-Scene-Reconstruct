@@ -1,0 +1,126 @@
+{
+  "bbox": [
+    -26.1,
+    328.9,
+    -108.3,
+    17.2,
+    349.2,
+    -27.4
+  ],
+  "fused": {
+    "target50": {
+      "path": "/home/guo/data2/colmap_dense/target50_2048/fused.ply",
+      "points": 7407,
+      "z_p1_p50_p99": [
+        -108.2,
+        -106.1,
+        -38.3
+      ],
+      "xy_bbox": [
+        -28.1,
+        327.6,
+        18.9,
+        351.2
+      ],
+      "surface_bands": {
+        "roof_band": 0.0,
+        "south_band": 17.0,
+        "north_band": 3543.0,
+        "west_band": 1062.0,
+        "east_band": 35.0,
+        "ground_le_-100": 4315,
+        "building_z_gt_-100": 3092
+      },
+      "z_hist_10m": {
+        "-110..-100": 4315,
+        "-100..-90": 199,
+        "-90..-80": 94,
+        "-80..-70": 164,
+        "-70..-60": 454,
+        "-60..-50": 753,
+        "-50..-40": 1209,
+        "-40..-30": 219,
+        "-30..-20": 0
+      }
+    },
+    "colmap80": {
+      "path": "/home/guo/data2/colmap_dense/colmap80_2048/fused.ply",
+      "points": 132467,
+      "z_p1_p50_p99": [
+        -106.4,
+        -71.5,
+        -42.1
+      ],
+      "xy_bbox": [
+        -28.1,
+        326.9,
+        17.9,
+        340.9
+      ],
+      "surface_bands": {
+        "roof_band": 0.0,
+        "south_band": 36331.0,
+        "north_band": 0.0,
+        "west_band": 1905.0,
+        "east_band": 1901.0,
+        "ground_le_-100": 6298,
+        "building_z_gt_-100": 126169
+      },
+      "z_hist_10m": {
+        "-110..-100": 6298,
+        "-100..-90": 16487,
+        "-90..-80": 20946,
+        "-80..-70": 26120,
+        "-70..-60": 28908,
+        "-60..-50": 23988,
+        "-50..-40": 9222,
+        "-40..-30": 498,
+        "-30..-20": 0
+      }
+    }
+  },
+  "mesh": {
+    "fullA_mesh": {
+      "path": "/home/guo/data2/colmap_dense/fullA_mesh.ply",
+      "faces_in_roi": 576,
+      "area_m2": 8095.6,
+      "roof_faces_nz_gt_0.7": 77,
+      "wall_faces_nz_lt_0.3": 453,
+      "roof_area_m2": 979.1,
+      "wall_area_m2": 6461.1,
+      "components": 1,
+      "largest_components": [
+        576
+      ],
+      "faces_gt_2m_from_fused": 421,
+      "fused_dist_p50_p90_max_m": [
+        6.1,
+        13.98,
+        17.61
+      ]
+    },
+    "target50_poisson": {
+      "path": "/home/guo/data2/colmap_dense/target50_2048/meshed-poisson.ply",
+      "faces_in_roi": 39577,
+      "area_m2": 1314.9,
+      "roof_faces_nz_gt_0.7": 12661,
+      "wall_faces_nz_lt_0.3": 17957,
+      "roof_area_m2": 268.7,
+      "wall_area_m2": 770.8,
+      "components": 8,
+      "largest_components": [
+        19875,
+        19654,
+        8,
+        8,
+        8
+      ],
+      "faces_gt_2m_from_fused": 51,
+      "fused_dist_p50_p90_max_m": [
+        0.26,
+        0.93,
+        2.54
+      ]
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "workspace": "/home/guo/data2/colmap_dense/cluster_0859_2048",
+  "input_type": "geometric",
+  "normal_length_tolerance": 0.001,
+  "depth_files": 47,
+  "reference_sha256": "37b2f57e02d56e6b6af83a71f68cb28933a8701942df4d0b7ad9802103293a39",
+  "expected": 47,
+  "paired_files": 47,
+  "examined": 47,
+  "normal_files": 47,
+  "paired_ok": 27,
+  "failed": 20,
+  "extra_normals": 0,
+  "depth_valid_fraction_min": 7e-06,
+  "depth_valid_fraction_median": 0.002483,
+  "normal_len_gt_0_9_min": 1.0,
+  "normal_len_gt_0_9_median": 1.0,
+  "anomalies": [
+    {
+      "image": "DJI_20260730085909_0961.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085911_0964.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085912_0965.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085915_0968.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085916_0969.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085919_0972.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085920_0973.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085923_0977.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085925_0978.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085926_0980.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085929_0983.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085932_0986.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085933_0987.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085936_0990.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085938_0992.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085938_0993.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085940_0995.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085942_0997.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085944_0999.JPG.geometric.bin",
+      "reason": "no valid depth"
+    },
+    {
+      "image": "DJI_20260730085947_0003.JPG.geometric.bin",
+      "reason": "no valid depth"
+    }
+  ],
+  "depth_inventory_csv": "runs/r4/T14_inventory/cluster_0859_2048/depth_inventory.csv",
+  "verdict": "FAIL"
+}
