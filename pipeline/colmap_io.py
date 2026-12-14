@@ -12,7 +12,9 @@ import struct
 
 import numpy as np
 
-# model_id -> (name, number of params)
+# model_id -> (name, number of params) — verified against COLMAP 3.12.6
+# include/colmap/sensor/models.h.  Unsupported models are still parsed so the
+# entry point can name them, but projection refuses them explicitly.
 CAMERA_MODELS = {
     0: ("SIMPLE_PINHOLE", 3),
     1: ("PINHOLE", 4),
@@ -25,8 +27,17 @@ CAMERA_MODELS = {
     8: ("SIMPLE_RADIAL_FISHEYE", 4),
     9: ("RADIAL_FISHEYE", 5),
     10: ("THIN_PRISM_FISHEYE", 12),
-    11: ("FULL_OPENCV_EXTRA", 16),
+    11: ("RAD_TAN_THIN_PRISM_FISHEYE", 16),
 }
+
+# Models whose projection is implemented here.  Everything else fails at the
+# entry point instead of silently falling back to pinhole (R05).
+PROJECTION_SUPPORTED = {
+    "SIMPLE_PINHOLE", "PINHOLE", "SIMPLE_RADIAL", "RADIAL", "OPENCV",
+    "FULL_OPENCV", "OPENCV_FISHEYE", "SIMPLE_RADIAL_FISHEYE",
+    "RADIAL_FISHEYE", "FOV",
+}
+
 
 # COLMAP has used both 8-byte and 4-byte width/height fields.  The readers
 # stream sequentially and detect the layout from the first camera record.
@@ -175,32 +186,171 @@ def _read_points3D_txt(path):
     return pts
 
 
+def _require_supported(camera):
+    if camera["model"] not in PROJECTION_SUPPORTED:
+        raise NotImplementedError(
+            f"camera model {camera['model']} (id {camera.get('model_id')}) is not "
+            f"implemented; refusing to fall back to pinhole")
+
+
 def K_from_camera(camera):
-    """Return a 3x3 pinhole K for supported COLMAP models."""
+    """Return a 3x3 pinhole K with the model's real focal/principal values."""
     name = camera["model"]
     p = camera["params"]
-    if name in ("SIMPLE_PINHOLE", "SIMPLE_RADIAL", "SIMPLE_RADIAL_FISHEYE"):
+    if name in ("SIMPLE_PINHOLE", "SIMPLE_RADIAL", "SIMPLE_RADIAL_FISHEYE",
+                "RADIAL", "RADIAL_FISHEYE"):
         f, cx, cy = p[0], p[1], p[2]
         return np.array([[f, 0, cx], [0, f, cy], [0, 0, 1]], np.float64)
     if name in ("PINHOLE", "OPENCV", "OPENCV_FISHEYE", "FULL_OPENCV",
-                "FULL_OPENCV_EXTRA", "FOV", "RADIAL", "RADIAL_FISHEYE",
-                "THIN_PRISM_FISHEYE"):
+                "FOV", "RADIAL", "RADIAL_FISHEYE", "THIN_PRISM_FISHEYE",
+                "RAD_TAN_THIN_PRISM_FISHEYE"):
         fx, fy, cx, cy = p[0], p[1], p[2], p[3]
         return np.array([[fx, 0, cx], [0, fy, cy], [0, 0, 1]], np.float64)
     raise ValueError(f"unsupported camera model: {name}")
 
 
 def D_from_camera(camera):
+    """Distortion coefficients in a documented per-model order.
+
+    SIMPLE_RADIAL      -> [k, 0, 0, 0]
+    RADIAL             -> [k1, k2, 0, 0]      (both coefficients kept)
+    OPENCV             -> [k1, k2, p1, p2]
+    OPENCV/FISHEYE     -> [k1, k2, k3, k4]
+    FULL_OPENCV        -> [k1, k2, p1, p2, k3, k4, k5, k6]
+    FOV                -> [omega, 0, 0, 0]
+    """
     name = camera["model"]
     p = camera["params"]
+    if name == "SIMPLE_RADIAL":
+        return np.array([p[3], 0.0, 0.0, 0.0], np.float64)
+    if name == "RADIAL":
+        return np.array([p[3], p[4], 0.0, 0.0], np.float64)
     if name == "OPENCV":
         return np.array(p[4:8], np.float64)
-    if name in ("SIMPLE_RADIAL", "RADIAL", "SIMPLE_RADIAL_FISHEYE", "RADIAL_FISHEYE"):
-        return np.array([p[3], 0.0, 0.0, 0.0], np.float64)
-    if name in ("FULL_OPENCV", "FULL_OPENCV_EXTRA", "THIN_PRISM_FISHEYE"):
-        # k1,k2,p1,p2 are the first four distortion params in COLMAP's order.
-        return np.array(p[4:8], np.float64)
+    if name in ("SIMPLE_RADIAL_FISHEYE", "RADIAL_FISHEYE"):
+        out = np.zeros(4, np.float64)
+        out[:len(p) - 3] = p[3:]
+        return out
+    if name in ("OPENCV_FISHEYE", "THIN_PRISM_FISHEYE", "RAD_TAN_THIN_PRISM_FISHEYE"):
+        return np.array(p[4:12] if len(p) >= 12 else p[4:], np.float64)
+    if name == "FULL_OPENCV":
+        return np.array(p[4:12], np.float64)
+    if name == "FOV":
+        return np.array([p[4], 0.0, 0.0, 0.0], np.float64)
     return np.zeros(4, np.float64)
+
+
+def distort_normalized(camera, x, y):
+    """Normalized camera coords -> distorted normalized coords (vectorized)."""
+    _require_supported(camera)
+    name = camera["model"]
+    p = camera["params"]
+    x = np.asarray(x, np.float64); y = np.asarray(y, np.float64)
+    if name in ("SIMPLE_PINHOLE", "PINHOLE"):
+        return x, y
+    r2 = x * x + y * y
+    if name == "SIMPLE_RADIAL":
+        k1 = p[3]
+        rad = 1.0 + k1 * r2
+        return x * rad, y * rad
+    if name == "RADIAL":
+        k1, k2 = p[3], p[4]
+        rad = 1.0 + k1 * r2 + k2 * r2 * r2
+        return x * rad, y * rad
+    if name == "OPENCV":
+        k1, k2, p1, p2 = p[4:8]
+        rad = 1.0 + k1 * r2 + k2 * r2 * r2
+        xd = x * rad + 2.0 * p1 * x * y + p2 * (r2 + 2.0 * x * x)
+        yd = y * rad + p1 * (r2 + 2.0 * y * y) + 2.0 * p2 * x * y
+        return xd, yd
+    if name == "FULL_OPENCV":
+        k1, k2, p1, p2, k3, k4, k5, k6 = p[4:12]
+        r4 = r2 * r2; r6 = r4 * r2
+        rad = (1.0 + k1 * r2 + k2 * r4 + k3 * r6) / (1.0 + k4 * r2 + k5 * r4 + k6 * r6)
+        xd = x * rad + 2.0 * p1 * x * y + p2 * (r2 + 2.0 * x * x)
+        yd = y * rad + p1 * (r2 + 2.0 * y * y) + 2.0 * p2 * x * y
+        return xd, yd
+    if name in ("OPENCV_FISHEYE", "SIMPLE_RADIAL_FISHEYE", "RADIAL_FISHEYE"):
+        kk = D_from_camera(camera)
+        r = np.sqrt(r2)
+        theta = np.arctan(r)
+        t2 = theta * theta
+        theta_d = theta * (1.0 + kk[0] * t2 + kk[1] * t2 ** 2 +
+                           kk[2] * t2 ** 3 + kk[3] * t2 ** 4)
+        scale = np.where(r > 1e-12, theta_d / np.maximum(r, 1e-12), 1.0)
+        return x * scale, y * scale
+    if name == "FOV":
+        omega = p[4]
+        r = np.sqrt(r2)
+        scale = np.where(r > 1e-12,
+                         np.arctan(2.0 * r * np.tan(omega / 2.0)) / (np.maximum(r, 1e-12) * omega),
+                         1.0)
+        return x * scale, y * scale
+    raise NotImplementedError(name)
+
+
+def undistort_normalized(camera, xd, yd, iterations=20):
+    """Distorted normalized coords -> undistorted normalized coords."""
+    _require_supported(camera)
+    name = camera["model"]
+    xd = np.asarray(xd, np.float64); yd = np.asarray(yd, np.float64)
+    if name in ("SIMPLE_PINHOLE", "PINHOLE", "SIMPLE_RADIAL", "RADIAL"):
+        return _undistort_radial(camera, xd, yd, iterations)
+    if name == "OPENCV":
+        return _undistort_poly(camera, xd, yd, iterations)
+    if name == "FULL_OPENCV":
+        return _undistort_poly(camera, xd, yd, iterations)
+    if name in ("OPENCV_FISHEYE", "SIMPLE_RADIAL_FISHEYE", "RADIAL_FISHEYE"):
+        kk = D_from_camera(camera)
+        rd = np.sqrt(xd * xd + yd * yd)
+        theta = rd.copy()
+        for _ in range(iterations):
+            t2 = theta * theta
+            f = theta * (1.0 + kk[0] * t2 + kk[1] * t2 ** 2 + kk[2] * t2 ** 3 +
+                         kk[3] * t2 ** 4) - rd
+            df = (1.0 + 3.0 * kk[0] * t2 + 5.0 * kk[1] * t2 ** 2 +
+                  7.0 * kk[2] * t2 ** 3 + 9.0 * kk[3] * t2 ** 4)
+            theta = theta - f / np.maximum(df, 1e-12)
+        r = np.tan(theta)
+        scale = np.where(rd > 1e-12, r / np.maximum(rd, 1e-12), 1.0)
+        return xd * scale, yd * scale
+    if name == "FOV":
+        omega = camera["params"][4]
+        rd = np.sqrt(xd * xd + yd * yd)
+        # r_d = atan(2 r tan(w/2)) / w  ->  r = tan(rd*w) / (2 tan(w/2))
+        r = np.tan(rd * omega) / (2.0 * np.tan(omega / 2.0))
+        scale = np.where(rd > 1e-12, r / np.maximum(rd, 1e-12), 1.0)
+        return xd * scale, yd * scale
+    raise NotImplementedError(name)
+
+
+def _undistort_radial(camera, xd, yd, iterations):
+    p = camera["params"]
+    k1 = p[3]
+    k2 = p[4] if camera["model"] == "RADIAL" else 0.0
+    x = xd.copy(); y = yd.copy()
+    for _ in range(iterations):
+        r2 = x * x + y * y
+        rad = 1.0 + k1 * r2 + k2 * r2 * r2
+        x = xd / rad; y = yd / rad
+    return x, y
+
+
+def _undistort_poly(camera, xd, yd, iterations):
+    p = camera["params"]
+    if camera["model"] == "OPENCV":
+        k1, k2, p1, p2 = p[4:8]; k3 = k4 = k5 = k6 = 0.0
+    else:
+        k1, k2, p1, p2, k3, k4, k5, k6 = p[4:12]
+    x = xd.copy(); y = yd.copy()
+    for _ in range(iterations):
+        r2 = x * x + y * y; r4 = r2 * r2; r6 = r4 * r2
+        rad = (1.0 + k1 * r2 + k2 * r4 + k3 * r6) / (1.0 + k4 * r2 + k5 * r4 + k6 * r6)
+        dx = 2.0 * p1 * x * y + p2 * (r2 + 2.0 * x * x)
+        dy = p1 * (r2 + 2.0 * y * y) + 2.0 * p2 * x * y
+        x = (xd - dx) / rad; y = (yd - dy) / rad
+    return x, y
+
 
 
 class ColmapModel:
@@ -240,24 +390,33 @@ class ColmapModel:
         return R, t, C
 
     def project(self, image, X):
-        """Project world points (N,3); returns uv, depth."""
+        """Project world points (N,3); returns uv, depth.  Distortion applied."""
         R, t, _ = self.pose(image)
+        cam = self.camera_for_image(image)
         X = np.asarray(X, np.float64).reshape(-1, 3)
         xc = (R @ X.T).T + t
         z = xc[:, 2]
-        K = K_from_camera(self.camera_for_image(image))
-        uv = (xc[:, :2] / z[:, None]) @ K[:2, :2].T + K[:2, 2]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            xn = xc[:, 0] / z
+            yn = xc[:, 1] / z
+        xd, yd = distort_normalized(cam, xn, yn)
+        K = K_from_camera(cam)
+        uv = np.column_stack([K[0, 0] * xd + K[0, 2], K[1, 1] * yd + K[1, 2]])
         return uv, z
 
     def unproject(self, image, uv, depth):
         """Back-project pixels with a positive depth into world coordinates."""
         R, t, _ = self.pose(image)
-        K = K_from_camera(self.camera_for_image(image))
+        cam = self.camera_for_image(image)
+        K = K_from_camera(cam)
         uv = np.asarray(uv, np.float64).reshape(-1, 2)
         d = np.asarray(depth, np.float64).reshape(-1)
-        xn = (uv - K[:2, 2]) @ np.linalg.inv(K[:2, :2]).T
-        xc = np.column_stack([xn * d[:, None], d])
+        xd = (uv[:, 0] - K[0, 2]) / K[0, 0]
+        yd = (uv[:, 1] - K[1, 2]) / K[1, 1]
+        xn, yn = undistort_normalized(cam, xd, yd)
+        xc = np.column_stack([xn * d, yn * d, d])
         return (xc - t) @ R
+
 
 
 def read_model(model_dir):

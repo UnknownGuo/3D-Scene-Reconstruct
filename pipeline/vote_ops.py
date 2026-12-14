@@ -19,6 +19,32 @@ def face_adjacency_lean(F):
     return np.stack([a[ok], b[ok]], axis=1).astype(np.int32)
 
 
+def aggregate_frame_compact(fids, labs, weights, nf, ncls):
+    """Aggregate one frame without allocating a full-mesh class matrix.
+
+    Returns ``(face_ids, add, face_pixels)`` where ``add`` is
+    ``(len(face_ids), ncls+1)``.  The caller scatters it into the running
+    totals, so peak memory scales with hits instead of mesh size (R13).
+    """
+    fids = np.asarray(fids, np.int64)
+    labs = np.asarray(labs, np.int64)
+    weights = np.asarray(weights, np.float64)
+    if len(fids) == 0:
+        return (np.zeros(0, np.int64), np.zeros((0, ncls + 1), np.float64),
+                np.zeros(0, np.int64))
+    uniq, inv = np.unique(fids, return_inverse=True)
+    m = len(uniq)
+    face_pixels = np.bincount(inv, minlength=m).astype(np.int64)
+    denom = np.maximum(face_pixels, 1)
+    add = np.zeros((m, ncls + 1), np.float64)
+    for L in np.unique(labs):
+        if L <= 0 or L > ncls:
+            continue
+        mask = labs == L
+        add[:, L] = np.bincount(inv[mask], weights=weights[mask], minlength=m) / denom
+    return uniq, add, face_pixels
+
+
 def aggregate_frame(fids, labs, weights, nf, ncls):
     """Aggregate one frame by face/class with per-face pixel normalization.
 
@@ -29,23 +55,19 @@ def aggregate_frame(fids, labs, weights, nf, ncls):
     """
     fids = np.asarray(fids, np.int64)
     labs = np.asarray(labs, np.int64)
-    weights = np.asarray(weights, np.float64)
+    uniq, compact, pix = aggregate_frame_compact(fids, labs, weights, nf, ncls)
     add = np.zeros((nf, ncls + 1), np.float64)
-    if len(fids) == 0:
-        return add, np.zeros(nf, np.int64), np.zeros(ncls + 1, np.int64)
-    face_pixels = np.bincount(fids, minlength=nf).astype(np.int64)
-    denom = np.maximum(face_pixels, 1)
-    for L in np.unique(labs):
-        if L <= 0 or L > ncls:
-            continue
-        m = labs == L
-        sums = np.bincount(fids[m], weights=weights[m], minlength=nf)
-        add[:, L] = sums / denom
+    if len(uniq):
+        add[uniq] = compact
+    face_pixels = np.zeros(nf, np.int64)
+    if len(uniq):
+        face_pixels[uniq] = pix
     class_faces = np.zeros(ncls + 1, np.int64)
     for L in np.unique(labs):
         if 0 < L <= ncls:
             class_faces[L] = len(np.unique(fids[labs == L]))
     return add, face_pixels, class_faces
+
 
 
 def classify_evidence(valid_view_count, class_view_count, w_best,
@@ -78,6 +100,78 @@ def estimate_local_ground(points_xyz, xy, radius=15.0, percentile=5.0):
     if len(near) < 3:
         return None
     return float(np.percentile(near, percentile))
+
+
+class GroundGrid:
+    """Local ground raster built once per mesh (R08 production path).
+
+    Height per ``cell`` cell is the low percentile of mesh vertices in that
+    cell; empty cells are filled from the nearest filled cell within
+    ``radius`` so a ray over a gap still gets a defined ground, and holes
+    without support return ``None`` (a gap diagnosis, not a fake height).
+    """
+
+    def __init__(self, points_xyz, cell=2.0, radius=15.0, percentile=5.0,
+                 fill_radius_m=None):
+        p = np.asarray(points_xyz, np.float64)
+        if p.ndim != 2 or p.shape[1] != 3 or len(p) == 0:
+            raise ValueError("GroundGrid needs an (N,3) point set")
+        self.cell = float(cell)
+        self.radius = float(radius)
+        self.percentile = float(percentile)
+        self.x0 = float(p[:, 0].min()) - self.cell
+        self.y0 = float(p[:, 1].min()) - self.cell
+        nx = int(np.ceil((p[:, 0].max() - self.x0) / self.cell)) + 2
+        ny = int(np.ceil((p[:, 1].max() - self.y0) / self.cell)) + 2
+        ix = np.clip(((p[:, 0] - self.x0) / self.cell).astype(np.int64), 0, nx - 1)
+        iy = np.clip(((p[:, 1] - self.y0) / self.cell).astype(np.int64), 0, ny - 1)
+        idx = iy * nx + ix
+        order = np.argsort(idx, kind="stable")
+        idx_s = idx[order]; z_s = p[order, 2]
+        bounds = np.searchsorted(idx_s, np.arange(nx * ny + 1))
+        grid = np.full(nx * ny, np.nan, np.float64)
+        for k in range(nx * ny):
+            a, b = bounds[k], bounds[k + 1]
+            if b > a:
+                grid[k] = float(np.percentile(z_s[a:b], self.percentile)) if b - a > 2 \
+                    else float(z_s[a:b].min())
+        self.grid = grid.reshape(ny, nx)
+        self.nx, self.ny = nx, ny
+        with np.errstate(all="ignore"):
+            self.global_z = float(np.nanmin(self.grid))
+        # Fill unsupported cells from neighbours within radius so a flat site
+        # does not turn every gap into "no ground".  Fill value is the min of
+        # supported neighbours (ground, not roof, because roofs are isolated
+        # by their own cell heights and the min-filter picks the low ring).
+        fill = self.grid.copy()
+        r_cells = max(1, int(np.ceil(self.radius / self.cell)))
+        import warnings
+        for _ in range(r_cells):
+            pad = np.pad(fill, 1, mode="constant", constant_values=np.nan)
+            stack = np.stack([pad[1 + dy:1 + dy + self.ny, 1 + dx:1 + dx + self.nx]
+                              for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                nb = np.nanmin(stack, axis=0)
+            fill = np.where(np.isnan(fill), nb, fill)
+        self.filled = fill
+
+
+    def query(self, xy):
+        """Return (height, kind) with kind in {cell, filled, none}."""
+        q = np.asarray(xy, np.float64).reshape(2)
+        ix = int(np.floor((q[0] - self.x0) / self.cell))
+        iy = int(np.floor((q[1] - self.y0) / self.cell))
+        if ix < 0 or iy < 0 or ix >= self.nx or iy >= self.ny:
+            return None, "out_of_grid"
+        z = self.grid[iy, ix]
+        if np.isfinite(z):
+            return float(z), "cell"
+        z = self.filled[iy, ix]
+        if np.isfinite(z):
+            return float(z), "filled"
+        return None, "none"
+
 
 
 def sample_hole_candidates(candidates, max_total=500):
@@ -124,6 +218,10 @@ def smooth_faces(lab_best, w_best, evi, conf, adj_pairs, fn,
     cnt = class_cnt.copy() if class_cnt is not None else None
     smoothed = np.zeros(len(lab), np.uint8)
     prop_w = np.zeros(len(lab), np.float32)
+    # Current effective weight: direct w_best until a face is relabelled, then
+    # its propagated weight.  A relabelled face must not spread its old direct
+    # weight in later rounds (R09).
+    cur_w = np.asarray(w_best, np.float64).copy()
     flips = []
     cos_thr = np.cos(np.radians(min_angle_deg))
     n = len(lab)
@@ -138,7 +236,7 @@ def smooth_faces(lab_best, w_best, evi, conf, adj_pairs, fn,
         snap_lab = lab.copy()
         snap_ev = ev.copy()
         snap_cf = cf.copy()
-        snap_w = np.asarray(w_best).copy()
+        snap_w = cur_w.copy()
         changed = []
         for target in range(n):
             if snap_ev[target] == 1 or snap_lab[target] == 0:
@@ -166,12 +264,14 @@ def smooth_faces(lab_best, w_best, evi, conf, adj_pairs, fn,
             ev[target] = 2
             cf[target] = snap_cf[best] * 0.5
             prop_w[target] = snap_w[best] * 0.5
+            cur_w[target] = prop_w[target]
             smoothed[target] = 1
             if cnt is not None:
                 cnt[target] = 0
             changed.append(target)
         flips.append(len(changed))
     return lab, ev, cf, smoothed, cnt, flips, prop_w
+
 
 
 def smooth_edge_aware(lab_best, w_best, evi, conf, adj_pairs, fn,

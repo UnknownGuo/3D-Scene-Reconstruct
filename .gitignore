@@ -38,6 +38,8 @@ venv/
 stage1_sem/
 pilot_30/
 scratch/out/
+# Machine-local run directories (raw logs/artifacts kept on the execution host)
+runs/
 
 # Deliberate small evidence images/logs under reports/ are tracked.
 !reports/**/*.jpg

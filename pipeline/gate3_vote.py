@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
-"""Gate3 Step3+4 v2 — 全局 Z-Buffer + 多视角投票 + 逐面证据落盘（labwire 3060）。
+"""Gate3 Step3+4 v3 — 全局射线 + 多视角投票 + 逐面证据落盘。
 
-相对 v1 的修复（对应 Gate0-3 复核报告 G3-3/G3-4/G3-5/G3-6）：
-  1. 邻接表返回“面 ID”而不是“顶点 ID”；保边平滑不再空转，日志打印翻转数。
-  2. W 改 float32；新增逐类帧计数 C（uint16），用于 class_view_count。
-  3. 证据四字段落盘：04_mesh_attributes.npz（label_id/confidence/
-     visible_view_count/evidence_type/class_view_count/smoothed/weight_best）。
-  4. 射线用 cv2.undistortPoints 去除 K 中的 k1,k2,p1,p2 畸变。
-  5. 投票加法向门控：屋顶/地面类只收水平面，立面/玻璃类只收垂直面。
-  6. observed 要求“≥3 帧命中 + 获胜类≥2 帧”，单帧检出不升 observed。
-  7. 破洞候选只保留“落在有效内边界 + 不朝天 + 同 0.5m 体素≥2 帧”；
-     输出 kept/oob/upward/single_view 分解 CSV，透明剔除 70%+ 伪破洞。
-  8. 平滑翻转同步 evi=2、confidence、smoothed，绝不制造“有色 unknown”。
+本版相对 v2 的整改（任务书 R01–R13）：
 
-产物：
-  {tag}_03_hole_candidates.json / {tag}_03_hole_breakdown.csv
-  {tag}_04_mesh_semantic.ply / {tag}_04_mesh_evidence.ply
-  {tag}_04_mesh_attributes.npz
-  {tag}_04_stats.json / {tag}_04_face_stats.csv / run_meta.json
-位姿约定：+z_cam 前向（见 g3_step1）；poses_local.json 由 g3_export_poses.py 生成。
+R01  词表只有一份：投票与分割、导出、调色板共用 ``configs/scene_vocab_macro7.json``；
+     每帧 NPZ 与每次投票都记录 vocab version + sha256；按 ID 查名称，不再按下标。
+R02  网格清单必须声明坐标系/单位/上方向/变换并带摘要；读取后做相机-网格预检，
+     控制点残差 P50/P90 落盘。
+R03  只消费冻结选帧表（gate3.vote.frames_selected）里的 train 帧；缺位姿、多余 NPZ、
+     跨 split、重复 global_index 均为错误；全部输出逐帧计数。
+R04  计划/读取/匹配/投射/有效帧分开统计；空输入、全部未命中、全部拒绝、无正权票
+     返回非零；observed 要求有效帧 >=3、赢家支持 >=2 且直接权重 >0。
+R05  相机内参与畸变逐图读取（entry.K/D 可覆盖区域默认值），投影使用去畸变方向；
+     未知模型在入口拒绝（见 colmap_io）。
+R06  网格经 mesh_io 读取（面属性、截断、非有限值、摘要校验）。
+R07  破洞候选全程使用原图像素索引 ``midx[j]`` 取方向，射线与地面点一致。
+R08  局部地面高度来自正式入口的局部邻域估计；无可靠支持只记缺口诊断。
+R09  平滑每轮用当前有效权重（直接或传播）比较；传播权重单独保存，observed 受保护。
+R12  单一原子 run_meta；启动输入、路径、摘要、代码版本、导入模块、异常均写入。
+R13  只对命中面做紧凑聚合，避免每帧分配全网格类别矩阵。
+
+位姿约定：+z_cam 前向；``poses_local.json`` 的 ``R_wc`` 是 world->camera，
+行向量方向 ``d_world = d_cam @ R_wc``（见 g3_export_poses.py / test_gate3_vote_rotation）。
 """
 import csv
 import hashlib
@@ -27,24 +30,40 @@ import os
 import subprocess
 import sys
 import time
-from collections import Counter, defaultdict
+import traceback
+from collections import Counter
 
 import numpy as np
 import cv2
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import load_config, memory_rss_mb, write_run_meta  # noqa: E402
+from common import (ClassTable, load_config, load_vocab, memory_rss_mb,  # noqa: E402
+                    vocab_digest, write_run_meta)
 import vote_ops  # noqa: E402
 
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG = load_config()
 PROJECT = CFG["project"]
 PATHS = CFG["paths"]
 VCFG = CFG["gate3"]["vote"]
 GATE = os.environ.get("GATE_DIR", PROJECT["stage1_sem"])
 TERRA = os.environ.get("TERRA_DIR", PROJECT["terra_dir"])
-MESH_MANIFEST = os.environ.get("MESH_MANIFEST")
+MESH_MANIFEST = os.environ.get("MESH_MANIFEST") or VCFG.get("mesh_manifest")
+if MESH_MANIFEST and not os.path.isabs(MESH_MANIFEST):
+    MESH_MANIFEST = os.path.join(REPO, MESH_MANIFEST)
 OUT = os.environ.get("VOTE_OUT", PATHS["pilot_vote"])
 SEG = os.environ.get("SEG_OUT", PATHS["pilot_seg"])
+FRAMES_CSV = os.environ.get("FRAMES_CSV") or VCFG.get("frames_selected")
+if FRAMES_CSV and not os.path.isabs(FRAMES_CSV):
+    FRAMES_CSV = os.path.join(REPO, FRAMES_CSV)
+VOCAB_PROFILE = os.environ.get("VOTE_VOCAB_PROFILE") or VCFG.get("vocab_profile", "macro7")
+if VOCAB_PROFILE == "macro7":
+    VOCAB_PATH = os.environ.get("VOTE_VOCAB") or VCFG.get("vocab") or os.path.join(
+        REPO, "configs", "scene_vocab_macro7.json")
+    if not os.path.isabs(VOCAB_PATH):
+        VOCAB_PATH = os.path.join(REPO, VOCAB_PATH)
+else:
+    VOCAB_PATH = os.environ.get("VOTE_VOCAB") or PATHS["vocab"]
 D0 = float(VCFG["d0"])
 HOLE_MARGIN = float(os.environ.get("HOLE_MARGIN", VCFG["hole_margin"]))
 HOLE_VOX = float(os.environ.get("HOLE_VOX", VCFG["hole_vox"]))
@@ -52,9 +71,16 @@ HOLE_MAX_PER_FRAME = int(os.environ.get("HOLE_MAX_PER_FRAME", VCFG["hole_max_per
 HOLE_MIN_FRAMES = int(os.environ.get("HOLE_MIN_FRAMES", VCFG["hole_min_frames"]))
 OBS_MIN_VIEWS = int(VCFG["observed_min_views"])
 OBS_MIN_CLASS_VIEWS = int(VCFG["observed_min_class_views"])
+LOCAL_GROUND_RADIUS = float(VCFG.get("local_ground_radius", 15.0))
+LOCAL_GROUND_PCT = float(VCFG.get("local_ground_percentile", 5.0))
+SMOOTH_MIN_ANGLE = float(VCFG.get("smoothing_min_angle_deg", 30.0))
+REQUIRE_MESH_FRAME = bool(VCFG.get("require_mesh_frame", True)) and \
+    os.environ.get("ALLOW_LEGACY_MESH") != "1"
 
-HORIZ_CLASSES = set(VCFG["horizontal_classes"])
-VERT_CLASSES = set(VCFG["vertical_classes"])
+HORIZ_CLASSES = set(VCFG["horizontal_classes"] if VOCAB_PROFILE == "macro7"
+                    else VCFG.get("legacy_horizontal_classes", []))
+VERT_CLASSES = set(VCFG["vertical_classes"] if VOCAB_PROFILE == "macro7"
+                   else VCFG.get("legacy_vertical_classes", []))
 HGT = float(VCFG["horizontal_abs_nz_gt"])
 VLT = float(VCFG["vertical_abs_nz_lt"])
 
@@ -93,7 +119,7 @@ def face_adjacency_lean(F):
     if len(F) == 0:
         return np.zeros((0, 2), np.int32)
     nf = len(F)
-    tri = np.tile(np.arange(nf, dtype=np.int64), 3)  # edge-major: 3 edges per face in concatenation order  # 与 3N 条边一一对应
+    tri = np.tile(np.arange(nf, dtype=np.int64), 3)
     e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], axis=0).astype(np.int64)
     e.sort(axis=1)
     key = e[:, 0] * (int(F.max()) + 1) + e[:, 1]
@@ -105,19 +131,46 @@ def face_adjacency_lean(F):
     return np.stack([a[ok], b[ok]], axis=1).astype(np.int32)
 
 
+def _apply_transform(V, spec):
+    """Apply an explicit mesh->model transform; identity must be stated, not assumed."""
+    if not spec:
+        return V, None
+    kind = spec.get("type")
+    if kind == "identity":
+        return V, np.eye(4)
+    if kind == "matrix4":
+        M = np.asarray(spec["matrix"], np.float64).reshape(4, 4)
+        Vh = np.concatenate([V.astype(np.float64), np.ones((len(V), 1))], axis=1)
+        out = (Vh @ M.T)[:, :3]
+        return out.astype(np.float32), M
+    raise ValueError(f"unsupported mesh transform type: {kind}")
+
+
 def load_region(tag):
     if MESH_MANIFEST:
         import mesh_io
         manifest = json.load(open(MESH_MANIFEST, encoding="utf-8"))
         entry = manifest["meshes"][tag]
+        for key in ("path", "digest"):
+            if not entry.get(key):
+                raise ValueError(f"mesh manifest {tag}: missing {key}")
+        if REQUIRE_MESH_FRAME:
+            for key in ("coordinate_frame", "units", "up_axis", "transform"):
+                if key not in entry:
+                    raise ValueError(f"mesh manifest {tag}: missing {key} "
+                                     f"(strict frame binding; set ALLOW_LEGACY_MESH=1 for legacy)")
         mesh = mesh_io.load_mesh(entry["path"])
         digest = mesh_io.mesh_digest(mesh)
-        if entry.get("digest") and digest != entry["digest"]:
+        if digest != entry["digest"]:
             raise ValueError(f"mesh digest mismatch for {tag}: manifest={entry['digest']} actual={digest}")
-        V = np.asarray(mesh["vertices"], np.float32)
+        V = np.asarray(mesh["vertices"], np.float64)
         F = np.asarray(mesh["faces"], np.int32)
+        M = None
+        if entry.get("transform"):
+            V, M = _apply_transform(V, entry["transform"])
         adj = face_adjacency_lean(F).astype(np.int64)
-        return [entry["path"]], V, F, adj
+        info = {"entry": entry, "transform": M, "digest": digest}
+        return [entry["path"]], V.astype(np.float32), F, adj, info
     need = [l.split() for l in open(f"{GATE}/gate3/need_blocks.txt") if l.split()[0] == tag]
     blocks = [b[1] for b in need]
     V_list, F_list, adj_list = [], [], []
@@ -137,7 +190,19 @@ def load_region(tag):
     adj_pairs = np.vstack(adj_list) if adj_list else np.zeros((0, 2), np.int32)
     del adj_list
     import gc; gc.collect()
-    return blocks, V, F, adj_pairs.astype(np.int64)
+    return blocks, V, F, adj_pairs.astype(np.int64), {"entry": None, "transform": None}
+
+
+def camera_of(entry, poses_region):
+    """Per-image camera first, region default second (R05)."""
+    K = entry.get("K") or poses_region["K"]
+    D = entry.get("D")
+    if D is None:
+        D = poses_region.get("D")
+    if D is None:
+        D = K[4:8]
+    wh = entry.get("wh") or poses_region["wh"][0]
+    return np.asarray(K, np.float64), np.asarray(D, np.float64), wh
 
 
 def ray_dirs(K, D, Wd, H, scale):
@@ -154,39 +219,201 @@ def ray_dirs(K, D, Wd, H, scale):
 
 
 def camera_dirs_to_world(dirs, R_wc):
-    """相机系方向 -> 世界系方向。
-
-    R_wc 是 world->camera（x_cam = R_wc @ x_world，见 g3_export_poses.py）。
-    dirs 是行向量形式 (..., 3)，所以 d_world = d_cam @ R_wc。
-    """
+    """R_wc 是 world->camera；行向量方向 d_world = d_cam @ R_wc。"""
     return dirs @ R_wc
 
 
-def main():
+def read_frame_table(path):
+    """Frozen selection: unique global_index, train-only consumption, known fields."""
+    if not path or not os.path.exists(path):
+        raise FileNotFoundError(f"frozen frame table missing: {path}")
+    rows = [dict(r) for r in csv.DictReader(open(path, encoding="utf-8", newline=""))]
+    if not rows:
+        raise ValueError(f"frozen frame table is empty: {path}")
+    need = ("global_index", "split")
+    miss = [k for k in need if k not in rows[0]]
+    if miss:
+        raise ValueError(f"frozen frame table missing columns: {miss}")
+    seen = {}
+    for r in rows:
+        gi = int(r["global_index"])
+        if gi in seen:
+            raise ValueError(f"duplicate global_index in frame table: {gi}")
+        if r["split"] not in ("train", "val", "test"):
+            raise ValueError(f"invalid split {r['split']!r} for gi={gi}")
+        seen[gi] = r
+    return rows
+
+
+def preflight_frames(rows, poses, tag):
+    """Plan = frozen train frames for this region.  No silent skipping."""
+    planned = [r for r in rows if r["split"] == "train" and r.get("region", tag) == tag]
+    if not planned:
+        raise ValueError(f"no train frames for region {tag} in frozen table")
+    pose_frames = poses[tag]["frames"]
+    by_gi = {int(v["global_index"]): (name, v) for name, v in pose_frames.items()}
+    problems = []
+    matched = []
+    for r in planned:
+        gi = int(r["global_index"])
+        item = by_gi.get(gi)
+        if item is None:
+            problems.append(f"missing pose for gi={gi} ({r.get('filename', '')})")
+            continue
+        name, entry = item
+        if "filename" in r and r["filename"] and os.path.basename(name) != r["filename"]:
+            problems.append(f"frame identity mismatch gi={gi}: pose={name} table={r['filename']}")
+            continue
+        if "split" in entry and entry["split"] != "train":
+            problems.append(f"split mismatch gi={gi}: pose={entry['split']} table={r['split']}")
+            continue
+        matched.append((r, name, entry))
+    if problems:
+        raise ValueError("frame preflight failed:\n  " + "\n  ".join(problems[:20]))
+    return planned, matched
+
+
+def check_seg_dir(seg_dir, planned, tag):
+    """Every NPZ must be one planned train frame; no extras, no cross-split."""
+    if not os.path.isdir(seg_dir):
+        raise FileNotFoundError(f"segmentation dir missing: {seg_dir}")
+    files = sorted(f for f in os.listdir(seg_dir) if f.endswith(".npz"))
+    if not files:
+        raise FileNotFoundError(f"no segmentation NPZ in {seg_dir}")
+    by_gi = {}
+    for f in files:
+        try:
+            gi = int(f.split("_")[1].split(".")[0])
+        except (IndexError, ValueError) as e:
+            raise ValueError(f"bad segmentation filename: {f}") from e
+        if gi in by_gi:
+            raise ValueError(f"duplicate segmentation for gi={gi}: {by_gi[gi]} and {f}")
+        by_gi[gi] = f
+    planned_gi = {int(r["global_index"]) for r in planned}
+    extra = sorted(set(by_gi) - planned_gi)
+    if extra:
+        raise ValueError(f"segmentation contains frames outside the frozen train selection: {extra[:10]}")
+    missing = sorted(planned_gi - set(by_gi))
+    if missing:
+        raise ValueError(f"segmentation missing planned train frames: {missing[:10]}")
+    return by_gi
+
+
+def check_npz_vocab(z, table, path, profile):
+    """Refuse a cache written with another vocabulary (R01/R10)."""
+    if "classes" in z.files:
+        saved = [str(x) for x in z["classes"].tolist()]
+        if saved != table.classes:
+            raise ValueError(f"{os.path.basename(path)}: classes {saved} != current {table.classes}")
+    elif profile == "macro7":
+        raise ValueError(f"{os.path.basename(path)}: missing classes digest; "
+                         f"refusing an unverifiable segmentation cache")
+    if "vocab_sha256" in z.files:
+        saved = str(z["vocab_sha256"].tolist()[0])
+        if saved != table.digest:
+            raise ValueError(f"{os.path.basename(path)}: vocab sha mismatch "
+                             f"{saved[:12]} != {table.digest[:12]}")
+
+
+def run():
     import open3d as o3d
     t_all = time.time()
     os.makedirs(f"{OUT}/logs", exist_ok=True)
-    write_run_meta(OUT, CFG, "gate3_vote",
-                   inputs={"gate": GATE, "seg": SEG, "terra": TERRA},
-                   extra={"regions": os.environ.get("VOTE_REGIONS", "A,B").split(",")})
-    poses = json.load(open(f"{GATE}/gate3/poses_local.json"))
-    vocab = json.load(open(f"{GATE}/gate2/01_scene_vocab.json"))
-    CLASSES = [c["label"] for c in vocab["classes"]]
-    CID = {c: i + 1 for i, c in enumerate(CLASSES)}
+    vocab = load_vocab(VOCAB_PATH)
+    table = ClassTable(vocab)
+    problems = table.validate(require_contiguous=(VOCAB_PROFILE == "macro7"),
+                              require_rgb=(VOCAB_PROFILE == "macro7"))
+    if VOCAB_PROFILE == "macro7":
+        cfg_labels = list(CFG["gate2"]["macro7"]["expected_classes"])
+        cfg_ids = [int(v) for v in CFG["gate2"]["macro7"]["class_ids"]]
+        if table.classes != cfg_labels or table.ids != cfg_ids:
+            problems.append(f"vocab != configs/default.yaml macro7: {table.classes}/{table.ids}")
+    if problems:
+        raise ValueError("vocabulary preflight failed: " + "; ".join(problems))
+    CLASSES, CID, ID2LABEL = table.classes, table.cid, table.id2label
+    NCLS = table.n_slots - 1
+    PAL = table.palette()
+
+    if not FRAMES_CSV:
+        raise ValueError("gate3.vote.frames_selected is not configured")
+    rows = read_frame_table(FRAMES_CSV)
     logf = open(f"{OUT}/logs/vote_progress.log", "a")
 
     def log(m):
         logf.write(m + "\n"); logf.flush()
         print(m, flush=True)
 
-    log("=== vote v2 started ===")
-    for tag in os.environ.get("VOTE_REGIONS", "A,B").split(","):
+    log(f"=== vote v3 started vocab={table.version} sha={table.digest[:12]} ===")
+    regions = os.environ.get("VOTE_REGIONS", "A,B").split(",")
+    summary = {"vocab": {"profile": VOCAB_PROFILE, "path": VOCAB_PATH,
+                         "version": table.version, "sha256": table.digest,
+                         "classes": CLASSES, "ids": table.ids},
+               "frames_csv": FRAMES_CSV, "regions": {}}
+    for tag in regions:
         t0 = time.time()
-        blocks, V, F, adj_pairs = load_region(tag)
+        poses = json.load(open(f"{GATE}/gate3/poses_local.json"))
+        if tag not in poses:
+            raise ValueError(f"poses_local.json has no region {tag}")
+        blocks, V, F, adj_pairs, mesh_info = load_region(tag)
         Nf = len(F)
         import gc; gc.collect()
         log(f"[{tag}] blocks={len(blocks)} verts={len(V)} faces={Nf} "
             f"adj_pairs={len(adj_pairs)} rss={memory_rss_mb()}MB")
+
+        planned, matched = preflight_frames(rows, poses, tag)
+        seg_by_gi = check_seg_dir(f"{SEG}/{tag}", planned, tag)
+        log(f"[{tag}] planned={len(planned)} matched_pose={len(matched)} npz={len(seg_by_gi)}")
+
+        # Camera-mesh frame preflight (R02): camera centres must surround this mesh.
+        centers = np.asarray([np.asarray(e["C"], float) for _, _, e in matched])
+        lo, hi = V.min(0), V.max(0)
+        margin = 100.0
+        inside = np.all((centers >= lo - margin) & (centers <= hi + margin), axis=1)
+        frac_inside = float(inside.mean())
+        log(f"[{tag}] frame preflight: centres within bbox+{margin:.0f}m = {frac_inside:.3f}")
+        if frac_inside < 0.5:
+            raise ValueError(f"[{tag}] pose-mesh frame mismatch: only {frac_inside:.1%} of "
+                             f"camera centres near the mesh bbox")
+        # Scope check: if the mesh does not project into the registered frames,
+        # the pose and mesh are different frames.  A transpose is logged for
+        # diagnosis only; it is never accepted as a fix.
+        vv = V[::max(1, len(V) // 4000)]
+        fr_new, fr_old = [], []
+        for _, _, entry in matched:
+            Kc, Dc, whc = camera_of(entry, poses[tag])
+            Rc = np.asarray(entry["R_wc"], float)
+            Cc = np.asarray(entry["C"], float)
+            for Ruse, bucket in ((Rc, fr_new), (Rc.T, fr_old)):
+                xc = (Ruse @ (vv - Cc).T).T
+                z = xc[:, 2]
+                ok = z > 0.1
+                u = Kc[0] * xc[:, 0] / np.maximum(z, 1e-9) + Kc[2]
+                v = Kc[1] * xc[:, 1] / np.maximum(z, 1e-9) + Kc[3]
+                inb = ok & (u >= 0) & (u < whc) & (v >= 0) & (v < whc)
+                bucket.append(float(inb.mean()))
+        med_new = float(np.median(fr_new))
+        min_new = float(np.min(fr_new))
+        med_old = float(np.median(fr_old))
+        log(f"[{tag}] mesh-in-frame fraction: R_wc median={med_new:.3f} min={min_new:.3f}; "
+            f"R_wc.T median={med_old:.3f} (diagnostic only)")
+        min_inframe = float(VCFG.get("min_mesh_inframe_fraction", 0.01))
+        if med_new < min_inframe:
+            raise ValueError(
+                f"[{tag}] pose-mesh registration mismatch: only {med_new:.2%} of mesh "
+                f"vertices project into the median registered frame (need >= {min_inframe:.1%}). "
+                f"R_wc.T would give {med_old:.2%}; a transpose is not accepted as a fix "
+                f"without an independent control point check.")
+        residuals = None
+        if mesh_info["entry"] and mesh_info["entry"].get("checkpoints"):
+            residuals = []
+            for cp in mesh_info["entry"]["checkpoints"]:
+                p = np.asarray(cp["mesh"], float).reshape(1, 3)
+                if mesh_info["transform"] is not None:
+                    p, _ = _apply_transform(p, mesh_info["entry"]["transform"])
+                q = np.asarray(cp["model"], float)
+                residuals.append(float(np.linalg.norm(p[0] - q)))
+            log(f"[{tag}] checkpoint residuals P50/P90/max = "
+                f"{np.percentile(residuals, 50):.3f}/{np.percentile(residuals, 90):.3f}/{max(residuals):.3f} m")
 
         mesh_o3 = o3d.t.geometry.TriangleMesh(
             o3d.core.Tensor(V.astype(np.float32)),
@@ -198,41 +425,44 @@ def main():
         fn_len = np.linalg.norm(fn, axis=1); fn_len[fn_len == 0] = 1e-12
         fn = fn / fn_len[:, None]
 
-        ncls = len(CLASSES)
-        W = np.zeros((Nf, ncls + 1), np.float32)
-        C = np.zeros((Nf, ncls + 1), np.uint16)   # 逐类帧数
-        Vcnt = np.zeros(Nf, np.uint16)            # 任意类命中帧数（legacy visible）
-        VcntValid = np.zeros(Nf, np.uint16)       # 门控后有效帧数
-
-        frames = sorted(f for f in os.listdir(f"{SEG}/{tag}") if f.endswith(".npz"))
-        if not frames:
-            raise FileNotFoundError(f"no segmentation NPZ in {SEG}/{tag}")
-        entry_by_gi = {v["global_index"]: v for v in poses[tag]["frames"].values()}
-        K = poses[tag]["K"]; wh_full = poses[tag]["wh"][0]
-        Dcoef = poses[tag].get("D") or K[4:8]
+        W = np.zeros((Nf, NCLS + 1), np.float32)
+        C = np.zeros((Nf, NCLS + 1), np.uint16)
+        Vcnt = np.zeros(Nf, np.uint16)
+        VcntValid = np.zeros(Nf, np.uint16)
+        counters = Counter()
         normal_rejected = Counter()
         hole_counts = Counter()
         hole_vox = {}
         hole_kept_counts = Counter()
 
-        # 有效内边界：去掉外圈 HOLE_MARGIN 米；地面高度用 1% 分位近似
         xmin, xmax = float(V[:, 0].min()), float(V[:, 0].max())
         ymin, ymax = float(V[:, 1].min()), float(V[:, 1].max())
-        z_ground = float(np.percentile(V[:, 2], 1.0))
-        log(f"[{tag}] bbox x[{xmin:.1f},{xmax:.1f}] y[{ymin:.1f},{ymax:.1f}] "
-            f"z_ground={z_ground:.1f}")
+        ground_grid = vote_ops.GroundGrid(
+            V, cell=float(VCFG.get("ground_grid_cell", 2.0)),
+            radius=LOCAL_GROUND_RADIUS, percentile=LOCAL_GROUND_PCT)
+        log(f"[{tag}] ground grid cells={ground_grid.nx}x{ground_grid.ny} "
+            f"cell={ground_grid.cell}m radius={LOCAL_GROUND_RADIUS}m")
+        hole_labels = [x for x in ("water", "water_pond", "building_facade_glass")
+                       if x in CID]
+        hole_label_ids = {CID[x] for x in hole_labels}
 
-        for k, fr in enumerate(frames):
-            gi = int(fr.split("_")[1].split(".")[0])
+        for k, (row, name, entry) in enumerate(matched):
+            gi = int(row["global_index"])
+            fr = seg_by_gi[gi]
             z = np.load(f"{SEG}/{tag}/{fr}")
+            check_npz_vocab(z, table, fr, VOCAB_PROFILE)
             lm = z["label_map"]; cf = z["conf_map"]
+            if lm.dtype.kind not in "iu":
+                raise ValueError(f"{fr}: label_map dtype {lm.dtype}")
+            if float(np.asarray(cf).max(initial=0)) > 1.0 or float(np.asarray(cf).min(initial=1)) < 0.0:
+                raise ValueError(f"{fr}: confidence outside [0,1]")
+            if not np.isfinite(np.asarray(cf, np.float32)).all():
+                raise ValueError(f"{fr}: non-finite confidence")
             H, Wd = lm.shape
+            K, D, wh_full = camera_of(entry, poses[tag])
             scale = Wd / float(wh_full)
-            entry = entry_by_gi.get(gi)
-            if entry is None:
-                log(f"[{tag}] {fr}: pose missing"); continue
             Rc = np.array(entry["R_wc"]); Cc = np.array(entry["C"])
-            dirs = ray_dirs(K, Dcoef, Wd, H, scale)
+            dirs = ray_dirs(K, D, Wd, H, scale)
             dirs = camera_dirs_to_world(dirs, Rc)
             dirs = dirs / np.linalg.norm(dirs, axis=2)[:, :, None]
             dirs_flat = dirs.reshape(-1, 3)
@@ -243,44 +473,80 @@ def main():
             prim = ans["primitive_ids"].numpy().astype(np.int64)
             pnorm = ans["primitive_normals"].numpy()
             hit = np.isfinite(t_hit)
-            lab = lm.reshape(-1); conf = cf.reshape(-1).astype(np.float32)
+            lab = lm.reshape(-1).astype(np.int64); conf = cf.reshape(-1).astype(np.float32)
             sel = hit & (lab > 0)
+            counters["read_frames"] += 1
+            counters["projected_frames"] += 1
+            counters["pixel_hits"] += int(hit.sum())
+            counters["pixel_labelled_hits"] += int(sel.sum())
             fids = prim[sel]; d = t_hit[sel]; cs = conf[sel]
             cosv = np.abs(np.einsum("ij,ij->i", pnorm[sel], dirs_flat[sel]))
             wgt = cs * np.clip(cosv, 0, 1) / (1.0 + (d / D0) ** 2)
-            # 逐类法向门控；先求整帧每面有效像素数，再做帧内归一。
             valid = np.zeros(len(fids), bool)
             for L in np.unique(lab[sel]):
                 mk = lab[sel] == L
-                cls = CLASSES[int(L) - 1]
+                cls = ID2LABEL.get(int(L))
+                if cls is None:
+                    raise ValueError(f"{fr}: label id {L} not in vocabulary")
+                if not table.enabled.get(cls, True):
+                    continue
                 ok = normal_ok(cls, fn[fids[mk], 2])
                 valid[mk] = ok
                 if not ok.all():
                     normal_rejected[cls] += int((~ok).sum())
             if valid.any():
-                add, _, _ = vote_ops.aggregate_frame(
-                    fids[valid], lab[sel][valid], wgt[valid], Nf, ncls)
-                W += add.astype(np.float32)
-                for L in np.unique(lab[sel][valid]):
-                    C[np.unique(fids[valid][lab[sel][valid] == L]), int(L)] += 1
-                VcntValid[np.unique(fids[valid])] += 1
+                vf = fids[valid]; vl = lab[sel][valid]; vw = wgt[valid]
+                uniq, add, _ = vote_ops.aggregate_frame_compact(vf, vl, vw, Nf, NCLS)
+                W[uniq] += add.astype(np.float32)
+                for L in np.unique(vl):
+                    C[np.unique(vf[vl == L]), int(L)] += 1
+                VcntValid[np.unique(vf)] += 1
+                counters["valid_frames"] += 1
+                counters["valid_pixels"] += int(valid.sum())
             if len(fids):
                 Vcnt[np.unique(fids)] += 1
 
-            # 破洞候选：只统计玻璃/水面未命中，并做内边界/朝天/多视角过滤
-            hole_labels = [x for x in ("water", "water_pond", "building_facade_glass")
-                           if x in CID]
-            hole_lab = {CID[x] for x in hole_labels}
-            miss = (~hit) & (lab > 0) & np.isin(lab, list(hole_lab))
+            # 破洞候选（R07/R08）：原像素索引 -> 原方向；局部地面，非全局分位。
+            miss = (~hit) & (lab > 0) & np.isin(lab, list(hole_label_ids))
             if miss.any():
                 midx = np.where(miss)[0]
                 rd = dirs_flat[midx]
                 up = rd[:, 2] >= -0.05
                 t = np.full(len(midx), np.inf)
-                t[~up] = (z_ground - Cc[2]) / rd[~up, 2]
-                behind = (~up) & (t <= 0)
+                ground_ok = np.zeros(len(midx), bool)
+                for jj in range(len(midx)):
+                    if up[jj]:
+                        continue
+                    zg, kind = ground_grid.query(Cc[:2])
+                    if zg is None:
+                        # Camera outside the raster: start from the lowest
+                        # supported ground and let the two-step find the cell.
+                        zg = ground_grid.global_z
+                        if not np.isfinite(zg):
+                            continue
+                    tt = None
+                    for _ in range(3):
+                        if abs(rd[jj, 2]) < 1e-9:
+                            break
+                        tt = (zg - Cc[2]) / rd[jj, 2]
+                        if tt <= 0:
+                            break
+                        pxy = Cc[:2] + tt * rd[jj, :2]
+                        zg2, kind = ground_grid.query(pxy)
+                        if zg2 is None:
+                            tt = None
+                            break
+                        if abs(zg2 - zg) < 0.05:
+                            zg = zg2
+                            ground_ok[jj] = True
+                            break
+                        zg = zg2
+                        tt = None
+                    if ground_ok[jj]:
+                        t[jj] = tt
+                behind = ground_ok & (t <= 0)
+                ok_t = ground_ok & (~behind)
                 p = np.zeros((len(midx), 3), np.float64)
-                ok_t = (~up) & (~behind)
                 p[ok_t] = Cc[None, :] + t[ok_t, None] * rd[ok_t]
                 oob = np.zeros(len(midx), bool)
                 oob[ok_t] = ~((p[ok_t, 0] >= xmin + HOLE_MARGIN) &
@@ -291,35 +557,44 @@ def main():
                 cand = []
                 for L in np.unique(lab[midx]):
                     m0 = lab[midx] == L
-                    cls = CLASSES[int(L) - 1]
+                    cls = ID2LABEL[int(L)]
                     hole_counts[(cls, "candidate")] += int(m0.sum())
                     hole_counts[(cls, "upward")] += int((m0 & up).sum())
+                    hole_counts[(cls, "no_local_ground")] += int((m0 & (~ground_ok)).sum())
                     hole_counts[(cls, "behind")] += int((m0 & behind).sum())
                     hole_counts[(cls, "oob")] += int((m0 & oob).sum())
                     hole_counts[(cls, "valid")] += int((m0 & valid).sum())
                     vpos = np.where(m0 & valid)[0]
-                    if len(vpos):
-                        for j in vpos:
-                            cand.append({"frame": gi, "pixel": int(midx[j]),
-                                         "class": cls, "idx": int(j),
-                                         "point": p[j]})
+                    for j in vpos:
+                        cand.append({"frame": gi, "pixel": int(midx[j]),
+                                     "class": cls, "idx": int(j),
+                                     "point": p[j]})
+                hole_counts[("<all>", "sampled")] += len(
+                    vote_ops.sample_hole_candidates(cand, HOLE_MAX_PER_FRAME))
                 selected = vote_ops.sample_hole_candidates(cand, HOLE_MAX_PER_FRAME)
                 for c in selected:
-                    pp = c["point"]; fi = c["idx"]; cls = c["class"]
+                    pp = c["point"]; pi = c["pixel"]; cls = c["class"]
                     vox = (int(round(pp[0] / HOLE_VOX)),
                            int(round(pp[1] / HOLE_VOX)),
                            int(round(pp[2] / HOLE_VOX)))
                     key = (cls, vox)
                     item = hole_vox.get(key)
                     if item is None:
-                        item = {"frames": set(), "point": pp.tolist(),
-                                "class": cls, "ray_origin": Cc.tolist(),
-                                "ray_dir": dirs_flat[fi].tolist()}
+                        item = {"frames": set(), "point": [float(v) for v in pp],
+                                "class": cls, "ray_origin": [float(v) for v in Cc],
+                                "ray_dir": [float(v) for v in dirs_flat[pi]],
+                                "pixel": int(pi)}
                         hole_vox[key] = item
                     item["frames"].add(gi)
             if (k + 1) % 10 == 0:
-                log(f"[{tag}] {k+1}/{len(frames)} rss={memory_rss_mb()}MB "
+                log(f"[{tag}] {k+1}/{len(matched)} rss={memory_rss_mb()}MB "
                     f"elapsed={round(time.time()-t0)}s holes={len(hole_vox)}")
+
+        counters["planned_frames"] = len(planned)
+        if counters["valid_pixels"] == 0:
+            raise ValueError(f"[{tag}] no positive-weight vote; refusing an empty success")
+        if int(VcntValid.max(initial=0)) == 0:
+            raise ValueError(f"[{tag}] every face has zero valid views; refusing an empty success")
 
         # ---- 汇总：argmax / 证据 ----
         lab_best = np.argmax(W, axis=1).astype(np.uint8)
@@ -333,17 +608,18 @@ def main():
             VcntValid, class_cnt, w_best,
             observed_min_views=OBS_MIN_VIEWS,
             observed_min_class_views=OBS_MIN_CLASS_VIEWS)
+        bad = (class_cnt > VcntValid) | (VcntValid > Vcnt)
+        if bad.any():
+            raise AssertionError(f"[{tag}] evidence ordering violated on {int(bad.sum())} faces")
 
-        # ---- 保边平滑：确定性、保护 observed、传播权重单存 ----
         lab_best, evi, conf_out, smoothed, class_cnt, flips_per_round, propagated_weight = \
             vote_ops.smooth_faces(
                 lab_best, w_best, evi, conf_out, adj_pairs, fn,
-                class_cnt=class_cnt, rounds=2)
+                class_cnt=class_cnt, rounds=2, min_angle_deg=SMOOTH_MIN_ANGLE)
         for rnd, nflip in enumerate(flips_per_round):
             log(f"[{tag}] smoothing round {rnd+1}: flips={nflip}")
         assert int(((evi == 0) & (lab_best > 0)).sum()) == 0, "colored unknown found"
 
-        # ---- 证据落盘 ----
         attr_path = f"{OUT}/{tag}_04_mesh_attributes.npz"
         np.savez_compressed(
             attr_path,
@@ -357,19 +633,11 @@ def main():
             weight_best=w_best.astype(np.float32),
             propagated_weight=propagated_weight.astype(np.float32),
             classes=np.array(CLASSES),
+            vocab_sha256=np.array([table.digest]),
+            vocab_version=np.array([table.version]),
             face_count=np.array([Nf], np.int64),
             face_order_sha1=np.array([hashlib.sha1(F.tobytes()).hexdigest()]),
         )
-
-        # ---- PLY ----
-        palette = np.array([
-            [0, 0, 0], [180, 180, 185], [120, 190, 235], [235, 180, 120],
-            [110, 110, 115], [70, 70, 74], [200, 200, 205], [160, 150, 140],
-            [60, 140, 60], [80, 170, 80], [110, 200, 110], [150, 130, 90],
-            [130, 110, 80], [60, 110, 200], [220, 60, 60], [250, 210, 60],
-            [240, 150, 40], [180, 120, 90], [140, 230, 140], [230, 120, 190],
-            [120, 220, 220], [190, 190, 60]], np.uint8)
-        pal = palette[:len(CLASSES) + 1]
 
         def write_ply(path, colors):
             nv, nf = len(V), len(F)
@@ -390,26 +658,30 @@ def main():
                 data["r"] = colors[:, 0]; data["g"] = colors[:, 1]; data["b"] = colors[:, 2]
                 f.write(data.tobytes())
 
-        write_ply(f"{OUT}/{tag}_04_mesh_semantic.ply", pal[lab_best])
+        write_ply(f"{OUT}/{tag}_04_mesh_semantic.ply", PAL[lab_best])
         col_evi = np.zeros((Nf, 3), np.uint8)
         col_evi[evi == 1] = (60, 180, 60)
         col_evi[evi == 2] = (240, 200, 60)
         col_evi[evi == 0] = (150, 150, 150)
         write_ply(f"{OUT}/{tag}_04_mesh_evidence.ply", col_evi)
 
-        # ---- 统计 ----
-        cnt_lab = Counter(CLASSES[i - 1] for i in lab_best[evi > 0])
-        cnt_evi = Counter("observed" if v == 1 else ("inferred" if v == 2 else "unknown")
-                          for v in evi)
         area = np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]],
                                        V[F[:, 2]] - V[F[:, 0]]), axis=1) / 2
+        cnt_lab = Counter(ID2LABEL[int(i)] for i in lab_best[evi > 0])
+        cnt_evi = Counter("observed" if v == 1 else ("inferred" if v == 2 else "unknown")
+                          for v in evi)
         area_lab = {}
-        for i, c in enumerate(CLASSES):
-            m = (lab_best == i + 1) & (evi > 0)
+        for c in CLASSES:
+            m = (lab_best == CID[c]) & (evi > 0)
             area_lab[c] = round(float(area[m].sum()), 1)
         stats = {
             "region": tag, "faces": int(Nf), "blocks": blocks,
-            "frames_used": len(frames),
+            "vocab_profile": VOCAB_PROFILE, "vocab_version": table.version,
+            "vocab_sha256": table.digest, "classes": CLASSES, "class_ids": table.ids,
+            "frames": {k: int(v) for k, v in counters.items()},
+            "frames_used": int(counters["valid_frames"]),
+            "frames_planned": int(len(planned)), "frames_matched": int(len(matched)),
+            "frame_table": FRAMES_CSV,
             "adj_pairs": int(len(adj_pairs)),
             "smoothing_flips_per_round": flips_per_round,
             "smoothing_flips_total": int(sum(flips_per_round)),
@@ -422,9 +694,19 @@ def main():
             "unknown_ratio": round(float((evi == 0).mean()), 4),
             "attributes_file": os.path.basename(attr_path),
             "face_order_sha1": hashlib.sha1(F.tobytes()).hexdigest(),
+            "mesh": {"path": blocks[0] if blocks else None,
+                     "digest": mesh_info.get("digest"),
+                     "coordinate_frame": (mesh_info["entry"] or {}).get("coordinate_frame"),
+                     "units": (mesh_info["entry"] or {}).get("units"),
+                     "up_axis": (mesh_info["entry"] or {}).get("up_axis"),
+                     "transform": (mesh_info["entry"] or {}).get("transform"),
+                     "camera_centre_bbox_fraction": frac_inside,
+                     "checkpoint_residuals_m": residuals},
             "hole_filter": {
                 "margin_m": HOLE_MARGIN, "voxel_m": HOLE_VOX,
                 "min_frames": HOLE_MIN_FRAMES,
+                "local_ground_radius_m": LOCAL_GROUND_RADIUS,
+                "local_ground_percentile": LOCAL_GROUND_PCT,
                 "raw_by_class_reason": {f"{k[0]}|{k[1]}": v for k, v in hole_counts.items()},
                 "kept_voxels_by_class": dict(Counter(
                     item["class"] for item in hole_vox.values()
@@ -435,6 +717,13 @@ def main():
                   ensure_ascii=False, indent=2)
 
         with open(f"{OUT}/{tag}_gate_rejections.csv", "w", newline="") as f:
+            wcsv = csv.writer(f)
+            wcsv.writerow(["region", "gate", "class", "count"])
+            for cls, cnt in sorted(normal_rejected.items()):
+                wcsv.writerow([tag, "normal", cls, cnt])
+            for (cls, reason), cnt in sorted(hole_counts.items()):
+                wcsv.writerow([tag, "hole_" + reason, cls, cnt])
+        with open(f"{OUT}/gate_rejections.csv", "w", newline="") as f:
             wcsv = csv.writer(f)
             wcsv.writerow(["region", "gate", "class", "count"])
             for cls, cnt in sorted(normal_rejected.items()):
@@ -454,7 +743,6 @@ def main():
                                round(float(conf_out[m].mean()) if m.any() else 0.0, 4),
                                round(float(Vcnt[m].mean()) if m.any() else 0.0, 2)])
 
-        # 破洞候选：只保留 ≥HOLE_MIN_FRAMES 帧的体素
         kept = []
         for (cls, vox), item in hole_vox.items():
             if len(item["frames"]) >= HOLE_MIN_FRAMES:
@@ -463,6 +751,7 @@ def main():
                     "ground_point": item["point"], "n_frames": len(item["frames"]),
                     "frames": sorted(item["frames"]),
                     "ray_origin": item["ray_origin"], "ray_dir": item["ray_dir"],
+                    "pixel": item["pixel"],
                 })
                 hole_kept_counts[cls] += 1
         kept.sort(key=lambda x: (x["class"], -x["n_frames"]))
@@ -477,37 +766,53 @@ def main():
             for cls, cnt in sorted(hole_kept_counts.items()):
                 wcsv.writerow([tag, cls, "kept_voxels", cnt])
 
+        summary["regions"][tag] = {"faces": int(Nf), "stats": stats,
+                                   "kept_holes": len(kept),
+                                   "elapsed_s": round(time.time() - t0, 1)}
         log(f"[{tag}] done {round(time.time()-t0)}s "
             f"observed={stats['observed_ratio']} unknown={stats['unknown_ratio']} "
             f"flips={stats['smoothing_flips_total']} kept_holes={len(kept)}")
     try:
         git_commit = subprocess.check_output(
             ["git", "rev-parse", "--short", "HEAD"],
-            cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).decode().strip()
+            cwd=REPO).decode().strip()
     except Exception:
         git_commit = "unknown"
-    run_meta = {
-        "gate": "Gate3 Step3+4 vote v2",
-        "config_path": CFG["_config_path"],
-        "config": CFG,
-        "generated": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "git_commit": git_commit,
-        "undistort": "cv2.undistortPoints(K, D=K[4:8])",
-        "normal_gate": {"horizontal": sorted(HORIZ_CLASSES),
-                        "vertical": sorted(VERT_CLASSES),
-                        "horizontal_abs_nz_gt": HGT,
-                        "vertical_abs_nz_lt": VLT},
-        "evidence": {"observed_min_views": OBS_MIN_VIEWS,
-                     "observed_min_class_views": OBS_MIN_CLASS_VIEWS,
-                     "valid_view_count": "gate-passed frames; one per face/frame"},
-        "hole_filter": {"margin_m": HOLE_MARGIN, "voxel_m": HOLE_VOX,
-                        "min_frames": HOLE_MIN_FRAMES},
-        "regions": os.environ.get("VOTE_REGIONS", "A,B").split(","),
-        "mesh_manifest": MESH_MANIFEST,
-    }
-    json.dump(run_meta, open(f"{OUT}/run_meta.json", "w"), ensure_ascii=False, indent=2)
+    summary["git_commit"] = git_commit
+    summary["elapsed_s"] = round(time.time() - t_all, 1)
+    summary["peak_rss_mb"] = memory_rss_mb()
+    json.dump(summary, open(f"{OUT}/vote_summary.json", "w"), ensure_ascii=False, indent=2)
     log(f"=== all done {round(time.time()-t_all,1)}s ===")
+    return summary
+
+
+def main():
+    t0 = time.time()
+    os.makedirs(f"{OUT}/logs", exist_ok=True)
+    started = {"stage": "gate3_vote", "status": "running",
+               "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+               "pid": os.getpid(), "argv": sys.argv,
+               "env": {k: os.environ.get(k) for k in
+                       ("GATE_DIR", "SEG_OUT", "VOTE_OUT", "FRAMES_CSV", "MESH_MANIFEST",
+                        "VOTE_VOCAB", "VOTE_VOCAB_PROFILE", "VOTE_REGIONS")},
+               "inputs": {"seg": SEG, "gate": GATE, "frames_csv": FRAMES_CSV,
+                          "mesh_manifest": MESH_MANIFEST, "vocab": VOCAB_PATH}}
+    write_run_meta(OUT, CFG, "gate3_vote", inputs=started["inputs"], extra={"state": "running"})
+    try:
+        summary = run()
+    except Exception as e:
+        failure = dict(started, status="failed", error=f"{type(e).__name__}: {e}",
+                       traceback=traceback.format_exc(), elapsed_s=round(time.time() - t0, 2))
+        with open(f"{OUT}/vote_failure.json", "w", encoding="utf-8") as f:
+            json.dump(failure, f, ensure_ascii=False, indent=2)
+        print(f"FAILED: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+        traceback.print_exc()
+        return 1
+    write_run_meta(OUT, CFG, "gate3_vote", inputs=started["inputs"],
+                   extra={"state": "complete", "summary": summary,
+                          "elapsed_s": round(time.time() - t0, 1)})
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

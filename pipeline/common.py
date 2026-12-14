@@ -18,6 +18,7 @@ except ImportError:  # Windows
     resource = None
 
 import yaml
+import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_CONFIG = os.path.join(REPO, "configs", "default.yaml")
@@ -130,17 +131,85 @@ def load_vocab(path):
         return json.load(f)
 
 
+def vocab_digest(vocab):
+    """Content digest of the class table (order and values included)."""
+    payload = json.dumps(vocab, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+class ClassTable:
+    """One class table shared by segmentation, voting, export and palettes.
+
+    ``classes`` keeps declaration order; lookups always go through ``id2label``
+    so a table with a gap (e.g. water ID 6 disabled) cannot shift labels.
+    ``n_slots`` is ``max(class_id) + 1`` and includes the reserved 0/unknown.
+    """
+
+    def __init__(self, vocab):
+        self.vocab = vocab
+        self.raw = vocab["classes"]
+        self.classes = [c["label"] for c in self.raw]
+        self.ids = [int(c.get("class_id", i + 1)) for i, c in enumerate(self.raw)]
+        self.n_slots = max(self.ids) + 1 if self.ids else 1
+        self.cid = {c: i for c, i in zip(self.classes, self.ids)}
+        self.id2label = {i: c for c, i in zip(self.classes, self.ids)}
+        self.prompts = {c["label"]: c.get("prompt", "") for c in self.raw}
+        self.thresholds = {c["label"]: float(c.get("threshold", 0.5)) for c in self.raw}
+        self.caps = {c["label"]: float(c.get("area_cap", 1.0)) for c in self.raw}
+        self.priorities = {c["label"]: int(c.get("priority", 0)) for c in self.raw}
+        self.enabled = {c["label"]: bool(c.get("enabled", True)) for c in self.raw}
+        self.rgb = {c["label"]: tuple(int(v) for v in c["rgb"]) for c in self.raw
+                    if "rgb" in c}
+        self.digest = vocab_digest(vocab)
+        self.version = str(vocab.get("vocab_metadata", {}).get("version", ""))
+
+    def validate(self, require_contiguous=False, require_rgb=False, require_prompt=True):
+        problems = []
+        if self.ids != sorted(self.ids):
+            problems.append(f"class_id must be ascending: {self.ids}")
+        if len(set(self.ids)) != len(self.ids):
+            problems.append(f"duplicate class_id: {self.ids}")
+        if self.ids and self.ids[0] < 1:
+            problems.append(f"class_id 0 is reserved for unknown: {self.ids}")
+        if require_contiguous and self.ids != list(range(1, len(self.ids) + 1)):
+            problems.append(f"class_id must be contiguous 1..N: {self.ids}")
+        if require_prompt:
+            missing = [c for c in self.classes if not self.prompts.get(c)]
+            if missing:
+                problems.append(f"classes missing prompt: {missing}")
+        if require_rgb:
+            missing_rgb = [c for c in self.classes if c not in self.rgb]
+            if missing_rgb:
+                problems.append(f"classes missing rgb: {missing_rgb}")
+            for c, rgb in self.rgb.items():
+                if len(rgb) != 3 or any(v < 0 or v > 255 for v in rgb):
+                    problems.append(f"{c}: invalid rgb {rgb}")
+        return problems
+
+    def palette(self, unknown=(0, 0, 0)):
+        """(n_slots, 3) uint8 palette indexed by class ID."""
+        pal = np.zeros((self.n_slots, 3), np.uint8)
+        pal[0] = unknown
+        for label, cid in self.cid.items():
+            if label in self.rgb:
+                pal[cid] = self.rgb[label]
+        return pal
+
+    def labels_for_ids(self, ids):
+        out = []
+        for i in np.asarray(ids).reshape(-1):
+            out.append(self.id2label.get(int(i), f"unknown_id_{int(i)}"))
+        return out
+
+
+def class_table(vocab):
+    return ClassTable(vocab)
+
+
 def class_tables(vocab):
-    classes = [c["label"] for c in vocab["classes"]]
-    ids = [int(c.get("class_id", i + 1)) for i, c in enumerate(vocab["classes"])]
-    if ids != list(range(1, len(classes) + 1)):
-        raise ValueError(f"class_id must be contiguous 1..N in order; got {ids}")
-    cid = {c: i for c, i in zip(classes, ids)}
-    prompts = {c["label"]: c["prompt"] for c in vocab["classes"]}
-    thresholds = {c["label"]: float(c["threshold"]) for c in vocab["classes"]}
-    caps = {c["label"]: float(c["area_cap"]) for c in vocab["classes"]}
-    priorities = {c["label"]: int(c["priority"]) for c in vocab["classes"]}
-    missing = [k for k in classes if not prompts.get(k)]
-    if missing:
-        raise ValueError(f"vocab classes missing prompt: {missing}")
-    return classes, cid, prompts, thresholds, caps, priorities
+    """Backward-compatible 6-tuple; full table via :func:`class_table`."""
+    t = ClassTable(vocab)
+    problems = t.validate(require_prompt=False)
+    if problems:
+        raise ValueError("; ".join(problems))
+    return t.classes, t.cid, t.prompts, t.thresholds, t.caps, t.priorities

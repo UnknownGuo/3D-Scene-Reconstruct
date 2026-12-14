@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""T06: camera-ground coverage, core AOI and train frame selection.
+"""T06/R11: camera-ground coverage, core AOI and train frame selection.
 
-Ground footprint is estimated from a sampled image grid, not from a bounding
-box.  A cell is effective only with >=3 train views from >=2 azimuth sectors.
-The core rectangle is frozen before looking at the result.
+Two ranges are reported separately:
+
+* ``E_geometry``  — every registered photo (1451) with a valid ground footprint.
+* ``E_semantic``  — train candidates only (1175), i.e. what semantic voting may use.
+
+A cell needs ``>= E_MIN_VIEWS`` views from ``>= E_MIN_DIRS`` **distinct
+directions**, and a distinct direction requires both an angular separation and
+a camera-centre baseline: rotating a nadir camera in place adds no direction.
+The core rectangle C is frozen before looking at the result.  Footprints use
+the camera's real distortion model.  GeoJSON keeps interior holes.
 """
 import csv
 import json
@@ -13,39 +20,49 @@ import os
 import cv2
 import numpy as np
 
-from colmap_io import K_from_camera, qvec2rotmat
+from colmap_io import K_from_camera, undistort_normalized
 
 CORE = {"x0": 217.3, "x1": 417.3, "y0": -161.6, "y1": 138.4}
 E_MIN_VIEWS = 3
 E_MIN_DIRS = 2
+MIN_DIR_ANGLE_DEG = 10.0
+MIN_BASELINE_M = 3.0
+MAX_ACCEPTED = 8
 
 
 def core_mask(xx, yy):
     return (xx >= CORE["x0"]) & (xx <= CORE["x1"]) & (yy >= CORE["y0"]) & (yy <= CORE["y1"])
 
 
-def camera_footprint(model, image, ground_z=0.0, samples=9):
+def _pixel_ray(model, image, u, v):
+    """Distorted pixel -> world unit direction (row-vector convention)."""
     cam = model.camera_for_image(image)
     K = K_from_camera(cam)
-    R, t, C = model.pose(image)
+    xd = (np.asarray(u, np.float64) - K[0, 2]) / K[0, 0]
+    yd = (np.asarray(v, np.float64) - K[1, 2]) / K[1, 1]
+    xn, yn = undistort_normalized(cam, xd, yd)
+    d = np.stack([xn, yn, np.ones_like(xn)], axis=-1)
+    R = model.pose(image)[0]
+    dw = d @ R
+    return dw / np.linalg.norm(dw, axis=-1, keepdims=True)
+
+
+def camera_footprint(model, image, ground_z=0.0, samples=9):
+    cam = model.camera_for_image(image)
+    _, _, C = model.pose(image)
     us = np.linspace(0, cam["width"] - 1, samples)
     vs = np.linspace(0, cam["height"] - 1, samples)
-    pts = []
-    for v in vs:
-        for u in us:
-            d = np.array([(u - K[0, 2]) / K[0, 0],
-                          (v - K[1, 2]) / K[1, 1], 1.0])
-            dw = d @ R
-            if abs(dw[2]) < 1e-9:
-                continue
-            s = (ground_z - C[2]) / dw[2]
-            if s <= 0:
-                continue
-            p = C + s * dw
-            pts.append([p[0], p[1]])
-    if len(pts) < 3:
+    uu, vv = np.meshgrid(us, vs)
+    d = _pixel_ray(model, image, uu.reshape(-1) + 0.5, vv.reshape(-1) + 0.5)
+    dz = d[:, 2]
+    ok = np.abs(dz) > 1e-9
+    s = np.full(len(d), np.nan)
+    s[ok] = (ground_z - C[2]) / dz[ok]
+    ok &= s > 0
+    if ok.sum() < 3:
         return None
-    hull = cv2.convexHull(np.asarray(pts, np.float32))
+    pts = C[None, :] + s[ok, None] * d[ok]
+    hull = cv2.convexHull(pts[:, :2].astype(np.float32))
     return hull.reshape(-1, 2)
 
 
@@ -63,7 +80,75 @@ def rasterize(poly, x0, y0, step, shape):
     return m
 
 
-def analyze(model, frames, manifest_by_gi, out_dir, ground_z=0.0, step=2.0):
+def _angdiff(a, b):
+    d = np.abs(a - b) % (2 * math.pi)
+    return np.minimum(d, 2 * math.pi - d)
+
+
+def direction_support(model, frames, x0, y0, step, shape, ground_z, use):
+    """Count distinct views per cell under the baseline+direction rule."""
+    ny, nx = shape
+    xx, yy = np.meshgrid(x0 + (np.arange(nx) + 0.5) * step,
+                         y0 + (np.arange(ny) + 0.5) * step)
+    count = np.zeros(shape, np.uint16)
+    acc_az = np.full((MAX_ACCEPTED,) + shape, np.nan, np.float64)
+    acc_cx = np.full((MAX_ACCEPTED,) + shape, np.nan, np.float64)
+    acc_cy = np.full((MAX_ACCEPTED,) + shape, np.nan, np.float64)
+    rows = []
+    min_ang = math.radians(MIN_DIR_ANGLE_DEG)
+    for fr in frames:
+        if use == "semantic" and fr["split"] != "train":
+            continue
+        image = model.images[fr["image_id"]]
+        poly = camera_footprint(model, image, ground_z=ground_z)
+        if poly is None:
+            rows.append({**fr, "footprint_m2": 0.0, "in_core": 0, "in_E": 0,
+                         "azimuth_bin": -1})
+            continue
+        mask = rasterize(poly, x0, y0, step, shape).astype(bool)
+        area = float(mask.sum()) * step * step
+        _, _, C = model.pose(image)
+        iy, ix = np.nonzero(mask)
+        px = xx[iy, ix]; py = yy[iy, ix]
+        az = np.arctan2(py - C[1], px - C[0])
+        existing = np.isfinite(acc_az[:, iy, ix])
+        any_existing = existing.any(axis=0)
+        ang_ok = np.ones(len(px), bool)
+        base_ok = np.ones(len(px), bool)
+        for k in range(MAX_ACCEPTED):
+            e = existing[k]
+            if not e.any():
+                continue
+            a = _angdiff(az, np.where(e, acc_az[k, iy, ix], az + np.pi))
+            b = np.hypot(C[0] - np.where(e, acc_cx[k, iy, ix], C[0] + 1e6),
+                         C[1] - np.where(e, acc_cy[k, iy, ix], C[1] + 1e6))
+            ang_ok[e] &= a[e] >= min_ang
+            base_ok[e] &= b[e] >= MIN_BASELINE_M
+        accept = (~any_existing) | (ang_ok & base_ok)
+        if accept.any():
+            ex = existing[:, accept]
+            has_free = (~ex).any(axis=0)
+            slot = np.argmax(~ex, axis=0)
+            sel_iy = iy[accept][has_free]
+            sel_ix = ix[accept][has_free]
+            slot = slot[has_free]
+            acc_az[slot, sel_iy, sel_ix] = az[accept][has_free]
+            acc_cx[slot, sel_iy, sel_ix] = C[0]
+            acc_cy[slot, sel_iy, sel_ix] = C[1]
+        count += mask.astype(np.uint16)
+        fwd = model.pose(image)[0][2, :2]
+        if np.linalg.norm(fwd) < 1e-6:
+            fwd = model.pose(image)[0][0, :2]
+        rows.append({**fr, "footprint_m2": round(area, 1),
+                     "in_core": int((mask & core_mask(xx, yy)).sum()),
+                     "in_E": 0, "azimuth_bin": azimuth_bin(fwd)})
+    dir_count = np.isfinite(acc_az).sum(axis=0).astype(np.uint8)
+    E = (count >= E_MIN_VIEWS) & (dir_count >= E_MIN_DIRS)
+    return E, rows, dir_count
+
+
+def analyze(model, frames, manifest_by_gi, out_dir, ground_z=0.0, step=2.0,
+            ground_basis="fixed", transform_residuals=None):
     """frames: list of dicts with global_index/filename/image_id/split/region."""
     os.makedirs(out_dir, exist_ok=True)
     xs = [float(manifest_by_gi[r["global_index"]]["x"]) for r in frames]
@@ -74,67 +159,52 @@ def analyze(model, frames, manifest_by_gi, out_dir, ground_z=0.0, step=2.0):
     y1 = max(max(ys) + 60, CORE["y1"] + 20)
     nx = int(math.ceil((x1 - x0) / step))
     ny = int(math.ceil((y1 - y0) / step))
+    shape = (ny, nx)
     xx, yy = np.meshgrid(x0 + (np.arange(nx) + 0.5) * step,
                          y0 + (np.arange(ny) + 0.5) * step)
     cell_core = core_mask(xx, yy)
 
-    count = np.zeros((ny, nx), np.uint16)
-    dirs = np.zeros((ny, nx), np.uint8)
-    rows = []
-    for fr in frames:
-        if fr["split"] != "train":
-            continue
-        image = model.images[fr["image_id"]]
-        poly = camera_footprint(model, image, ground_z=ground_z)
-        if poly is None:
-            rows.append({**fr, "footprint_m2": 0.0, "in_core": 0,
-                         "in_E": 0, "azimuth_bin": -1})
-            continue
-        mask = rasterize(poly, x0, y0, step, (ny, nx))
-        area = float(mask.sum()) * step * step
-        _, _, C = model.pose(image)
-        R = model.pose(image)[0]
-        fwd = R[2, :2]
-        if np.linalg.norm(fwd) < 1e-6:  # nadir: use camera yaw (local x axis)
-            fwd = R[0, :2]
-        ab = azimuth_bin(fwd)
-        count += mask.astype(np.uint16)
-        dirs[mask.astype(bool)] |= np.uint8(1 << ab)
-        rows.append({**fr, "footprint_m2": round(area, 1),
-                     "in_core": int((mask.astype(bool) & cell_core).sum()),
-                     "in_E": 0, "azimuth_bin": ab})
+    E_geom, rows_geom, dir_geom = direction_support(
+        model, frames, x0, y0, step, shape, ground_z, use="geometry")
+    E_sem, rows_sem, dir_sem = direction_support(
+        model, frames, x0, y0, step, shape, ground_z, use="semantic")
 
-    dir_count = np.zeros_like(dirs, np.uint8)
-    for b in range(8):
-        dir_count += ((dirs >> b) & 1).astype(np.uint8)
-    E = (count >= E_MIN_VIEWS) & (dir_count >= E_MIN_DIRS)
     rows_out = []
-    for r in rows:
-        # frame-level intersection with E for selection
+    by_gi_sem = {r["global_index"]: r for r in rows_sem}
+    for r in rows_geom:
+        r = dict(r)
         image = model.images[r["image_id"]]
         poly = camera_footprint(model, image, ground_z=ground_z)
-        m = rasterize(poly, x0, y0, step, (ny, nx)).astype(bool) if poly is not None else np.zeros((ny, nx), bool)
-        r = dict(r)
-        r["in_E"] = int((m & E).sum())
+        m = rasterize(poly, x0, y0, step, shape).astype(bool) if poly is not None \
+            else np.zeros(shape, bool)
+        r["in_E_geometry"] = int((m & E_geom).sum())
+        r["in_E_semantic"] = int((m & E_sem).sum())
         rows_out.append(r)
     with open(os.path.join(out_dir, "coverage.csv"), "w", newline="", encoding="utf-8") as f:
         fields = ["global_index", "filename", "image_id", "split", "footprint_m2",
-                  "in_core", "in_E", "azimuth_bin"]
+                  "in_core", "in_E_geometry", "in_E_semantic", "azimuth_bin"]
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows([{k: r[k] for k in fields} for r in rows_out])
 
-    selected = [r for r in rows_out if r["split"] == "train" and (r["in_E"] > 0 or r["in_core"] > 0)]
+    selected = [r for r in rows_out
+                if r["split"] == "train" and (r["in_E_semantic"] > 0 or r["in_core"] > 0)]
     with open(os.path.join(out_dir, "selected_train.csv"), "w", newline="", encoding="utf-8") as f:
-        fields = ["global_index", "filename", "image_id", "footprint_m2", "in_core", "in_E"]
+        fields = ["global_index", "filename", "image_id", "footprint_m2",
+                  "in_core", "in_E_semantic"]
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows([{k: r[k] for k in fields} for r in selected])
 
     core_cells = int(cell_core.sum())
-    e_cells = int(E.sum())
-    core_e = int((E & cell_core).sum())
-    # GeoJSON: core rectangle + effective-grid contours (simplified)
+    geom_cells = int(E_geom.sum())
+    sem_cells = int(E_sem.sum())
+    core_geom = int((E_geom & cell_core).sum())
+    core_sem = int((E_sem & cell_core).sum())
+    outside_geom = geom_cells - core_geom
+    if core_geom + outside_geom != geom_cells:
+        raise AssertionError("E split does not sum back to E")
+
     features = [{
         "type": "Feature",
         "properties": {"name": "core_C", "area_m2": round(CORE_AREA(), 1)},
@@ -143,29 +213,60 @@ def analyze(model, frames, manifest_by_gi, out_dir, ground_z=0.0, step=2.0):
             [CORE["x1"], CORE["y1"]], [CORE["x0"], CORE["y1"]],
             [CORE["x0"], CORE["y0"]]]]},
     }]
-    contours, _ = cv2.findContours(E.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    for i, c in enumerate(contours):
-        if len(c) < 3:
-            continue
-        pts = c.reshape(-1, 2).astype(float)
-        pts = pts * step + np.array([x0, y0])
-        pts = cv2.approxPolyDP(pts.astype(np.float32).reshape(-1, 1, 2), 1.0, True).reshape(-1, 2)
-        coords = [[float(p[0]), float(p[1])] for p in pts] + [[float(pts[0][0]), float(pts[0][1])]]
-        features.append({"type": "Feature", "properties": {"name": f"effective_E_{i}"},
-                         "geometry": {"type": "Polygon", "coordinates": [coords]}})
+    contours, hierarchy = cv2.findContours(E_geom.astype(np.uint8), cv2.RETR_CCOMP,
+                                           cv2.CHAIN_APPROX_SIMPLE)
+    if hierarchy is not None:
+        hierarchy = hierarchy[0]
+        for i, c in enumerate(contours):
+            if len(c) < 3 or hierarchy[i][3] != -1:
+                continue  # only outer rings; holes attached below
+            rings = []
+            for ring in (i,):
+                pts = contours[ring].reshape(-1, 2).astype(float) * step + np.array([x0, y0])
+                pts = cv2.approxPolyDP(pts.astype(np.float32).reshape(-1, 1, 2),
+                                       1.0, True).reshape(-1, 2)
+                rings.append([[float(p[0]), float(p[1])] for p in pts])
+            child = hierarchy[i][2]
+            while child != -1:
+                if len(contours[child]) >= 3:
+                    pts = contours[child].reshape(-1, 2).astype(float) * step + \
+                        np.array([x0, y0])
+                    pts = cv2.approxPolyDP(pts.astype(np.float32).reshape(-1, 1, 2),
+                                           1.0, True).reshape(-1, 2)
+                    rings.append([[float(p[0]), float(p[1])] for p in pts])
+                child = hierarchy[child][0]
+            for r in rings:
+                if r[0] != r[-1]:
+                    r.append(r[0])
+            features.append({"type": "Feature",
+                             "properties": {"name": f"effective_E_geometry_{i}"},
+                             "geometry": {"type": "Polygon", "coordinates": rings}})
     with open(os.path.join(out_dir, "aoi.geojson"), "w", encoding="utf-8") as f:
-        json.dump({"type": "FeatureCollection", "features": features}, f, ensure_ascii=False, indent=2)
+        json.dump({"type": "FeatureCollection", "features": features}, f,
+                  ensure_ascii=False, indent=2)
     summary = {
         "grid": {"x0": x0, "y0": y0, "step": step, "nx": nx, "ny": ny},
         "core_area_m2": round(core_cells * step * step, 1),
-        "effective_area_m2": round(e_cells * step * step, 1),
-        "core_effective_area_m2": round(core_e * step * step, 1),
-        "core_effective_fraction": round(core_e / max(core_cells, 1), 4),
+        "ground_z": ground_z, "ground_basis": ground_basis,
+        "E_geometry_area_m2": round(geom_cells * step * step, 1),
+        "E_geometry_frames": len({r["global_index"] for r in rows_geom
+                                  if r["footprint_m2"] > 0}),
+        "E_geometry_core_area_m2": round(core_geom * step * step, 1),
+        "E_geometry_outside_core_area_m2": round(outside_geom * step * step, 1),
+        "E_geometry_core_fraction": round(core_geom / max(core_cells, 1), 4),
+        "E_semantic_area_m2": round(sem_cells * step * step, 1),
+        "E_semantic_frames": sum(1 for r in rows_sem if r["footprint_m2"] > 0),
+        "E_semantic_core_area_m2": round(core_sem * step * step, 1),
+        "E_semantic_core_fraction": round(core_sem / max(core_cells, 1), 4),
         "train_frames": sum(1 for r in rows_out if r["split"] == "train"),
         "selected_train_frames": len(selected),
-        "ground_z": ground_z,
-        "E_min_views": E_MIN_VIEWS,
-        "E_min_dirs": E_MIN_DIRS,
+        "direction_rule": {"min_angle_deg": MIN_DIR_ANGLE_DEG,
+                           "min_baseline_m": MIN_BASELINE_M,
+                           "max_accepted": MAX_ACCEPTED},
+        "transform_residual_m": transform_residuals,
+        "E_min_views": E_MIN_VIEWS, "E_min_dirs": E_MIN_DIRS,
+        "notes": "E_geometry uses all registered photos; E_semantic uses train only. "
+                 "90 m buffer is for frame selection, not the cap definition.",
     }
     with open(os.path.join(out_dir, "coverage_summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)

@@ -10,6 +10,9 @@ project:
   sam2_ckpt: /home/guo/data3/mea_0910_data/_共享/模型权重/sam2.1/sam2.1_hiera_large.pt
 paths:
   vocab: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/gate2/01_scene_vocab.json
+  vocab_macro7: configs/scene_vocab_macro7.json
+  frames_selected: reports/audit_20261214_r2/frozen/frames.csv
+  mesh_manifest: reports/audit_20261214_r2/frozen/mesh_manifest.json
   fps_json: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/01_sampled_views/fps_selection.json
   manifest: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/photo_split_manifest.csv
   pilot_dir: /home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/pilot_30
@@ -86,6 +89,8 @@ gate2:
   - DJI_202607301015_008_溧水小区补充
 gate3:
   segment:
+    vocab_profile: macro7
+    frames_selected: reports/audit_20261214_r2/frozen/frames.csv
     img_size: 2048
     chunk: 3
     dtype: fp16
@@ -112,8 +117,24 @@ gate3:
       max_expand_factor: 3.0
       max_rechecks: 2
   vote:
+    vocab_profile: macro7
+    vocab: configs/scene_vocab_macro7.json
+    frames_selected: reports/audit_20261214_r2/frozen/frames.csv
+    mesh_manifest: reports/audit_20261214_r2/frozen/mesh_manifest.json
+    require_mesh_frame: true
+    min_mesh_inframe_fraction: 0.01
     d0: 80.0
+    local_ground_radius: 15.0
+    local_ground_percentile: 5.0
+    ground_grid_cell: 2.0
+    smoothing_min_angle_deg: 30.0
     horizontal_classes:
+    - hard_ground
+    - grass
+    - bare_soil
+    - water
+    vertical_classes: []
+    legacy_horizontal_classes:
     - rooftop_structures
     - asphalt_road
     - sidewalk_pavement
@@ -122,7 +143,7 @@ gate3:
     - bare_soil_land
     - water_pond
     - sports_court
-    vertical_classes:
+    legacy_vertical_classes:
     - building_facade_concrete
     - building_facade_glass
     - brick_compound_wall

@@ -53,6 +53,7 @@ def fit_local(model, manifest):
     return kabsch(np.asarray(M), np.asarray(P))
 
 
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--frames", required=True)
@@ -70,15 +71,30 @@ def main():
     model = ColmapModel.load(args.model)
     Rmap, tmap = fit_local(model, manifest)
     lm = LocalModel(model, Rmap, tmap)
+    by_name = {v["name"]: v for v in model.images.values()}
+    M, P = [], []
+    for row in manifest.values():
+        if row["filename"] in by_name:
+            M.append(model.pose(by_name[row["filename"]])[2])
+            P.append([float(row["x"]), float(row["y"]), float(row["z"])])
+    res = np.linalg.norm((Rmap @ np.asarray(M).T).T + tmap - np.asarray(P), axis=1)
+    residuals = {"P50": round(float(np.percentile(res, 50)), 4),
+                 "P90": round(float(np.percentile(res, 90)), 4),
+                 "max": round(float(res.max()), 4),
+                 "n": int(len(res))}
     if args.ground_z is None:
         pts = np.asarray([p["xyz"] for p in model.points3D.values()])
         pts = (Rmap @ pts.T).T + tmap
         ground_z = float(np.percentile(pts[:, 2], 1.0))
+        basis = "sparse_points_p1"
         print("ground_z from sparse p1", round(ground_z, 3))
     else:
         ground_z = args.ground_z
-    summary = analyze(lm, frames, manifest, args.out, ground_z=ground_z, step=args.step)
+        basis = "fixed_argument"
+    summary = analyze(lm, frames, manifest, args.out, ground_z=ground_z, step=args.step,
+                      ground_basis=basis, transform_residuals=residuals)
     print(summary)
+
 
 
 if __name__ == "__main__":

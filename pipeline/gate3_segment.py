@@ -22,6 +22,7 @@
 约定：GDINO post_process 必须传 target_sizes；SAM2 用 set_image 一次 + 逐框 predict。
 """
 import csv
+import hashlib
 import json
 import os
 import subprocess
@@ -30,36 +31,43 @@ import time
 from collections import Counter, defaultdict
 
 import numpy as np
-import torch
 import cv2
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import load_config, class_tables, ensure_dir  # noqa: E402
+from common import ClassTable, class_tables, ensure_dir, load_config, load_vocab, vocab_digest  # noqa: E402
 
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG = load_config()
 PROJECT = CFG["project"]
 PATHS = CFG["paths"]
 SCFG = CFG["gate3"]["segment"]
-os.environ.setdefault("HF_HOME", PROJECT["hf_home"])
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-from transformers import AutoProcessor, AutoModelForZeroShotObjectDetection  # noqa: E402
-from sam2.build_sam import build_sam2  # noqa: E402
-from sam2.sam2_image_predictor import SAM2ImagePredictor  # noqa: E402
-
 GATE = os.environ.get("GATE_DIR", PROJECT["stage1_sem"])
 PHOTO_ROOT = os.environ.get("PHOTO_ROOT", PROJECT["photo_root"])
 OUT = os.environ.get("SEG_OUT", PATHS["pilot_seg"])
-VOCAB_PROFILE = os.environ.get("SEG_VOCAB_PROFILE", "legacy20")
+VOCAB_PROFILE = os.environ.get("SEG_VOCAB_PROFILE", SCFG.get("vocab_profile", "macro7"))
 if VOCAB_PROFILE == "macro7":
-    VOCAB_PATH = os.environ.get("SEG_VOCAB", os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "configs", "scene_vocab_macro7.json"))
+    VOCAB_PATH = os.environ.get("SEG_VOCAB", os.path.join(REPO, "configs", "scene_vocab_macro7.json"))
+    if not os.path.isabs(VOCAB_PATH):
+        VOCAB_PATH = os.path.join(REPO, VOCAB_PATH)
 else:
     VOCAB_PATH = os.environ.get("VOCAB_PATH", os.path.join(GATE, "gate2", "01_scene_vocab.json"))
-VOCAB = json.load(open(VOCAB_PATH))
-CLASSES, CID, PROMPTS, THRESH, AREA_CAP, PRIORITY = class_tables(VOCAB)
-cls_list = list(CID.keys())
+VOCAB = load_vocab(VOCAB_PATH)
+TABLE = ClassTable(VOCAB)
+_PROBLEMS = TABLE.validate(require_contiguous=(VOCAB_PROFILE == "macro7"),
+                           require_rgb=(VOCAB_PROFILE == "macro7"))
+if VOCAB_PROFILE == "macro7":
+    if TABLE.classes != list(CFG["gate2"]["macro7"]["expected_classes"]) or \
+            TABLE.ids != [int(v) for v in CFG["gate2"]["macro7"]["class_ids"]]:
+        _PROBLEMS.append("vocab != configs/default.yaml macro7 expected order")
+if _PROBLEMS:
+    raise ValueError("segmentation vocabulary preflight failed: " + "; ".join(_PROBLEMS))
+CLASSES, CID, PROMPTS, THRESH, AREA_CAP, PRIORITY = (
+    TABLE.classes, TABLE.cid, TABLE.prompts, TABLE.thresholds, TABLE.caps, TABLE.priorities)
+ID2LABEL = TABLE.id2label
+ENABLED = TABLE.enabled
+PALETTE = TABLE.palette()
+cls_list = [c for c in TABLE.classes if ENABLED[c]]
 
 TXT_TH = float(os.environ.get("SEG_TXT_TH", SCFG["txt_threshold"]))
 CHUNK = int(os.environ.get("SEG_CHUNK", SCFG["chunk"]))
@@ -235,8 +243,118 @@ def refine_fine_masks(img0, s, boxes, labs, m_list, areas, sam, log, tag, gi):
     return m_list, areas
 
 
+def load_selected_frames(tag):
+    """Read the same frozen selection the voter consumes (R03)."""
+    path = os.environ.get("SEG_FRAMES") or SCFG.get("frames_selected")
+    if path and not os.path.isabs(path):
+        path = os.path.join(REPO, path)
+    if not path:
+        raise ValueError("gate3.segment.frames_selected is not configured")
+    rows = [dict(r) for r in csv.DictReader(open(path, encoding="utf-8", newline=""))]
+    if not rows:
+        raise ValueError(f"frame table is empty: {path}")
+    need = ("global_index", "flight", "filename", "split")
+    miss = [k for k in need if k not in rows[0]]
+    if miss:
+        raise ValueError(f"frame table missing columns {miss}: {path}")
+    seen = set()
+    out = []
+    for r in rows:
+        gi = int(r["global_index"])
+        if gi in seen:
+            raise ValueError(f"duplicate global_index {gi} in {path}")
+        seen.add(gi)
+        if r.get("region", tag) not in (tag, ""):
+            continue
+        if r["split"] != "train":
+            continue
+        out.append(r)
+    if not out:
+        raise ValueError(f"no train rows for region {tag} in {path}")
+    return out, path
+
+
+def preflight():
+    """Read-only check: config, vocabulary, frozen selection and photo presence."""
+    report = {"vocab_profile": VOCAB_PROFILE, "vocab": os.path.abspath(VOCAB_PATH),
+              "vocab_version": TABLE.version, "vocab_sha256": TABLE.digest,
+              "classes": CLASSES, "ids": TABLE.ids, "enabled": ENABLED,
+              "regions": {}}
+    for tag in REGIONS:
+        rows, path = load_selected_frames(tag)
+        missing_photo = []
+        for r in rows:
+            p = os.path.join(PHOTO_ROOT, r["flight"], r["filename"])
+            if not os.path.exists(p):
+                missing_photo.append(os.path.join(r["flight"], r["filename"]))
+        report["regions"][tag] = {"frame_table": path, "frames": len(rows),
+                                  "missing_photos": len(missing_photo),
+                                  "missing_sample": missing_photo[:10]}
+        if missing_photo:
+            raise FileNotFoundError(f"[{tag}] {len(missing_photo)} selected photos missing "
+                                    f"(first: {missing_photo[0]})")
+    return report
+
+
+def npz_is_current(npz_path, gi, rel, img_shape, model_shape, config_sha):
+    """A resumable cache must prove photo, vocabulary, preprocessing and shape (R10)."""
+    jpath = npz_path.replace(".npz", ".json")
+    done = npz_path.replace(".npz", ".done.json")
+    if not (os.path.exists(npz_path) and os.path.exists(jpath) and os.path.exists(done)):
+        return False, "incomplete artifact set"
+    try:
+        meta = json.load(open(jpath, encoding="utf-8"))
+        mark = json.load(open(done, encoding="utf-8"))
+        z = np.load(npz_path)
+        keys = set(z.files)
+        if not {"label_map", "conf_map", "score_map"} <= keys:
+            return False, f"npz keys {sorted(keys)}"
+        lm = z["label_map"]
+        if "classes" not in keys or [str(x) for x in z["classes"].tolist()] != CLASSES:
+            return False, "classes mismatch"
+        if "vocab_sha256" not in keys or str(z["vocab_sha256"].tolist()[0]) != TABLE.digest:
+            return False, "vocab sha mismatch"
+        if meta.get("image") != rel or int(meta.get("global_index", -1)) != gi:
+            return False, "photo identity mismatch"
+        if [int(v) for v in meta.get("source_wh", [])] != list(img_shape):
+            return False, "source shape mismatch"
+        if [int(v) for v in meta.get("model_wh", [])] != list(model_shape):
+            return False, "model shape mismatch"
+        if meta.get("vocab_sha256") != TABLE.digest:
+            return False, "meta vocab sha mismatch"
+        if meta.get("config_sha256") != config_sha:
+            return False, "config mismatch"
+        if mark.get("npz_sha256") != _sha256_file(npz_path):
+            return False, "npz digest mismatch"
+        if mark.get("json_sha256") != _sha256_file(jpath):
+            return False, "json digest mismatch"
+        if mark.get("status") != "complete":
+            return False, "completion marker not complete"
+    except Exception as e:  # noqa: BLE001
+        return False, f"unreadable cache: {e}"
+    return True, "ok"
+
+
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
 def main():
+    global torch, AutoProcessor, AutoModelForZeroShotObjectDetection, build_sam2, SAM2ImagePredictor
     t_all = time.time()
+    if int(os.environ.get("SEG_PREFLIGHT", 0)):
+        print(json.dumps(preflight(), ensure_ascii=False, indent=2))
+        return 0
+    os.environ.setdefault("HF_HOME", PROJECT["hf_home"])
+    os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+    import torch
+    from transformers import AutoProcessor, AutoModelForZeroShotObjectDetection
+    from sam2.build_sam import build_sam2
+    from sam2.sam2_image_predictor import SAM2ImagePredictor
     os.makedirs(f"{OUT}/logs", exist_ok=True)
     for tag in REGIONS:
         os.makedirs(f"{OUT}/{tag}", exist_ok=True)
@@ -255,35 +373,50 @@ def main():
         logf.write(msg + "\n"); logf.flush()
         print(msg, flush=True)
 
+    config_sha = CFG["_config_sha256"]
     summary = {}
     for tag in REGIONS:
-        rows = [r for r in csv.DictReader(open(f"{GATE}/gate3/{tag}_02_frames_selected.csv"))]
+        rows, frames_path = load_selected_frames(tag)
         if LIMIT > 0:
             rows = rows[:LIMIT]
-        log(f"[{tag}] frames={len(rows)} tiles={N_TILES} fine_crop={FINE_CROP}")
+        log(f"[{tag}] frames={len(rows)} tiles={N_TILES} fine_crop={FINE_CROP} "
+            f"vocab={TABLE.version} frames_csv={frames_path}")
         stats = {
             "frames": 0, "pixels_total": 0, "bg_pixels": 0,
             "boxes_total": 0,
+            "frame_table": frames_path,
+            "vocab_version": TABLE.version, "vocab_sha256": TABLE.digest,
             "boxes_by_class": Counter(), "masks_kept_by_class": Counter(),
             "masks_dropped_cap_by_class": Counter(),
             "masks_dropped_roof_guard_by_class": Counter(),
             "pixels_by_class": Counter(),
+            "resumed_frames": 0, "recomputed_frames": 0, "rejected_caches": 0,
         }
         for k, r in enumerate(rows):
             gi = int(r["global_index"])
+            rel = r["flight"] + "/" + r["filename"]
             npz_path = f"{OUT}/{tag}/seg_{gi}.npz"
+            p = os.path.join(PHOTO_ROOT, rel)
+            img0 = cv2.imread(p)
+            if img0 is None:
+                raise FileNotFoundError(f"[{tag}] selected photo unreadable: {rel}")
+            h0, w0 = img0.shape[:2]
+            s = min(1.0, float(IMG_SIZE) / max(h0, w0))
+            H = int(round(h0 * s)) if s < 1.0 else h0
+            W = int(round(w0 * s)) if s < 1.0 else w0
             if RESUME and os.path.exists(npz_path):
-                z = np.load(npz_path)
-                lm_old = z["label_map"]
-                c_old = np.bincount(lm_old.ravel(), minlength=len(CLASSES) + 1)
-                stats["frames"] += 1
-                stats["pixels_total"] += int(lm_old.size)
-                stats["bg_pixels"] += int(c_old[0])
-                for j in range(1, len(CLASSES) + 1):
-                    if c_old[j]:
-                        stats["pixels_by_class"][CLASSES[j - 1]] += int(c_old[j])
-                jpath = npz_path.replace(".npz", ".json")
-                if os.path.exists(jpath):
+                ok, why = npz_is_current(npz_path, gi, rel, (h0, w0), (H, W), config_sha)
+                if ok:
+                    z = np.load(npz_path)
+                    lm_old = z["label_map"]
+                    c_old = np.bincount(lm_old.ravel(), minlength=len(CLASSES) + 1)
+                    stats["frames"] += 1; stats["resumed_frames"] += 1
+                    stats["pixels_total"] += int(lm_old.size)
+                    stats["bg_pixels"] += int(c_old[0])
+                    for j in range(1, len(CLASSES) + 1):
+                        if c_old[j]:
+                            stats["pixels_by_class"][CLASSES[j - 1]] += int(c_old[j])
+                    jpath = npz_path.replace(".npz", ".json")
                     meta_old = json.load(open(jpath, encoding="utf-8"))
                     stats["boxes_total"] += int(meta_old.get("boxes", 0))
                     for lab_old in meta_old.get("box_labels", []):
@@ -292,19 +425,15 @@ def main():
                         stats["masks_kept_by_class"][lab_old] += 1
                     for lab_old in meta_old.get("dropped_area_cap", []):
                         stats["masks_dropped_cap_by_class"][lab_old] += 1
-                continue
-            rel = r["flight"] + "/" + r["filename"]
-            p = os.path.join(PHOTO_ROOT, rel)
-            img0 = cv2.imread(p)
-            if img0 is None:
-                log(f"[{tag}] {gi} MISSING {rel}")
-                continue
-            h0, w0 = img0.shape[:2]
-            s = min(1.0, float(IMG_SIZE) / max(h0, w0))
+                    for lab_old in meta_old.get("dropped_roof_guard", []):
+                        stats["masks_dropped_roof_guard_by_class"][lab_old] += 1
+                    continue
+                stats["rejected_caches"] += 1
+                log(f"[{tag}] {gi} resume rejected: {why}")
+            stats["recomputed_frames"] += 1
             img = img0 if s >= 1.0 else cv2.resize(
-                img0, (int(w0 * s), int(h0 * s)), interpolation=cv2.INTER_AREA)
+                img0, (W, H), interpolation=cv2.INTER_AREA)
             rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-            H, W = rgb.shape[:2]
             label_map = np.zeros((H, W), np.uint8)
             conf_map = np.zeros((H, W), np.float16)
             score_map = np.zeros((H, W), np.float16)
@@ -314,7 +443,7 @@ def main():
             boxes, labs, scs = detect_frame(rgb, proc, gd, AUTOCAST)
             stats["boxes_total"] += len(boxes)
             for cid in labs:
-                stats["boxes_by_class"][CLASSES[cid - 1]] += 1
+                stats["boxes_by_class"][ID2LABEL[int(cid)]] += 1
 
             m_list, areas = [], []
             if boxes:
@@ -328,16 +457,27 @@ def main():
 
             HW = float(H * W)
             cap_ok = []
+            mask_quality = []
             for i, cid in enumerate(labs):
-                cls = CLASSES[cid - 1]
+                cls = ID2LABEL[int(cid)]
                 frac = areas[i] / HW
                 ok = frac <= AREA_CAP[cls]
                 cap_ok.append(ok)
+                b = boxes[i]
+                bw = max(1.0, float(b[2] - b[0])); bh = max(1.0, float(b[3] - b[1]))
+                trunc = bool(b[0] <= 0.5 or b[1] <= 0.5 or b[2] >= W - 0.5 or b[3] >= H - 0.5)
+                mask_quality.append({"class": cls, "area_px": int(areas[i]),
+                                     "area_fraction": round(float(frac), 6),
+                                     "box_wh": [round(bw, 2), round(bh, 2)],
+                                     "truncated": trunc,
+                                     "score": round(float(scs[i]), 6),
+                                     "cap_ok": bool(ok)})
                 if not ok:
                     stats["masks_dropped_cap_by_class"][cls] += 1
 
-            # 建筑掩码并集：用于屋顶设备门控（旧 20 类与 macro7 共存）
-            building_labels = ("building", "building_facade_concrete", "building_facade_glass")
+            building_labels = (("building", "building_facade_concrete", "building_facade_glass")
+                               if VOCAB_PROFILE == "macro7"
+                               else ("building_facade_concrete", "building_facade_glass"))
             building_ids = {CID[x] for x in building_labels if x in CID}
             building_union = np.zeros((H, W), bool)
             for i, cid in enumerate(labs):
@@ -346,22 +486,22 @@ def main():
             b_area = int(building_union.sum())
 
             keep = []
+            dropped_roof = []
             for i, cid in enumerate(labs):
                 if not cap_ok[i]:
                     continue
-                cls = CLASSES[cid - 1]
+                cls = ID2LABEL[int(cid)]
                 if cls == "rooftop_structures":
-                    # 屋顶设备必须落在建筑上，且不能是整栋楼掩码
                     overlap = int((m_list[i] & building_union).sum())
                     if b_area == 0 or overlap / max(areas[i], 1) < 0.5 or areas[i] > 0.35 * b_area:
                         stats["masks_dropped_roof_guard_by_class"][cls] += 1
+                        dropped_roof.append(cls)
                         continue
                 keep.append(i)
                 stats["masks_kept_by_class"][cls] += 1
 
-            # 像素仲裁：优先级高者赢；同优先级比分数。置信度跟随最终标签。
             for i in keep:
-                cid = labs[i]; cls = CLASSES[cid - 1]
+                cid = labs[i]; cls = ID2LABEL[int(cid)]
                 sel = m_list[i]
                 prio = PRIORITY[cls]; sc = float(scs[i])
                 upd = sel & ((prio > best_prio) | ((prio == best_prio) & (sc > best_score)))
@@ -373,32 +513,53 @@ def main():
                 best_prio[upd] = prio
                 best_score[upd] = sc
 
-            # 半分辨率落盘
             lm_s = cv2.resize(label_map, (W // 2, H // 2), interpolation=cv2.INTER_NEAREST)
             cf_s = cv2.resize(conf_map.astype(np.float32), (W // 2, H // 2),
                               interpolation=cv2.INTER_NEAREST).astype(np.float16)
             sc_s = cv2.resize(score_map.astype(np.float32), (W // 2, H // 2),
                               interpolation=cv2.INTER_NEAREST).astype(np.float16)
-            np.savez_compressed(npz_path, label_map=lm_s, conf_map=cf_s, score_map=sc_s)
+            tmp_npz = npz_path + ".tmp.npz"
+            np.savez_compressed(tmp_npz, label_map=lm_s, conf_map=cf_s, score_map=sc_s,
+                                classes=np.array(CLASSES), vocab_sha256=np.array([TABLE.digest]),
+                                vocab_version=np.array([TABLE.version]))
+            os.replace(tmp_npz, npz_path)
             counts = np.bincount(lm_s.ravel(), minlength=len(CLASSES) + 1)
             frame_meta = {
                 "global_index": gi,
                 "image": rel,
-                "shape_hw": [int(H), int(W)],
+                "source_wh": [int(w0), int(h0)],
+                "model_wh": [int(W), int(H)],
+                "label_wh": [int(W // 2), int(H // 2)],
+                "scale_to_source": float(1.0 / s) if s > 0 else 1.0,
                 "vocab_profile": VOCAB_PROFILE,
                 "vocab_path": VOCAB_PATH,
+                "vocab_version": TABLE.version,
+                "vocab_sha256": TABLE.digest,
+                "config_sha256": config_sha,
                 "boxes": len(boxes),
-                "box_labels": [CLASSES[cid - 1] for cid in labs],
+                "box_xyxy": [[round(float(v), 2) for v in b] for b in boxes],
+                "box_labels": [ID2LABEL[int(cid)] for cid in labs],
                 "box_scores": [round(float(v), 6) for v in scs],
-                "kept": [CLASSES[labs[i] - 1] for i in keep],
-                "dropped_area_cap": [CLASSES[labs[i] - 1] for i in range(len(labs)) if not cap_ok[i]],
-                "pixels_by_class": {CLASSES[j - 1]: int(counts[j])
+                "mask_quality": mask_quality,
+                "kept": [ID2LABEL[int(labs[i])] for i in keep],
+                "dropped_area_cap": [ID2LABEL[int(labs[i])] for i in range(len(labs)) if not cap_ok[i]],
+                "dropped_roof_guard": dropped_roof,
+                "pixels_by_class": {ID2LABEL[j]: int(counts[j])
                                     for j in range(1, len(CLASSES) + 1) if counts[j]},
             }
-            json.dump(frame_meta, open(npz_path.replace(".npz", ".json"), "w"),
-                      ensure_ascii=False, indent=2)
+            jpath = npz_path.replace(".npz", ".json")
+            tmp_json = jpath + ".tmp"
+            json.dump(frame_meta, open(tmp_json, "w"), ensure_ascii=False, indent=2)
+            os.replace(tmp_json, jpath)
+            done = npz_path.replace(".npz", ".done.json")
+            tmp_done = done + ".tmp"
+            json.dump({"status": "complete", "global_index": gi, "image": rel,
+                       "npz_sha256": _sha256_file(npz_path),
+                       "json_sha256": _sha256_file(jpath),
+                       "vocab_sha256": TABLE.digest, "config_sha256": config_sha},
+                      open(tmp_done, "w"), ensure_ascii=False, indent=2)
+            os.replace(tmp_done, done)
 
-            # 真实叠图：只用最终 lm_s + 固定调色板
             rgb_s = cv2.resize(rgb, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
             ov = rgb_s.copy()
             mask = lm_s > 0
@@ -407,7 +568,7 @@ def main():
                             + 0.55 * ov[mask].astype(np.float32)).astype(np.uint8)
             sx = (W // 2) / float(W); sy = (H // 2) / float(H)
             for i in keep:
-                b = boxes[i]; cls = CLASSES[labs[i] - 1]
+                b = boxes[i]; cls = ID2LABEL[int(labs[i])]
                 x0 = int(round(b[0] * sx)); y0 = int(round(b[1] * sy))
                 x1 = int(round(b[2] * sx)); y1 = int(round(b[3] * sy))
                 col = tuple(int(v) for v in PALETTE[labs[i]])
@@ -415,7 +576,7 @@ def main():
                 cv2.putText(ov, f"{cls[:22]} {scs[i]:.2f}", (x0, max(12, y0 - 3)),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.38, col, 1)
             total_px = int(lm_s.size); bg_px = int(counts[0])
-            top = sorted(((counts[j] / total_px, CLASSES[j - 1])
+            top = sorted(((counts[j] / total_px, ID2LABEL[j])
                           for j in range(1, len(CLASSES) + 1) if counts[j] > 0),
                          reverse=True)[:5]
             panel = ov.copy()
@@ -430,11 +591,10 @@ def main():
                         cv2.cvtColor(ov, cv2.COLOR_RGB2BGR),
                         [cv2.IMWRITE_JPEG_QUALITY, 88])
 
-            # 独立 box-only 叠图（便于核查框位）
             if keep:
                 ovb = rgb_s.copy()
                 for i in keep:
-                    b = boxes[i]; cls = CLASSES[labs[i] - 1]
+                    b = boxes[i]; cls = ID2LABEL[int(labs[i])]
                     x0 = int(round(b[0] * sx)); y0 = int(round(b[1] * sy))
                     x1 = int(round(b[2] * sx)); y1 = int(round(b[3] * sy))
                     col = tuple(int(v) for v in PALETTE[labs[i]])
@@ -450,11 +610,12 @@ def main():
             stats["bg_pixels"] += bg_px
             for j in range(1, len(CLASSES) + 1):
                 if counts[j]:
-                    stats["pixels_by_class"][CLASSES[j - 1]] += int(counts[j])
+                    stats["pixels_by_class"][ID2LABEL[j]] += int(counts[j])
             if (k + 1) % 20 == 0 or k == len(rows) - 1:
                 log(f"[{tag}] {k+1}/{len(rows)} gi={gi} boxes={len(boxes)} "
                     f"kept={len(keep)} bg={bg_px/total_px*100:.1f}% "
                     f"elapsed={round(time.time()-t_all)}s")
+
         # 区域统计
         tot = max(stats["pixels_total"], 1)
         stats["bg_ratio"] = round(stats["bg_pixels"] / tot, 4)
@@ -475,18 +636,23 @@ def main():
     except Exception:
         git_commit = "unknown"
     run_meta = {
-        "gate": "Gate3 Step2 segmentation v2",
+        "gate": "Gate3 Step2 segmentation v3",
         "config_path": CFG["_config_path"],
+        "config_sha256": CFG["_config_sha256"],
         "config": CFG,
         "generated": time.strftime("%Y-%m-%d %H:%M:%S"),
         "git_commit": git_commit,
         "vocab_path": VOCAB_PATH,
         "vocab_profile": VOCAB_PROFILE,
+        "vocab_version": TABLE.version,
+        "vocab_sha256": TABLE.digest,
         "classes": CLASSES,
+        "class_ids": TABLE.ids,
         "prompts": PROMPTS,
         "thresholds": THRESH,
         "area_caps": AREA_CAP,
         "priorities": PRIORITY,
+        "enabled": ENABLED,
         "txt_threshold": TXT_TH,
         "img_size": IMG_SIZE,
         "tiles": N_TILES,
@@ -501,13 +667,20 @@ def main():
         "dtype": DTYPE,
         "regions": REGIONS,
         "limit": LIMIT,
+        "frame_tables": {tag: summary.get(tag, {}).get("frame_table") for tag in REGIONS},
     }
-    json.dump({"classes": CLASSES, "vocab_profile": VOCAB_PROFILE,
+    tmp = f"{OUT}/run_meta.json.tmp"
+    json.dump({"classes": CLASSES, "class_ids": TABLE.ids, "vocab_profile": VOCAB_PROFILE,
+               "vocab_version": TABLE.version, "vocab_sha256": TABLE.digest,
                "regions": summary, "run_meta": run_meta},
-              open(f"{OUT}/seg_summary.json", "w"), ensure_ascii=False, indent=2)
-    json.dump(run_meta, open(f"{OUT}/run_meta.json", "w"), ensure_ascii=False, indent=2)
+              open(tmp, "w"), ensure_ascii=False, indent=2)
+    os.replace(tmp, f"{OUT}/seg_summary.json")
+    tmp = f"{OUT}/run_meta.json.tmp"
+    json.dump(run_meta, open(tmp, "w"), ensure_ascii=False, indent=2)
+    os.replace(tmp, f"{OUT}/run_meta.json")
     print("[done]", round(time.time() - t_all, 1), "s", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
