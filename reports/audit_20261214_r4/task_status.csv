@@ -12,5 +12,5 @@ T15-2048roof15,"local 2048 roof-focused check",PASS,"roof15_2048: roof ≥3-view
 T15-2048union,"local 2048 roof+south union",PASS,"roofsouth25: roof 26.1%, south 39.1%, north 21.6%, 380,814 pts, 9,132 m² mesh","usable roof+south+north carrier; east/west weak; no 4096"
 L0C-new,"new target L0-C",NOT_RUN,"target A/B confirmation pending; union carrier usable for roof+south+north but east/west weak","old five-frame baseline retained; vote not run"
 L0C-old5,"old five-frame regression",FAIL,"R3 baseline: observed 19,003 / inferred 66,722 / unknown 333,513; sample not target building","kept as historical baseline only"
-SEM-4096,"4096 local experiment",NOT_RUN,"not justified before 2048 roof-depth evidence","requires user authorization"
-REG,"regression suite",PASS,"106/106 pytest at 393177c; v4 12/12 not re-run this round","baseline check"
+SEM-4096,"4096 local experiment",NOT_RUN,"2048 roof15+union recovered roof/south; only east/west gap remains","requires 5090 + user authorization; 3060 12G likely OOM"
+REG,"regression suite",PASS,"106/106 pytest; v4 12/12 re-run at 393177c","baseline check"
