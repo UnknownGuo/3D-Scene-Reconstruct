@@ -44,6 +44,29 @@ were tested; the west facade is almost as bad.  The south facade is the only
 surface with usable multi-view depth.  This is the first layer where the
 target building fails.
 
+### Full-A cross-check (same C2 method, 1451 depth maps)
+
+The 5090 came online after the subset diagnosis.  Running the same per-surface
+C2 method on the full-A geometric depth maps (1451 views, model
+`D:\\colmap_fullA\\dense_2048\\sparse`, same ROI) gives:
+
+| surface | views tested | cells ≥1 view | cells ≥3 views |
+|---|---:|---:|---:|
+| south | 1163 | 56.68% | **54.41%** |
+| north | 239 | 48.48% | **43.29%** |
+| west | 909 | 55.20% | **49.50%** |
+| east | 331 | 55.32% | **50.15%** |
+| **roof** | 1451 | **77.38%** | **65.80%** |
+
+So **C2 is healthy at full-A scale**; the 0% roof / 1.9% west result is a
+property of the 50/80-frame subsets, not of the 2048 full-A depth data.  The
+first failure in the earlier pipeline was therefore **frame/view selection in
+the subset workspaces**, not the sensor or COLMAP resolution.
+
+Caveat: the full-A PatchMatch log prints `geom_consistency: 0` despite
+requesting 1; the depth maps are complete but not left-right filtered as
+requested.  This is a data-quality caveat, not a missing-file issue.
+
 ## C3 — Fused point cloud: inherits C2
 
 | workspace | points in ROI | ground ≤ -100 | roof band ±3 m | z max |
@@ -71,6 +94,32 @@ in the ROI; it is not a usable surface.  The target50 Poisson mesh follows its
 own sparse cloud, but covers only ~1,315 m² of a ~11,169 m² building envelope
 (~11.8%) and is split into 8 components.  Roof faces exist (12,661) but only
 268.7 m²; most are Poisson bridging in the empty roof gap.
+
+### Full-A cloud and local Poisson (diagnostic, photometric input)
+
+The existing full-A `fused.ply` (162,338,746 points, **photometric**, written
+before the geometric pass finished) contains:
+
+| ROI statistic | value |
+|---|---:|
+| points in id18 ROI | **3,540,491** |
+| roof band ±3 m | **423,081** |
+| south / north band | 454,074 / 300,419 |
+| west / east band | 224,604 / 198,735 |
+| ground ≤ -100 | 540,305 |
+| z max | **-25.4** |
+
+A local Poisson on this ROI cloud (3.93M points, depth 10, open3d, allowed
+local mesh experiment) yields 4,294,591 faces in ROI, area 16,040 m², main
+component 4.19M / 4.34M faces, distance to cloud P50 0.05 / P90 0.12 / max
+1.43 m.  Z-banded: roof top **644.3 m²**, walls 7,494.0 m², ground 6,401.4 m².
+Visual review (`fullA_roi_mesh_viz.png`) shows a continuous roof and facades,
+no large floating sheets or cross-gap bridges in the ROI.
+
+This is **not a formal geometric carrier** (input is the photometric cloud, and
+the full-A geometric fusion has not been rerun), but it proves the 2048
+full-A signal is sufficient for a usable target mesh.  The remaining formal
+gap is one local **geometric** fusion over the completed maps, not 4096.
 
 ## C5 — attribution (pre-experiment)
 
@@ -138,27 +187,30 @@ needed to reach it.
 
 ## C5 — attribution (final)
 
-The controlled 2048 test resolves the main ambiguity:
+The evidence now separates subset failure from full-A capability:
 
-1. **First failing layer: C2 geometric depth**, driven by per-view frame
-   selection, not by SfM, coordinates or resolution.
-2. Roof-visible frames at 2048 raise roof ≥3-view coverage from **0% to
-   26.0%**, fused roof points from **0 to 69,144**, and roof mesh area to
-   684 m².  Therefore 2048 is sufficient when the right views are used.
-3. The single roof-focused set loses the south facade (south ≥3-view 1.2%);
-   the 25-frame union restores south to **39.1%** while keeping roof at
-   **26.1%** and north at 21.6%.  The carrier is now usable for roof + south +
-   north, but east/west remain weak and the mesh still has small satellite
-   components.
-4. C3/C4 failures of the existing 5/50/80 workspaces are inherited from C2,
-   not independent algorithm failures.
-5. 4096 is **not** justified by current evidence; the union reached roof +
-   south + north at 2048.  A 4096 run would only be informative for the
-   remaining east/west gap, and still needs the 5090 + approval.
+1. **At the 50/80-subset scale, C2 is the first failing layer**, driven by
+   per-view frame selection (roof 0% ≥3-view, west 1.9%), not by SfM,
+   coordinates or resolution.
+2. **At full-A scale, C2 passes**: 1451 geometric maps give roof ≥3-view
+   **65.8%**, south 54.4%, north 43.3%, west 49.5%, east 50.2%.  The subset
+   failure was a view-selection failure, not a sensor/resolution limit.
+3. **Full-A photometric cloud carries the target**: 3.54M points in ROI,
+   423k in the roof band; a local Poisson on it gives 4.29M ROI faces, main
+   component 4.19M, roof-top 644 m², walls 7,494 m², distance P50 0.05 m, with
+   continuous roof/facades in visual review.
+4. **Remaining formal gap is C3 provenance**: no full-A geometric fusion over
+   the completed 1451 maps; `fused.ply` is the pre-22:46 photometric product.
+   Target identity is also unconfirmed.  Re-running geometric fusion (or a
+   local geometric fusion over selected frames) is the next step, not 4096.
+5. 4096 is **not** justified: 2048 full-A depth passes and a 2048 local Poisson
+   already produces a usable target mesh.  A 4096 run would only be justified
+   after the formal geometric carrier fails with adequate views.
 
 ## Visual evidence
 
 - `id18_points_top.png` — fused points (red target50, blue colmap80), ROI, playground.
 - `id18_points_side.png` — height distribution; roof gap above z≈-40.
 - `id18_mesh_vs_points.png` — full-A mesh vs colmap80 points.
+- `fullA_roi_mesh_viz.png` — full-A ROI local Poisson (continuous roof/facades).
 - `../T15_target_localization/candidate_buildings.jpg` — candidate A/B.

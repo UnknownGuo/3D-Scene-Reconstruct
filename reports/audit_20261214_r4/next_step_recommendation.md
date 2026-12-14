@@ -15,31 +15,32 @@ Figure: `T15_target_localization/candidate_map.png` (A/B footprints, playground,
 
 If B is intended, C2–C4 must be recomputed for B; do not reuse A's numbers.
 
-## 2. Completed controlled experiments
+## 2. Completed experiments (5090 online)
 
-- **roof15 at 2048**: roof ≥3-view 0% → 26.0%, 69,144 roof points, 684 m²
-  roof mesh.  This rules out resolution as the first cause.
-- **union 25 at 2048**: roof 26.1%, south 39.1%, north 21.6%, 380,814 points,
-  9,132 m² mesh (~81.8% envelope), main component 99%.  This is a usable
-  roof+south+north carrier; west/east remain weak (west ≥3-view 0%).
+- **Full-A T14**: 1451/1451 depth+normal, 0 empty, all 2048×1355, normals
+  unit; PatchMatch exit 0, 1451 geometric outputs.  Data PASS.
+- **Full-A C2**: roof 65.8%, south 54.4%, north 43.3%, west 49.5%, east 50.2%
+  ≥3-view.  The earlier 50/80 C2 failure was subset view selection, not data.
+- **Full-A photometric cloud**: 3.54M points in the id18 ROI, 423k roof band.
+- **Local full-A ROI Poisson**: 4.29M faces, main component 99%, roof-top
+  644 m², walls 7,494 m², distance P50 0.05 m, visually continuous.
 
 ## 3. Lowest-cost, highest-information next experiment
 
-**Add 3–5 east/west views to the same 25-frame union at 2048** and re-run the
-local PatchMatch/fusion.  Measure west/east ≥3-view coverage, roof/south/north
-retention and mesh components.  If it closes the shell, freeze the carrier and
-run L0-C once the target is confirmed.  Still no 4096.
+**Local geometric fusion over a selected target frame set from the completed
+full-A geometric depth maps** (no PatchMatch; e.g. 40–60 views covering roof +
+four façades), then local Poisson and C2–C4.  This is cheap on the 5090 and
+produces a formal **geometric** carrier instead of the current photometric one.
+Choose frames from the full-A C2 list (roof/side coverage), not from target50.
 
 ## 4. After that
 
 1. Freeze `acceptance_spec.yaml`: roof/facade coverage thresholds, seam
    tolerance, mesh distance, resource budget, target ROI.  Do not lower them
    after seeing results.
-2. When `lab-5090` is online, run the 1451-pair T14 inventory and verify the
-   geometric `stereo_fusion` input source and PatchMatch end log.  Do not call
-   full-A fusion ready until this passes.
-3. Only then run the new L0-C on the target frame set, with clean/resume
-   parity and per-face ledgers.
+2. Confirm target A/B; if B, recompute C2–C4.
+3. Run L0-C on the confirmed target and the frozen geometric carrier, with
+   clean/resume parity and per-face ledgers.
 4. T16 stays frozen until the geometry carrier and L0-C pass.
 
 ## 5. What not to do

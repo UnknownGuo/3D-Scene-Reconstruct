@@ -12,7 +12,10 @@ import json
 import os
 import sys
 
-import cv2
+try:
+    import cv2
+except ImportError:  # Windows 5090 portable Python has PIL but no cv2
+    cv2 = None
 import numpy as np
 
 
@@ -112,12 +115,18 @@ def inventory(ws, out_dir, image_limit=None, references=None):
             if img is None:
                 raise ValueError("missing image")
             else:
-                im = cv2.imread(img, cv2.IMREAD_UNCHANGED)
-                rec["image_size"] = f"{im.shape[1]}x{im.shape[0]}" if im is not None else "unreadable"
-                if im is None:
+                if cv2 is not None:
+                    im = cv2.imread(img, cv2.IMREAD_UNCHANGED)
+                    shape = (im.shape[1], im.shape[0]) if im is not None else None
+                else:
+                    from PIL import Image
+                    with Image.open(img) as im:
+                        shape = im.size
+                rec["image_size"] = f"{shape[0]}x{shape[1]}" if shape else "unreadable"
+                if shape is None:
                     raise ValueError("unreadable image")
-                if (im.shape[1], im.shape[0]) != (d.shape[1], d.shape[0]):
-                    raise ValueError(f"image {im.shape[1]}x{im.shape[0]} != depth")
+                if shape != (d.shape[1], d.shape[0]):
+                    raise ValueError(f"image {shape[0]}x{shape[1]} != depth")
             if not valid.any():
                 raise ValueError("no valid depth")
             if not finite.all() or not nfin.all() or not (np.abs(ln - 1) < 0.001).all():

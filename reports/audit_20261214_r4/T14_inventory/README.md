@@ -4,11 +4,11 @@
 
 | item | status |
 |---|---|
-| Windows 5090 / full-A 1451 files | **BLOCKED** — `lab-5090` offline (last seen 6 h ago, ssh timeout); `D:\colmap_fullA\dense_2048` unreachable |
+| Windows 5090 / full-A 1451 files | **PASS** — 1451/1451 geometric depth+normal, 0 empty, all 2048x1355, normals unit; see `fullA_1451/` |
 | local target50_2048 | **PASS** — 50/50 paired, depth valid median 19.36%, normal length >0.9 at 100% of valid-depth pixels |
 | local colmap80_2048 | **PASS** — 80/80 paired, depth valid median 12.86%, normal length >0.9 at 100% |
 | local cluster_0859_2048 | **FAIL** — 47 pairs exist but **20 depth maps have no positive pixel**; not reusable |
-| reuse existing fusion | **NOT CLAIMED** — full A unavailable; local fusion is usable only as a diagnostic (see T15) |
+| full-A existing fusion | **FAIL for geometric reuse** — `fused.ply` written 16:58, geometric pass ended 22:46; not a fusion of the completed geometric maps. `RUN_SUMMARY.md` says photometric. |
 | PatchMatch end logs (local 50/80) | **NOT PRESERVED** — only depth/normal outputs remain; natural completion cannot be proven from logs |
 | PatchMatch restart | **NOT RUN** — forbidden this round |
 
@@ -43,6 +43,7 @@ independent reference list.
 | target50_2048 | 50 | 50 | 50 | 0 | 0.0234 / 0.1936 | 1.000 | PASS |
 | colmap80_2048 | 80 | 80 | 80 | 0 | 0.000067 / 0.1286 | 1.000 | PASS |
 | cluster_0859_2048 | 47 | 47 | 47 | **20** | 0.000007 / 0.0025 | 1.000 (27 usable) | FAIL |
+| fullA_1451 (Windows) | 1451 | 1451 | 1451 | **0** | 0.2890 / 0.9469 | 1.000 | **PASS** |
 
 `cluster_0859` reproduces the "file exists but data is empty" trap: header and
 pair checks alone would pass; the usable-fraction check catches it.
@@ -55,15 +56,21 @@ pair checks alone would pass; the usable-fraction check catches it.
 - `target50_2048/depth_inventory.csv`, `colmap80_2048/...`, `cluster_0859_2048/...`
 - `*/fusion_manifest.json` — anomalies and reference SHA-256.
 
-## What is still needed for full A
+## Full A detail and what remains
 
-1. Bring `lab-5090` online.
-2. Freeze the 1451-name reference list (same split/manifest as the project).
-3. Run `python scratch/r2/t14_inventory.py --workspace D:\colmap_fullA\dense_2048
-   --references <1451 list> --out <run>/T14/fullA`.
-4. Require 1451/1451 pairs, 1/3 channels, finite, image-size match; list every
-   empty depth map; report `|n|>0.9` only as data consistency.
-5. Verify the `stereo_fusion` input source (`geometric` vs `photometric`) and
-   the PatchMatch end log before calling the existing fused.ply reusable.
+Full A was re-inventoried on the online 5090 with the fixed decoder.  Details
+and provenance are in `fullA_1451/README.md`; the short version:
 
-Until then, full A is **BLOCKED**, not PASS, and no fusion/full-A claim is made.
+- 1451/1451 pairs, 0 empty depth, all 2048x1355, depth 1ch / normal 3ch.
+- PatchMatch exit 0 at 22:46 after 630.5 min, 1451/1451 geometric outputs.
+- **Caveat:** the run log prints `geom_consistency: 0` despite requesting 1;
+  the "geometric" files are complete but not consistency-filtered as requested.
+- **`fused.ply` is stale:** written 16:58, while the geometric pass ran
+  16:42–22:46; it cannot be the final geometric fusion.  `RUN_SUMMARY.md`
+  states the formal fusion was photometric.
+- `meshed-poisson*.ply` inherit that stale input.
+
+Remaining, but **not allowed this round** (full-A fusion is forbidden):
+one `stereo_fusion --input_type geometric` over the completed 1451 maps, then
+Poisson.  Until that run, the data is PASS but the fusion product is not
+reusable for per-face voting.

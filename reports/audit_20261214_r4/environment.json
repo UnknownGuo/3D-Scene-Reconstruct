@@ -49,10 +49,44 @@
   },
   "windows_5090": {
     "tailscale_host": "lab-5090",
-    "state": "offline, last seen 6 h ago",
-    "ssh": "timeout / no route",
-    "fullA_dense": "D:\\colmap_fullA\\dense_2048 (not accessible)",
-    "consequence": "T14 full A BLOCKED"
+    "state": "online this attempt (2026-12-14 14:10 CST); Tailscale active, OpenSSH cmd.exe",
+    "hostname": "DESKTOP-J0155CJ",
+    "user": "desktop-j0155cj\\pc",
+    "python": "3.13.9 (numpy 2.5.0, PIL; no cv2)",
+    "colmap": "3.12.6 Windows CUDA at D:\\Applications\\COLMAP-3.12.6",
+    "gpu": "RTX 5090 32607 MiB, driver 610.88",
+    "ram_gb": 127.3,
+    "disk_D_free_gb": 404.4,
+    "fullA_dense": "D:\\colmap_fullA\\dense_2048 (reachable, read-only inspection)",
+    "fullA_workspace": {
+      "files": 7268,
+      "size_gb": 141.9
+    },
+    "fullA_depth": {
+      "photometric": 1451,
+      "geometric": 1451
+    },
+    "fullA_normal": {
+      "photometric": 1451,
+      "geometric": 1451
+    },
+    "fullA_inventory": "reports/audit_20261214_r4/T14_inventory/fullA_1451/",
+    "patchmatch": {
+      "start": "2026-12-13 12:15:35",
+      "end": "2026-12-13 22:46:05",
+      "exit": 0,
+      "minutes": 630.466,
+      "geometric_outputs": 1451,
+      "log_geom_consistency": 0,
+      "requested_geom_consistency": 1
+    },
+    "fused_ply": {
+      "bytes": 4383146392,
+      "points": 162338746,
+      "mtime": "2026-12-13 16:58",
+      "note": "written before geometric pass completed at 22:46; RUN_SUMMARY says photometric"
+    },
+    "consequence": "T14 full-A data PASS; full-A geometric fusion product FAIL/stale; no full-A fusion run this round"
   },
   "running_jobs_at_start": "none (nvidia-smi 0%, no tmux sessions, no colmap/python gate3 processes)",
   "inputs": {
@@ -109,6 +143,10 @@
     "t14_inventory": "CPU only, ~40 s per workspace",
     "roof15_2048": "GPU RTX 3060 12G, ~1.5G peak, ~8 min PatchMatch + fusion/Poisson",
     "roofsouth25_2048": "GPU RTX 3060 12G, ~1.5G peak, ~12 min PatchMatch + fusion/Poisson",
-    "disk_after_runs": "176G free on /home/guo/data2"
+    "disk_after_runs": "176G free on /home/guo/data2",
+    "fullA_t14_inventory": "Windows 5090 Python 3.13, CPU + D: read, ~5 min, 1451 files",
+    "fullA_c2": "Windows 5090 Python, CPU, ~4 min, 1451 depth maps",
+    "fullA_roi_poisson": "lab 3060 host CPU, open3d depth 10, 3.93M points, ~2 min, 4.34M faces",
+    "fullA_fused_roi_read": "Windows 5090, 162M PLY (4.4GB) read, ~1 min, 127GB RAM"
   }
 }

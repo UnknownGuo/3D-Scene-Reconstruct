@@ -1,0 +1,21 @@
+{
+  "workspace": "D:\\colmap_fullA\\dense_2048",
+  "input_type": "geometric",
+  "normal_length_tolerance": 0.001,
+  "depth_files": 1451,
+  "reference_sha256": "e32a3b889093104586e239e53c63ea5d958a791b696c095a0a976edceffc5d26",
+  "expected": 1451,
+  "paired_files": 1451,
+  "examined": 1451,
+  "normal_files": 1451,
+  "paired_ok": 1451,
+  "failed": 0,
+  "extra_normals": 0,
+  "depth_valid_fraction_min": 0.289026,
+  "depth_valid_fraction_median": 0.946943,
+  "normal_len_gt_0_9_min": 1.0,
+  "normal_len_gt_0_9_median": 1.0,
+  "anomalies": [],
+  "depth_inventory_csv": "D:\\colmap_fullA\\T14\\r4\\depth_inventory.csv",
+  "verdict": "PASS"
+}

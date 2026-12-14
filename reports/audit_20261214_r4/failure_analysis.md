@@ -82,7 +82,21 @@ frames — still at 2048.  A 4096 run is not justified before that union test.
   carrier and run L0-C; if it still fails, test 4096 on the same fixed frame
   set to isolate resolution.
 
-## 5. What is not claimed
+## 5. Post-full-A update (5090 online)
+
+After the 5090 came online, the same C2 method on the 1451 full-A geometric
+depth maps passes: roof 65.8% ≥3-view, south 54.4%, north 43.3%, west 49.5%,
+east 50.2%.  The full-A photometric cloud also has 3.54M points in the ROI and
+423k in the roof band; a local ROI Poisson is continuous (4.29M faces, main
+component 99%, roof-top 644 m², distance P50 0.05 m).
+
+Therefore the "C2 first failure" conclusion is **scale-specific**: it is a
+failure of the 50/80-frame subset selection, not of the full-A 2048 data.  The
+remaining blocker is C3 provenance — no full-A geometric fusion exists over the
+completed maps; the current `fused.ply` is photometric/pre-completion.  This
+supersedes H4/H6 for full A while keeping the subset conclusion.
+
+## 6. What is not claimed
 
 - No claim that the target building is "unreconstructable" in general.
 - No claim that COLMAP is broken; C1 is healthy.

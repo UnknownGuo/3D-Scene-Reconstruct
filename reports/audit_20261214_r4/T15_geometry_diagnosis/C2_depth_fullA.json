@@ -1,0 +1,1224 @@
+{
+  "bbox": [
+    -26.1,
+    328.9,
+    -108.3,
+    17.2,
+    349.2,
+    -27.4
+  ],
+  "step_m": 1.0,
+  "depth_workspaces": [
+    "D:\\colmap_fullA\\dense_2048"
+  ],
+  "surfaces": {
+    "south": {
+      "cells": 3564,
+      "views": 1163,
+      "median_view_fraction": 0.0,
+      "p90_view_fraction": 0.1006,
+      "max_view_fraction": 1.0,
+      "cells_seen_ge1": 2020,
+      "cells_seen_ge3": 1939,
+      "cell_coverage_ge1": 0.5668,
+      "cell_coverage_ge3": 0.5441
+    },
+    "north": {
+      "cells": 3564,
+      "views": 239,
+      "median_view_fraction": 0.0,
+      "p90_view_fraction": 0.3296,
+      "max_view_fraction": 1.0,
+      "cells_seen_ge1": 1728,
+      "cells_seen_ge3": 1543,
+      "cell_coverage_ge1": 0.4848,
+      "cell_coverage_ge3": 0.4329
+    },
+    "west": {
+      "cells": 1701,
+      "views": 909,
+      "median_view_fraction": 0.0,
+      "p90_view_fraction": 0.0,
+      "max_view_fraction": 1.0,
+      "cells_seen_ge1": 939,
+      "cells_seen_ge3": 842,
+      "cell_coverage_ge1": 0.552,
+      "cell_coverage_ge3": 0.495
+    },
+    "east": {
+      "cells": 1701,
+      "views": 331,
+      "median_view_fraction": 0.0,
+      "p90_view_fraction": 0.2994,
+      "max_view_fraction": 1.0,
+      "cells_seen_ge1": 941,
+      "cells_seen_ge3": 853,
+      "cell_coverage_ge1": 0.5532,
+      "cell_coverage_ge3": 0.5015
+    },
+    "roof": {
+      "cells": 924,
+      "views": 1451,
+      "median_view_fraction": 0.0,
+      "p90_view_fraction": 0.0,
+      "max_view_fraction": 0.5258,
+      "cells_seen_ge1": 715,
+      "cells_seen_ge3": 608,
+      "cell_coverage_ge1": 0.7738,
+      "cell_coverage_ge3": 0.658
+    }
+  },
+  "views_with_any_valid_surface": 279,
+  "per_view": [
+    {
+      "image": "DJI_20260730090035_0027.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3562,
+          "valid": 1162,
+          "fraction": 0.3262
+        },
+        "east": {
+          "projected": 1701,
+          "valid": 420,
+          "fraction": 0.2469
+        },
+        "roof": {
+          "projected": 817,
+          "valid": 410,
+          "fraction": 0.5018
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085940_0995.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3459,
+          "valid": 1238,
+          "fraction": 0.3579
+        },
+        "east": {
+          "projected": 1617,
+          "valid": 364,
+          "fraction": 0.2251
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090038_0030.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3373,
+          "valid": 1231,
+          "fraction": 0.365
+        },
+        "roof": {
+          "projected": 639,
+          "valid": 336,
+          "fraction": 0.5258
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085942_0997.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3392,
+          "valid": 1146,
+          "fraction": 0.3379
+        },
+        "east": {
+          "projected": 1613,
+          "valid": 333,
+          "fraction": 0.2064
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085527_0739.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3031,
+          "valid": 1139,
+          "fraction": 0.3758
+        },
+        "east": {
+          "projected": 1428,
+          "valid": 244,
+          "fraction": 0.1709
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085938_0993.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3414,
+          "valid": 1311,
+          "fraction": 0.384
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090041_0033.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2290,
+          "valid": 1153,
+          "fraction": 0.5035
+        },
+        "roof": {
+          "projected": 341,
+          "valid": 148,
+          "fraction": 0.434
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085935_0989.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2043,
+          "valid": 1286,
+          "fraction": 0.6295
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090033_0024.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2809,
+          "valid": 660,
+          "fraction": 0.235
+        },
+        "east": {
+          "projected": 1701,
+          "valid": 325,
+          "fraction": 0.1911
+        },
+        "roof": {
+          "projected": 580,
+          "valid": 301,
+          "fraction": 0.519
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091658_0992.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2718,
+          "valid": 622,
+          "fraction": 0.2288
+        },
+        "west": {
+          "projected": 1701,
+          "valid": 432,
+          "fraction": 0.254
+        },
+        "roof": {
+          "projected": 609,
+          "valid": 218,
+          "fraction": 0.358
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090514_0304.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2662,
+          "valid": 784,
+          "fraction": 0.2945
+        },
+        "west": {
+          "projected": 1034,
+          "valid": 471,
+          "fraction": 0.4555
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085456_0718.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2688,
+          "valid": 1086,
+          "fraction": 0.404
+        },
+        "east": {
+          "projected": 1247,
+          "valid": 165,
+          "fraction": 0.1323
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090519_0309.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2942,
+          "valid": 824,
+          "fraction": 0.2801
+        },
+        "west": {
+          "projected": 836,
+          "valid": 404,
+          "fraction": 0.4833
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085535_0747.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2021,
+          "valid": 1223,
+          "fraction": 0.6051
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085525_0737.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3020,
+          "valid": 1022,
+          "fraction": 0.3384
+        },
+        "east": {
+          "projected": 1425,
+          "valid": 198,
+          "fraction": 0.1389
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085532_0744.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2564,
+          "valid": 1220,
+          "fraction": 0.4758
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085459_0721.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2691,
+          "valid": 1052,
+          "fraction": 0.3909
+        },
+        "east": {
+          "projected": 1249,
+          "valid": 145,
+          "fraction": 0.1161
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085529_0741.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3106,
+          "valid": 1192,
+          "fraction": 0.3838
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090509_0299.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2310,
+          "valid": 664,
+          "fraction": 0.2874
+        },
+        "west": {
+          "projected": 1221,
+          "valid": 476,
+          "fraction": 0.3898
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091701_0995.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 3487,
+          "valid": 845,
+          "fraction": 0.2423
+        },
+        "roof": {
+          "projected": 888,
+          "valid": 285,
+          "fraction": 0.3209
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085453_0715.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2541,
+          "valid": 1117,
+          "fraction": 0.4396
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085450_0712.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 1526,
+          "valid": 1114,
+          "fraction": 0.73
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091703_0998.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 3259,
+          "valid": 875,
+          "fraction": 0.2685
+        },
+        "roof": {
+          "projected": 657,
+          "valid": 226,
+          "fraction": 0.344
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730092731_0090.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2018,
+          "valid": 1091,
+          "fraction": 0.5406
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090536_0327.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2917,
+          "valid": 850,
+          "fraction": 0.2914
+        },
+        "roof": {
+          "projected": 605,
+          "valid": 239,
+          "fraction": 0.395
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730092728_0087.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2933,
+          "valid": 1073,
+          "fraction": 0.3658
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091749_0034.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2768,
+          "valid": 1045,
+          "fraction": 0.3775
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730092725_0084.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 3177,
+          "valid": 1044,
+          "fraction": 0.3286
+        },
+        "west": {
+          "projected": 1210,
+          "valid": 0,
+          "fraction": 0.0
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085501_0723.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2682,
+          "valid": 874,
+          "fraction": 0.3259
+        },
+        "east": {
+          "projected": 1246,
+          "valid": 155,
+          "fraction": 0.1244
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090538_0330.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3218,
+          "valid": 715,
+          "fraction": 0.2222
+        },
+        "roof": {
+          "projected": 776,
+          "valid": 299,
+          "fraction": 0.3853
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085119_0495.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2258,
+          "valid": 898,
+          "fraction": 0.3977
+        },
+        "east": {
+          "projected": 1062,
+          "valid": 77,
+          "fraction": 0.0725
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090652_0393.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2836,
+          "valid": 417,
+          "fraction": 0.147
+        },
+        "west": {
+          "projected": 1581,
+          "valid": 555,
+          "fraction": 0.351
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091752_0037.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 3516,
+          "valid": 967,
+          "fraction": 0.275
+        },
+        "roof": {
+          "projected": 37,
+          "valid": 1,
+          "fraction": 0.027
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085125_0501.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 1521,
+          "valid": 956,
+          "fraction": 0.6285
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091706_0002.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2414,
+          "valid": 844,
+          "fraction": 0.3496
+        },
+        "roof": {
+          "projected": 415,
+          "valid": 111,
+          "fraction": 0.2675
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085118_0493.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2261,
+          "valid": 873,
+          "fraction": 0.3861
+        },
+        "east": {
+          "projected": 1063,
+          "valid": 73,
+          "fraction": 0.0687
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090504_0294.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 1930,
+          "valid": 525,
+          "fraction": 0.272
+        },
+        "west": {
+          "projected": 1121,
+          "valid": 420,
+          "fraction": 0.3747
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085121_0497.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2271,
+          "valid": 941,
+          "fraction": 0.4144
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085116_0491.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2244,
+          "valid": 859,
+          "fraction": 0.3828
+        },
+        "east": {
+          "projected": 1054,
+          "valid": 74,
+          "fraction": 0.0702
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085523_0735.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2742,
+          "valid": 702,
+          "fraction": 0.256
+        },
+        "east": {
+          "projected": 1402,
+          "valid": 224,
+          "fraction": 0.1598
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090656_0398.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2439,
+          "valid": 380,
+          "fraction": 0.1558
+        },
+        "west": {
+          "projected": 1396,
+          "valid": 529,
+          "fraction": 0.3789
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091747_0031.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 1750,
+          "valid": 906,
+          "fraction": 0.5177
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090533_0324.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 1762,
+          "valid": 825,
+          "fraction": 0.4682
+        },
+        "roof": {
+          "projected": 272,
+          "valid": 77,
+          "fraction": 0.2831
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091709_0005.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 1381,
+          "valid": 559,
+          "fraction": 0.4048
+        },
+        "east": {
+          "projected": 1701,
+          "valid": 297,
+          "fraction": 0.1746
+        },
+        "roof": {
+          "projected": 147,
+          "valid": 12,
+          "fraction": 0.0816
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085944_0999.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2575,
+          "valid": 481,
+          "fraction": 0.1868
+        },
+        "east": {
+          "projected": 1609,
+          "valid": 358,
+          "fraction": 0.2225
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091224_0711.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2865,
+          "valid": 522,
+          "fraction": 0.1822
+        },
+        "east": {
+          "projected": 1306,
+          "valid": 317,
+          "fraction": 0.2427
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091222_0710.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2618,
+          "valid": 477,
+          "fraction": 0.1822
+        },
+        "east": {
+          "projected": 1375,
+          "valid": 350,
+          "fraction": 0.2545
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085502_0725.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2676,
+          "valid": 657,
+          "fraction": 0.2455
+        },
+        "east": {
+          "projected": 1245,
+          "valid": 165,
+          "fraction": 0.1325
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730085114_0489.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2208,
+          "valid": 706,
+          "fraction": 0.3197
+        },
+        "east": {
+          "projected": 1033,
+          "valid": 85,
+          "fraction": 0.0823
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090459_0289.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 1585,
+          "valid": 435,
+          "fraction": 0.2744
+        },
+        "west": {
+          "projected": 956,
+          "valid": 355,
+          "fraction": 0.3713
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091225_0713.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 3114,
+          "valid": 527,
+          "fraction": 0.1692
+        },
+        "east": {
+          "projected": 873,
+          "valid": 255,
+          "fraction": 0.2921
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091254_0745.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2493,
+          "valid": 294,
+          "fraction": 0.1179
+        },
+        "west": {
+          "projected": 1446,
+          "valid": 486,
+          "fraction": 0.3361
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091258_0749.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2136,
+          "valid": 275,
+          "fraction": 0.1287
+        },
+        "west": {
+          "projected": 1312,
+          "valid": 497,
+          "fraction": 0.3788
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091221_0709.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2332,
+          "valid": 435,
+          "fraction": 0.1865
+        },
+        "east": {
+          "projected": 1312,
+          "valid": 329,
+          "fraction": 0.2508
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730090701_0403.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 2017,
+          "valid": 314,
+          "fraction": 0.1557
+        },
+        "west": {
+          "projected": 1188,
+          "valid": 436,
+          "fraction": 0.367
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091128_0667.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "south": {
+          "projected": 3073,
+          "valid": 153,
+          "fraction": 0.0498
+        },
+        "west": {
+          "projected": 1659,
+          "valid": 559,
+          "fraction": 0.3369
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091718_0016.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 1880,
+          "valid": 535,
+          "fraction": 0.2846
+        },
+        "east": {
+          "projected": 300,
+          "valid": 171,
+          "fraction": 0.57
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091720_0017.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 1602,
+          "valid": 450,
+          "fraction": 0.2809
+        },
+        "east": {
+          "projected": 563,
+          "valid": 255,
+          "fraction": 0.4529
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091220_0708.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 1958,
+          "valid": 387,
+          "fraction": 0.1977
+        },
+        "east": {
+          "projected": 1137,
+          "valid": 304,
+          "fraction": 0.2674
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    },
+    {
+      "image": "DJI_20260730091155_0697.JPG",
+      "depth_map": "stereo",
+      "faces": {
+        "north": {
+          "projected": 2759,
+          "valid": 375,
+          "fraction": 0.1359
+        },
+        "east": {
+          "projected": 1533,
+          "valid": 314,
+          "fraction": 0.2048
+        },
+        "roof": {
+          "projected": 0,
+          "valid": 0,
+          "fraction": 0.0
+        }
+      }
+    }
+  ]
+}

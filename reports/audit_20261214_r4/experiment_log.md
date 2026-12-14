@@ -141,6 +141,46 @@ a usable diagnostic carrier for those surfaces; east/west and small satellite
 components remain, so L0-C stays NOT_RUN until the target is confirmed and the
 east/west gap is addressed.
 
+## E8c — full A inventory on the online 5090
+
+`lab-5090` came online; read-only inspection of `D:\colmap_fullA\dense_2048`
+(cmd.exe over OpenSSH; no PatchMatch/fusion started).  Copied the fixed
+`t14_inventory.py` (PIL fallback because Windows Python has no cv2), built the
+1451-name reference list from `preflight_photos.csv` (sha256 `e32a3b88…`), and
+ran:
+
+```bat
+python t14_inventory_r4.py --workspace D:\colmap_fullA\dense_2048 ^
+  --references D:\colmap_fullA\T14\references1451.txt --out D:\colmap_fullA\T14\r4
+```
+
+Result: **1451/1451 paired, 0 empty, 0 failed, all 2048x1355, depth 1ch /
+normal 3ch, depth valid min 0.289026 / median 0.946943, normal len>0.9 = 1.0**.
+PatchMatch status: start 12:15:35, exit **0** at 22:46:05 (630.5 min), 1451
+geometric outputs.  But the log prints `geom_consistency: 0` although the
+command requested 1.
+
+Fusion provenance: `fused.ply` mtime **16:58**, while geometric outputs were
+written **16:42:40–22:46:03**; `RUN_SUMMARY.md` says the formal fusion was
+photometric.  The existing cloud/mesh is therefore not a fusion of the final
+geometric set; a new full-A geometric fusion is required but was forbidden
+this round.  Full A inventory PASS does not imply fusion readiness.
+
+Further read-only follow-ups:
+
+- **Full-A C2** (`c2_fullA.py`, 1451 maps): roof ≥3-view 65.80%, south 54.41%,
+  north 43.29%, west 49.50%, east 50.15%.  The 50/80 subset C2 failure is a
+  view-selection failure, not a full-A data failure.
+- **Full-A fused ROI** (`fullA_roi_stats.py`): 3,540,491 points in id18 ROI;
+  roof band 423,081; south 454,074; north 300,419; west 224,604; east 198,735;
+  z max -25.4.
+- **Local ROI crop + Poisson** (`fullA_roi_crop.py`, open3d depth 10 on lab):
+  3.93M points in, 4.34M faces total / 4.29M in ROI, main component 4.19M,
+  roof-top 644.3 m², walls 7,494.0 m², ground 6,401.4 m², distance P50/P90/max
+  0.05/0.12/1.43 m; visual review continuous roof/facades.
+- The local mesh is **photometric-input**, not a formal geometric fusion; it is
+  a diagnostic carrier proving 2048 sufficiency.
+
 ## E9 — regression
 
 - `python -m pytest tests/ -q` → **106 passed in 14.57 s**.

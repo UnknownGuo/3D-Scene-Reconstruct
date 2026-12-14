@@ -9,13 +9,15 @@ and the geometry carrier is basically reliable.  This round:
   user confirmation (see `../T15_target_localization/README.md`);
 - the existing 2048 carrier fails C2–C4 (roof 0% ≥3-view, no roof points,
   ~11.8% envelope);
-- the new **local union carrier** (`roofsouth25_2048`) now covers roof 26.1%,
-  south 39.1% and north 21.6% ≥3-view, with 380,814 points and a 9,132 m²
-  Poisson mesh (main component 800,917 / 809,928 faces).  This is usable for
-  roof/south/north, but **east/west are still weak** (west ≥3-view 0%) and the
-  target identity is not yet confirmed.  Running L0-C now would either leave
-  large unknown patches or tempt a pass on a partial carrier; both are
-  prohibited.
+- the **full-A 2048 data** now passes C2 on all surfaces (roof 65.8% ≥3-view),
+  and the full-A photometric cloud + local ROI Poisson gives a continuous
+  carrier (3.54M ROI points, 423k roof band, 4.29M mesh faces, main component
+  99%, roof-top 644 m², distance P50 0.05 m);
+- however, that carrier is **photometric**, not the formal full-A geometric
+  fusion (the existing `fused.ply` predates the geometric pass completion), and
+  the target is still candidate A pending your confirmation.  Running L0-C now
+  would either accept a photometric carrier as geometric or accept an
+  unconfirmed target; both are prohibited.
 
 ## Old five-frame baseline (preserved, not overwritten)
 

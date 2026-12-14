@@ -1,0 +1,28 @@
+{
+  "mesh": "/home/guo/data2/worktrees/3D-Scene-Construct_r4/runs/r4/T15_geometry_diagnosis/target_fullA_roi_poisson.ply",
+  "vertices": 2169398,
+  "faces_total": 4336087,
+  "faces_in_roi": 4294591,
+  "area_m2": 16040.0,
+  "roof_faces_nz_gt_0.7": 675937,
+  "wall_faces_nz_lt_0.3": 2721998,
+  "roof_area_m2": 2598.3,
+  "wall_area_m2": 10250.1,
+  "components": 1098,
+  "largest_components": [
+    4194680,
+    15999,
+    2034,
+    1940,
+    1876,
+    1696,
+    1660,
+    1602
+  ],
+  "dist_sample": 20000,
+  "dist_p50_p90_max_m": [
+    0.05,
+    0.12,
+    1.43
+  ]
+}
