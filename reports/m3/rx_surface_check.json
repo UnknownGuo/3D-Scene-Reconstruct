@@ -1,0 +1,35 @@
+{
+ "1.35": {
+  "rx_xy": [
+   233.2,
+   -53.0
+  ],
+  "rx_z_survey": -108.962,
+  "surface_z": -101.773,
+  "clearance_m": -7.189,
+  "rx_z_used": -100.273,
+  "lifted": true
+ },
+ "3.2": {
+  "rx_xy": [
+   239.7,
+   -30.1
+  ],
+  "rx_z_survey": -108.104,
+  "surface_z": -109.761,
+  "clearance_m": 1.657,
+  "rx_z_used": -108.104,
+  "lifted": false
+ },
+ "4.9": {
+  "rx_xy": [
+   232.7,
+   -48.8
+  ],
+  "rx_z_survey": -108.801,
+  "surface_z": -101.31,
+  "clearance_m": -7.491,
+  "rx_z_used": -99.81,
+  "lifted": true
+ }
+}

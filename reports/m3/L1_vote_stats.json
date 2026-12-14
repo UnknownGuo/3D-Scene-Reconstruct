@@ -1,0 +1,483 @@
+{
+  "region": "A",
+  "faces": 273336,
+  "blocks": [
+    "/home/guo/data2/colmap_dense/m1/meshed-poisson-d10t10_face_exclusion_candidate.ply"
+  ],
+  "vocab_profile": "macro7",
+  "vocab_version": "macro7-v1",
+  "vocab_sha256": "29bf1c09d876f23378f4decd2269be5348beeb79bbb6b084e5719eba8a2cd78b",
+  "classes": [
+    "building",
+    "hard_ground",
+    "woody_vegetation",
+    "grass",
+    "bare_soil",
+    "water",
+    "vehicle"
+  ],
+  "class_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "frames": {
+    "read_frames": 435,
+    "projected_frames": 435,
+    "pixel_hits": 302104595,
+    "pixel_labelled_hits": 177013588,
+    "valid_frames": 435,
+    "valid_pixels": 157454384,
+    "planned_frames": 435
+  },
+  "frames_used": 435,
+  "frames_planned": 435,
+  "frames_matched": 435,
+  "frame_table": "/home/guo/data2/colmap_dense/m3_20261215/../m2/input/L1_frames_aug.csv",
+  "inference_config": "a07ec975e23437558436ea770595c015853c2f3932b94f055ca9ee5ad9360d2a",
+  "adj_pairs": 408213,
+  "smoothing_flips_per_round": [
+    5866,
+    4128
+  ],
+  "smoothing_flips_total": 9994,
+  "unique_smoothed_faces": 7274,
+  "normal_gate_rejected_votes": {
+    "hard_ground": 12133718,
+    "grass": 3889764,
+    "bare_soil": 3534838,
+    "water": 884
+  },
+  "label_face_counts": {
+    "building": 55590,
+    "grass": 57623,
+    "woody_vegetation": 22122,
+    "hard_ground": 49813,
+    "bare_soil": 39235,
+    "vehicle": 2145,
+    "water": 312
+  },
+  "label_face_area_m2": {
+    "building": 62613.0,
+    "hard_ground": 57675.8,
+    "woody_vegetation": 21862.2,
+    "grass": 67917.8,
+    "bare_soil": 46149.0,
+    "water": 442.5,
+    "vehicle": 2416.1
+  },
+  "evidence_counts": {
+    "unknown": 46496,
+    "inferred": 40608,
+    "observed": 186232
+  },
+  "observed_ratio": 0.6813,
+  "inferred_ratio": 0.1486,
+  "unknown_ratio": 0.1701,
+  "attributes_file": "A_04_mesh_attributes.npz",
+  "face_order_sha1": "b241ce0bd90700dea6593e1230f80c949e960acf",
+  "mesh": {
+    "path": "/home/guo/data2/colmap_dense/m1/meshed-poisson-d10t10_face_exclusion_candidate.ply",
+    "digest": "f331a8bfe355994626d706df3a2f1633c7f890d282c5b08649e5a73393c566b3",
+    "coordinate_frame": "colmap_model",
+    "units": "m",
+    "up_axis": "z",
+    "transform": {
+      "type": "matrix4",
+      "matrix": [
+        [
+          0.9998345650027287,
+          -0.018189078974942336,
+          5.6435271084462e-06,
+          272.07772185454155
+        ],
+        [
+          0.018189079162302422,
+          0.9998345643975945,
+          -3.5143996580772555e-05,
+          -248.42374420112702
+        ],
+        [
+          -5.003356538839722e-06,
+          3.5240833095139506e-05,
+          0.999999999366525,
+          0.004099590443491508
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "camera_centre_bbox_fraction": 1.0,
+    "checkpoint_residuals_m": [
+      7.568776668522035e-06
+    ]
+  },
+  "hole_filter": {
+    "margin_m": 20.0,
+    "voxel_m": 0.5,
+    "min_frames": 2,
+    "local_ground_radius_m": 15.0,
+    "local_ground_percentile": 5.0,
+    "raw_by_class_reason": {},
+    "kept_voxels_by_class": {}
+  },
+  "checkpoint": {
+    "every": 50,
+    "restored": 435
+  },
+  "tiling": {
+    "width_m": 100.0,
+    "ownership": "triangle centroid",
+    "occlusion": "one BVH, global nearest depth",
+    "blocks": [
+      {
+        "tile": [
+          0,
+          -2
+        ],
+        "faces": 836,
+        "vertices": 516,
+        "global_ids_sha256": "eca8d95ffa6d4dc02a17519201040c1d284f170ba6c5575a5017ce5ee5a8e615",
+        "hits": 34053
+      },
+      {
+        "tile": [
+          0,
+          -1
+        ],
+        "faces": 2198,
+        "vertices": 1254,
+        "global_ids_sha256": "85ed9fe01413c8c650f40a61692a356a80b5b5bc08424fc023b778e1551d3ea7",
+        "hits": 132052
+      },
+      {
+        "tile": [
+          0,
+          0
+        ],
+        "faces": 3488,
+        "vertices": 1935,
+        "global_ids_sha256": "0c9d2ad43d3078bb00ea5c486dfef005b80b20ec6857a7db34b7ca1a72a2712d",
+        "hits": 163080
+      },
+      {
+        "tile": [
+          0,
+          1
+        ],
+        "faces": 387,
+        "vertices": 236,
+        "global_ids_sha256": "80859e41549f5245786790b3def9aa1b229aa6de0bc88f12b22c5fa2db720369",
+        "hits": 17048
+      },
+      {
+        "tile": [
+          1,
+          -4
+        ],
+        "faces": 1347,
+        "vertices": 805,
+        "global_ids_sha256": "d44481b279035e32fccccd6472607e53c33c5db79af8a75636dd68ae8128b329",
+        "hits": 76854
+      },
+      {
+        "tile": [
+          1,
+          -3
+        ],
+        "faces": 9961,
+        "vertices": 5196,
+        "global_ids_sha256": "acfa04137c7a5614b069571487412a5dbe62ce7237bf3854880952adc7af9f83",
+        "hits": 2118325
+      },
+      {
+        "tile": [
+          1,
+          -2
+        ],
+        "faces": 18826,
+        "vertices": 9673,
+        "global_ids_sha256": "c0fdee35a2cf70021c09ddea19bd56506f95114f95aac486c3ac9ba29ccea763",
+        "hits": 9197484
+      },
+      {
+        "tile": [
+          1,
+          -1
+        ],
+        "faces": 16211,
+        "vertices": 8350,
+        "global_ids_sha256": "528a7da2ce8e70278b16a325e10f4add76249a612b7c18a0ab5146d62a019c52",
+        "hits": 14009961
+      },
+      {
+        "tile": [
+          1,
+          0
+        ],
+        "faces": 18132,
+        "vertices": 9365,
+        "global_ids_sha256": "079df1f671a7f2b93f4274a424d1576ce8ca5de6db6412cf9578e6e1165762c0",
+        "hits": 8879493
+      },
+      {
+        "tile": [
+          1,
+          1
+        ],
+        "faces": 9432,
+        "vertices": 5068,
+        "global_ids_sha256": "2a85f1a4032ee5ceaba9a61305b332cd4c4a8aac2af9dab53ef6a2405414e5fa",
+        "hits": 907707
+      },
+      {
+        "tile": [
+          2,
+          -5
+        ],
+        "faces": 2496,
+        "vertices": 1353,
+        "global_ids_sha256": "46a6a3c1a89f277aa4e4ddd4a571df80f197a053e8a412e19707df6fb8241dc8",
+        "hits": 85212
+      },
+      {
+        "tile": [
+          2,
+          -4
+        ],
+        "faces": 7727,
+        "vertices": 4027,
+        "global_ids_sha256": "c2aa8f4df3a26f81d785654684c2545da1ff5971cb7becaea069a086dac5f4ee",
+        "hits": 1187797
+      },
+      {
+        "tile": [
+          2,
+          -3
+        ],
+        "faces": 10794,
+        "vertices": 5595,
+        "global_ids_sha256": "743410ede1b39fd0dd675906934b6b01605590e0d43897d90c4992ffb959dc37",
+        "hits": 17303880
+      },
+      {
+        "tile": [
+          2,
+          -2
+        ],
+        "faces": 22855,
+        "vertices": 11721,
+        "global_ids_sha256": "ebe90d34787ae816954229c078871b63dd6b99fffdbfb5e8e43bad6ef339de55",
+        "hits": 69642148
+      },
+      {
+        "tile": [
+          2,
+          -1
+        ],
+        "faces": 16611,
+        "vertices": 8552,
+        "global_ids_sha256": "af1d7be1d0f69f8a5999d407363a2ca02dcd54b2d2cbc493910c5dbe7b55f230",
+        "hits": 46683047
+      },
+      {
+        "tile": [
+          2,
+          0
+        ],
+        "faces": 26003,
+        "vertices": 13372,
+        "global_ids_sha256": "43a856667d9333d8b19d029347bc3e4cc3942c5b3e12d34cb200d73ab6e2aeec",
+        "hits": 46406820
+      },
+      {
+        "tile": [
+          2,
+          1
+        ],
+        "faces": 12606,
+        "vertices": 6644,
+        "global_ids_sha256": "b6ecc88cee73a9e5da0fef4223940c9c0a03dcf17c99885a7931d7f70cba9ca2",
+        "hits": 6192638
+      },
+      {
+        "tile": [
+          2,
+          2
+        ],
+        "faces": 7360,
+        "vertices": 3874,
+        "global_ids_sha256": "6b9ffb6a9a4c93a829ef6a21849e81c011c2bf2f48d44cc99ed90ca24f33811a",
+        "hits": 507525
+      },
+      {
+        "tile": [
+          2,
+          3
+        ],
+        "faces": 1470,
+        "vertices": 859,
+        "global_ids_sha256": "0cf170b3a37cd4a570de07fffbca9a355a8cb76c050eca48309b99284a39a74f",
+        "hits": 30009
+      },
+      {
+        "tile": [
+          3,
+          -5
+        ],
+        "faces": 1339,
+        "vertices": 773,
+        "global_ids_sha256": "3eb16515ca4476d00c9af8a82a7f5ce18920acbc7fe81878a286a82c402b51cb",
+        "hits": 26906
+      },
+      {
+        "tile": [
+          3,
+          -4
+        ],
+        "faces": 8593,
+        "vertices": 4455,
+        "global_ids_sha256": "09a1a9a0b1a165be57ff67d45baca60275633b8144629cc8332043dd0dd5d005",
+        "hits": 1321493
+      },
+      {
+        "tile": [
+          3,
+          -3
+        ],
+        "faces": 9125,
+        "vertices": 4738,
+        "global_ids_sha256": "631129aa7faf7e25dcb042132b3fc286dc4e0c0fba4997484455ba684c0976f9",
+        "hits": 13017367
+      },
+      {
+        "tile": [
+          3,
+          -2
+        ],
+        "faces": 12567,
+        "vertices": 6489,
+        "global_ids_sha256": "0ae6f7da0e81e5dcafc0fbcae6e5575323ed25631e8de3d05f08e82325c738f5",
+        "hits": 25095024
+      },
+      {
+        "tile": [
+          3,
+          -1
+        ],
+        "faces": 12518,
+        "vertices": 6456,
+        "global_ids_sha256": "bb527e97f746653e9964fe97f5b2a84f497d725b3a92ab774f398731d294489c",
+        "hits": 10597175
+      },
+      {
+        "tile": [
+          3,
+          0
+        ],
+        "faces": 13091,
+        "vertices": 6779,
+        "global_ids_sha256": "dafb03d8d957202da68f959cb580632545bf4787e09773116d308dd05fcf1e6e",
+        "hits": 21443296
+      },
+      {
+        "tile": [
+          3,
+          1
+        ],
+        "faces": 8460,
+        "vertices": 4452,
+        "global_ids_sha256": "54fb4fbafd1db71994c9279893abbaa7b577b9463dee913e8ccf88d91fed22c4",
+        "hits": 4828106
+      },
+      {
+        "tile": [
+          3,
+          2
+        ],
+        "faces": 6443,
+        "vertices": 3397,
+        "global_ids_sha256": "eccf62eea2f307529ec534d414ba0c02150c2413be7b88b269c9948bacca05f3",
+        "hits": 302614
+      },
+      {
+        "tile": [
+          3,
+          3
+        ],
+        "faces": 396,
+        "vertices": 246,
+        "global_ids_sha256": "ead238c17c919cdc1e26dfb03cd851235fe6ee20e53b3414e479923f7bf4ed3f",
+        "hits": 9454
+      },
+      {
+        "tile": [
+          4,
+          -4
+        ],
+        "faces": 4804,
+        "vertices": 2566,
+        "global_ids_sha256": "5a942cb1b44f820fcdbd5365daeb0f8122b0c22bc14235d913bd3a2208081b17",
+        "hits": 218808
+      },
+      {
+        "tile": [
+          4,
+          -3
+        ],
+        "faces": 3610,
+        "vertices": 1946,
+        "global_ids_sha256": "8b310f541523c8085e127419e0957510379f77256635c55f615ae45164b6d14c",
+        "hits": 695067
+      },
+      {
+        "tile": [
+          4,
+          -2
+        ],
+        "faces": 499,
+        "vertices": 305,
+        "global_ids_sha256": "c76eb81eb14e8ced01dbe01b19ae5cf44fa6a1d92907d137c4ab9826cc24755b",
+        "hits": 191658
+      },
+      {
+        "tile": [
+          4,
+          -1
+        ],
+        "faces": 670,
+        "vertices": 385,
+        "global_ids_sha256": "de4d6d14d4f3bf7021aaeed62d7a5ff62543330ea5002a7f593b037ad5cad1ab",
+        "hits": 129897
+      },
+      {
+        "tile": [
+          4,
+          0
+        ],
+        "faces": 2428,
+        "vertices": 1362,
+        "global_ids_sha256": "bc87de1dfafe1b60979115d5107255e4ccef24c7da7aaf8e3a60acfacab2aba1",
+        "hits": 646947
+      },
+      {
+        "tile": [
+          4,
+          1
+        ],
+        "faces": 53,
+        "vertices": 46,
+        "global_ids_sha256": "18e59489cc6abab2fea0623be940f002c93b8a7cfff320ecd9534b50bfa9f9ca",
+        "hits": 5650
+      }
+    ]
+  }
+}

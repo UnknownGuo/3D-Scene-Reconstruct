@@ -1,0 +1,523 @@
+{
+  "scene": "/home/guo/data2/colmap_dense/m2/sionna_aug/A_L1_scene.xml",
+  "coordinates": "frozen M2 synthetic L1 links; not measurement-co-located",
+  "frequencies_GHz": [
+    1.35,
+    3.2,
+    4.9
+  ],
+  "scenarios": {
+    "baseline": {
+      "removed_materials": [],
+      "rows": [
+        {
+          "freq_GHz": 1.35,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 1.4345521215375356e-08,
+              "pl_dB": 78.43283667923443
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 2.0717412160808912e-13,
+              "pl_dB": 126.83664493833695
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        },
+        {
+          "freq_GHz": 3.2,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 2.545820665389442e-09,
+              "pl_dB": 85.94172192502826
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 1.571195295179892e-14,
+              "pl_dB": 138.03769830015673
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        },
+        {
+          "freq_GHz": 4.9,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 1.0847637232913598e-09,
+              "pl_dB": 89.64664846926327
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 4.3784416298489875e-15,
+              "pl_dB": 143.58680435611086
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        }
+      ]
+    },
+    "remove_wood_proxy": {
+      "removed_materials": [
+        "itu_wood"
+      ],
+      "rows": [
+        {
+          "freq_GHz": 1.35,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                22
+              ],
+              "power_W": 1.4344122334364329e-08,
+              "pl_dB": 78.43326019533937
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                22
+              ],
+              "power_W": 2.0717412160808912e-13,
+              "pl_dB": 126.83664493833695
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        },
+        {
+          "freq_GHz": 3.2,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                22
+              ],
+              "power_W": 2.545459620861834e-09,
+              "pl_dB": 85.94233787872756
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                22
+              ],
+              "power_W": 1.571195295179892e-14,
+              "pl_dB": 138.03769830015673
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        },
+        {
+          "freq_GHz": 4.9,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                22
+              ],
+              "power_W": 1.0846413767140461e-09,
+              "pl_dB": 89.64713832192807
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                22
+              ],
+              "power_W": 4.3784416298489875e-15,
+              "pl_dB": 143.58680435611086
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        }
+      ]
+    },
+    "remove_metal_proxy": {
+      "removed_materials": [
+        "itu_metal"
+      ],
+      "rows": [
+        {
+          "freq_GHz": 1.35,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 1.4345521215375356e-08,
+              "pl_dB": 78.43283667923443
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 2.0717412160808912e-13,
+              "pl_dB": 126.83664493833695
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        },
+        {
+          "freq_GHz": 3.2,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 2.545820665389442e-09,
+              "pl_dB": 85.94172192502826
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 1.571195295179892e-14,
+              "pl_dB": 138.03769830015673
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        },
+        {
+          "freq_GHz": 4.9,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 1.0847637232913598e-09,
+              "pl_dB": 89.64664846926327
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                28
+              ],
+              "power_W": 4.3784416298489875e-15,
+              "pl_dB": 143.58680435611086
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        }
+      ]
+    },
+    "remove_unknown_conservative_proxy": {
+      "removed_materials": [
+        "unknown_wall_or_high",
+        "unknown_low_flat"
+      ],
+      "rows": [
+        {
+          "freq_GHz": 1.35,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                27
+              ],
+              "power_W": 1.434548213552489e-08,
+              "pl_dB": 78.4328485102347
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                27
+              ],
+              "power_W": 2.0852799196592608e-13,
+              "pl_dB": 126.80835638817967
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        },
+        {
+          "freq_GHz": 3.2,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                27
+              ],
+              "power_W": 2.5458188890326028e-09,
+              "pl_dB": 85.94172495533692
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                27
+              ],
+              "power_W": 1.582428476719789e-14,
+              "pl_dB": 138.00675910295058
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        },
+        {
+          "freq_GHz": 4.9,
+          "receivers": [
+            {
+              "rx": "Rx_los",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                27
+              ],
+              "power_W": 1.0847633902244525e-09,
+              "pl_dB": 89.64664980272546
+            },
+            {
+              "rx": "Rx_nlos",
+              "paths_array_shape": [
+                2,
+                1,
+                1,
+                1,
+                27
+              ],
+              "power_W": 4.409857658346176e-15,
+              "pl_dB": 143.55575428489638
+            }
+          ],
+          "thickness_readback": {
+            "itu_concrete": 0.3499999940395355,
+            "itu_medium_dry_ground": 0.10000000149011612,
+            "itu_very_dry_ground": 0.10000000149011612,
+            "itu_wood": 0.20000000298023224,
+            "itu_metal": 0.019999999552965164,
+            "unknown_wall_or_high": 0.3499999940395355,
+            "unknown_low_flat": 0.10000000149011612,
+            "water_placeholder": 0.009999999776482582
+          },
+          "missing_materials": []
+        }
+      ]
+    }
+  },
+  "caveats": [
+    "M2 material submeshes aggregate semantic classes; metal removal also removes metal roofs, not only vehicles.",
+    "wood submesh is a vegetation proxy, not independently classified trees.",
+    "Unknown ablation removes exported proxy surfaces; it does not reconstruct hidden geometry."
+  ]
+}

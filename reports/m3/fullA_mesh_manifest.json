@@ -1,0 +1,65 @@
+{
+ "meshes": {
+  "A": {
+   "path": "/home/guo/data2/colmap_dense/m3_20261215/fullA/meshed_train_geo_d10t10.ply",
+   "digest": "5dd893bad56419474d9eb66f4dd7da21e495fe31a28c44a529c790e1abb96cf0",
+   "file_sha256": "2fc76a55d0122eff375715fe033d83625e03c5aee74b6167936976420672afe9",
+   "coordinate_frame": "colmap_model",
+   "units": "m",
+   "up_axis": "z",
+   "transform": {
+    "type": "matrix4",
+    "matrix": [
+     [
+      0.9998345650027287,
+      -0.018189078974942336,
+      5.6435271084462e-06,
+      272.07772185454155
+     ],
+     [
+      0.018189079162302422,
+      0.9998345643975945,
+      -3.5143996580772555e-05,
+      -248.42374420112702
+     ],
+     [
+      -5.003356538839722e-06,
+      3.5240833095139506e-05,
+      0.999999999366525,
+      0.004099590443491508
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "target_frame": "terra_local_metric (poses_local.json)",
+   "transform_fit": {
+    "model": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1/outA_prior/0",
+    "poses": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/gate3/poses_local.json",
+    "residual_m": {
+     "n": 1451,
+     "P50": 1.6078015640070185e-13,
+     "P90": 2.6206812091786826e-13,
+     "max": 4.687431368176839e-13
+    },
+    "independent": false,
+    "note": "R,t fitted from all 1451 shared camera centres; residual is zero by construction and is not an independent control-point check."
+   },
+   "vertices": 44256,
+   "faces": 87779,
+   "degenerate_faces": 0,
+   "provenance": {
+    "milestone": "M3",
+    "region": "fullA",
+    "fusion": "stereo_fusion geometric, 1175 train frames only (5090 dense_2048 + fusion.cfg), 13.55 min",
+    "poisson": "depth 10 trim 10",
+    "raw_load_mesh": "PASS",
+    "repair": null
+   }
+  }
+ }
+}
