@@ -461,11 +461,21 @@ def run():
             if not np.isfinite(residuals).all() or max(residuals) > tolerance:
                 raise ValueError("checkpoint residual exceeds configured tolerance")
 
-        mesh_o3 = o3d.t.geometry.TriangleMesh(
-            o3d.core.Tensor(V.astype(np.float32)),
-            o3d.core.Tensor(F.astype(np.uint32)))
-        scene = o3d.t.geometry.RaycastingScene()
-        scene.add_triangles(mesh_o3)
+        # Optional spatial tiling keeps one global ray-depth competition.
+        from vote_blocks import BlockScene, Checkpoint, identity
+        tile = os.environ.get("VOTE_TILE_M", VCFG.get("tile_m"))
+        every = int(os.environ.get("VOTE_CHECKPOINT_EVERY", VCFG.get("checkpoint_every", 0)))
+        if every < 0 or (every and (VOCAB_PROFILE != "macro7" or not MESH_MANIFEST)):
+            raise ValueError("checkpointing requires a macro7 mesh manifest and positive interval")
+        if tile is not None:
+            scene = BlockScene(V, F, float(tile))
+            log(f"[{tag}] spatial tiles={len(scene.entries)} width={tile}m")
+        else:
+            mesh_o3 = o3d.t.geometry.TriangleMesh(
+                o3d.core.Tensor(V.astype(np.float32)),
+                o3d.core.Tensor(F.astype(np.uint32)))
+            scene = o3d.t.geometry.RaycastingScene()
+            scene.add_triangles(mesh_o3)
 
         fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
         fn_len = np.linalg.norm(fn, axis=1); fn_len[fn_len == 0] = 1e-12
@@ -492,6 +502,22 @@ def run():
                        if x in CID]
         hole_label_ids = {CID[x] for x in hole_labels}
 
+        checkpoint = None
+        state = dict(weights=W, votes=C, visible=Vcnt, valid=VcntValid)
+        if tile is not None:
+            state["tile_hits"] = scene.hits
+        if every:
+            import vote_blocks
+            binding = identity(
+                [__file__, vote_blocks.__file__, vote_ops.__file__,
+                 os.path.join(REPO, "pipeline", "common.py"),
+                 os.path.join(REPO, "pipeline", "mesh_io.py"),
+                 FRAMES_CSV, VOCAB_PATH, MESH_MANIFEST, f"{GATE}/gate3/poses_local.json"],
+                [CFG["_config_sha256"], tag, mesh_info["digest"], tile,
+                 HOLE_MARGIN, HOLE_VOX, HOLE_MAX_PER_FRAME, HOLE_MIN_FRAMES,
+                 np.__version__, cv2.__version__, o3d.__version__])
+            checkpoint = Checkpoint(os.path.join(OUT, "checkpoints", tag), binding, len(matched))
+            state_args = (state, counters, normal_rejected, hole_counts, hole_vox)
         inference_config = None
         for k, (row, name, entry) in enumerate(matched):
             gi = int(row["global_index"])
@@ -513,6 +539,13 @@ def run():
             if VOCAB_PROFILE == "macro7":
                 inference_config = check_frame_artifacts(
                     f"{SEG}/{tag}/{fr}", z, row, table, inference_config)
+            if checkpoint:
+                checkpoint.note(f"{SEG}/{tag}/{fr[:-4]}.done.json")
+                if k < checkpoint.start:
+                    if k + 1 == checkpoint.start:
+                        checkpoint.restore(*state_args)
+                        log(f"[{tag}] restored {k+1} verified frames")
+                    continue
             H, Wd = lm.shape
             K, D, wh_full = camera_of(entry, poses[tag])
             scale = (Wd / wh_full[0], H / wh_full[1])
@@ -643,6 +676,8 @@ def run():
                                 "pixel": int(pi), "ray_frame": gi}
                         hole_vox[key] = item
                     item["frames"].add(gi)
+            if checkpoint and ((k+1) % every == 0 or k+1 == len(matched)):
+                checkpoint.save(k+1, *state_args)
             if (k + 1) % 10 == 0:
                 log(f"[{tag}] {k+1}/{len(matched)} rss={memory_rss_mb()}MB "
                     f"elapsed={round(time.time()-t0)}s holes={len(hole_vox)}")
@@ -695,6 +730,8 @@ def run():
             vocab_sha256=np.array([table.digest]),
             vocab_version=np.array([table.version]),
             face_count=np.array([Nf], np.int64),
+            mesh_digest=np.array([mesh_info.get("digest") or ""]),
+            class_weight=W, all_class_view_count=C,
             face_order_sha1=np.array([hashlib.sha1(F.tobytes()).hexdigest()]),
         )
 
@@ -773,6 +810,14 @@ def run():
                     if len(item["frames"]) >= HOLE_MIN_FRAMES)),
             },
         }
+        stats["checkpoint"] = dict(every=every, restored=checkpoint.start if checkpoint else 0)
+        if tile is not None:
+            if scene.hits.sum() != counters["pixel_hits"]:
+                raise ValueError("per-tile hit totals disagree with global ray count")
+            stats["tiling"] = dict(width_m=float(tile), ownership="triangle centroid",
+                                   occlusion="one BVH, global nearest depth",
+                                   blocks=[dict(entry, hits=int(n)) for entry,n in
+                                           zip(scene.entries, scene.hits)])
         json.dump(stats, open(f"{OUT}/{tag}_04_stats.json", "w"),
                   ensure_ascii=False, indent=2)
 
@@ -855,7 +900,8 @@ def main():
                "pid": os.getpid(), "argv": sys.argv,
                "env": {k: os.environ.get(k) for k in
                        ("GATE_DIR", "SEG_OUT", "VOTE_OUT", "FRAMES_CSV", "MESH_MANIFEST",
-                        "VOTE_VOCAB", "VOTE_VOCAB_PROFILE", "VOTE_REGIONS")},
+                        "VOTE_VOCAB", "VOTE_VOCAB_PROFILE", "VOTE_REGIONS",
+                        "VOTE_TILE_M", "VOTE_CHECKPOINT_EVERY")},
                "inputs": {"seg": SEG, "gate": GATE, "frames_csv": FRAMES_CSV,
                           "mesh_manifest": MESH_MANIFEST, "vocab": VOCAB_PATH}}
     write_run_meta(OUT, CFG, "gate3_vote", inputs=started["inputs"], extra={"state": "running"})
