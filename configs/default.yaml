@@ -207,3 +207,11 @@ m3:
     min_supported_fraction: 0.08
     max_canopy_fraction: 0.20
     ground_conflicts: [hard_ground, bare_soil]
+  object_views:
+    triangle_samples: 160
+    ranked_cameras: 12
+    image_reduction: 4
+    near_m: 0.05
+    min_mask_px: 12
+    max_radius_factor: 1.20
+    mask_margin_px: 3

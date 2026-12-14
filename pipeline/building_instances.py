@@ -64,23 +64,23 @@ if not os.path.isabs(VOCAB_PATH):
     VOCAB_PATH = os.path.join(REPO, VOCAB_PATH)
 REGIONS = [r for r in os.environ.get("REGIONS", "A").split(",") if r]
 
-# --- gates (module constants by design: no config churn until promotion) ---
-ROOF_ABS_NZ = 0.5          # roof vs wall split (matches vote horizontal rule)
-CORE_CELL = 2.5            # m, roof-core blob grid
-CORE_MERGE_DIST_M = 8.0    # cores closer than this are one building roof
-CORE_MIN_M2 = 60.0         # smallest acceptable roof plane
-CORE_MIN_TOP_RELM = 8.0    # roof cores must clear local ground (buildings only)
-MIN_BUILD_AREA_M2 = 150.0  # body footprint lower gate
-MIN_ROOF_FRACTION = 0.10    # claimed area that is roof-like
-MIN_WALL_FRACTION = 0.20    # claimed area that is wall-like (kills canopy blobs)
-MIN_HEIGHT_SPAN_M = 6.0    # body vertical extent
-MIN_OBSERVED_FACES = 1     # at least one directly observed face
-VEH_MIN_AREA_M2 = 2.0
-VEH_MAX_AREA_M2 = 80.0
-VEH_MAX_SPAN_M = 4.5
-GROUND_CELL = 2.0
-GROUND_RADIUS = 25.0
-GROUND_PCT = 5.0
+GATES = CFG["m3"]["building"]
+ROOF_ABS_NZ = GATES["roof_abs_nz"]
+CORE_CELL = GATES["core_cell_m"]
+CORE_MERGE_DIST_M = GATES["core_merge_m"]
+CORE_MIN_M2 = GATES["core_min_area_m2"]
+CORE_MIN_TOP_RELM = GATES["core_min_clearance_m"]
+MIN_BUILD_AREA_M2 = GATES["min_area_m2"]
+MIN_ROOF_FRACTION = GATES["min_roof_fraction"]
+MIN_WALL_FRACTION = GATES["min_wall_fraction"]
+MIN_HEIGHT_SPAN_M = GATES["min_height_span_m"]
+MIN_OBSERVED_FACES = GATES["min_observed_faces"]
+VEH_MIN_AREA_M2 = GATES["vehicle_min_area_m2"]
+VEH_MAX_AREA_M2 = GATES["vehicle_max_area_m2"]
+VEH_MAX_SPAN_M = GATES["vehicle_max_span_m"]
+GROUND_CELL = GATES["ground_cell_m"]
+GROUND_RADIUS = GATES["ground_radius_m"]
+GROUND_PCT = GATES["ground_percentile"]
 
 
 def _apply_transform(V, spec):
@@ -156,7 +156,8 @@ def _blob_grid(xy, mask, cell):
     for g, members in by_cell.items():
         for d in (1, nx):
             for gg in (g - d, g + d):
-                if gg in by_cell:
+                if (gg in by_cell and
+                        abs(g % nx - gg % nx) + abs(g // nx - gg // nx) == 1):
                     ra, rb = find(g), find(gg)
                     if ra != rb:
                         parent[max(ra, rb)] = min(ra, rb)
@@ -419,7 +420,7 @@ def write_ply(path, V, F):
         f.write(data.tobytes())
 
 
-def compute_instances(V, F, lab, evi, conf, bid=1, vid=7):
+def compute_instances(V, F, lab, evi, conf, bid=1, vid=7, local_ground=None):
     """Pure geometry/label analysis -> (inst, vinst, rows, stats, fc).
 
     inst/vinst: per-face instance ids (0 = none).  rows: one dict per
@@ -430,20 +431,26 @@ def compute_instances(V, F, lab, evi, conf, bid=1, vid=7):
     area = np.linalg.norm(fn, axis=1) / 2.0
     nz = np.abs(fn[:, 2] / np.maximum(np.linalg.norm(fn, axis=1), 1e-12))
     fc = tri.mean(axis=1)
-    ground = vote_ops.GroundGrid(V, cell=GROUND_CELL, radius=GROUND_RADIUS,
-                                 percentile=GROUND_PCT)
-    gx = np.clip(((fc[:, 0] - ground.x0) / ground.cell).astype(np.int64),
-                 0, ground.nx - 1)
-    gy = np.clip(((fc[:, 1] - ground.y0) / ground.cell).astype(np.int64),
-                 0, ground.ny - 1)
-    zc = ground.grid[gy, gx]
-    zf = ground.filled[gy, gx]
-    gz = np.where(np.isfinite(zc), zc, zf)
+    if local_ground is not None:
+        gz = np.asarray(local_ground)
+        if gz.shape != (len(F),) or np.isinf(gz).any():
+            raise ValueError("invalid local ground")
+    else:
+        ground = vote_ops.GroundGrid(V, cell=GROUND_CELL, radius=GROUND_RADIUS,
+                                     percentile=GROUND_PCT)
+        gx = np.clip(((fc[:, 0] - ground.x0) / ground.cell).astype(np.int64),
+                     0, ground.nx - 1)
+        gy = np.clip(((fc[:, 1] - ground.y0) / ground.cell).astype(np.int64),
+                     0, ground.ny - 1)
+        zc = ground.grid[gy, gx]
+        zf = ground.filled[gy, gx]
+        gz = np.where(np.isfinite(zc), zc, zf)
     zrel = np.where(np.isfinite(gz), fc[:, 2] - gz, 0.0)
     adj = vote_ops.face_adjacency_lean(F).astype(np.int64)
 
     mask_b = lab == bid
-    cores = roof_cores(fc, nz, zrel, mask_b, area)
+    seeds = mask_b if local_ground is None else mask_b & (zrel >= CORE_MIN_TOP_RELM)
+    cores = roof_cores(fc, nz, zrel, seeds, area)
     claim, _ = partition_by_cores(adj, mask_b, cores)
     rows = []
     inst = np.zeros(len(F), np.int64)   # building instance per face
@@ -518,8 +525,14 @@ def run():
         if str(z["vocab_sha256"][0]) != table.digest:
             raise ValueError("vocab sha mismatch between attributes and config")
 
+        if "mesh_digest" in z and str(z["mesh_digest"][0]) != entry["digest"]:
+            raise ValueError("attribute mesh digest mismatch")
+        ground = z["local_ground_z"] if "local_ground_z" in z else None
+        if ground is not None and ("mesh_digest" not in z or "mesh_to_local" not in z
+                                   or not np.array_equal(z["mesh_to_local"], M)):
+            raise ValueError("local ground transform not bound to this mesh")
         inst, vinst, rows, reg_stats, fc = compute_instances(
-            V, F, lab, evi, conf, bid=bid, vid=vid)
+            V, F, lab, evi, conf, bid=bid, vid=vid, local_ground=ground)
         kept = reg_stats["buildings_accepted"]
         rejected = reg_stats["buildings_rejected"]
         vbodies = [r for r in rows if r["kind"] == "vehicle" and r["status"] == "accepted"]
@@ -528,6 +541,11 @@ def run():
         # per-instance object packages
         poses_region = poses_all[tag]
         photo_root = os.environ.get("PHOTO_ROOT") or PROJECT["photo_root"]
+        finder = None
+        if ground is not None:
+            from visible_masks import ViewFinder
+            finder = ViewFinder(V, F, FRAMES_CSV, poses_region, tag, photo_root,
+                                CFG["m3"]["object_views"])
         pkg_dir = os.path.join(OUT, "instances")
         os.makedirs(pkg_dir, exist_ok=True)
         for r in rows:
@@ -547,15 +565,19 @@ def run():
             with open(os.path.join(sub, "source_faces.csv"), "w", newline="") as f:
                 f.write("source_face_index\n")
                 f.write("\n".join(str(int(i)) for i in faces) + "\n")
-            json.dump(r, open(os.path.join(sub, "stats.json"), "w"), indent=1)
-            view = best_view_for(V[used].mean(axis=0), FRAMES_CSV, poses_region)
-            if view is not None:
-                n = overlay_best_view(os.path.join(sub, "best_view.jpg"), photo_root,
-                                      V[used], view)
-                r["best_view"] = view[0]
-                r["best_view_verts_in_frame"] = n
+            if finder is not None:
+                r.update(finder.package(faces, sub))
             else:
-                r["best_view"] = None
+                view = best_view_for(V[used].mean(axis=0), FRAMES_CSV, poses_region)
+                if view is not None:
+                    n = overlay_best_view(os.path.join(sub, "best_view.jpg"), photo_root,
+                                          V[used], view)
+                    r["best_view"] = view[0]
+                    r["best_view_verts_in_frame"] = n
+                else:
+                    r["best_view"] = None
+            with open(os.path.join(sub, "stats.json"), "w") as stream:
+                json.dump(r, stream, indent=1)
 
         # overview PNG
         try:
@@ -600,11 +622,14 @@ def run():
             )
         with open(os.path.join(OUT, f"{tag}_building_index.csv"), "w",
                   newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            fields = list(dict.fromkeys(k for row in rows for k in row))
+            w = csv.DictWriter(f, fieldnames=fields or ["instance_id", "kind", "status"])
             w.writeheader()
             w.writerows(rows)
         summary["regions"][tag] = {
             "faces": int(len(F)), "roof_cores": reg_stats["roof_cores"],
+            "missing_views": sum(1 for r in rows if r["status"] == "accepted"
+                                 and not r.get("best_view")),
             "buildings_accepted": kept, "buildings_rejected": rejected,
             "vehicles_accepted": len(vbodies), "vehicles_rejected": len(vrej),
             "elapsed_s": round(time.time() - t0, 1)}
