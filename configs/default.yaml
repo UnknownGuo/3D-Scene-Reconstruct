@@ -178,3 +178,32 @@ gate3:
     sharp_pct: 10.0
     min_sharp: 10.0
     max_backfill: 250
+m3:
+  building:
+    ground_cell_m: 2.0
+    ground_radius_m: 25.0
+    ground_percentile: 5.0
+    roof_abs_nz: 0.5
+    core_cell_m: 2.5
+    core_merge_m: 8.0
+    core_min_area_m2: 60.0
+    core_min_clearance_m: 8.0
+    min_area_m2: 150.0
+    min_roof_fraction: 0.10
+    min_wall_fraction: 0.20
+    min_height_span_m: 6.0
+    min_observed_faces: 1
+    vehicle_min_area_m2: 2.0
+    vehicle_max_area_m2: 80.0
+    vehicle_max_span_m: 4.5
+  roofs:
+    max_step_m: 2.5
+    max_z_spread_m: 5.0
+    boundary_rings: 3
+    min_wall_area_m2: 8.0
+    min_wall_sectors: 2
+    min_building_views: 2
+    min_supported_area_m2: 12.0
+    min_supported_fraction: 0.08
+    max_canopy_fraction: 0.20
+    ground_conflicts: [hard_ground, bare_soil]
