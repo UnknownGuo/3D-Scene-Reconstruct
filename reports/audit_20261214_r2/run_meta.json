@@ -6,9 +6,14 @@
     "role": "execution",
     "gpu": "NVIDIA RTX 3060 12 GiB",
     "python": "/home/guo/data/rt_venvs/gt_seg/bin/python 3.12.3",
-    "packages": {"numpy": "2.5.4", "open3d": "0.20.0", "opencv": "5.1.0",
-                 "torch": "2.5.1+cu121", "transformers": "4.57.6",
-                 "pytest": "9.2.0"},
+    "packages": {
+      "numpy": "2.5.4",
+      "open3d": "0.20.0",
+      "opencv": "5.1.0",
+      "torch": "2.5.1+cu121",
+      "transformers": "4.57.6",
+      "pytest": "9.2.0"
+    },
     "worktree": "/home/guo/data2/worktrees/3D-Scene-Construct_r2"
   },
   "review_host": {
@@ -21,55 +26,109 @@
     "branch": "audit/t01-r2",
     "implementation_commit": "906638d",
     "tests_evidence_commit": "7412670",
-    "note": "lab worktree is rsynced from the Mac worktree; commits are only made on Mac"
+    "note": "lab worktree is rsynced from the Mac worktree; commits are only made on Mac",
+    "final_commit": "b768b76"
   },
   "inputs": {
-    "config": {"path": "configs/default.yaml",
-               "sha256": "96ff6c68ef274b2fd30c4f834b527b1197c61cc9064e27471191de79e38cf682"},
-    "vocab_macro7": {"path": "configs/scene_vocab_macro7.json",
-                     "sha256": "fac0bff2937cf37bc0bd2cb6aff373eb70ba9d5aca379bebeedc8e6e9ac4c7fa",
-                     "version": "macro7-v1"},
-    "frozen_frames": {"path": "reports/audit_20261214_r2/frozen/frames.csv",
-                      "sha256": "9c85ec7650d7b400501202ff7342c6be4de68d73acbd04d9b2d47efbd39d51d7",
-                      "rows": 1451, "splits": {"train": 1175, "val": 136, "test": 140}},
-    "l0c_target_frames": {"path": "reports/audit_20261214_r2/frozen/l0c_target50_frames.csv",
-                          "sha256": "24a70e16152b2217efc0888b67db04f7bb5eab4c282d4dc3315be59b803f55fc",
-                          "rows": 5, "global_index": [1708, 1709, 1711, 1713, 1716]},
-    "colmap_model": {"path": "/home/guo/data2/colmap_dense/colmap80_2048/sparse",
-                     "images": 1451, "points3D": 909426},
-    "target50_mesh": {"path": "/home/guo/data2/colmap_dense/target50_2048/meshed-poisson.ply",
-                      "faces_after_filter": 419238, "degenerate_removed": 68,
-                      "digest": "fc395247dd0a90b776cf7f4899cab1c1c3cd967193a7f126d0efc5ee23985232"},
-    "poses_local": {"path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/gate3/poses_local.json",
-                    "sha256": "b995eeefdff9112592e49ad8b0fc0c14f6917c325889ad2806939a319e488713"}
+    "config": {
+      "path": "configs/default.yaml",
+      "sha256": "96ff6c68ef274b2fd30c4f834b527b1197c61cc9064e27471191de79e38cf682"
+    },
+    "vocab_macro7": {
+      "path": "configs/scene_vocab_macro7.json",
+      "sha256": "fac0bff2937cf37bc0bd2cb6aff373eb70ba9d5aca379bebeedc8e6e9ac4c7fa",
+      "version": "macro7-v1"
+    },
+    "frozen_frames": {
+      "path": "reports/audit_20261214_r2/frozen/frames.csv",
+      "sha256": "9c85ec7650d7b400501202ff7342c6be4de68d73acbd04d9b2d47efbd39d51d7",
+      "rows": 1451,
+      "splits": {
+        "train": 1175,
+        "val": 136,
+        "test": 140
+      }
+    },
+    "l0c_target_frames": {
+      "path": "reports/audit_20261214_r2/frozen/l0c_target50_frames.csv",
+      "sha256": "24a70e16152b2217efc0888b67db04f7bb5eab4c282d4dc3315be59b803f55fc",
+      "rows": 5,
+      "global_index": [
+        1708,
+        1709,
+        1711,
+        1713,
+        1716
+      ]
+    },
+    "colmap_model": {
+      "path": "/home/guo/data2/colmap_dense/colmap80_2048/sparse",
+      "images": 1451,
+      "points3D": 909426
+    },
+    "target50_mesh": {
+      "path": "/home/guo/data2/colmap_dense/target50_2048/meshed-poisson.ply",
+      "faces_after_filter": 419238,
+      "degenerate_removed": 68,
+      "digest": "fc395247dd0a90b776cf7f4899cab1c1c3cd967193a7f126d0efc5ee23985232"
+    },
+    "poses_local": {
+      "path": "/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/stage1_sem/gate3/poses_local.json",
+      "sha256": "b995eeefdff9112592e49ad8b0fc0c14f6917c325889ad2806939a319e488713"
+    }
   },
   "coordinate_transform": {
     "from": "colmap80_2048/sparse (COLMAP model)",
     "to": "terra_local_metric (poses_local.json)",
     "rotation_deg_z": 1.0422,
-    "translation_m": [272.078, -248.424, 0.004],
+    "translation_m": [
+      272.078,
+      -248.424,
+      0.004
+    ],
     "fit_cameras": 1451,
-    "residual_p50_p90_max_m": [2.6e-13, 2.8e-13, 3.4e-13],
+    "residual_p50_p90_max_m": [
+      2.6e-13,
+      2.8e-13,
+      3.4e-13
+    ],
     "independent": false
   },
   "runs": {
-    "baseline": {"dir": "runs/20261214_r2/acceptance/baseline.json",
-                 "pytest_before": "52 passed"},
-    "l0c_minia_blocked": {"dir": "runs/20261214_r2/l0c_vote",
-                          "exit": 1,
-                          "reason": "pose-mesh registration mismatch: R_wc 0.00% in-frame; R_wc.T 100% diagnostic only"},
-    "l0c_target50": {"seg_dir": "runs/20261214_r2/l0c_target_seg",
-                     "vote_dir": "runs/20261214_r2/l0c_target_vote",
-                     "readback_dir": "runs/20261214_r2/l0c_readback",
-                     "seg_elapsed_s": 19.0, "vote_elapsed_s": 3.1,
-                     "peak_rss_mb": 265,
-                     "faces": 419238, "frames": 5,
-                     "observed_ratio": 0.0453, "unknown_ratio": 0.7959},
-    "T14": {"dir": "runs/20261214_r2/T14",
-            "workspaces": ["target50_2048", "colmap80_2048", "cluster_0859_2048"]},
-    "T15": {"dir": "runs/20261214_r2/T15",
-            "target_geometry": "target_geometry.json",
-            "target_probe": "target_probe.json"}
+    "baseline": {
+      "dir": "runs/20261214_r2/acceptance/baseline.json",
+      "pytest_before": "52 passed"
+    },
+    "l0c_minia_blocked": {
+      "dir": "runs/20261214_r2/l0c_vote",
+      "exit": 1,
+      "reason": "pose-mesh registration mismatch: R_wc 0.00% in-frame; R_wc.T 100% diagnostic only"
+    },
+    "l0c_target50": {
+      "seg_dir": "runs/20261214_r2/l0c_target_seg",
+      "vote_dir": "runs/20261214_r2/l0c_target_vote",
+      "readback_dir": "runs/20261214_r2/l0c_readback",
+      "seg_elapsed_s": 19.0,
+      "vote_elapsed_s": 3.1,
+      "peak_rss_mb": 265,
+      "faces": 419238,
+      "frames": 5,
+      "observed_ratio": 0.0453,
+      "unknown_ratio": 0.7959
+    },
+    "T14": {
+      "dir": "runs/20261214_r2/T14",
+      "workspaces": [
+        "target50_2048",
+        "colmap80_2048",
+        "cluster_0859_2048"
+      ]
+    },
+    "T15": {
+      "dir": "runs/20261214_r2/T15",
+      "target_geometry": "target_geometry.json",
+      "target_probe": "target_probe.json"
+    }
   },
   "acceptance_dir": "reports/audit_20261214_r2",
   "status": "see status.csv; synthetic L0 A+B passed, complete L0 failed, T14 blocked, T15 failed"
