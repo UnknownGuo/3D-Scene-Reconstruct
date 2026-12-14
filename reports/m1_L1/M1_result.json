@@ -1,0 +1,137 @@
+{
+ "L1": {
+  "cx": 96.2,
+  "cy": 188.8,
+  "bbox": [
+   37.0,
+   155.5,
+   122.0,
+   255.5
+  ],
+  "buildings": [
+   {
+    "cx": 113.6,
+    "cy": 189.4,
+    "area_m2": 1188,
+    "h": 25.0
+   },
+   {
+    "cx": 89.8,
+    "cy": 165.2,
+    "area_m2": 575,
+    "h": 24.9
+   },
+   {
+    "cx": 73.6,
+    "cy": 201.1,
+    "area_m2": 556,
+    "h": 25.0
+   }
+  ],
+  "quad": {
+   "N": {
+    "train": 68,
+    "val": 7,
+    "test": 11
+   },
+   "E": {
+    "train": 7,
+    "val": 0,
+    "test": 2
+   },
+   "S": {
+    "train": 101,
+    "val": 15,
+    "test": 10
+   },
+   "W": {
+    "train": 164,
+    "val": 21,
+    "test": 18
+   }
+  },
+  "n_train": 340,
+  "n_val": 43
+ },
+ "meshes": {
+  "d10t10": {
+   "mesh": "/home/guo/data2/colmap_dense/m1/meshed-poisson-d10t10.ply",
+   "raw_load_mesh": "FAIL: mesh contains 6 degenerate faces",
+   "repair": {
+    "candidate": "/home/guo/data2/colmap_dense/m1/meshed-poisson-d10t10_face_exclusion_candidate.ply",
+    "bad_vertices": 0,
+    "excluded_faces": 6,
+    "degenerate_faces": 6,
+    "faces_before": 273342,
+    "faces_after": 273336,
+    "vertices_before": 138499,
+    "vertices_after": 138499
+   },
+   "vertices": 138499,
+   "faces": 273336,
+   "bbox": [
+    [
+     -197.9,
+     -189.1,
+     -118.8
+    ],
+    [
+     211.0,
+     575.4,
+     -25.4
+    ]
+   ],
+   "stats": {
+    "components": {
+     "count": 52,
+     "largest_faces": 270332,
+     "components_under_100_faces": 45,
+     "coordinate_note": "face-connectivity components; original coordinates, component areas ignored"
+    },
+    "boundary_edges": 3582,
+    "boundary_ring_components_estimate": 4,
+    "boundary_degree_not_2_vertices": 0,
+    "nonmanifold_edges": 0
+   }
+  },
+  "d9t10": {
+   "mesh": "/home/guo/data2/colmap_dense/m1/meshed-poisson-d9t10.ply",
+   "raw_load_mesh": "PASS",
+   "repair": null,
+   "vertices": 32594,
+   "faces": 63852,
+   "bbox": [
+    [
+     -203.7,
+     -193.6,
+     -122.5
+    ],
+    [
+     211.9,
+     576.7,
+     -25.8
+    ]
+   ],
+   "stats": {
+    "components": {
+     "count": 1,
+     "largest_faces": 63852,
+     "components_under_100_faces": 0,
+     "coordinate_note": "face-connectivity components; original coordinates, component areas ignored"
+    },
+    "boundary_edges": 1334,
+    "boundary_ring_components_estimate": 1,
+    "boundary_degree_not_2_vertices": 0,
+    "nonmanifold_edges": 0
+   }
+  }
+ },
+ "holdout_overlays": [
+  "DJI_20260730090027_0017.JPG",
+  "DJI_20260730090035_0027.JPG",
+  "DJI_20260730085111_0486.JPG",
+  "DJI_20260730100235_0839.JPG",
+  "DJI_20260730085503_0726.JPG",
+  "DJI_20260730085524_0736.JPG"
+ ]
+}

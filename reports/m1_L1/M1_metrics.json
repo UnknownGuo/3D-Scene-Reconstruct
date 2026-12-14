@@ -1,0 +1,115 @@
+{
+ "mesh": "/home/guo/data2/colmap_dense/m1/meshed-poisson-d10t10_face_exclusion_candidate.ply",
+ "ground_m": -107.3,
+ "buildings": {
+  "b113.6_189.4": {
+   "center": [
+    113.6,
+    189.4
+   ],
+   "cells": 50,
+   "footprint_m2": 312.5,
+   "bbox": [
+    92.5,
+    115.0,
+    165.0,
+    222.5
+   ],
+   "height_m": 21.3,
+   "roof_top5m_coverage": 1.0,
+   "facade": {
+    "N": {
+     "faces": 7,
+     "area_m2": 14.1
+    },
+    "S": {
+     "faces": 87,
+     "area_m2": 98.3
+    },
+    "W": {
+     "faces": 33,
+     "area_m2": 66.4
+    },
+    "E": {
+     "faces": 95,
+     "area_m2": 140.6
+    }
+   }
+  },
+  "b89.8_165.2": {
+   "center": [
+    89.8,
+    165.2
+   ],
+   "cells": 302,
+   "footprint_m2": 1887.5,
+   "bbox": [
+    60.0,
+    117.5,
+    135.0,
+    187.5
+   ],
+   "height_m": 24.3,
+   "roof_top5m_coverage": 1.0,
+   "facade": {
+    "N": {
+     "faces": 4,
+     "area_m2": 5.9
+    },
+    "S": {
+     "faces": 188,
+     "area_m2": 233.4
+    },
+    "W": {
+     "faces": 404,
+     "area_m2": 444.4
+    },
+    "E": {
+     "faces": 113,
+     "area_m2": 194.2
+    }
+   }
+  },
+  "b73.6_201.1": {
+   "center": [
+    73.6,
+    201.1
+   ],
+   "cells": 239,
+   "footprint_m2": 1493.8,
+   "bbox": [
+    55.0,
+    102.5,
+    175.0,
+    237.5
+   ],
+   "height_m": 24.2,
+   "roof_top5m_coverage": 1.0,
+   "facade": {
+    "N": {
+     "faces": 297,
+     "area_m2": 354.2
+    },
+    "S": {
+     "faces": 235,
+     "area_m2": 284.4
+    },
+    "W": {
+     "faces": 149,
+     "area_m2": 189.0
+    },
+    "E": {
+     "faces": 269,
+     "area_m2": 288.6
+    }
+   }
+  }
+ },
+ "debris": {
+  "faces_above_35m_outside_tall_cells": 0,
+  "area_above_35m_outside_m2": 0.0,
+  "faces_with_edge_gt_12m": 0,
+  "area_edge_gt_12m_m2": 0.0,
+  "max_edge_m": 5.56
+ }
+}
