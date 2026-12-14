@@ -122,8 +122,9 @@ def load_attributes(npz_path, F):
     z = np.load(npz_path)
     if int(z["face_count"][0]) != len(F):
         raise ValueError(f"face_count mismatch: npz={int(z['face_count'][0])} mesh={len(F)}")
-    sha = hashlib.sha1(F.astype("<i8").tobytes()).hexdigest()
-    if str(z["face_order_sha1"][0]) != sha:
+    sha32 = hashlib.sha1(F.astype("<i4").tobytes()).hexdigest()
+    sha64 = hashlib.sha1(F.astype("<i8").tobytes()).hexdigest()
+    if str(z["face_order_sha1"][0]) not in (sha32, sha64):
         raise ValueError("face order sha1 mismatch: attributes were built for another mesh")
     return z
 
@@ -338,12 +339,12 @@ def _camera_of(entry, poses_region):
     return np.asarray(K, float), np.asarray(D, float), tuple(wh)
 
 
-def best_view_for(points, frames_csv, poses_region, max_frames=400):
+def best_view_for(centroid, frames_csv, poses_region):
     """Pick the frame whose camera sees the body centroid most head-on."""
     import cv2
     rows = [r for r in csv.DictReader(open(frames_csv, encoding="utf-8"))
             if r["split"] == "train"]
-    c = np.asarray(points, float).mean(axis=0)
+    c = np.asarray(centroid, float)
     best, best_key = None, None
     for r in rows:
         e = poses_region["frames"].get(r["filename"])
@@ -352,26 +353,28 @@ def best_view_for(points, frames_csv, poses_region, max_frames=400):
         K, D, wh = _camera_of(e, poses_region)
         R = np.asarray(e["R_wc"], float)
         C = np.asarray(e["C"], float)
-        xc = (R @ (c - C).T).T
-        if xc[:, 2].max() <= 0.1:
+        xc = R @ (c - C)
+        if xc[2] <= 0.1:
             continue
         mat = np.array([[K[0], 0, K[2]], [0, K[1], K[3]], [0, 0, 1]])
-        uv = cv2.projectPoints(xc, np.zeros(3), np.zeros(3), mat, D)[0][:, 0]
-        inb = ((uv >= 0).all(axis=1) & (uv[:, 0] < wh[0]) & (uv[:, 1] < wh[1])).mean()
+        uv = cv2.projectPoints(xc.reshape(1, 3), np.zeros(3), np.zeros(3),
+                               mat, D)[0][:, 0]
+        u, v = float(uv[0, 0]), float(uv[0, 1])
+        inb = float(u >= 0 and v >= 0 and u < wh[0] and v < wh[1])
         if inb <= 0:
             continue
         dist = float(np.linalg.norm(c - C))
         key = (-inb, dist)  # most in-bounds, then nearest
         if best_key is None or key < best_key:
             best_key = key
-            best = (r["filename"], e, K, D, wh, inb, dist)
+            best = (f'{r["flight"]}/{r["filename"]}', e, K, D, wh, inb, dist)
     return best
 
 
 def overlay_best_view(path, photo_root, Vloc, view):
     """Project the body's vertices into its best original photo; red dots."""
     from PIL import Image, ImageFilter
-    name, e, K, D, wh, _, _ = view
+    rel, e, K, D, wh, _, _ = view
     R = np.asarray(e["R_wc"], float)
     C = np.asarray(e["C"], float)
     import cv2
@@ -379,7 +382,7 @@ def overlay_best_view(path, photo_root, Vloc, view):
     ok = xc[:, 2] > 0.1
     mat = np.array([[K[0], 0, K[2]], [0, K[1], K[3]], [0, 0, 1]])
     uv = cv2.projectPoints(xc, np.zeros(3), np.zeros(3), mat, D)[0][:, 0]
-    src = os.path.join(photo_root, os.path.basename(name))
+    src = os.path.join(photo_root, rel)
     im = Image.open(src).convert("RGB")
     W0, H0 = im.size
     im.thumbnail((2048, 2048))
@@ -545,7 +548,7 @@ def run():
                 f.write("source_face_index\n")
                 f.write("\n".join(str(int(i)) for i in faces) + "\n")
             json.dump(r, open(os.path.join(sub, "stats.json"), "w"), indent=1)
-            view = best_view_for(V[used], FRAMES_CSV, poses_region)
+            view = best_view_for(V[used].mean(axis=0), FRAMES_CSV, poses_region)
             if view is not None:
                 n = overlay_best_view(os.path.join(sub, "best_view.jpg"), photo_root,
                                       V[used], view)
