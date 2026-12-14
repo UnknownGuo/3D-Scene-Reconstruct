@@ -19,13 +19,16 @@ def test_load_region_ply_and_digest():
         p = Path(td) / "A.ply"
         _write_ply(p)
         mesh = mesh_io.load_mesh(p)
-        manifest = {"meshes": {"A": {"path": str(p), "digest": mesh_io.mesh_digest(mesh)}}}
+        manifest = {"meshes": {"A": {
+            "path": str(p), "digest": mesh_io.mesh_digest(mesh),
+            "coordinate_frame": "test-local-metric", "units": "m", "up_axis": "z",
+            "transform": {"type": "identity"}}}}
         mp = Path(td) / "manifest.json"
         mp.write_text(json.dumps(manifest), encoding="utf-8")
         old = v.MESH_MANIFEST
         v.MESH_MANIFEST = str(mp)
         try:
-            blocks, V, F, adj = v.load_region("A")
+            blocks, V, F, adj, info = v.load_region("A")
             assert blocks == [str(p)]
             assert V.shape == (8, 3) and F.shape == (4, 3)
             assert adj.shape == (2, 2)

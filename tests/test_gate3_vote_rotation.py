@@ -87,10 +87,14 @@ f 5 7 8
     vocab = {
         "vocab_metadata": {"version": "c01-test"},
         "classes": [
-            {"label": "wall"},
-            {"label": "floor"},
-            {"label": "water_pond"},
-            {"label": "building_facade_glass"},
+            {"label": "wall", "prompt": "wall", "threshold": 0.3,
+             "area_cap": 0.95, "priority": 10},
+            {"label": "floor", "prompt": "floor", "threshold": 0.3,
+             "area_cap": 0.95, "priority": 10},
+            {"label": "water_pond", "prompt": "water pond", "threshold": 0.4,
+             "area_cap": 0.95, "priority": 10},
+            {"label": "building_facade_glass", "prompt": "glass facade",
+             "threshold": 0.4, "area_cap": 0.5, "priority": 30},
         ],
     }
     (root / "gate" / "gate2" / "01_scene_vocab.json").write_text(
@@ -123,6 +127,9 @@ f 5 7 8
     cf = np.ones((50, 50), np.float32)
     np.savez(root / "seg" / "miniA" / "seg_1.npz",
              label_map=lm, conf_map=cf, score_map=cf)
+    (root / "frames.csv").write_text(
+        "global_index,filename,flight,split,region\n"
+        "1,synthetic.jpg,,train,miniA\n", encoding="utf-8")
 
     cfg = {
         "project": {
@@ -133,12 +140,13 @@ f 5 7 8
         "paths": {
             "pilot_seg": str(root / "seg"),
             "pilot_vote": str(root / "out"),
+            "vocab": str(root / "gate" / "gate2" / "01_scene_vocab.json"),
         },
         "gate3": {
             "vote": {
+                "vocab_profile": "legacy20",
+                "frames_selected": str(root / "frames.csv"),
                 "d0": 80.0,
-                "ray_w": 1024,
-                "ray_h": 682,
                 "horizontal_classes": ["floor"],
                 "vertical_classes": ["wall"],
                 "horizontal_abs_nz_gt": 0.5,
@@ -166,6 +174,7 @@ def test_e2e_vote():
         "SEG_OUT": str(root / "seg"),
         "VOTE_OUT": str(root / "out"),
         "VOTE_REGIONS": "miniA",
+        "VOTE_VOCAB_PROFILE": "legacy20",
         "PYTHONPATH": str(VOTE.parent) + os.pathsep + env.get("PYTHONPATH", ""),
     })
     proc = subprocess.run([sys.executable, str(VOTE)], cwd=str(root), env=env,

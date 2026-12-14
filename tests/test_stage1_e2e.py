@@ -29,6 +29,7 @@ def _run(root):
         "SEG_OUT": str(root / "seg"),
         "VOTE_OUT": str(root / "out"),
         "VOTE_REGIONS": "miniA",
+        "VOTE_VOCAB_PROFILE": "legacy20",
         "PYTHONPATH": str(VOTE.parent) + os.pathsep + env.get("PYTHONPATH", ""),
     })
     return subprocess.run([sys.executable, str(VOTE)], cwd=str(root), env=env,

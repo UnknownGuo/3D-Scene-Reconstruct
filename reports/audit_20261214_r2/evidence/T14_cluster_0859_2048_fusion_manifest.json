@@ -1,0 +1,15 @@
+{
+  "workspace": "/home/guo/data2/colmap_dense/cluster_0859_2048",
+  "depth_files": 47,
+  "normal_files": 47,
+  "paired_ok": 47,
+  "failed": 0,
+  "extra_normals": 0,
+  "depth_valid_fraction_min": 0.0,
+  "depth_valid_fraction_median": 0.000342,
+  "normal_len_gt_0_9_min": 0.0,
+  "normal_len_gt_0_9_median": 0.002147,
+  "anomalies": [],
+  "depth_inventory_csv": "runs/20261214_r2/T14/cluster_0859_2048/depth_inventory.csv",
+  "verdict": "PASS"
+}

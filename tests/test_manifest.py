@@ -45,10 +45,11 @@ def test_freeze_counts():
         assert audit["splits"] == {"train": 1175, "val": 136, "test": 140}, audit
         assert audit["missing_model_images"] == 0
         out = Path(td) / "out"
-        fp, ap, sp = mio.write_outputs(out, frames, audit)
-        fp, ap, sp = Path(fp), Path(ap), Path(sp)
-        assert fp.exists() and ap.exists() and sp.exists()
+        fp, sel, ap, sp = mio.write_outputs(out, frames, audit)
+        fp, sel, ap, sp = Path(fp), Path(sel), Path(ap), Path(sp)
+        assert fp.exists() and sel.exists() and ap.exists() and sp.exists()
         assert len(list(csv.DictReader(open(fp)))) == 1451
+        assert len(list(csv.DictReader(open(sel)))) == 1175
         print("PASS freeze_counts", audit["splits"])
 
 
@@ -107,7 +108,7 @@ def test_missing_and_extra_reported():
         assert len(frames) == 2
         assert audit["missing_model_images"] == 1
         assert audit["extra_manifest_images"] == 1
-        assert audit["extra_sample"] == [rows[2]["filename"]]
+        assert audit["extra_sample"] == ["F1/" + rows[2]["filename"]]
         assert audit["extra_model_images"] == 1
         assert audit["extra_model_sample"] == ["EXTRA.JPG"]
         print("PASS missing_extra", audit["missing_sample"], audit["extra_sample"], audit["extra_model_sample"])

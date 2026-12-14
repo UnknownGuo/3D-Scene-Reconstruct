@@ -59,7 +59,10 @@ def test_core_and_effective_area():
         s = coverage.analyze(model, frames, manifest, td, ground_z=0.0, step=2.0)
         assert s["core_area_m2"] == 60000.0, s
         assert s["train_frames"] == 7 and s["selected_train_frames"] >= 1, s
-        assert s["core_effective_area_m2"] > 0, s
+        assert s["E_geometry_core_area_m2"] > 0, s
+        assert s["E_geometry_area_m2"] >= s["E_geometry_core_area_m2"], s
+        assert (s["E_geometry_core_area_m2"] + s["E_geometry_outside_core_area_m2"]
+                == s["E_geometry_area_m2"]), s
         assert os.path.exists(os.path.join(td, "aoi.geojson"))
         assert os.path.exists(os.path.join(td, "coverage.csv"))
         assert os.path.exists(os.path.join(td, "selected_train.csv"))

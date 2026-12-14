@@ -1,0 +1,15 @@
+{
+  "workspace": "/home/guo/data2/colmap_dense/colmap80_2048",
+  "depth_files": 80,
+  "normal_files": 80,
+  "paired_ok": 80,
+  "failed": 0,
+  "extra_normals": 0,
+  "depth_valid_fraction_min": 6.7e-05,
+  "depth_valid_fraction_median": 0.1286285,
+  "normal_len_gt_0_9_min": 0.0,
+  "normal_len_gt_0_9_median": 0.088355,
+  "anomalies": [],
+  "depth_inventory_csv": "runs/20261214_r2/T14/colmap80_2048/depth_inventory.csv",
+  "verdict": "PASS"
+}

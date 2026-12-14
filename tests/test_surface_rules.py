@@ -37,8 +37,14 @@ def test_building_allows_roof_and_wall():
     nz = np.array([-1.0, -0.5, 0.0, 0.5, 1.0])
     # macro7 building is not in horizontal/vertical sets: no hard normal gate
     assert v.normal_ok("building", nz).tolist() == [True] * 5
-    # legacy facade is still a vertical-only class
-    assert v.normal_ok("building_facade_concrete", nz).tolist() == [False, False, True, False, False]
+    # The gate function still implements the legacy vertical rule when configured.
+    old = v.VERT_CLASSES
+    try:
+        v.VERT_CLASSES = {"building_facade_concrete"}
+        assert v.normal_ok("building_facade_concrete", nz).tolist() == \
+            [False, False, True, False, False]
+    finally:
+        v.VERT_CLASSES = old
     print("PASS building_whole")
 
 
