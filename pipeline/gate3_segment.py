@@ -85,14 +85,6 @@ LIMIT = int(os.environ.get("SEG_LIMIT", 0))
 REGIONS = os.environ.get("SEG_REGIONS", "A" if VOCAB_PROFILE == "macro7" else "A,B").split(",")
 DTYPE = os.environ.get("SEG_DTYPE", SCFG.get("dtype", "fp16"))
 
-PALETTE = np.array([
-    [0, 0, 0], [180, 180, 185], [120, 190, 235], [235, 180, 120],
-    [110, 110, 115], [70, 70, 74], [200, 200, 205], [160, 150, 140],
-    [60, 140, 60], [80, 170, 80], [110, 200, 110], [150, 130, 90],
-    [130, 110, 80], [60, 110, 200], [220, 60, 60], [250, 210, 60],
-    [240, 150, 40], [180, 120, 90], [140, 230, 140], [230, 120, 190],
-    [120, 220, 220], [190, 190, 60],
-], np.uint8)
 assert len(PALETTE) >= len(CLASSES) + 1, "palette too short"
 
 
@@ -405,7 +397,7 @@ def main():
             H = int(round(h0 * s)) if s < 1.0 else h0
             W = int(round(w0 * s)) if s < 1.0 else w0
             if RESUME and os.path.exists(npz_path):
-                ok, why = npz_is_current(npz_path, gi, rel, (h0, w0), (H, W), config_sha)
+                ok, why = npz_is_current(npz_path, gi, rel, (w0, h0), (W, H), config_sha)
                 if ok:
                     z = np.load(npz_path)
                     lm_old = z["label_map"]

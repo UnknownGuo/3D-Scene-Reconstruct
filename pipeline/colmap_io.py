@@ -281,6 +281,8 @@ def distort_normalized(camera, x, y):
         return x * scale, y * scale
     if name == "FOV":
         omega = p[4]
+        if omega == 0:
+            return x, y
         r = np.sqrt(r2)
         scale = np.where(r > 1e-12,
                          np.arctan(2.0 * r * np.tan(omega / 2.0)) / (np.maximum(r, 1e-12) * omega),
@@ -294,7 +296,9 @@ def undistort_normalized(camera, xd, yd, iterations=20):
     _require_supported(camera)
     name = camera["model"]
     xd = np.asarray(xd, np.float64); yd = np.asarray(yd, np.float64)
-    if name in ("SIMPLE_PINHOLE", "PINHOLE", "SIMPLE_RADIAL", "RADIAL"):
+    if name in ("SIMPLE_PINHOLE", "PINHOLE"):
+        return xd, yd
+    if name in ("SIMPLE_RADIAL", "RADIAL"):
         return _undistort_radial(camera, xd, yd, iterations)
     if name == "OPENCV":
         return _undistort_poly(camera, xd, yd, iterations)
@@ -316,6 +320,8 @@ def undistort_normalized(camera, xd, yd, iterations=20):
         return xd * scale, yd * scale
     if name == "FOV":
         omega = camera["params"][4]
+        if omega == 0:
+            return xd, yd
         rd = np.sqrt(xd * xd + yd * yd)
         # r_d = atan(2 r tan(w/2)) / w  ->  r = tan(rd*w) / (2 tan(w/2))
         r = np.tan(rd * omega) / (2.0 * np.tan(omega / 2.0))

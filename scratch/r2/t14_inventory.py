@@ -36,7 +36,7 @@ def read_array(path):
     arr = np.frombuffer(raw[i:], np.float32)
     if arr.size != w * h * c:
         raise ValueError(f"{path}: header {w}x{h}x{c} but {arr.size} floats")
-    return arr.reshape(h, w, c), i
+    return arr.reshape(c, h, w).transpose(1, 2, 0), i
 
 
 def inventory(ws, out_dir, image_limit=None):
@@ -98,12 +98,18 @@ def inventory(ws, out_dir, image_limit=None):
                 rec["normal_len_gt_0_9_fraction"] = rec["normal_len_zero_fraction"] = None
             img = images.get(name[:-len(".geometric.bin")])
             if img is None:
-                rec["image_size"] = None
+                raise ValueError("missing image")
             else:
                 im = cv2.imread(img, cv2.IMREAD_UNCHANGED)
                 rec["image_size"] = f"{im.shape[1]}x{im.shape[0]}" if im is not None else "unreadable"
-                if im is not None and (im.shape[1], im.shape[0]) != (d.shape[1], d.shape[0]):
+                if im is None:
+                    raise ValueError("unreadable image")
+                if (im.shape[1], im.shape[0]) != (d.shape[1], d.shape[0]):
                     raise ValueError(f"image {im.shape[1]}x{im.shape[0]} != depth")
+            if not valid.any():
+                raise ValueError("no valid depth")
+            if not finite.all() or not nfin.all() or not (ln > 0).all():
+                raise ValueError("nonfinite depth or invalid normal at valid depth")
         except Exception as e:  # noqa: BLE001
             rec["ok"] = 0
             rec["notes"] = str(e)
@@ -158,6 +164,8 @@ def main():
     a = ap.parse_args()
     s = inventory(a.workspace, a.out, a.limit or None)
     print(json.dumps(s, ensure_ascii=False, indent=2)[:4000])
+    if s["verdict"] != "PASS":
+        sys.exit(1)
 
 
 if __name__ == "__main__":

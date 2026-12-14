@@ -140,6 +140,10 @@ def _apply_transform(V, spec):
         return V, np.eye(4)
     if kind == "matrix4":
         M = np.asarray(spec["matrix"], np.float64).reshape(4, 4)
+        R = M[:3, :3]
+        if (not np.isfinite(M).all() or not np.allclose(M[3], [0, 0, 0, 1])
+                or not np.allclose(R.T @ R, np.eye(3)) or np.linalg.det(R) <= 0):
+            raise ValueError("expected a finite rigid mesh transform")
         Vh = np.concatenate([V.astype(np.float64), np.ones((len(V), 1))], axis=1)
         out = (Vh @ M.T)[:, :3]
         return out.astype(np.float32), M
@@ -159,6 +163,10 @@ def load_region(tag):
                 if key not in entry:
                     raise ValueError(f"mesh manifest {tag}: missing {key} "
                                      f"(strict frame binding; set ALLOW_LEGACY_MESH=1 for legacy)")
+            if entry["units"] != "m" or entry["up_axis"] != "z":
+                raise ValueError("mesh units and up_axis must be m and z")
+            if not entry["coordinate_frame"] or not entry["transform"]:
+                raise ValueError("empty coordinate_frame or transform")
         mesh = mesh_io.load_mesh(entry["path"])
         digest = mesh_io.mesh_digest(mesh)
         if digest != entry["digest"]:
@@ -252,6 +260,8 @@ def preflight_frames(rows, poses, tag):
         raise ValueError(f"no train frames for region {tag} in frozen table")
     pose_frames = poses[tag]["frames"]
     by_gi = {int(v["global_index"]): (name, v) for name, v in pose_frames.items()}
+    if len(by_gi) != len(pose_frames):
+        raise ValueError("duplicate global_index in poses")
     problems = []
     matched = []
     for r in planned:
@@ -308,6 +318,8 @@ def check_npz_vocab(z, table, path, profile):
     elif profile == "macro7":
         raise ValueError(f"{os.path.basename(path)}: missing classes digest; "
                          f"refusing an unverifiable segmentation cache")
+    if profile == "macro7" and "vocab_sha256" not in z.files:
+        raise ValueError(f"{path}: missing vocab_sha256")
     if "vocab_sha256" in z.files:
         saved = str(z["vocab_sha256"].tolist()[0])
         if saved != table.digest:
@@ -415,6 +427,10 @@ def run():
             log(f"[{tag}] checkpoint residuals P50/P90/max = "
                 f"{np.percentile(residuals, 50):.3f}/{np.percentile(residuals, 90):.3f}/{max(residuals):.3f} m")
 
+            tolerance = float(VCFG.get("checkpoint_tolerance_m", 0.001))
+            if not np.isfinite(residuals).all() or max(residuals) > tolerance:
+                raise ValueError("checkpoint residual exceeds configured tolerance")
+
         mesh_o3 = o3d.t.geometry.TriangleMesh(
             o3d.core.Tensor(V.astype(np.float32)),
             o3d.core.Tensor(F.astype(np.uint32)))
@@ -458,6 +474,11 @@ def run():
                 raise ValueError(f"{fr}: confidence outside [0,1]")
             if not np.isfinite(np.asarray(cf, np.float32)).all():
                 raise ValueError(f"{fr}: non-finite confidence")
+            if lm.ndim != 2 or cf.shape != lm.shape or not lm.size:
+                raise ValueError(f"{fr}: invalid label/confidence shape")
+            if lm.min() < 0 or lm.max() > NCLS:
+                bad_id = int(lm.min() if lm.min() < 0 else lm.max())
+                raise ValueError(f"{fr}: label id {bad_id} not in vocabulary")
             H, Wd = lm.shape
             K, D, wh_full = camera_of(entry, poses[tag])
             scale = Wd / float(wh_full)
@@ -494,6 +515,7 @@ def run():
                 valid[mk] = ok
                 if not ok.all():
                     normal_rejected[cls] += int((~ok).sum())
+            valid &= np.isfinite(wgt) & (wgt > 0)
             if valid.any():
                 vf = fids[valid]; vl = lab[sel][valid]; vw = wgt[valid]
                 uniq, add, _ = vote_ops.aggregate_frame_compact(vf, vl, vw, Nf, NCLS)
@@ -591,7 +613,7 @@ def run():
                     f"elapsed={round(time.time()-t0)}s holes={len(hole_vox)}")
 
         counters["planned_frames"] = len(planned)
-        if counters["valid_pixels"] == 0:
+        if counters["valid_pixels"] == 0 or not (W > 0).any():
             raise ValueError(f"[{tag}] no positive-weight vote; refusing an empty success")
         if int(VcntValid.max(initial=0)) == 0:
             raise ValueError(f"[{tag}] every face has zero valid views; refusing an empty success")
@@ -612,6 +634,7 @@ def run():
         if bad.any():
             raise AssertionError(f"[{tag}] evidence ordering violated on {int(bad.sum())} faces")
 
+        direct_label, direct_support = lab_best.copy(), class_cnt.copy()
         lab_best, evi, conf_out, smoothed, class_cnt, flips_per_round, propagated_weight = \
             vote_ops.smooth_faces(
                 lab_best, w_best, evi, conf_out, adj_pairs, fn,
@@ -629,6 +652,7 @@ def run():
             valid_view_count=VcntValid.astype(np.uint16),
             class_view_count=class_cnt.astype(np.uint16),
             evidence_type=evi.astype(np.uint8),
+            direct_label_id=direct_label, direct_class_view_count=direct_support,
             smoothed=smoothed.astype(np.uint8),
             weight_best=w_best.astype(np.float32),
             propagated_weight=propagated_weight.astype(np.float32),
@@ -685,6 +709,7 @@ def run():
             "adj_pairs": int(len(adj_pairs)),
             "smoothing_flips_per_round": flips_per_round,
             "smoothing_flips_total": int(sum(flips_per_round)),
+            "unique_smoothed_faces": int(np.count_nonzero(smoothed)),
             "normal_gate_rejected_votes": dict(normal_rejected),
             "label_face_counts": dict(cnt_lab),
             "label_face_area_m2": area_lab,

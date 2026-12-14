@@ -190,11 +190,11 @@ def analyze(model, frames, manifest_by_gi, out_dir, ground_z=0.0, step=2.0,
     selected = [r for r in rows_out
                 if r["split"] == "train" and (r["in_E_semantic"] > 0 or r["in_core"] > 0)]
     with open(os.path.join(out_dir, "selected_train.csv"), "w", newline="", encoding="utf-8") as f:
-        fields = ["global_index", "filename", "image_id", "footprint_m2",
+        fields = ["global_index", "filename", "image_id", "flight", "split", "camera_id", "relative_path", "region", "footprint_m2",
                   "in_core", "in_E_semantic"]
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
-        w.writerows([{k: r[k] for k in fields} for r in selected])
+        w.writerows([{k: r.get(k, "") for k in fields} for r in selected])
 
     core_cells = int(cell_core.sum())
     geom_cells = int(E_geom.sum())

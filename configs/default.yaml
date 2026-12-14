@@ -122,6 +122,7 @@ gate3:
     frames_selected: reports/audit_20261214_r2/frozen/frames.csv
     mesh_manifest: reports/audit_20261214_r2/frozen/mesh_manifest.json
     require_mesh_frame: true
+    checkpoint_tolerance_m: 0.001  # numerical transform consistency only
     min_mesh_inframe_fraction: 0.01
     d0: 80.0
     local_ground_radius: 15.0
