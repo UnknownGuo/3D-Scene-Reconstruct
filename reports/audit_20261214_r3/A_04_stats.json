@@ -1,0 +1,85 @@
+{
+  "region": "A",
+  "faces": 419238,
+  "vocab_profile": "macro7",
+  "vocab_version": "macro7-v1",
+  "vocab_sha256": "29bf1c09d876f23378f4decd2269be5348beeb79bbb6b084e5719eba8a2cd78b",
+  "classes": [
+    "building",
+    "hard_ground",
+    "woody_vegetation",
+    "grass",
+    "bare_soil",
+    "water",
+    "vehicle"
+  ],
+  "class_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "frames": {
+    "read_frames": 5,
+    "projected_frames": 5,
+    "pixel_hits": 1211958,
+    "pixel_labelled_hits": 430180,
+    "valid_frames": 5,
+    "valid_pixels": 425858,
+    "planned_frames": 5
+  },
+  "frames_used": 5,
+  "frames_planned": 5,
+  "frames_matched": 5,
+  "inference_config": "dabc8704a2b85e82706cb89b1f076f97fb93586dafa82ece265845dd4f3e039a",
+  "adj_pairs": 623375,
+  "smoothing_flips_per_round": [
+    1558,
+    387
+  ],
+  "smoothing_flips_total": 1945,
+  "unique_smoothed_faces": 1596,
+  "normal_gate_rejected_votes": {
+    "grass": 1892,
+    "bare_soil": 17,
+    "hard_ground": 2413
+  },
+  "label_face_counts": {
+    "hard_ground": 22072,
+    "building": 42710,
+    "bare_soil": 2916,
+    "grass": 17710,
+    "vehicle": 317
+  },
+  "label_face_area_m2": {
+    "building": 1813.0,
+    "hard_ground": 1029.4,
+    "woody_vegetation": 0.0,
+    "grass": 535.0,
+    "bare_soil": 116.2,
+    "water": 0.0,
+    "vehicle": 17.2
+  },
+  "evidence_counts": {
+    "unknown": 333513,
+    "inferred": 66722,
+    "observed": 19003
+  },
+  "observed_ratio": 0.0453,
+  "inferred_ratio": 0.1592,
+  "unknown_ratio": 0.7955,
+  "attributes_file": "A_04_mesh_attributes.npz",
+  "face_order_sha1": "06c5bf16723417fae28b413db6ad311163e576c7",
+  "hole_filter": {
+    "margin_m": 20.0,
+    "voxel_m": 0.5,
+    "min_frames": 2,
+    "local_ground_radius_m": 15.0,
+    "local_ground_percentile": 5.0,
+    "raw_by_class_reason": {},
+    "kept_voxels_by_class": {}
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "frame": 1713,
+  "image": "DJI_20260730091227_0715.JPG",
+  "target_local": [
+    239.62,
+    117.25,
+    -71.18
+  ],
+  "valid_pixels": 336442,
+  "ledger": {
+    "observed": {
+      "face": 366378,
+      "label": "building",
+      "evidence": 1,
+      "weight_best": 0.1495162546634674,
+      "centroid_local": [
+        232.98,
+        138.326,
+        -73.28
+      ],
+      "distance_to_target_m": 22.198,
+      "frames": [
+        {
+          "frame": 1713,
+          "uv_full": [
+            5586.0,
+            2726.0
+          ],
+          "seg_pixel": [
+            698,
+            340
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.5186,
+          "ray_t": null,
+          "ray_face": null,
+          "ray_face_matches": false
+        },
+        {
+          "frame": 1716,
+          "uv_full": [
+            5605.5,
+            3634.7
+          ],
+          "seg_pixel": [
+            700,
+            454
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.5161,
+          "ray_t": 95.51,
+          "ray_face": 366381,
+          "ray_face_matches": false,
+          "weight_if_voted": 0.044115
+        },
+        {
+          "frame": 1711,
+          "uv_full": [
+            5386.4,
+            1912.4
+          ],
+          "seg_pixel": [
+            673,
+            238
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.4746,
+          "ray_t": null,
+          "ray_face": null,
+          "ray_face_matches": false
+        },
+        {
+          "frame": 1709,
+          "uv_full": [
+            5475.3,
+            1358.0
+          ],
+          "seg_pixel": [
+            684,
+            169
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.4656,
+          "ray_t": 125.957,
+          "ray_face": 366378,
+          "ray_face_matches": true,
+          "weight_if_voted": 0.029894
+        },
+        {
+          "frame": 1708,
+          "uv_full": [
+            5391.8,
+            938.4
+          ],
+          "seg_pixel": [
+            673,
+            117
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.4771,
+          "ray_t": 135.076,
+          "ray_face": 366347,
+          "ray_face_matches": false,
+          "weight_if_voted": 0.027771
+        }
+      ]
+    },
+    "unobserved": {
+      "face": 366373,
+      "label": "unknown",
+      "evidence": 0,
+      "weight_best": 0.0,
+      "centroid_local": [
+        232.775,
+        138.19,
+        -73.019
+      ],
+      "distance_to_target_m": 22.108,
+      "frames": [
+        {
+          "frame": 1713,
+          "uv_full": [
+            5580.9,
+            2698.2
+          ],
+          "seg_pixel": [
+            697,
+            337
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.5186,
+          "ray_t": 105.27,
+          "ray_face": 366368,
+          "ray_face_matches": false,
+          "weight_if_voted": 0.024178
+        },
+        {
+          "frame": 1716,
+          "uv_full": [
+            5599.1,
+            3604.2
+          ],
+          "seg_pixel": [
+            699,
+            450
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.5161,
+          "ray_t": 95.882,
+          "ray_face": 366344,
+          "ray_face_matches": false,
+          "weight_if_voted": 0.028065
+        },
+        {
+          "frame": 1711,
+          "uv_full": [
+            5381.5,
+            1886.8
+          ],
+          "seg_pixel": [
+            672,
+            235
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.4746,
+          "ray_t": 115.618,
+          "ray_face": 366371,
+          "ray_face_matches": false,
+          "weight_if_voted": 0.018783
+        },
+        {
+          "frame": 1709,
+          "uv_full": [
+            5470.9,
+            1334.4
+          ],
+          "seg_pixel": [
+            683,
+            166
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.4656,
+          "ray_t": null,
+          "ray_face": null,
+          "ray_face_matches": false
+        },
+        {
+          "frame": 1708,
+          "uv_full": [
+            5387.5,
+            916.1
+          ],
+          "seg_pixel": [
+            673,
+            114
+          ],
+          "seg_label": "building",
+          "seg_conf": 0.4771,
+          "ray_t": 134.719,
+          "ray_face": 366380,
+          "ray_face_matches": false,
+          "weight_if_voted": 0.014096
+        }
+      ]
+    }
+  }
+}

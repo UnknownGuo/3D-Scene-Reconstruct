@@ -1,0 +1,840 @@
+{
+  "target_colmap": [
+    -25.8,
+    366.2,
+    -71.2
+  ],
+  "mesh_faces": 419238,
+  "nearest_centroids": [
+    {
+      "face": 366441,
+      "dist_m": 22.11,
+      "centroid": [
+        -32.26,
+        387.26,
+        -73.04
+      ]
+    },
+    {
+      "face": 366448,
+      "dist_m": 22.13,
+      "centroid": [
+        -32.19,
+        387.3,
+        -73.11
+      ]
+    },
+    {
+      "face": 366436,
+      "dist_m": 22.13,
+      "centroid": [
+        -32.41,
+        387.24,
+        -73.09
+      ]
+    },
+    {
+      "face": 366438,
+      "dist_m": 22.16,
+      "centroid": [
+        -32.58,
+        387.21,
+        -73.13
+      ]
+    },
+    {
+      "face": 366437,
+      "dist_m": 22.18,
+      "centroid": [
+        -32.53,
+        387.24,
+        -73.27
+      ]
+    }
+  ],
+  "nearest_dist_m": 22.0851,
+  "frames": [
+    {
+      "image": "DJI_20260730091227_0715.JPG",
+      "z_m": 101.66,
+      "uv": [
+        958.7,
+        647.3
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 150.15,
+      "depth_valid_px": 86,
+      "depth_diff_vs_target_z_m": 48.49
+    },
+    {
+      "image": "DJI_20260730091230_0718.JPG",
+      "z_m": 91.1,
+      "uv": [
+        914.7,
+        886.4
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 135.37,
+      "depth_valid_px": 121,
+      "depth_diff_vs_target_z_m": 44.27
+    },
+    {
+      "image": "DJI_20260730091225_0713.JPG",
+      "z_m": 110.94,
+      "uv": [
+        945.9,
+        448.5
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 163.66,
+      "depth_valid_px": 121,
+      "depth_diff_vs_target_z_m": 52.73
+    },
+    {
+      "image": "DJI_20260730091224_0711.JPG",
+      "z_m": 120.96,
+      "uv": [
+        999.9,
+        308.1
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 160.61,
+      "depth_valid_px": 80,
+      "depth_diff_vs_target_z_m": 39.65
+    },
+    {
+      "image": "DJI_20260730091222_0710.JPG",
+      "z_m": 128.36,
+      "uv": [
+        1000.4,
+        205.7
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 125.27,
+      "depth_valid_px": 1,
+      "depth_diff_vs_target_z_m": -3.08
+    },
+    {
+      "image": "DJI_20260730091233_0721.JPG",
+      "z_m": 80.94,
+      "uv": [
+        953.3,
+        1171.2
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 121.31,
+      "depth_valid_px": 106,
+      "depth_diff_vs_target_z_m": 40.37
+    },
+    {
+      "image": "DJI_20260730091237_0726.JPG",
+      "z_m": 71.0,
+      "uv": [
+        902.9,
+        108.8
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 107.62,
+      "depth_valid_px": 35,
+      "depth_diff_vs_target_z_m": 36.62
+    },
+    {
+      "image": "DJI_20260730091240_0729.JPG",
+      "z_m": 71.07,
+      "uv": [
+        888.0,
+        503.0
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    },
+    {
+      "image": "DJI_20260730091752_0037.JPG",
+      "z_m": 92.4,
+      "uv": [
+        1186.9,
+        159.4
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 211.25,
+      "depth_valid_px": 35,
+      "depth_diff_vs_target_z_m": 118.86
+    },
+    {
+      "image": "DJI_20260730092728_0087.JPG",
+      "z_m": 112.76,
+      "uv": [
+        1233.9,
+        1378.8
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": false
+    },
+    {
+      "image": "DJI_20260730091701_0995.JPG",
+      "z_m": 73.63,
+      "uv": [
+        264.1,
+        961.6
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    },
+    {
+      "image": "DJI_20260730091708_0004.JPG",
+      "z_m": 84.74,
+      "uv": [
+        1833.7,
+        409.9
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 128.19,
+      "depth_valid_px": 54,
+      "depth_diff_vs_target_z_m": 43.45
+    },
+    {
+      "image": "DJI_20260730091749_0034.JPG",
+      "z_m": 91.62,
+      "uv": [
+        1191.3,
+        -158.9
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": false
+    },
+    {
+      "image": "DJI_20260730091755_0040.JPG",
+      "z_m": 93.55,
+      "uv": [
+        1176.3,
+        521.9
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 140.0,
+      "depth_valid_px": 32,
+      "depth_diff_vs_target_z_m": 46.45
+    },
+    {
+      "image": "DJI_20260730092720_0078.JPG",
+      "z_m": 114.13,
+      "uv": [
+        1248.3,
+        628.3
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    },
+    {
+      "image": "DJI_20260730091758_0043.JPG",
+      "z_m": 94.11,
+      "uv": [
+        1167.6,
+        879.7
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    },
+    {
+      "image": "DJI_20260730092723_0081.JPG",
+      "z_m": 113.23,
+      "uv": [
+        1244.0,
+        936.7
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 163.46,
+      "depth_valid_px": 24,
+      "depth_diff_vs_target_z_m": 50.23
+    },
+    {
+      "image": "DJI_20260730092717_0075.JPG",
+      "z_m": 114.23,
+      "uv": [
+        1246.7,
+        311.6
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 325.72,
+      "depth_valid_px": 74,
+      "depth_diff_vs_target_z_m": 211.49
+    },
+    {
+      "image": "DJI_20260730091800_0046.JPG",
+      "z_m": 94.86,
+      "uv": [
+        1170.6,
+        1146.2
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    },
+    {
+      "image": "DJI_20260730091242_0732.JPG",
+      "z_m": 71.24,
+      "uv": [
+        843.2,
+        901.5
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 106.79,
+      "depth_valid_px": 4,
+      "depth_diff_vs_target_z_m": 35.54
+    },
+    {
+      "image": "DJI_20260730091639_0971.JPG",
+      "z_m": 115.49,
+      "uv": [
+        1755.5,
+        398.3
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 171.3,
+      "depth_valid_px": 121,
+      "depth_diff_vs_target_z_m": 55.81
+    },
+    {
+      "image": "DJI_20260730091643_0975.JPG",
+      "z_m": 104.42,
+      "uv": [
+        1838.7,
+        591.1
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 157.41,
+      "depth_valid_px": 119,
+      "depth_diff_vs_target_z_m": 52.99
+    },
+    {
+      "image": "DJI_20260730091646_0979.JPG",
+      "z_m": 94.52,
+      "uv": [
+        1852.4,
+        791.5
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 143.3,
+      "depth_valid_px": 121,
+      "depth_diff_vs_target_z_m": 48.78
+    },
+    {
+      "image": "DJI_20260730091803_0049.JPG",
+      "z_m": 94.58,
+      "uv": [
+        1164.7,
+        1516.5
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": false
+    },
+    {
+      "image": "DJI_20260730091254_0745.JPG",
+      "z_m": 97.97,
+      "uv": [
+        971.7,
+        797.7
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    },
+    {
+      "image": "DJI_20260730091128_0667.JPG",
+      "z_m": 95.88,
+      "uv": [
+        701.4,
+        702.5
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 78.36,
+      "depth_valid_px": 2,
+      "depth_diff_vs_target_z_m": -17.52
+    },
+    {
+      "image": "DJI_20260730091123_0662.JPG",
+      "z_m": 107.48,
+      "uv": [
+        783.5,
+        438.9
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 87.53,
+      "depth_valid_px": 1,
+      "depth_diff_vs_target_z_m": -19.95
+    },
+    {
+      "image": "DJI_20260730091258_0749.JPG",
+      "z_m": 108.04,
+      "uv": [
+        896.3,
+        999.7
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 128.42,
+      "depth_valid_px": 28,
+      "depth_diff_vs_target_z_m": 20.38
+    },
+    {
+      "image": "DJI_20260730091118_0657.JPG",
+      "z_m": 118.27,
+      "uv": [
+        839.6,
+        277.1
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 116.13,
+      "depth_valid_px": 1,
+      "depth_diff_vs_target_z_m": -2.15
+    },
+    {
+      "image": "DJI_20260730091302_0753.JPG",
+      "z_m": 117.45,
+      "uv": [
+        800.6,
+        1147.4
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 168.26,
+      "depth_valid_px": 4,
+      "depth_diff_vs_target_z_m": 50.82
+    },
+    {
+      "image": "DJI_20260730091245_0735.JPG",
+      "z_m": 71.37,
+      "uv": [
+        844.8,
+        1323.6
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 82.41,
+      "depth_valid_px": 65,
+      "depth_diff_vs_target_z_m": 11.04
+    },
+    {
+      "image": "DJI_20260730090640_0380.JPG",
+      "z_m": 85.97,
+      "uv": [
+        658.1,
+        1092.9
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 126.63,
+      "depth_valid_px": 85,
+      "depth_diff_vs_target_z_m": 40.66
+    },
+    {
+      "image": "DJI_20260730090530_0321.JPG",
+      "z_m": 104.37,
+      "uv": [
+        941.4,
+        103.4
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 124.08,
+      "depth_valid_px": 84,
+      "depth_diff_vs_target_z_m": 19.71
+    },
+    {
+      "image": "DJI_20260730091139_0679.JPG",
+      "z_m": 70.45,
+      "uv": [
+        372.5,
+        249.4
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    },
+    {
+      "image": "DJI_20260730090049_0042.JPG",
+      "z_m": 125.34,
+      "uv": [
+        1383.9,
+        1390.4
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": false
+    },
+    {
+      "image": "DJI_20260730090643_0383.JPG",
+      "z_m": 86.1,
+      "uv": [
+        645.6,
+        1403.6
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": false
+    },
+    {
+      "image": "DJI_20260730090526_0316.JPG",
+      "z_m": 104.05,
+      "uv": [
+        937.7,
+        -202.6
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": false
+    },
+    {
+      "image": "DJI_20260730090536_0327.JPG",
+      "z_m": 106.89,
+      "uv": [
+        919.8,
+        673.5
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 138.19,
+      "depth_valid_px": 15,
+      "depth_diff_vs_target_z_m": 31.3
+    },
+    {
+      "image": "DJI_20260730090538_0330.JPG",
+      "z_m": 107.64,
+      "uv": [
+        917.7,
+        969.3
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    },
+    {
+      "image": "DJI_20260730090533_0324.JPG",
+      "z_m": 105.41,
+      "uv": [
+        942.3,
+        343.9
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 65.13,
+      "depth_valid_px": 1,
+      "depth_diff_vs_target_z_m": -40.28
+    },
+    {
+      "image": "DJI_20260730090637_0377.JPG",
+      "z_m": 86.49,
+      "uv": [
+        678.3,
+        746.0
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 84.93,
+      "depth_valid_px": 15,
+      "depth_diff_vs_target_z_m": -1.57
+    },
+    {
+      "image": "DJI_20260730090038_0030.JPG",
+      "z_m": 126.91,
+      "uv": [
+        1419.9,
+        667.6
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    },
+    {
+      "image": "DJI_20260730090635_0374.JPG",
+      "z_m": 86.76,
+      "uv": [
+        687.9,
+        398.6
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 104.14,
+      "depth_valid_px": 51,
+      "depth_diff_vs_target_z_m": 17.38
+    },
+    {
+      "image": "DJI_20260730091142_0682.JPG",
+      "z_m": 71.23,
+      "uv": [
+        352.4,
+        675.0
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 107.86,
+      "depth_valid_px": 27,
+      "depth_diff_vs_target_z_m": 36.63
+    },
+    {
+      "image": "DJI_20260730091151_0693.JPG",
+      "z_m": 94.49,
+      "uv": [
+        406.7,
+        678.1
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 142.92,
+      "depth_valid_px": 121,
+      "depth_diff_vs_target_z_m": 48.43
+    },
+    {
+      "image": "DJI_20260730091153_0695.JPG",
+      "z_m": 103.61,
+      "uv": [
+        433.3,
+        893.1
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 154.14,
+      "depth_valid_px": 4,
+      "depth_diff_vs_target_z_m": 50.53
+    },
+    {
+      "image": "DJI_20260730091150_0691.JPG",
+      "z_m": 85.5,
+      "uv": [
+        373.7,
+        421.5
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 195.74,
+      "depth_valid_px": 17,
+      "depth_diff_vs_target_z_m": 110.23
+    },
+    {
+      "image": "DJI_20260730091144_0685.JPG",
+      "z_m": 71.7,
+      "uv": [
+        329.8,
+        1099.6
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": 68.88,
+      "depth_valid_px": 6,
+      "depth_diff_vs_target_z_m": -2.82
+    },
+    {
+      "image": "DJI_20260730090543_0336.JPG",
+      "z_m": 108.54,
+      "uv": [
+        905.2,
+        1529.3
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": false
+    },
+    {
+      "image": "DJI_20260730091148_0689.JPG",
+      "z_m": 76.52,
+      "uv": [
+        311.6,
+        122.5
+      ],
+      "camera_wh": [
+        2048,
+        1355
+      ],
+      "in_frame": true,
+      "depth_median_m": null,
+      "depth_valid_px": 0,
+      "depth_diff_vs_target_z_m": null
+    }
+  ],
+  "valid_windows": 33,
+  "in_frame_ratio": "43/50",
+  "depth_diff_abs_median_m": 40.37
+}

@@ -1,0 +1,37 @@
+{
+  "grid": {
+    "x0": -121.781,
+    "y0": -325.658,
+    "step": 2.0,
+    "nx": 333,
+    "ny": 307
+  },
+  "core_area_m2": 60000.0,
+  "ground_z": -113.37431851263742,
+  "ground_basis": "sparse_points_p1",
+  "E_geometry_area_m2": 332244.0,
+  "E_geometry_frames": 1451,
+  "E_geometry_core_area_m2": 59944.0,
+  "E_geometry_outside_core_area_m2": 272300.0,
+  "E_geometry_core_fraction": 0.9991,
+  "E_semantic_area_m2": 328888.0,
+  "E_semantic_frames": 1175,
+  "E_semantic_core_area_m2": 59820.0,
+  "E_semantic_core_fraction": 0.997,
+  "train_frames": 1175,
+  "selected_train_frames": 1175,
+  "direction_rule": {
+    "min_angle_deg": 10.0,
+    "min_baseline_m": 3.0,
+    "directions_capped_at": 2
+  },
+  "transform_residual_m": {
+    "P50": 0.0509,
+    "P90": 0.0838,
+    "max": 0.209,
+    "n": 1451
+  },
+  "E_min_views": 3,
+  "E_min_dirs": 2,
+  "notes": "E_geometry uses all registered photos; E_semantic uses train only. 90 m buffer is for frame selection, not the cap definition."
+}

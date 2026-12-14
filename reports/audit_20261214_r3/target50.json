@@ -1,0 +1,19 @@
+{
+  "input_type": "geometric",
+  "normal_length_tolerance": 0.001,
+  "depth_files": 50,
+  "reference_sha256": "2c07e1382b9c34f37cf304ab17e038b6865d7b8ad1d1ab5310a8d2b546ef1e25",
+  "expected": 50,
+  "paired_files": 50,
+  "examined": 50,
+  "normal_files": 50,
+  "paired_ok": 50,
+  "failed": 0,
+  "extra_normals": 0,
+  "depth_valid_fraction_min": 0.023392,
+  "depth_valid_fraction_median": 0.19358999999999998,
+  "normal_len_gt_0_9_min": 1.0,
+  "normal_len_gt_0_9_median": 1.0,
+  "anomalies": [],
+  "verdict": "PASS"
+}
