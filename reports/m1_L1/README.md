@@ -17,7 +17,7 @@
 
 | 产物 | 规模 | 说明 |
 |---|---|---|
-| `fused.ply` | 1,094,825,949 B（~73 M 点） | `stereo_fusion --input_type geometric`，340 帧，min_num_pixels 3 |
+| `fused.ply` | 1,094,825,949 B（**40,549,100 点**，含法线 27 B/点） | `stereo_fusion --input_type geometric`，340 帧，3.16 min，min_num_pixels 3 |
 | `meshed-poisson-d10t10.ply` | 138,499 V / 273,342 F | 主候选（高分辨率 + 保守 trim） |
 | `meshed-poisson-d9t10.ply` | 32,594 V / 63,852 F | 保守对照 |
 
