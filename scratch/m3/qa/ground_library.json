@@ -1,0 +1,11 @@
+{
+  "seed": 75213,
+  "pool": 2500,
+  "per_label": 20,
+  "soil_per_zone": 60,
+  "training_spacing_m": 6,
+  "exclusion_m": 12,
+  "view_width": 186,
+  "neighbours": 3,
+  "decision": "Require all nearest training exemplars from distinct spatial cells to be paving, plus agreement by at least 3 and 2/3 of sightlines. Only consider ground-supported bare soil. No new geometry."
+}
