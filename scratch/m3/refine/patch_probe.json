@@ -1,0 +1,17 @@
+{
+  "seed": 71243,
+  "min_views": 4,
+  "min_confidence": 0.8,
+  "min_patch_agreement": 4,
+  "max_slant_m": 250,
+  "min_incidence": 0.25,
+  "max_ground_delta_m": 1.5,
+  "max_tree_height_m": 24,
+  "min_tree_clearance_m": 2.6,
+  "salt_cell_m": 35,
+  "fit_per_image": 20,
+  "fit_per_class": 10000,
+  "min_per_split": 20,
+  "inverse_l2": 20,
+  "classes": ["building", "ground", "tree", "vehicle"]
+}
