@@ -1,0 +1,19 @@
+{
+  "method": "Codex review of spread-out validation views for proposed changes. No prevalence estimate or independent human review.",
+  "codes": {
+    "T": "looks woody",
+    "X": "appears inconsistent",
+    "?": "unclear or boundary",
+    "-": "no supporting angle"
+  },
+  "samples": {
+    "L1_v14": {
+      "sha256": "e3a850ce94c4ab56fed46b7f623c7f14d8bb0adf7480f4deb7aea4c280d28aa5",
+      "codes": "TT?TTT?TTTTTTT??T??TT?-TTTT?-T-TT?X?TTX?TT?T?TTT-T"
+    },
+    "L2": {
+      "sha256": "262295a11f08b0cbc36d7b48729b3890c49e62bb01ca256459909dffc67b045c",
+      "codes": "T-T?T???TT-TT??T-T-?TT?TT?-??T???T???T?TT?????????"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "min_views": 3,
+  "min_positive": 2,
+  "min_fraction": 0.6,
+  "green_min": 8,
+  "min_incidence": 0.18,
+  "max_distance_m": 250,
+  "min_sector_count": 2,
+  "sector_deg": 60,
+  "reduction": 4,
+  "patch_r_px": 1
+}
