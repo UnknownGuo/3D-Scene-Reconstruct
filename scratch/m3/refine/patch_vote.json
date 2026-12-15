@@ -1,0 +1,13 @@
+{
+  "min_score": 0.66,
+  "min_sector_score": 0.58,
+  "min_sector_count": 2,
+  "min_sightlines": 3,
+  "zenith_cos": 0.92,
+  "grid_edge": 1.0,
+  "max_tree_height_m": 24.0,
+  "min_structure_height_m": 5.0,
+  "max_green_fraction_wall": 0.35,
+  "min_green_fraction_tree": 0.3,
+  "max_wall_abs_nz": 0.56
+}

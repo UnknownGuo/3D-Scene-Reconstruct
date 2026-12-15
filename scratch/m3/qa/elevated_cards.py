@@ -33,7 +33,7 @@ def strata(before, after, ids):
     }
 
 
-def run(root, selection, spots, out, count):
+def run(root, selection, spots, out, count, patch=False):
     from common import load_config
 
     cfg = load_config()["project"]
@@ -48,7 +48,12 @@ def run(root, selection, spots, out, count):
         raise ValueError("incomplete holdout")
     b = read(root / "bound/mesh_manifest.json", root / "semantic")
     g, t = terrain_grid.load_survey(root / "terrain", b)
-    a = elevated.load(root, b, g, t)
+    if patch:
+        from scratch.m3.refine import patch_vote
+
+        a = patch_vote.load(root, b, g, t)
+    else:
+        a = elevated.load(root, b, g, t)
     prior = elevated.appearance.load(
         root / "appearance", root / "canopy2", root / "terrain", b
     )
@@ -82,7 +87,7 @@ def run(root, selection, spots, out, count):
         photos, boards = panels(out, cams, Path(cfg["photo_root"]), records, side=120)
     info = dict(
         binding=b.binding,
-        source=digest(root / "elevated/audit.json"),
+        source=digest(root / ("patch/vote.json" if patch else "elevated/audit.json")),
         spot=digest(spots / "summary.json"),
         selection=digest(table),
         poses=digest(poses),
@@ -105,4 +110,5 @@ if __name__ == "__main__":
     for k in ("root", "selection", "spots", "out"):
         p.add_argument(k, type=Path)
     p.add_argument("--count", type=int, default=25)
+    p.add_argument("--patch", action="store_true")
     run(**vars(p.parse_args()))
