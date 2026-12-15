@@ -61,6 +61,12 @@ def test_attributes(path):
         assert len(z[k]) == n, (k, len(z[k]), n)
     lab = z["label_id"]
     vis = z["visible_view_count"].astype(np.int64)
+    if "geometry_view_count" in z or "matched_view_count" in z:
+        geo, matched = z["geometry_view_count"], z["matched_view_count"]
+        assert geo.shape == (n,) and geo.dtype == np.uint16
+        assert matched.shape == (1,) and matched.dtype.kind in "iu"
+        assert 0 < int(matched[0]) <= np.iinfo(np.uint16).max
+        assert np.all((vis <= geo) & (geo <= matched[0])), "inconsistent first-hit counts"
     val = z["valid_view_count"].astype(np.int64)
     cls = z["class_view_count"].astype(np.int64)
     w = z["weight_best"].astype(np.float64)

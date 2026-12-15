@@ -483,6 +483,11 @@ def run():
 
         W = np.zeros((Nf, NCLS + 1), np.float32)
         C = np.zeros((Nf, NCLS + 1), np.uint16)
+        if len(matched) > np.iinfo(np.uint16).max:
+            raise ValueError("too many matched frames for uint16 per-face counters")
+        # Historical visible_view_count counts labelled hits. Preserve that
+        # contract. Geometry counts first hits, including unlabelled pixels.
+        Gcnt = np.zeros(Nf, np.uint16)
         Vcnt = np.zeros(Nf, np.uint16)
         VcntValid = np.zeros(Nf, np.uint16)
         counters = Counter()
@@ -503,7 +508,7 @@ def run():
         hole_label_ids = {CID[x] for x in hole_labels}
 
         checkpoint = None
-        state = dict(weights=W, votes=C, visible=Vcnt, valid=VcntValid)
+        state = dict(weights=W, votes=C, visible=Vcnt, valid=VcntValid, geometry=Gcnt)
         if tile is not None:
             state["tile_hits"] = scene.hits
         if every:
@@ -562,6 +567,7 @@ def run():
             pnorm = ans["primitive_normals"].numpy()
             hit = np.isfinite(t_hit)
             lab = lm.reshape(-1).astype(np.int64); conf = cf.reshape(-1).astype(np.float32)
+            Gcnt[np.unique(prim[hit])] += 1
             sel = hit & (lab > 0)
             counters["read_frames"] += 1
             counters["projected_frames"] += 1
@@ -700,7 +706,8 @@ def run():
             VcntValid, class_cnt, w_best,
             observed_min_views=OBS_MIN_VIEWS,
             observed_min_class_views=OBS_MIN_CLASS_VIEWS)
-        bad = (class_cnt > VcntValid) | (VcntValid > Vcnt)
+        bad = ((class_cnt > VcntValid) | (VcntValid > Vcnt)
+               | (Vcnt > Gcnt) | (Gcnt > len(matched)))
         if bad.any():
             raise AssertionError(f"[{tag}] evidence ordering violated on {int(bad.sum())} faces")
 
@@ -718,6 +725,7 @@ def run():
             attr_path,
             label_id=lab_best.astype(np.uint8),
             confidence=conf_out.astype(np.float32),
+            geometry_view_count=Gcnt, matched_view_count=np.array([len(matched)], np.uint32),
             visible_view_count=Vcnt.astype(np.uint16),
             valid_view_count=VcntValid.astype(np.uint16),
             class_view_count=class_cnt.astype(np.uint16),
@@ -783,6 +791,13 @@ def run():
             "smoothing_flips_total": int(sum(flips_per_round)),
             "unique_smoothed_faces": int(np.count_nonzero(smoothed)),
             "normal_gate_rejected_votes": dict(normal_rejected),
+            "ray_coverage": {
+                "no_first_hit_faces": int(np.count_nonzero(Gcnt == 0)),
+                "first_hit_unlabelled_only_faces": int(np.count_nonzero((Gcnt > 0) & (Vcnt == 0))),
+                "labelled_hit_faces": int(np.count_nonzero(Vcnt > 0)),
+                "first_hit_unlabelled_only_area_m2": float(area[(Gcnt > 0) & (Vcnt == 0)].sum()),
+                "no_first_hit_area_m2": float(area[Gcnt == 0].sum()),
+            },
             "label_face_counts": dict(cnt_lab),
             "label_face_area_m2": area_lab,
             "evidence_counts": dict(cnt_evi),
