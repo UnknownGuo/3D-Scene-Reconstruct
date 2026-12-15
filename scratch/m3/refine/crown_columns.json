@@ -1,0 +1,9 @@
+{
+  "min_clearance_m": 1.7,
+  "min_span_m": 0.6,
+  "min_abs_nz": 0.08,
+  "max_spread_m": 0.7,
+  "max_ground_distance_m": 9.0,
+  "same_top_m": 0.003,
+  "batch": 100000
+}
