@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "seed": 20261216,
+  "per_zone": 200,
+  "zones": [
+    "EC",
+    "outside"
+  ],
+  "product": "b011437704ee95719ce8e385213ddc1971d77972e71d84f39802febb2a462fde",
+  "step_m": 0.5,
+  "classes": [
+    "unclear",
+    "building",
+    "hard_ground",
+    "woody_vegetation",
+    "grass",
+    "bare_soil",
+    "water",
+    "vehicle"
+  ],
+  "sampling": "Shuffle all active cell centres without replacement within EC and outside, then shuffle the combined list. No resampling or selection by label, evidence or visibility. Positions can coincide with earlier diagnostic material.",
+  "review": "Apply the existing validation pair geometry. Display 10 m and 24 m views without zone, prediction, vote or prior notes. Mark unclear when the crosshair or surface identity is ambiguous. No inference from unpaired locations. Test split excluded.",
+  "outcomes": [
+    "missing",
+    "no_pair",
+    "unclear",
+    "unlabelled_readable",
+    "disagree",
+    "agree"
+  ]
+}
