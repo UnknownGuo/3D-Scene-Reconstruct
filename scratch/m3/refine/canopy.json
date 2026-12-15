@@ -1,0 +1,13 @@
+{
+  "min_top_m": 2.6,
+  "max_top_m": 24,
+  "ground_gap_m": 1.9,
+  "excess_green": 7.5,
+  "min_woody_views": 2,
+  "min_fraction": 0.2,
+  "max_building_fraction": 0.2,
+  "min_crown_m2": 3.5,
+  "neighbor_m": 1.25,
+  "min_seeds": 3,
+  "max_ground_sigma_m": 0.75
+}

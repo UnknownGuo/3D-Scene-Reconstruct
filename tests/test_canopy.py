@@ -1,0 +1,58 @@
+import json
+from pathlib import Path
+import numpy as np
+import pytest
+from scratch.m3.refine.canopy import coherent, derive, evidence, green
+
+
+def opts():
+    return json.loads(
+        (
+            Path(__file__).resolve().parents[1] / "scratch/m3/refine/canopy.json"
+        ).read_text()
+    )
+
+
+def test_positive_votes_and_rgb_do_not_override_protected_labels():
+    rgb = np.array([[38, 50, 26], [35, 45, 60]], np.uint8)
+    assert np.allclose(green(rgb), [18, -2.5])
+    label = np.array([0, 1, 2, 3, 4, 5, 6, 7, 2, 4, 5])
+    woody = np.array([9, 9, 5, 6, 3, 4, 7, 8, 1, 4, 3])
+    building = np.zeros(len(woody))
+    building[-1] = 4
+    excess = np.full(len(woody), 16)
+    excess[[3, -2]] = 2
+    assert np.flatnonzero(
+        evidence(label, woody, building, np.full(len(label), 10), excess, opts())
+    ).tolist() == [2, 3, 4, 5]
+
+
+def test_crown_requires_spatial_and_height_support():
+    shape = (21, 21)
+    seed = np.zeros(shape, bool)
+    seed[2:10, 2:10] = True
+    seed[16:18, 16:18] = True
+    high = np.full(shape, 7.0)
+    high[3, 3] = 0.5
+    crown, support = coherent(
+        {"step": 0.5}, high, high, seed, np.ones(shape, bool), opts()
+    )
+    assert crown[5, 6] and support[5, 6] > 3
+    assert not crown[3, 3] and not crown[16:, 16:].any()
+
+
+def test_edits_are_inferred_and_keep_unknowns():
+    data = dict(
+        label_id=np.array([0, 2, 4, 5, 1]),
+        evidence_type=np.array([0, 1, 1, 1, 2]),
+        roof_patch=np.array([0, 0, 0, 1, 0]),
+    )
+    patch = np.array([False, True, True, False, False])
+    lab, ev = derive(data, patch)
+    assert lab.tolist() == [0, 3, 3, 5, 1] and ev.tolist() == [0, 2, 2, 1, 2]
+    assert data["label_id"].tolist() == [0, 2, 4, 5, 1]
+    for i in [0, 3, 4]:
+        bad = patch.copy()
+        bad[i] = True
+        with pytest.raises(ValueError):
+            derive(data, bad)
