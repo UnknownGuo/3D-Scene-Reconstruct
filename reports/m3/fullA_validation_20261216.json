@@ -1,0 +1,839 @@
+{
+  "scope": "Validation only. Same-family proposals sampled at fixed stride 6. No independent accuracy or human truth. Unknown supplement suggestions never applied to the delivered mesh.",
+  "source": "b011437704ee95719ce8e385213ddc1971d77972e71d84f39802febb2a462fde",
+  "scores": {
+    "E": {
+      "product": {
+        "reference": 3417496,
+        "agreement": 2047517,
+        "disagreement": 1226484,
+        "abstention": 143495,
+        "agree_if_both": 0.6253867973772763,
+        "agree_per_reference": 0.5991278409689433
+      },
+      "raw": {
+        "reference": 3417496,
+        "agreement": 2172953,
+        "disagreement": 1178595,
+        "abstention": 65948,
+        "agree_if_both": 0.648343093997162,
+        "agree_per_reference": 0.6358319073380042
+      },
+      "roof": {
+        "reference": 3417496,
+        "agreement": 2131435,
+        "disagreement": 1216314,
+        "abstention": 69747,
+        "agree_if_both": 0.6366770627069114,
+        "agree_per_reference": 0.6236832464471063
+      }
+    },
+    "EC": {
+      "product": {
+        "reference": 777684,
+        "agreement": 435430,
+        "disagreement": 319612,
+        "abstention": 22642,
+        "agree_if_both": 0.576696395697193,
+        "agree_per_reference": 0.5599060801045155
+      },
+      "raw": {
+        "reference": 777684,
+        "agreement": 464678,
+        "disagreement": 305970,
+        "abstention": 7036,
+        "agree_if_both": 0.6029704871744298,
+        "agree_per_reference": 0.597515186116726
+      },
+      "roof": {
+        "reference": 777684,
+        "agreement": 454965,
+        "disagreement": 315055,
+        "abstention": 7664,
+        "agree_if_both": 0.5908482896548142,
+        "agree_per_reference": 0.5850255373647908
+      }
+    },
+    "outside": {
+      "product": {
+        "reference": 2639812,
+        "agreement": 1612087,
+        "disagreement": 906872,
+        "abstention": 120853,
+        "agree_if_both": 0.639981436776065,
+        "agree_per_reference": 0.6106825031479515
+      },
+      "raw": {
+        "reference": 2639812,
+        "agreement": 1708275,
+        "disagreement": 872625,
+        "abstention": 58912,
+        "agree_if_both": 0.6618912007439265,
+        "agree_per_reference": 0.6471199464204269
+      },
+      "roof": {
+        "reference": 2639812,
+        "agreement": 1676470,
+        "disagreement": 901259,
+        "abstention": 62083,
+        "agree_if_both": 0.650367047893708,
+        "agree_per_reference": 0.6350717399572394
+      }
+    }
+  },
+  "paired": {
+    "area": "Full A",
+    "split": "validation only",
+    "views": 136,
+    "grid_step": 6,
+    "source_sha256": {
+      "deltas.json": "fb198cc46244ddb4803eee2bc0c99dc90ac872f4bc5ba0825c189023fe34a3cc",
+      "blind/samples.json": "3c67e1920356deb2a165ee52fa86bfb207dea7841c240b0b149ec93acaf46e10",
+      "reading.json": "6eca8c19ac9b7df1c6ffd9c1b10f11e666c028a000eab698c06ea760c9327944",
+      "results.json": "276315379382c2ab69618637c4cf4c96791c4a0e444d8deb345c65ca347c38d0"
+    },
+    "reference_sha256": "8814f5e8576c101e5dd3dcdd024c06950fef20f3dcb97711d2bbb0816c632db2",
+    "code_sha256": "4599b2e0894c907f6d876ab0afb08b5889ef173bcbe43500d7008e2a2d5857b0",
+    "classes": [
+      "unknown",
+      "building",
+      "hard_ground",
+      "woody_vegetation",
+      "grass",
+      "bare_soil",
+      "water",
+      "vehicle"
+    ],
+    "regions": {
+      "E": {
+        "total": {
+          "changed": 225283,
+          "gained": 14111,
+          "loss_to_conflict": 83597,
+          "loss_to_unknown": 55950,
+          "lost": 139547,
+          "net_agreement": -125436,
+          "net_conflict": 47889,
+          "net_unknown": 77547,
+          "reference": 3417496,
+          "unchanged": 3192213
+        },
+        "by_reference_net": [
+          10406,
+          -66267,
+          3705,
+          -63825,
+          -9455,
+          0,
+          0
+        ],
+        "methods": {
+          "building_context": {
+            "changed": 1023,
+            "gained": 341,
+            "loss_to_conflict": 541,
+            "loss_to_unknown": 0,
+            "lost": 541,
+            "net_agreement": -200,
+            "net_conflict": 200,
+            "net_unknown": 0,
+            "reference": 1023,
+            "unchanged": 0
+          },
+          "elevated_abstention": {
+            "changed": 73748,
+            "gained": 0,
+            "loss_to_conflict": 0,
+            "loss_to_unknown": 52664,
+            "lost": 52664,
+            "net_agreement": -52664,
+            "net_conflict": -21084,
+            "net_unknown": 73748,
+            "reference": 73748,
+            "unchanged": 0
+          },
+          "roof": {
+            "changed": 94103,
+            "gained": 10065,
+            "loss_to_conflict": 48297,
+            "loss_to_unknown": 0,
+            "lost": 48297,
+            "net_agreement": -38232,
+            "net_conflict": 38232,
+            "net_unknown": 0,
+            "reference": 94103,
+            "unchanged": 0
+          },
+          "roof_abstention": {
+            "changed": 3799,
+            "gained": 0,
+            "loss_to_conflict": 0,
+            "loss_to_unknown": 3286,
+            "lost": 3286,
+            "net_agreement": -3286,
+            "net_conflict": -513,
+            "net_unknown": 3799,
+            "reference": 3799,
+            "unchanged": 0
+          },
+          "tree_appearance": {
+            "changed": 17678,
+            "gained": 1635,
+            "loss_to_conflict": 11088,
+            "loss_to_unknown": 0,
+            "lost": 11088,
+            "net_agreement": -9453,
+            "net_conflict": 9453,
+            "net_unknown": 0,
+            "reference": 17678,
+            "unchanged": 0
+          },
+          "tree_context": {
+            "changed": 34932,
+            "gained": 2070,
+            "loss_to_conflict": 23671,
+            "loss_to_unknown": 0,
+            "lost": 23671,
+            "net_agreement": -21601,
+            "net_conflict": 21601,
+            "net_unknown": 0,
+            "reference": 34932,
+            "unchanged": 0
+          },
+          "unchanged": {
+            "changed": 0,
+            "gained": 0,
+            "loss_to_conflict": 0,
+            "loss_to_unknown": 0,
+            "lost": 0,
+            "net_agreement": 0,
+            "net_conflict": 0,
+            "net_unknown": 0,
+            "reference": 3192213,
+            "unchanged": 3192213
+          }
+        }
+      },
+      "EC": {
+        "total": {
+          "changed": 81488,
+          "gained": 5416,
+          "loss_to_conflict": 25492,
+          "loss_to_unknown": 9172,
+          "lost": 34664,
+          "net_agreement": -29248,
+          "net_conflict": 13642,
+          "net_unknown": 15606,
+          "reference": 777684,
+          "unchanged": 696196
+        },
+        "by_reference_net": [
+          5339,
+          -19293,
+          77,
+          -14604,
+          -767,
+          0,
+          0
+        ],
+        "methods": {
+          "building_context": {
+            "changed": 531,
+            "gained": 175,
+            "loss_to_conflict": 316,
+            "loss_to_unknown": 0,
+            "lost": 316,
+            "net_agreement": -141,
+            "net_conflict": 141,
+            "net_unknown": 0,
+            "reference": 531,
+            "unchanged": 0
+          },
+          "elevated_abstention": {
+            "changed": 14978,
+            "gained": 0,
+            "loss_to_conflict": 0,
+            "loss_to_unknown": 8810,
+            "lost": 8810,
+            "net_agreement": -8810,
+            "net_conflict": -6168,
+            "net_unknown": 14978,
+            "reference": 14978,
+            "unchanged": 0
+          },
+          "roof": {
+            "changed": 48706,
+            "gained": 5164,
+            "loss_to_conflict": 14515,
+            "loss_to_unknown": 0,
+            "lost": 14515,
+            "net_agreement": -9351,
+            "net_conflict": 9351,
+            "net_unknown": 0,
+            "reference": 48706,
+            "unchanged": 0
+          },
+          "roof_abstention": {
+            "changed": 628,
+            "gained": 0,
+            "loss_to_conflict": 0,
+            "loss_to_unknown": 362,
+            "lost": 362,
+            "net_agreement": -362,
+            "net_conflict": -266,
+            "net_unknown": 628,
+            "reference": 628,
+            "unchanged": 0
+          },
+          "tree_appearance": {
+            "changed": 7420,
+            "gained": 44,
+            "loss_to_conflict": 4363,
+            "loss_to_unknown": 0,
+            "lost": 4363,
+            "net_agreement": -4319,
+            "net_conflict": 4319,
+            "net_unknown": 0,
+            "reference": 7420,
+            "unchanged": 0
+          },
+          "tree_context": {
+            "changed": 9225,
+            "gained": 33,
+            "loss_to_conflict": 6298,
+            "loss_to_unknown": 0,
+            "lost": 6298,
+            "net_agreement": -6265,
+            "net_conflict": 6265,
+            "net_unknown": 0,
+            "reference": 9225,
+            "unchanged": 0
+          },
+          "unchanged": {
+            "changed": 0,
+            "gained": 0,
+            "loss_to_conflict": 0,
+            "loss_to_unknown": 0,
+            "lost": 0,
+            "net_agreement": 0,
+            "net_conflict": 0,
+            "net_unknown": 0,
+            "reference": 696196,
+            "unchanged": 696196
+          }
+        }
+      },
+      "outside": {
+        "total": {
+          "changed": 143795,
+          "gained": 8695,
+          "loss_to_conflict": 58105,
+          "loss_to_unknown": 46778,
+          "lost": 104883,
+          "net_agreement": -96188,
+          "net_conflict": 34247,
+          "net_unknown": 61941,
+          "reference": 2639812,
+          "unchanged": 2496017
+        },
+        "by_reference_net": [
+          5067,
+          -46974,
+          3628,
+          -49221,
+          -8688,
+          0,
+          0
+        ],
+        "methods": {
+          "building_context": {
+            "changed": 492,
+            "gained": 166,
+            "loss_to_conflict": 225,
+            "loss_to_unknown": 0,
+            "lost": 225,
+            "net_agreement": -59,
+            "net_conflict": 59,
+            "net_unknown": 0,
+            "reference": 492,
+            "unchanged": 0
+          },
+          "elevated_abstention": {
+            "changed": 58770,
+            "gained": 0,
+            "loss_to_conflict": 0,
+            "loss_to_unknown": 43854,
+            "lost": 43854,
+            "net_agreement": -43854,
+            "net_conflict": -14916,
+            "net_unknown": 58770,
+            "reference": 58770,
+            "unchanged": 0
+          },
+          "roof": {
+            "changed": 45397,
+            "gained": 4901,
+            "loss_to_conflict": 33782,
+            "loss_to_unknown": 0,
+            "lost": 33782,
+            "net_agreement": -28881,
+            "net_conflict": 28881,
+            "net_unknown": 0,
+            "reference": 45397,
+            "unchanged": 0
+          },
+          "roof_abstention": {
+            "changed": 3171,
+            "gained": 0,
+            "loss_to_conflict": 0,
+            "loss_to_unknown": 2924,
+            "lost": 2924,
+            "net_agreement": -2924,
+            "net_conflict": -247,
+            "net_unknown": 3171,
+            "reference": 3171,
+            "unchanged": 0
+          },
+          "tree_appearance": {
+            "changed": 10258,
+            "gained": 1591,
+            "loss_to_conflict": 6725,
+            "loss_to_unknown": 0,
+            "lost": 6725,
+            "net_agreement": -5134,
+            "net_conflict": 5134,
+            "net_unknown": 0,
+            "reference": 10258,
+            "unchanged": 0
+          },
+          "tree_context": {
+            "changed": 25707,
+            "gained": 2037,
+            "loss_to_conflict": 17373,
+            "loss_to_unknown": 0,
+            "lost": 17373,
+            "net_agreement": -15336,
+            "net_conflict": 15336,
+            "net_unknown": 0,
+            "reference": 25707,
+            "unchanged": 0
+          },
+          "unchanged": {
+            "changed": 0,
+            "gained": 0,
+            "loss_to_conflict": 0,
+            "loss_to_unknown": 0,
+            "lost": 0,
+            "net_agreement": 0,
+            "net_conflict": 0,
+            "net_unknown": 0,
+            "reference": 2496017,
+            "unchanged": 2496017
+          }
+        }
+      }
+    },
+    "photo_review": {
+      "total": {
+        "changed": 42,
+        "gained": 29,
+        "loss_to_conflict": 0,
+        "loss_to_unknown": 0,
+        "lost": 0,
+        "net_agreement": 29,
+        "net_conflict": -42,
+        "net_unknown": 13,
+        "reference": 42,
+        "same_after": 29,
+        "same_before": 0,
+        "unchanged": 0,
+        "unclear": 6,
+        "unknown_after": 13,
+        "unknown_before": 0
+      },
+      "methods": {
+        "building_context": {
+          "changed": 8,
+          "gained": 8,
+          "loss_to_conflict": 0,
+          "loss_to_unknown": 0,
+          "lost": 0,
+          "net_agreement": 8,
+          "net_conflict": -8,
+          "net_unknown": 0,
+          "reference": 8,
+          "same_after": 8,
+          "same_before": 0,
+          "unchanged": 0,
+          "unclear": 0,
+          "unknown_after": 0,
+          "unknown_before": 0
+        },
+        "elevated_abstention": {
+          "changed": 5,
+          "gained": 0,
+          "loss_to_conflict": 0,
+          "loss_to_unknown": 0,
+          "lost": 0,
+          "net_agreement": 0,
+          "net_conflict": -5,
+          "net_unknown": 5,
+          "reference": 5,
+          "same_after": 0,
+          "same_before": 0,
+          "unchanged": 0,
+          "unclear": 3,
+          "unknown_after": 5,
+          "unknown_before": 0
+        },
+        "roof": {
+          "changed": 8,
+          "gained": 8,
+          "loss_to_conflict": 0,
+          "loss_to_unknown": 0,
+          "lost": 0,
+          "net_agreement": 8,
+          "net_conflict": -8,
+          "net_unknown": 0,
+          "reference": 8,
+          "same_after": 8,
+          "same_before": 0,
+          "unchanged": 0,
+          "unclear": 0,
+          "unknown_after": 0,
+          "unknown_before": 0
+        },
+        "roof_abstention": {
+          "changed": 8,
+          "gained": 0,
+          "loss_to_conflict": 0,
+          "loss_to_unknown": 0,
+          "lost": 0,
+          "net_agreement": 0,
+          "net_conflict": -8,
+          "net_unknown": 8,
+          "reference": 8,
+          "same_after": 0,
+          "same_before": 0,
+          "unchanged": 0,
+          "unclear": 0,
+          "unknown_after": 8,
+          "unknown_before": 0
+        },
+        "tree_appearance": {
+          "changed": 6,
+          "gained": 6,
+          "loss_to_conflict": 0,
+          "loss_to_unknown": 0,
+          "lost": 0,
+          "net_agreement": 6,
+          "net_conflict": -6,
+          "net_unknown": 0,
+          "reference": 6,
+          "same_after": 6,
+          "same_before": 0,
+          "unchanged": 0,
+          "unclear": 2,
+          "unknown_after": 0,
+          "unknown_before": 0
+        },
+        "tree_context": {
+          "changed": 7,
+          "gained": 7,
+          "loss_to_conflict": 0,
+          "loss_to_unknown": 0,
+          "lost": 0,
+          "net_agreement": 7,
+          "net_conflict": -7,
+          "net_unknown": 0,
+          "reference": 7,
+          "same_after": 7,
+          "same_before": 0,
+          "unchanged": 0,
+          "unclear": 1,
+          "unknown_after": 0,
+          "unknown_before": 0
+        },
+        "unchanged": {
+          "changed": 0,
+          "gained": 0,
+          "loss_to_conflict": 0,
+          "loss_to_unknown": 0,
+          "lost": 0,
+          "net_agreement": 0,
+          "net_conflict": 0,
+          "net_unknown": 0,
+          "reference": 0,
+          "same_after": 0,
+          "same_before": 0,
+          "unchanged": 0,
+          "unclear": 0,
+          "unknown_after": 0,
+          "unknown_before": 0
+        }
+      },
+      "note": "Spatially spaced, paired validation photos of changed surfaces. Ambiguities retained. No human verification or area extrapolation."
+    },
+    "limitations": "Same-view references are model proposals. Not independent truth; no-hit and zero-proposal excluded from rate denominators."
+  },
+  "supplement": {
+    "summary": {
+      "assigned": 2517,
+      "count": [
+        19293,
+        413,
+        242,
+        1786,
+        34,
+        42,
+        0,
+        0
+      ],
+      "prior_m2": [
+        0,
+        0,
+        0,
+        89.25,
+        19.25,
+        0,
+        1.5,
+        519.25,
+        0
+      ],
+      "proposals": 21810,
+      "sky_m2": [
+        4835.25,
+        103.25,
+        60.5,
+        446.5,
+        8.5,
+        10.5,
+        0,
+        0
+      ],
+      "triangle_m2": [
+        1949.0336911584818,
+        41.07763554985802,
+        23.073613924808168,
+        174.44467642957846,
+        2.9951019348308145,
+        3.741829174930709,
+        0,
+        0
+      ]
+    },
+    "score": {
+      "correct": 33,
+      "disagreement": 5,
+      "note": "Paired image readings by a visual agent. Question marks are retained. Not independently surveyed labels.",
+      "proposed_by_reading": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          14,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          0,
+          5,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          14,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          13,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reading": "506ceaef1359301908aa577f745d984e7a67d0567653a1d7f16b319b53c01ffc",
+      "samples": "9728afeff6a287fde07bb20db0e9595f114b9f0307667cbf43d9a4f221cd9b1f",
+      "unclear": 31
+    }
+  },
+  "checks": {
+    "probe": {
+      "anchors": [
+        0,
+        561861,
+        597987,
+        72565,
+        9174
+      ],
+      "report": {
+        "agreement": [
+          0.9936473165388828,
+          0.9534540859309183,
+          0.9834299917149959,
+          0.9878438899552143
+        ],
+        "fit_counts": [
+          10000,
+          10000,
+          10000,
+          7922
+        ],
+        "spatial_check_matrix": [
+          [
+            4536,
+            19,
+            2,
+            8
+          ],
+          [
+            26,
+            4527,
+            131,
+            64
+          ],
+          [
+            1,
+            51,
+            3561,
+            8
+          ],
+          [
+            6,
+            5,
+            8,
+            1544
+          ]
+        ],
+        "spatial_fit_counts": [
+          10000,
+          10000,
+          10000,
+          6359
+        ]
+      },
+      "sha256": "81d12f5b277348ecae57f3214d72773f17a0852bf66994d9f36dfed66f77dca5"
+    },
+    "raised": {
+      "before": [
+        0,
+        0,
+        108862,
+        0,
+        197639,
+        60267,
+        0,
+        0
+      ],
+      "count": 366768,
+      "crown_m2": 13663.25,
+      "m2": [
+        27860.09050140965,
+        241.22407125161456,
+        0,
+        1546.7105664451951
+      ],
+      "proposed": [
+        341193,
+        2929,
+        0,
+        22646
+      ],
+      "supported": 117897
+    },
+    "context": {
+      "comparison": [
+        [
+          267567,
+          1426,
+          0,
+          72200
+        ],
+        [
+          1388,
+          1541,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6843,
+          0,
+          0,
+          15803
+        ]
+      ],
+      "crown_m2": 16894,
+      "m2": [
+        22970.342735684262,
+        213.9555287682542,
+        0,
+        6463.726874654613
+      ],
+      "n": 366768,
+      "sightlines": 12515709
+    },
+    "patch_sha256": "6b6785c44c1d88583da8741f4de2ec4b63d44e04ce87ffcb1179a22dd990460b"
+  }
+}

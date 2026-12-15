@@ -1,0 +1,2958 @@
+{
+  "scope": "Coarse review product. Full E, original C intersection EC, and E outside EC use top hits in m2. Geometry missing is separate from unknown. IDs are algorithm candidates, not physical counts. The optional subset file stays outside the primary product.",
+  "verdict": "L3 incomplete. Two tall candidates at fixed core probes did not pass the standard gate. Long spans and disagreement on held-out images are unresolved. Test split sealed.",
+  "classes": [
+    "unknown",
+    "building",
+    "hard_ground",
+    "woody_vegetation",
+    "grass",
+    "bare_soil",
+    "water",
+    "vehicle"
+  ],
+  "manifest": "b011437704ee95719ce8e385213ddc1971d77972e71d84f39802febb2a462fde",
+  "outputs": {
+    "evidence.ply": "4bda011a7909f773a5f06f4dcb9a23d7a44e209d6531a46a467fe848d4cc4745",
+    "faces.npz": "bdf0b577c200b80d9c890a232307de9eec5160a070b80b441d88693d5b466384",
+    "macro7.ply": "7894c5c8c7fab241024506d971e28f1fcb4fa098cfee95cbb9fbcbb7bc5e0680"
+  },
+  "top_m2": {
+    "C": {
+      "class_evidence": [
+        [
+          5959.25,
+          0,
+          0
+        ],
+        [
+          0,
+          2875.25,
+          6417.25
+        ],
+        [
+          0,
+          18965.5,
+          1370.5
+        ],
+        [
+          0,
+          4717.5,
+          3252.25
+        ],
+        [
+          0,
+          10335.75,
+          709.75
+        ],
+        [
+          0,
+          2836.75,
+          378.25
+        ],
+        [
+          0,
+          514.5,
+          0
+        ],
+        [
+          0,
+          832,
+          102.75
+        ]
+      ],
+      "classes": [
+        5959.25,
+        9292.5,
+        20336,
+        7969.75,
+        11045.5,
+        3215,
+        514.5,
+        934.75
+      ],
+      "inferred": 12230.75,
+      "missing": 732.75,
+      "observed": 41077.25,
+      "total": 60000,
+      "unknown": 5959.25
+    },
+    "E": {
+      "class_evidence": [
+        [
+          74238.25,
+          0,
+          0
+        ],
+        [
+          0,
+          21388.75,
+          18936.5
+        ],
+        [
+          0,
+          81397.5,
+          15584.25
+        ],
+        [
+          0,
+          15660.75,
+          13907.5
+        ],
+        [
+          0,
+          105173.75,
+          21003.25
+        ],
+        [
+          0,
+          52875.75,
+          15105.5
+        ],
+        [
+          0,
+          2498.25,
+          104
+        ],
+        [
+          0,
+          3030,
+          983
+        ]
+      ],
+      "classes": [
+        74238.25,
+        40325.25,
+        96981.75,
+        29568.25,
+        126177,
+        67981.25,
+        2602.25,
+        4013
+      ],
+      "inferred": 85624,
+      "missing": 50493,
+      "observed": 282024.75,
+      "total": 492380,
+      "unknown": 74238.25
+    },
+    "EC": {
+      "class_evidence": [
+        [
+          5959.25,
+          0,
+          0
+        ],
+        [
+          0,
+          2875.25,
+          6417.25
+        ],
+        [
+          0,
+          18965.5,
+          1370.5
+        ],
+        [
+          0,
+          4717.5,
+          3252.25
+        ],
+        [
+          0,
+          10335.75,
+          709.75
+        ],
+        [
+          0,
+          2836.75,
+          378.25
+        ],
+        [
+          0,
+          514.5,
+          0
+        ],
+        [
+          0,
+          832,
+          102.75
+        ]
+      ],
+      "classes": [
+        5959.25,
+        9292.5,
+        20336,
+        7969.75,
+        11045.5,
+        3215,
+        514.5,
+        934.75
+      ],
+      "inferred": 12230.75,
+      "missing": 696.75,
+      "observed": 41077.25,
+      "total": 59964,
+      "unknown": 5959.25
+    },
+    "outside": {
+      "class_evidence": [
+        [
+          68279,
+          0,
+          0
+        ],
+        [
+          0,
+          18513.5,
+          12519.25
+        ],
+        [
+          0,
+          62432,
+          14213.75
+        ],
+        [
+          0,
+          10943.25,
+          10655.25
+        ],
+        [
+          0,
+          94838,
+          20293.5
+        ],
+        [
+          0,
+          50039,
+          14727.25
+        ],
+        [
+          0,
+          1983.75,
+          104
+        ],
+        [
+          0,
+          2198,
+          880.25
+        ]
+      ],
+      "classes": [
+        68279,
+        31032.75,
+        76645.75,
+        21598.5,
+        115131.5,
+        64766.25,
+        2087.75,
+        3078.25
+      ],
+      "inferred": 73393.25,
+      "missing": 49796.25,
+      "observed": 240947.5,
+      "total": 432416,
+      "unknown": 68279
+    },
+    "semantic": {
+      "class_evidence": [
+        [
+          72934.75,
+          0,
+          0
+        ],
+        [
+          0,
+          21388.75,
+          18935.5
+        ],
+        [
+          0,
+          81308.5,
+          15386.75
+        ],
+        [
+          0,
+          15660.75,
+          13907.5
+        ],
+        [
+          0,
+          104702.75,
+          20105.25
+        ],
+        [
+          0,
+          52417.5,
+          14540.5
+        ],
+        [
+          0,
+          2498.25,
+          82.75
+        ],
+        [
+          0,
+          3030,
+          983
+        ]
+      ],
+      "classes": [
+        72934.75,
+        40324.25,
+        96695.25,
+        29568.25,
+        124808,
+        66958,
+        2581,
+        4013
+      ],
+      "inferred": 83941.25,
+      "missing": 39933.5,
+      "observed": 281006.5,
+      "total": 477816,
+      "unknown": 72934.75
+    }
+  },
+  "maps": {
+    "E": {
+      "counts": [
+        296953,
+        161301,
+        387927,
+        118273,
+        504708,
+        271925,
+        10409,
+        16052,
+        201972
+      ],
+      "height": 1860,
+      "sha256": "b72171634a9c0235cb8b04016c3054262d039171845178ae4199cc94b27ab3b1",
+      "width": 1488
+    },
+    "EC": {
+      "counts": [
+        23837,
+        37170,
+        81344,
+        31879,
+        44182,
+        12860,
+        2058,
+        3739,
+        2787
+      ],
+      "height": 600,
+      "sha256": "1dfc1545486a666c7613fd56f61358469937fdbc89e5af1feb16f409a99be9c5",
+      "width": 400
+    }
+  },
+  "whole_mesh_faces": {
+    "class_evidence": [
+      [
+        2964078,
+        0,
+        0
+      ],
+      [
+        0,
+        1874242,
+        727909
+      ],
+      [
+        0,
+        892525,
+        200042
+      ],
+      [
+        0,
+        464383,
+        420219
+      ],
+      [
+        0,
+        1285180,
+        297307
+      ],
+      [
+        0,
+        597872,
+        205331
+      ],
+      [
+        0,
+        15090,
+        2613
+      ],
+      [
+        0,
+        53193,
+        22973
+      ]
+    ],
+    "classes": [
+      2964078,
+      2602151,
+      1092567,
+      884602,
+      1582487,
+      803203,
+      17703,
+      76166
+    ],
+    "hit": 10022957,
+    "inferred": 1876394,
+    "missing": 0,
+    "observed": 5182485,
+    "total": 10022957,
+    "unknown": 2964078
+  },
+  "method": [
+    "unchanged",
+    "roof",
+    "roof_abstention",
+    "tree_appearance",
+    "tree_context",
+    "building_context",
+    "elevated_abstention"
+  ],
+  "method_faces": [
+    9472390,
+    116352,
+    20455,
+    46992,
+    88003,
+    2967,
+    275798
+  ],
+  "unknown_by_reason_m2": {
+    "E": {
+      "height_conflict": 15358.5,
+      "insufficient_vote": 0,
+      "known": 367648.75,
+      "no_hit": 24516,
+      "no_surface": 50493,
+      "no_valid_vote": 5437,
+      "roof_conflict": 1107.75,
+      "total": 492380,
+      "unknown": 74238.25,
+      "unlabelled_1_2": 10556,
+      "unlabelled_3_plus": 17263
+    },
+    "EC": {
+      "height_conflict": 2383.5,
+      "insufficient_vote": 0,
+      "known": 53308,
+      "no_hit": 987.25,
+      "no_surface": 696.75,
+      "no_valid_vote": 527,
+      "roof_conflict": 611,
+      "total": 59964,
+      "unknown": 5959.25,
+      "unlabelled_1_2": 330.5,
+      "unlabelled_3_plus": 1120
+    },
+    "outside": {
+      "height_conflict": 12975,
+      "insufficient_vote": 0,
+      "known": 314340.75,
+      "no_hit": 23528.75,
+      "no_surface": 49796.25,
+      "no_valid_vote": 4910,
+      "roof_conflict": 496.75,
+      "total": 432416,
+      "unknown": 68279,
+      "unlabelled_1_2": 10225.5,
+      "unlabelled_3_plus": 16143
+    }
+  },
+  "displays": {
+    "original": {
+      "sha256": "5dd295f55d28ee89ba9b27337fb5b78279764ea4b4f4e44bd98034c860bbbc73",
+      "bytes": 353175899,
+      "triangles": 10022957,
+      "light_triangles": 957435,
+      "buildings": 39,
+      "vehicle_candidates": 396,
+      "palette": [
+        "000000",
+        "DC3C3C",
+        "78787D",
+        "288C3C",
+        "6EC86E",
+        "967850",
+        "3C6EC8",
+        "FAD23C"
+      ],
+      "version": "5.2.2 LTS"
+    },
+    "support_check": {
+      "sha256": "f27dbd6b4c2b401e3768a77da6c77de2f6ce24a0f6ba75e1a78ea8b234940935",
+      "bytes": 347773621,
+      "triangles": 9901188,
+      "light_triangles": 903974,
+      "buildings": 39,
+      "vehicle_candidates": 389,
+      "palette": [
+        "000000",
+        "DC3C3C",
+        "78787D",
+        "288C3C",
+        "6EC86E",
+        "967850",
+        "3C6EC8",
+        "FAD23C"
+      ],
+      "version": "5.2.2 LTS"
+    }
+  },
+  "periphery_100m": {
+    "note": "Reporting bins in record order. Omit absolute locations. least_observed is ranked by 1 minus direct coverage. Partial bins below 2500 m2 included separately.",
+    "counts": {
+      "partial": 14,
+      "total": 66
+    },
+    "strips": {
+      "boundary": {
+        "inferred": 5511.25,
+        "missing": 3776.5,
+        "observed": 19168,
+        "total": 33858,
+        "unknown": 5402.25
+      },
+      "control": {
+        "inferred": 5298.25,
+        "missing": 3569,
+        "observed": 18340.75,
+        "total": 32436,
+        "unknown": 5228
+      }
+    },
+    "ranks": {
+      "all": {
+        "building_p95_m": {
+          "unit": "P50",
+          "area_m2": 6843,
+          "value": 82.35627746582031
+        },
+        "largest_boundary_missing_delta": {
+          "unit": "P61",
+          "area_m2": 10000,
+          "value": 0.04559948979591838
+        },
+        "least_observed": {
+          "unit": "P01",
+          "area_m2": 50,
+          "value": 1
+        },
+        "missing_fraction": {
+          "unit": "P01",
+          "area_m2": 50,
+          "value": 1
+        },
+        "most_missing_m2": {
+          "unit": "P60",
+          "area_m2": 9934,
+          "value": 9424.25
+        },
+        "unknown_fraction": {
+          "unit": "P66",
+          "area_m2": 691,
+          "value": 0.5940665701881331
+        },
+        "wood_fraction": {
+          "unit": "P36",
+          "area_m2": 1800,
+          "value": 0.25375
+        }
+      },
+      "larger": {
+        "building_p95_m": {
+          "unit": "P50",
+          "area_m2": 6843,
+          "value": 82.35627746582031
+        },
+        "largest_boundary_missing_delta": {
+          "unit": "P61",
+          "area_m2": 10000,
+          "value": 0.04559948979591838
+        },
+        "least_observed": {
+          "unit": "P59",
+          "area_m2": 4771,
+          "value": 1
+        },
+        "missing_fraction": {
+          "unit": "P60",
+          "area_m2": 9934,
+          "value": 0.9486863297765251
+        },
+        "most_missing_m2": {
+          "unit": "P60",
+          "area_m2": 9934,
+          "value": 9424.25
+        },
+        "unknown_fraction": {
+          "unit": "P61",
+          "area_m2": 10000,
+          "value": 0.374925
+        },
+        "wood_fraction": {
+          "unit": "P51",
+          "area_m2": 6033,
+          "value": 0.18539698325874357
+        }
+      },
+      "smaller": {
+        "building_p95_m": {
+          "unit": "P43",
+          "area_m2": 1800,
+          "value": 56.32263946533203
+        },
+        "largest_boundary_missing_delta": {
+          "unit": "P66",
+          "area_m2": 691,
+          "value": 0.012290193405469885
+        },
+        "least_observed": {
+          "unit": "P01",
+          "area_m2": 50,
+          "value": 1
+        },
+        "missing_fraction": {
+          "unit": "P01",
+          "area_m2": 50,
+          "value": 1
+        },
+        "most_missing_m2": {
+          "unit": "P44",
+          "area_m2": 1972,
+          "value": 1042.75
+        },
+        "unknown_fraction": {
+          "unit": "P66",
+          "area_m2": 691,
+          "value": 0.5940665701881331
+        },
+        "wood_fraction": {
+          "unit": "P36",
+          "area_m2": 1800,
+          "value": 0.25375
+        }
+      }
+    },
+    "records": [
+      {
+        "unit": "P01",
+        "boundary": {
+          "inferred": 0,
+          "missing": 23,
+          "observed": 0,
+          "total": 23,
+          "unknown": 0
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 0,
+          "missing": 17,
+          "observed": 0,
+          "total": 17,
+          "unknown": 0
+        },
+        "inferred": 0,
+        "missing": 50,
+        "observed": 0,
+        "partial": true,
+        "total": 50,
+        "unknown": 0
+      },
+      {
+        "unit": "P02",
+        "boundary": {
+          "inferred": 7,
+          "missing": 0,
+          "observed": 9.75,
+          "total": 17,
+          "unknown": 0.25
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          0.5,
+          0,
+          0,
+          0,
+          0,
+          26.5,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 4,
+          "missing": 0,
+          "observed": 2.75,
+          "total": 7,
+          "unknown": 0.25
+        },
+        "inferred": 14,
+        "missing": 0,
+        "observed": 12.5,
+        "partial": true,
+        "total": 27,
+        "unknown": 0.5
+      },
+      {
+        "unit": "P03",
+        "boundary": {
+          "inferred": 50,
+          "missing": 91.75,
+          "observed": 103.75,
+          "total": 258,
+          "unknown": 12.5
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          96.25,
+          0,
+          0,
+          0,
+          1009.75,
+          6.75,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 45,
+          "missing": 91,
+          "observed": 96.75,
+          "total": 247,
+          "unknown": 14.25
+        },
+        "inferred": 396.5,
+        "missing": 520.25,
+        "observed": 620,
+        "partial": true,
+        "total": 1633,
+        "unknown": 96.25
+      },
+      {
+        "unit": "P04",
+        "boundary": {
+          "inferred": 65.25,
+          "missing": 151,
+          "observed": 281,
+          "total": 526,
+          "unknown": 28.75
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          962.5,
+          0,
+          0,
+          0,
+          2618.75,
+          800.25,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 66.75,
+          "missing": 155.75,
+          "observed": 259.5,
+          "total": 514,
+          "unknown": 32
+        },
+        "inferred": 960.5,
+        "missing": 4328.5,
+        "observed": 2458.5,
+        "partial": false,
+        "total": 8710,
+        "unknown": 962.5
+      },
+      {
+        "unit": "P05",
+        "boundary": {
+          "inferred": 66.25,
+          "missing": 101.75,
+          "observed": 96.75,
+          "total": 366,
+          "unknown": 101.25
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          1362.25,
+          0,
+          0,
+          0,
+          310.25,
+          995.25,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 68.75,
+          "missing": 101,
+          "observed": 84,
+          "total": 350,
+          "unknown": 96.25
+        },
+        "inferred": 816,
+        "missing": 2018.25,
+        "observed": 489.5,
+        "partial": false,
+        "total": 4686,
+        "unknown": 1362.25
+      },
+      {
+        "unit": "P06",
+        "boundary": {
+          "inferred": 0,
+          "missing": 79,
+          "observed": 0,
+          "total": 79,
+          "unknown": 0
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 0,
+          "missing": 51,
+          "observed": 0,
+          "total": 51,
+          "unknown": 0
+        },
+        "inferred": 0,
+        "missing": 173,
+        "observed": 0,
+        "partial": true,
+        "total": 173,
+        "unknown": 0
+      },
+      {
+        "unit": "P07",
+        "boundary": {
+          "inferred": 42.75,
+          "missing": 0,
+          "observed": 30,
+          "total": 126,
+          "unknown": 53.25
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          175.75,
+          0,
+          204.25,
+          6.5,
+          51,
+          0,
+          0,
+          13.5
+        ],
+        "control": {
+          "inferred": 28.75,
+          "missing": 0,
+          "observed": 31,
+          "total": 103,
+          "unknown": 43.25
+        },
+        "inferred": 124.25,
+        "missing": 0,
+        "observed": 151,
+        "partial": true,
+        "total": 451,
+        "unknown": 175.75
+      },
+      {
+        "unit": "P08",
+        "boundary": {
+          "inferred": 78.75,
+          "missing": 0,
+          "observed": 189.25,
+          "total": 462,
+          "unknown": 194
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          1997.5,
+          0,
+          1550.25,
+          132,
+          1179.5,
+          2387.5,
+          277.75,
+          9.5
+        ],
+        "control": {
+          "inferred": 127.5,
+          "missing": 0,
+          "observed": 157.5,
+          "total": 462,
+          "unknown": 177
+        },
+        "inferred": 2097.75,
+        "missing": 0,
+        "observed": 3438.75,
+        "partial": false,
+        "total": 7534,
+        "unknown": 1997.5
+      },
+      {
+        "unit": "P09",
+        "boundary": {
+          "inferred": 133.25,
+          "missing": 24,
+          "observed": 305.5,
+          "total": 550,
+          "unknown": 87.25
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          1611.25,
+          0,
+          1640.75,
+          93.5,
+          490.5,
+          3881.75,
+          13,
+          0
+        ],
+        "control": {
+          "inferred": 106.5,
+          "missing": 27,
+          "observed": 317.25,
+          "total": 537,
+          "unknown": 86.25
+        },
+        "inferred": 2191.75,
+        "missing": 473.25,
+        "observed": 3927.75,
+        "partial": false,
+        "total": 8204,
+        "unknown": 1611.25
+      },
+      {
+        "unit": "P10",
+        "boundary": {
+          "inferred": 58,
+          "missing": 0,
+          "observed": 472,
+          "total": 569,
+          "unknown": 39
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          653,
+          0,
+          666.25,
+          1,
+          375.25,
+          7419.75,
+          0,
+          19.75
+        ],
+        "control": {
+          "inferred": 57.5,
+          "missing": 0,
+          "observed": 458.5,
+          "total": 566,
+          "unknown": 50
+        },
+        "inferred": 692.25,
+        "missing": 0,
+        "observed": 7789.75,
+        "partial": false,
+        "total": 9135,
+        "unknown": 653
+      },
+      {
+        "unit": "P11",
+        "boundary": {
+          "inferred": 28.5,
+          "missing": 0,
+          "observed": 607.75,
+          "total": 643,
+          "unknown": 6.75
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          132.75,
+          0,
+          68.75,
+          0,
+          8454.75,
+          638.75,
+          0,
+          23.75
+        ],
+        "control": {
+          "inferred": 28,
+          "missing": 0,
+          "observed": 584,
+          "total": 619,
+          "unknown": 7
+        },
+        "inferred": 707.5,
+        "missing": 38.25,
+        "observed": 8478.5,
+        "partial": false,
+        "total": 9357,
+        "unknown": 132.75
+      },
+      {
+        "unit": "P12",
+        "boundary": {
+          "inferred": 14,
+          "missing": 0,
+          "observed": 764.75,
+          "total": 784,
+          "unknown": 5.25
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          203.25,
+          0,
+          0,
+          0,
+          8873,
+          923.75,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 18.25,
+          "missing": 0,
+          "observed": 725.5,
+          "total": 752,
+          "unknown": 8.25
+        },
+        "inferred": 208.25,
+        "missing": 0,
+        "observed": 9588.5,
+        "partial": false,
+        "total": 10000,
+        "unknown": 203.25
+      },
+      {
+        "unit": "P13",
+        "boundary": {
+          "inferred": 77.5,
+          "missing": 28.75,
+          "observed": 539.25,
+          "total": 784,
+          "unknown": 138.5
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          1008.25,
+          0,
+          2,
+          0,
+          4038,
+          4863.75,
+          0,
+          42.75
+        ],
+        "control": {
+          "inferred": 88,
+          "missing": 15,
+          "observed": 527.5,
+          "total": 752,
+          "unknown": 121.5
+        },
+        "inferred": 741.75,
+        "missing": 45.25,
+        "observed": 8204.75,
+        "partial": false,
+        "total": 10000,
+        "unknown": 1008.25
+      },
+      {
+        "unit": "P14",
+        "boundary": {
+          "inferred": 41.5,
+          "missing": 72,
+          "observed": 125,
+          "total": 322,
+          "unknown": 83.5
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          859.75,
+          0,
+          0,
+          0,
+          717.25,
+          1954,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 39.5,
+          "missing": 64.5,
+          "observed": 117.25,
+          "total": 296,
+          "unknown": 74.75
+        },
+        "inferred": 1199,
+        "missing": 541,
+        "observed": 1472.25,
+        "partial": false,
+        "total": 4072,
+        "unknown": 859.75
+      },
+      {
+        "unit": "P15",
+        "boundary": {
+          "inferred": 68.5,
+          "missing": 22.5,
+          "observed": 189.25,
+          "total": 308,
+          "unknown": 27.75
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          570.75,
+          0,
+          62.25,
+          4.25,
+          2243.25,
+          92.25,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 52.5,
+          "missing": 23.75,
+          "observed": 179.25,
+          "total": 291,
+          "unknown": 35.5
+        },
+        "inferred": 939,
+        "missing": 216.25,
+        "observed": 1463,
+        "partial": false,
+        "total": 3189,
+        "unknown": 570.75
+      },
+      {
+        "unit": "P16",
+        "boundary": {
+          "inferred": 60.25,
+          "missing": 0,
+          "observed": 572.5,
+          "total": 784,
+          "unknown": 151.25
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          612,
+          0,
+          424,
+          2.75,
+          8960,
+          1.25,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 57.75,
+          "missing": 0,
+          "observed": 568.25,
+          "total": 752,
+          "unknown": 126
+        },
+        "inferred": 389.5,
+        "missing": 0,
+        "observed": 8998.5,
+        "partial": false,
+        "total": 10000,
+        "unknown": 612
+      },
+      {
+        "unit": "P17",
+        "boundary": {
+          "inferred": 108,
+          "missing": 0,
+          "observed": 536,
+          "total": 784,
+          "unknown": 140
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          951.5,
+          0.5,
+          1196.75,
+          148,
+          5945.25,
+          23.75,
+          1734.25,
+          0
+        ],
+        "control": {
+          "inferred": 82.25,
+          "missing": 0,
+          "observed": 523.5,
+          "total": 752,
+          "unknown": 146.25
+        },
+        "inferred": 448,
+        "missing": 0,
+        "observed": 8600.5,
+        "partial": false,
+        "total": 10000,
+        "unknown": 951.5
+      },
+      {
+        "unit": "P18",
+        "boundary": {
+          "inferred": 69.25,
+          "missing": 0,
+          "observed": 600.75,
+          "total": 784,
+          "unknown": 114
+        },
+        "building_height_support_m2": 1017.5,
+        "building_p95_m": 25.2294979095459,
+        "classes": [
+          1440.75,
+          1333.25,
+          2362,
+          533.25,
+          4056.5,
+          243.75,
+          0,
+          30.5
+        ],
+        "control": {
+          "inferred": 56.75,
+          "missing": 0,
+          "observed": 571.75,
+          "total": 752,
+          "unknown": 123.5
+        },
+        "inferred": 880.25,
+        "missing": 0,
+        "observed": 7679,
+        "partial": false,
+        "total": 10000,
+        "unknown": 1440.75
+      },
+      {
+        "unit": "P19",
+        "boundary": {
+          "inferred": 38,
+          "missing": 0,
+          "observed": 713.5,
+          "total": 784,
+          "unknown": 32.5
+        },
+        "building_height_support_m2": 741.5,
+        "building_p95_m": 22.95179557800293,
+        "classes": [
+          706.75,
+          877.25,
+          2568.25,
+          737.75,
+          3377.5,
+          1722.75,
+          2,
+          7.75
+        ],
+        "control": {
+          "inferred": 61,
+          "missing": 0,
+          "observed": 646,
+          "total": 752,
+          "unknown": 45
+        },
+        "inferred": 715,
+        "missing": 0,
+        "observed": 8578.25,
+        "partial": false,
+        "total": 10000,
+        "unknown": 706.75
+      },
+      {
+        "unit": "P20",
+        "boundary": {
+          "inferred": 26,
+          "missing": 0,
+          "observed": 693.5,
+          "total": 784,
+          "unknown": 64.5
+        },
+        "building_height_support_m2": 19.5,
+        "building_p95_m": 23.072654724121094,
+        "classes": [
+          560.25,
+          38,
+          2067,
+          644.5,
+          2883,
+          3755.25,
+          0,
+          52
+        ],
+        "control": {
+          "inferred": 39.75,
+          "missing": 0,
+          "observed": 662.25,
+          "total": 752,
+          "unknown": 50
+        },
+        "inferred": 389.75,
+        "missing": 0,
+        "observed": 9050,
+        "partial": false,
+        "total": 10000,
+        "unknown": 560.25
+      },
+      {
+        "unit": "P21",
+        "boundary": {
+          "inferred": 84.75,
+          "missing": 0,
+          "observed": 671.75,
+          "total": 784,
+          "unknown": 27.5
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          237,
+          0,
+          1735,
+          537,
+          3642,
+          3826.25,
+          0,
+          22.75
+        ],
+        "control": {
+          "inferred": 71.75,
+          "missing": 0,
+          "observed": 661.5,
+          "total": 752,
+          "unknown": 18.75
+        },
+        "inferred": 647.25,
+        "missing": 0,
+        "observed": 9115.75,
+        "partial": false,
+        "total": 10000,
+        "unknown": 237
+      },
+      {
+        "unit": "P22",
+        "boundary": {
+          "inferred": 79.25,
+          "missing": 22,
+          "observed": 222,
+          "total": 332,
+          "unknown": 8.75
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          41.5,
+          0,
+          5.5,
+          0,
+          116.25,
+          3478.25,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 53.25,
+          "missing": 21.25,
+          "observed": 222,
+          "total": 313,
+          "unknown": 16.5
+        },
+        "inferred": 494.5,
+        "missing": 305.5,
+        "observed": 3105.5,
+        "partial": false,
+        "total": 3947,
+        "unknown": 41.5
+      },
+      {
+        "unit": "P23",
+        "boundary": {
+          "inferred": 46.5,
+          "missing": 24,
+          "observed": 240.25,
+          "total": 376,
+          "unknown": 65.25
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          410.25,
+          0,
+          525,
+          0,
+          3177.5,
+          0.75,
+          0,
+          64.75
+        ],
+        "control": {
+          "inferred": 33.25,
+          "missing": 34,
+          "observed": 245.75,
+          "total": 375,
+          "unknown": 62
+        },
+        "inferred": 1071.75,
+        "missing": 496.75,
+        "observed": 2696.25,
+        "partial": false,
+        "total": 4675,
+        "unknown": 410.25
+      },
+      {
+        "unit": "P24",
+        "boundary": {
+          "inferred": 44.75,
+          "missing": 0,
+          "observed": 703,
+          "total": 784,
+          "unknown": 36.25
+        },
+        "building_height_support_m2": 136,
+        "building_p95_m": 25.624038696289062,
+        "classes": [
+          773.5,
+          168.5,
+          1235,
+          218,
+          7542,
+          13.25,
+          0.25,
+          49.5
+        ],
+        "control": {
+          "inferred": 33.5,
+          "missing": 0,
+          "observed": 680.5,
+          "total": 752,
+          "unknown": 38
+        },
+        "inferred": 444.5,
+        "missing": 0,
+        "observed": 8782,
+        "partial": false,
+        "total": 10000,
+        "unknown": 773.5
+      },
+      {
+        "unit": "P25",
+        "boundary": {
+          "inferred": 71.5,
+          "missing": 0,
+          "observed": 612.5,
+          "total": 784,
+          "unknown": 100
+        },
+        "building_height_support_m2": 1308.75,
+        "building_p95_m": 25.546958923339844,
+        "classes": [
+          1729.75,
+          1691,
+          1004.5,
+          793.25,
+          4683.5,
+          98,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 65.75,
+          "missing": 0,
+          "observed": 593.5,
+          "total": 752,
+          "unknown": 92.75
+        },
+        "inferred": 1090,
+        "missing": 0,
+        "observed": 7180.25,
+        "partial": false,
+        "total": 10000,
+        "unknown": 1729.75
+      },
+      {
+        "unit": "P26",
+        "boundary": {
+          "inferred": 122.75,
+          "missing": 0,
+          "observed": 520.5,
+          "total": 784,
+          "unknown": 140.75
+        },
+        "building_height_support_m2": 1595.75,
+        "building_p95_m": 25.567161560058594,
+        "classes": [
+          1910,
+          2207.75,
+          1122.5,
+          1502.25,
+          3045.5,
+          212,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 126,
+          "missing": 0,
+          "observed": 455.25,
+          "total": 752,
+          "unknown": 170.75
+        },
+        "inferred": 2461.25,
+        "missing": 0,
+        "observed": 5628.75,
+        "partial": false,
+        "total": 10000,
+        "unknown": 1910
+      },
+      {
+        "unit": "P27",
+        "boundary": {
+          "inferred": 62.5,
+          "missing": 0,
+          "observed": 692,
+          "total": 784,
+          "unknown": 29.5
+        },
+        "building_height_support_m2": 2057,
+        "building_p95_m": 24.940448760986328,
+        "classes": [
+          725.25,
+          2643.75,
+          1228.75,
+          1258.5,
+          3216.5,
+          927.25,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 64.5,
+          "missing": 0,
+          "observed": 648,
+          "total": 752,
+          "unknown": 39.5
+        },
+        "inferred": 739,
+        "missing": 0,
+        "observed": 8535.75,
+        "partial": false,
+        "total": 10000,
+        "unknown": 725.25
+      },
+      {
+        "unit": "P28",
+        "boundary": {
+          "inferred": 24.25,
+          "missing": 0,
+          "observed": 409.75,
+          "total": 501,
+          "unknown": 67
+        },
+        "building_height_support_m2": 1283,
+        "building_p95_m": 23.97292137145996,
+        "classes": [
+          392.25,
+          1464.75,
+          517.75,
+          815.75,
+          1628,
+          138.5,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 46.75,
+          "missing": 0,
+          "observed": 393.75,
+          "total": 477,
+          "unknown": 36.5
+        },
+        "inferred": 288,
+        "missing": 0,
+        "observed": 4276.75,
+        "partial": false,
+        "total": 4957,
+        "unknown": 392.25
+      },
+      {
+        "unit": "P29",
+        "boundary": {
+          "inferred": 31.5,
+          "missing": 0,
+          "observed": 305.75,
+          "total": 346,
+          "unknown": 8.75
+        },
+        "building_height_support_m2": 29.75,
+        "building_p95_m": 21.725980758666992,
+        "classes": [
+          313.75,
+          30,
+          1143.75,
+          698.25,
+          1403.75,
+          242.75,
+          0,
+          17.75
+        ],
+        "control": {
+          "inferred": 35.25,
+          "missing": 0,
+          "observed": 278.75,
+          "total": 330,
+          "unknown": 16
+        },
+        "inferred": 345.75,
+        "missing": 0,
+        "observed": 3190.5,
+        "partial": false,
+        "total": 3850,
+        "unknown": 313.75
+      },
+      {
+        "unit": "P30",
+        "boundary": {
+          "inferred": 63.25,
+          "missing": 32.25,
+          "observed": 87.5,
+          "total": 229,
+          "unknown": 46
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          1297.5,
+          0,
+          617.25,
+          41.25,
+          1884.75,
+          0,
+          0,
+          8.75
+        ],
+        "control": {
+          "inferred": 57.25,
+          "missing": 28,
+          "observed": 93,
+          "total": 217,
+          "unknown": 38.75
+        },
+        "inferred": 1549,
+        "missing": 614.5,
+        "observed": 1003,
+        "partial": false,
+        "total": 4464,
+        "unknown": 1297.5
+      },
+      {
+        "unit": "P31",
+        "boundary": {
+          "inferred": 75.5,
+          "missing": 174,
+          "observed": 108.25,
+          "total": 423,
+          "unknown": 65.25
+        },
+        "building_height_support_m2": 14.75,
+        "building_p95_m": 1.5706787109375,
+        "classes": [
+          472.25,
+          264.75,
+          273.75,
+          1,
+          789.75,
+          0.75,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 87.75,
+          "missing": 172.5,
+          "observed": 90.5,
+          "total": 404,
+          "unknown": 53.25
+        },
+        "inferred": 710.75,
+        "missing": 4301.75,
+        "observed": 619.25,
+        "partial": false,
+        "total": 6104,
+        "unknown": 472.25
+      },
+      {
+        "unit": "P32",
+        "boundary": {
+          "inferred": 158,
+          "missing": 93.5,
+          "observed": 374,
+          "total": 784,
+          "unknown": 158.5
+        },
+        "building_height_support_m2": 238.5,
+        "building_p95_m": 60.54953384399414,
+        "classes": [
+          3273,
+          822.5,
+          2704.25,
+          155.25,
+          1233.5,
+          485.25,
+          0,
+          182
+        ],
+        "control": {
+          "inferred": 136.75,
+          "missing": 93.75,
+          "observed": 347.75,
+          "total": 752,
+          "unknown": 173.75
+        },
+        "inferred": 2145.25,
+        "missing": 1144.25,
+        "observed": 3437.5,
+        "partial": false,
+        "total": 10000,
+        "unknown": 3273
+      },
+      {
+        "unit": "P33",
+        "boundary": {
+          "inferred": 176.75,
+          "missing": 0,
+          "observed": 505,
+          "total": 784,
+          "unknown": 102.25
+        },
+        "building_height_support_m2": 1373.5,
+        "building_p95_m": 72.17598724365234,
+        "classes": [
+          1736,
+          1990.25,
+          3488.75,
+          713.25,
+          1480.25,
+          321.5,
+          0,
+          270
+        ],
+        "control": {
+          "inferred": 221,
+          "missing": 0,
+          "observed": 413.75,
+          "total": 752,
+          "unknown": 117.25
+        },
+        "inferred": 2705.5,
+        "missing": 0,
+        "observed": 5558.5,
+        "partial": false,
+        "total": 10000,
+        "unknown": 1736
+      },
+      {
+        "unit": "P34",
+        "boundary": {
+          "inferred": 174.75,
+          "missing": 0,
+          "observed": 482.25,
+          "total": 784,
+          "unknown": 127
+        },
+        "building_height_support_m2": 1100.75,
+        "building_p95_m": 78.16319274902344,
+        "classes": [
+          1970,
+          1697.5,
+          3513.5,
+          753,
+          1423.75,
+          373.75,
+          0,
+          268.5
+        ],
+        "control": {
+          "inferred": 181.75,
+          "missing": 0,
+          "observed": 449.25,
+          "total": 752,
+          "unknown": 121
+        },
+        "inferred": 2132,
+        "missing": 0,
+        "observed": 5898,
+        "partial": false,
+        "total": 10000,
+        "unknown": 1970
+      },
+      {
+        "unit": "P35",
+        "boundary": {
+          "inferred": 119,
+          "missing": 0,
+          "observed": 604.75,
+          "total": 784,
+          "unknown": 60.25
+        },
+        "building_height_support_m2": 1677.5,
+        "building_p95_m": 25.295061111450195,
+        "classes": [
+          605.5,
+          2225.75,
+          4079,
+          1167.5,
+          1711.25,
+          166.5,
+          0,
+          44.5
+        ],
+        "control": {
+          "inferred": 114.75,
+          "missing": 0,
+          "observed": 591,
+          "total": 752,
+          "unknown": 46.25
+        },
+        "inferred": 1329.75,
+        "missing": 0,
+        "observed": 8064.75,
+        "partial": false,
+        "total": 10000,
+        "unknown": 605.5
+      },
+      {
+        "unit": "P36",
+        "boundary": {
+          "inferred": 17.75,
+          "missing": 0,
+          "observed": 232.25,
+          "total": 264,
+          "unknown": 14
+        },
+        "building_height_support_m2": 162,
+        "building_p95_m": 25.77669334411621,
+        "classes": [
+          158.5,
+          192.75,
+          623.25,
+          456.75,
+          306,
+          60.75,
+          0.25,
+          1.75
+        ],
+        "control": {
+          "inferred": 24,
+          "missing": 0,
+          "observed": 204.5,
+          "total": 248,
+          "unknown": 19.5
+        },
+        "inferred": 214,
+        "missing": 0,
+        "observed": 1427.5,
+        "partial": true,
+        "total": 1800,
+        "unknown": 158.5
+      },
+      {
+        "unit": "P37",
+        "boundary": {
+          "inferred": 59.5,
+          "missing": 37.5,
+          "observed": 44.25,
+          "total": 168,
+          "unknown": 26.75
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          1245.5,
+          0,
+          1098.25,
+          35.5,
+          851,
+          7.5,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 54.25,
+          "missing": 35.5,
+          "observed": 43.25,
+          "total": 168,
+          "unknown": 35
+        },
+        "inferred": 1185,
+        "missing": 316.25,
+        "observed": 807.25,
+        "partial": false,
+        "total": 3554,
+        "unknown": 1245.5
+      },
+      {
+        "unit": "P38",
+        "boundary": {
+          "inferred": 112,
+          "missing": 197.75,
+          "observed": 44.25,
+          "total": 407,
+          "unknown": 53
+        },
+        "building_height_support_m2": 9,
+        "building_p95_m": 1.3203773498535156,
+        "classes": [
+          625,
+          333.75,
+          312.25,
+          350.25,
+          120.75,
+          5.75,
+          0,
+          56.25
+        ],
+        "control": {
+          "inferred": 100,
+          "missing": 194.75,
+          "observed": 26.75,
+          "total": 388,
+          "unknown": 66.5
+        },
+        "inferred": 1007.5,
+        "missing": 3924,
+        "observed": 171.5,
+        "partial": false,
+        "total": 5728,
+        "unknown": 625
+      },
+      {
+        "unit": "P39",
+        "boundary": {
+          "inferred": 254.75,
+          "missing": 53.25,
+          "observed": 269.5,
+          "total": 784,
+          "unknown": 206.5
+        },
+        "building_height_support_m2": 972.25,
+        "building_p95_m": 50.92972183227539,
+        "classes": [
+          2630.5,
+          1781.25,
+          2116.25,
+          508.25,
+          2226,
+          501.75,
+          50.5,
+          91.75
+        ],
+        "control": {
+          "inferred": 229,
+          "missing": 29.75,
+          "observed": 282.75,
+          "total": 752,
+          "unknown": 210.5
+        },
+        "inferred": 3054.75,
+        "missing": 93.75,
+        "observed": 4221,
+        "partial": false,
+        "total": 10000,
+        "unknown": 2630.5
+      },
+      {
+        "unit": "P40",
+        "boundary": {
+          "inferred": 226.25,
+          "missing": 0,
+          "observed": 363.25,
+          "total": 784,
+          "unknown": 194.5
+        },
+        "building_height_support_m2": 1767.75,
+        "building_p95_m": 73.01042938232422,
+        "classes": [
+          2156.25,
+          2549.75,
+          2049,
+          412.75,
+          1484.25,
+          1285,
+          0,
+          63
+        ],
+        "control": {
+          "inferred": 238.75,
+          "missing": 0,
+          "observed": 328.75,
+          "total": 752,
+          "unknown": 184.5
+        },
+        "inferred": 2787.75,
+        "missing": 0,
+        "observed": 5056,
+        "partial": false,
+        "total": 10000,
+        "unknown": 2156.25
+      },
+      {
+        "unit": "P41",
+        "boundary": {
+          "inferred": 190,
+          "missing": 0,
+          "observed": 443.75,
+          "total": 784,
+          "unknown": 150.25
+        },
+        "building_height_support_m2": 550.25,
+        "building_p95_m": 77.82733154296875,
+        "classes": [
+          2220.5,
+          875,
+          3945,
+          1386.25,
+          1088.5,
+          378,
+          9.75,
+          97
+        ],
+        "control": {
+          "inferred": 141,
+          "missing": 0,
+          "observed": 466.75,
+          "total": 752,
+          "unknown": 144.25
+        },
+        "inferred": 2567.75,
+        "missing": 0,
+        "observed": 5211.75,
+        "partial": false,
+        "total": 10000,
+        "unknown": 2220.5
+      },
+      {
+        "unit": "P42",
+        "boundary": {
+          "inferred": 113,
+          "missing": 0,
+          "observed": 600.25,
+          "total": 784,
+          "unknown": 70.75
+        },
+        "building_height_support_m2": 806,
+        "building_p95_m": 55.698116302490234,
+        "classes": [
+          1212,
+          1177.5,
+          3396,
+          1770.75,
+          1084.75,
+          1226.5,
+          0,
+          132.5
+        ],
+        "control": {
+          "inferred": 126,
+          "missing": 0,
+          "observed": 567.25,
+          "total": 752,
+          "unknown": 58.75
+        },
+        "inferred": 1594.5,
+        "missing": 0,
+        "observed": 7193.5,
+        "partial": false,
+        "total": 10000,
+        "unknown": 1212
+      },
+      {
+        "unit": "P43",
+        "boundary": {
+          "inferred": 30.5,
+          "missing": 0,
+          "observed": 208,
+          "total": 264,
+          "unknown": 25.5
+        },
+        "building_height_support_m2": 330.5,
+        "building_p95_m": 56.32263946533203,
+        "classes": [
+          124.5,
+          418.25,
+          399.75,
+          222.5,
+          366.5,
+          246,
+          0,
+          22.5
+        ],
+        "control": {
+          "inferred": 32,
+          "missing": 0,
+          "observed": 195,
+          "total": 248,
+          "unknown": 21
+        },
+        "inferred": 276.25,
+        "missing": 0,
+        "observed": 1399.25,
+        "partial": true,
+        "total": 1800,
+        "unknown": 124.5
+      },
+      {
+        "unit": "P44",
+        "boundary": {
+          "inferred": 15.5,
+          "missing": 33,
+          "observed": 31.5,
+          "total": 80,
+          "unknown": 0
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          8.75,
+          0,
+          572.5,
+          243.75,
+          102.25,
+          1,
+          0,
+          1
+        ],
+        "control": {
+          "inferred": 12.25,
+          "missing": 36.25,
+          "observed": 32.5,
+          "total": 81,
+          "unknown": 0
+        },
+        "inferred": 411.25,
+        "missing": 1042.75,
+        "observed": 509.25,
+        "partial": true,
+        "total": 1972,
+        "unknown": 8.75
+      },
+      {
+        "unit": "P45",
+        "boundary": {
+          "inferred": 0,
+          "missing": 141,
+          "observed": 0,
+          "total": 141,
+          "unknown": 0
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 0,
+          "missing": 113,
+          "observed": 0,
+          "total": 113,
+          "unknown": 0
+        },
+        "inferred": 0,
+        "missing": 657,
+        "observed": 0,
+        "partial": true,
+        "total": 657,
+        "unknown": 0
+      },
+      {
+        "unit": "P46",
+        "boundary": {
+          "inferred": 84.25,
+          "missing": 135.5,
+          "observed": 119,
+          "total": 457,
+          "unknown": 118.25
+        },
+        "building_height_support_m2": 117.5,
+        "building_p95_m": 55.402103424072266,
+        "classes": [
+          1281.5,
+          522,
+          364,
+          1,
+          216.5,
+          12,
+          0,
+          53.5
+        ],
+        "control": {
+          "inferred": 79,
+          "missing": 144.5,
+          "observed": 102.25,
+          "total": 445,
+          "unknown": 119.25
+        },
+        "inferred": 749,
+        "missing": 3033.5,
+        "observed": 420,
+        "partial": false,
+        "total": 5484,
+        "unknown": 1281.5
+      },
+      {
+        "unit": "P47",
+        "boundary": {
+          "inferred": 191.5,
+          "missing": 47.25,
+          "observed": 317,
+          "total": 784,
+          "unknown": 228.25
+        },
+        "building_height_support_m2": 415.25,
+        "building_p95_m": 53.4205436706543,
+        "classes": [
+          2629.5,
+          520,
+          4855.75,
+          136.25,
+          1263.5,
+          350.5,
+          0,
+          149.5
+        ],
+        "control": {
+          "inferred": 148,
+          "missing": 31.5,
+          "observed": 357.5,
+          "total": 752,
+          "unknown": 215
+        },
+        "inferred": 1971.25,
+        "missing": 95,
+        "observed": 5304.25,
+        "partial": false,
+        "total": 10000,
+        "unknown": 2629.5
+      },
+      {
+        "unit": "P48",
+        "boundary": {
+          "inferred": 132.5,
+          "missing": 0,
+          "observed": 497.75,
+          "total": 784,
+          "unknown": 153.75
+        },
+        "building_height_support_m2": 1020.25,
+        "building_p95_m": 77.44966888427734,
+        "classes": [
+          2438.5,
+          1344.75,
+          3954,
+          420,
+          759,
+          830,
+          0,
+          253.75
+        ],
+        "control": {
+          "inferred": 125.5,
+          "missing": 0,
+          "observed": 466.25,
+          "total": 752,
+          "unknown": 160.25
+        },
+        "inferred": 2579,
+        "missing": 0,
+        "observed": 4982.5,
+        "partial": false,
+        "total": 10000,
+        "unknown": 2438.5
+      },
+      {
+        "unit": "P49",
+        "boundary": {
+          "inferred": 137.5,
+          "missing": 0,
+          "observed": 476.75,
+          "total": 784,
+          "unknown": 169.75
+        },
+        "building_height_support_m2": 1398.5,
+        "building_p95_m": 80.9762191772461,
+        "classes": [
+          1374,
+          2023.5,
+          1158,
+          922,
+          2290,
+          2083.5,
+          0,
+          149
+        ],
+        "control": {
+          "inferred": 112.25,
+          "missing": 0,
+          "observed": 440.75,
+          "total": 752,
+          "unknown": 199
+        },
+        "inferred": 1565.5,
+        "missing": 0,
+        "observed": 7060.5,
+        "partial": false,
+        "total": 10000,
+        "unknown": 1374
+      },
+      {
+        "unit": "P50",
+        "boundary": {
+          "inferred": 50.25,
+          "missing": 0,
+          "observed": 455.75,
+          "total": 547,
+          "unknown": 41
+        },
+        "building_height_support_m2": 493.5,
+        "building_p95_m": 82.35627746582031,
+        "classes": [
+          608.25,
+          641,
+          901,
+          821.25,
+          1843.5,
+          1849.75,
+          0,
+          178.25
+        ],
+        "control": {
+          "inferred": 49.5,
+          "missing": 0,
+          "observed": 433.25,
+          "total": 523,
+          "unknown": 40.25
+        },
+        "inferred": 778.25,
+        "missing": 0,
+        "observed": 5456.5,
+        "partial": false,
+        "total": 6843,
+        "unknown": 608.25
+      },
+      {
+        "unit": "P51",
+        "boundary": {
+          "inferred": 83.5,
+          "missing": 109.75,
+          "observed": 174.75,
+          "total": 379,
+          "unknown": 11
+        },
+        "building_height_support_m2": 6.5,
+        "building_p95_m": 5.837263107299805,
+        "classes": [
+          257,
+          27.5,
+          1267,
+          1118.5,
+          227.25,
+          2058.5,
+          0,
+          0.25
+        ],
+        "control": {
+          "inferred": 76.75,
+          "missing": 121,
+          "observed": 170.75,
+          "total": 383,
+          "unknown": 14.5
+        },
+        "inferred": 1696,
+        "missing": 1077,
+        "observed": 3003,
+        "partial": false,
+        "total": 6033,
+        "unknown": 257
+      },
+      {
+        "unit": "P52",
+        "boundary": {
+          "inferred": 0,
+          "missing": 68,
+          "observed": 0,
+          "total": 68,
+          "unknown": 0
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 0,
+          "missing": 49,
+          "observed": 0,
+          "total": 49,
+          "unknown": 0
+        },
+        "inferred": 0,
+        "missing": 198,
+        "observed": 0,
+        "partial": true,
+        "total": 198,
+        "unknown": 0
+      },
+      {
+        "unit": "P53",
+        "boundary": {
+          "inferred": 0,
+          "missing": 29,
+          "observed": 0,
+          "total": 29,
+          "unknown": 0
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 0,
+          "missing": 24,
+          "observed": 0,
+          "total": 24,
+          "unknown": 0
+        },
+        "inferred": 0,
+        "missing": 70,
+        "observed": 0,
+        "partial": true,
+        "total": 70,
+        "unknown": 0
+      },
+      {
+        "unit": "P54",
+        "boundary": {
+          "inferred": 144,
+          "missing": 42.5,
+          "observed": 80,
+          "total": 505,
+          "unknown": 238.5
+        },
+        "building_height_support_m2": 43.5,
+        "building_p95_m": 1.6979182958602905,
+        "classes": [
+          2620,
+          103.25,
+          2157,
+          16,
+          181.5,
+          611.75,
+          0,
+          57.75
+        ],
+        "control": {
+          "inferred": 142.25,
+          "missing": 46.5,
+          "observed": 84.25,
+          "total": 488,
+          "unknown": 215
+        },
+        "inferred": 2493.75,
+        "missing": 2079.75,
+        "observed": 633.5,
+        "partial": false,
+        "total": 7827,
+        "unknown": 2620
+      },
+      {
+        "unit": "P55",
+        "boundary": {
+          "inferred": 161.75,
+          "missing": 191,
+          "observed": 234.25,
+          "total": 784,
+          "unknown": 197
+        },
+        "building_height_support_m2": 39.5,
+        "building_p95_m": 21.417959213256836,
+        "classes": [
+          2230.25,
+          157.5,
+          3141.75,
+          50.5,
+          411.5,
+          1633.25,
+          0,
+          255.75
+        ],
+        "control": {
+          "inferred": 124.25,
+          "missing": 185.25,
+          "observed": 247.75,
+          "total": 752,
+          "unknown": 194.75
+        },
+        "inferred": 2287.75,
+        "missing": 2119.5,
+        "observed": 3362.5,
+        "partial": false,
+        "total": 10000,
+        "unknown": 2230.25
+      },
+      {
+        "unit": "P56",
+        "boundary": {
+          "inferred": 228.75,
+          "missing": 229,
+          "observed": 217.75,
+          "total": 784,
+          "unknown": 108.5
+        },
+        "building_height_support_m2": 168,
+        "building_p95_m": 13.784076690673828,
+        "classes": [
+          2311.75,
+          469,
+          3041,
+          476.75,
+          1348.75,
+          381.5,
+          0,
+          308.5
+        ],
+        "control": {
+          "inferred": 202.5,
+          "missing": 221.75,
+          "observed": 213.5,
+          "total": 752,
+          "unknown": 114.25
+        },
+        "inferred": 2363.5,
+        "missing": 1662.75,
+        "observed": 3662,
+        "partial": false,
+        "total": 10000,
+        "unknown": 2311.75
+      },
+      {
+        "unit": "P57",
+        "boundary": {
+          "inferred": 166.75,
+          "missing": 0,
+          "observed": 483.75,
+          "total": 784,
+          "unknown": 133.5
+        },
+        "building_height_support_m2": 1.5,
+        "building_p95_m": 0.3623390197753906,
+        "classes": [
+          728,
+          1.5,
+          1139.75,
+          579.75,
+          1254.25,
+          6236.75,
+          0,
+          60
+        ],
+        "control": {
+          "inferred": 161.25,
+          "missing": 0,
+          "observed": 479,
+          "total": 752,
+          "unknown": 111.75
+        },
+        "inferred": 1285.25,
+        "missing": 0,
+        "observed": 7986.75,
+        "partial": false,
+        "total": 10000,
+        "unknown": 728
+      },
+      {
+        "unit": "P58",
+        "boundary": {
+          "inferred": 141,
+          "missing": 72.75,
+          "observed": 173.75,
+          "total": 481,
+          "unknown": 93.5
+        },
+        "building_height_support_m2": 1.25,
+        "building_p95_m": 6.425834655761719,
+        "classes": [
+          2416.75,
+          22,
+          90,
+          596.75,
+          625.25,
+          2496.25,
+          0,
+          15.25
+        ],
+        "control": {
+          "inferred": 137,
+          "missing": 74,
+          "observed": 157.5,
+          "total": 468,
+          "unknown": 99.5
+        },
+        "inferred": 3049.75,
+        "missing": 707.75,
+        "observed": 795.75,
+        "partial": false,
+        "total": 6970,
+        "unknown": 2416.75
+      },
+      {
+        "unit": "P59",
+        "boundary": {
+          "inferred": 41,
+          "missing": 116.5,
+          "observed": 0,
+          "total": 280,
+          "unknown": 122.5
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          1018,
+          0,
+          0.5,
+          0,
+          493.75,
+          0,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 64.5,
+          "missing": 110.25,
+          "observed": 0,
+          "total": 272,
+          "unknown": 97.25
+        },
+        "inferred": 494.25,
+        "missing": 3258.75,
+        "observed": 0,
+        "partial": false,
+        "total": 4771,
+        "unknown": 1018
+      },
+      {
+        "unit": "P60",
+        "boundary": {
+          "inferred": 32,
+          "missing": 603.25,
+          "observed": 0,
+          "total": 741,
+          "unknown": 105.75
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          277.75,
+          0,
+          95.25,
+          0,
+          136.75,
+          0,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 53.75,
+          "missing": 615.5,
+          "observed": 0,
+          "total": 732,
+          "unknown": 62.75
+        },
+        "inferred": 213,
+        "missing": 9424.25,
+        "observed": 19,
+        "partial": false,
+        "total": 9934,
+        "unknown": 277.75
+      },
+      {
+        "unit": "P61",
+        "boundary": {
+          "inferred": 176,
+          "missing": 378.75,
+          "observed": 102.5,
+          "total": 784,
+          "unknown": 126.75
+        },
+        "building_height_support_m2": 51,
+        "building_p95_m": 6.983590126037598,
+        "classes": [
+          3749.25,
+          412.75,
+          2541,
+          86.25,
+          837.5,
+          449.5,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 170,
+          "missing": 329,
+          "observed": 118.25,
+          "total": 752,
+          "unknown": 134.75
+        },
+        "inferred": 3097.25,
+        "missing": 1923.75,
+        "observed": 1229.75,
+        "partial": false,
+        "total": 10000,
+        "unknown": 3749.25
+      },
+      {
+        "unit": "P62",
+        "boundary": {
+          "inferred": 185.75,
+          "missing": 7,
+          "observed": 201.25,
+          "total": 594,
+          "unknown": 200
+        },
+        "building_height_support_m2": 1.75,
+        "building_p95_m": 1.1450477838516235,
+        "classes": [
+          2436.75,
+          4.25,
+          944.75,
+          29,
+          2183.5,
+          2009.25,
+          0,
+          3
+        ],
+        "control": {
+          "inferred": 164,
+          "missing": 5,
+          "observed": 210.5,
+          "total": 569,
+          "unknown": 189.5
+        },
+        "inferred": 2379,
+        "missing": 12.5,
+        "observed": 2794.75,
+        "partial": false,
+        "total": 7623,
+        "unknown": 2436.75
+      },
+      {
+        "unit": "P63",
+        "boundary": {
+          "inferred": 93,
+          "missing": 36,
+          "observed": 21,
+          "total": 229,
+          "unknown": 79
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          335.5,
+          0,
+          43.75,
+          0,
+          847.25,
+          8.25,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 96.25,
+          "missing": 37.75,
+          "observed": 26.5,
+          "total": 221,
+          "unknown": 60.5
+        },
+        "inferred": 814.25,
+        "missing": 514.25,
+        "observed": 85,
+        "partial": true,
+        "total": 1749,
+        "unknown": 335.5
+      },
+      {
+        "unit": "P64",
+        "boundary": {
+          "inferred": 0,
+          "missing": 185,
+          "observed": 0,
+          "total": 185,
+          "unknown": 0
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 0,
+          "missing": 161,
+          "observed": 0,
+          "total": 161,
+          "unknown": 0
+        },
+        "inferred": 0,
+        "missing": 820,
+        "observed": 0,
+        "partial": true,
+        "total": 820,
+        "unknown": 0
+      },
+      {
+        "unit": "P65",
+        "boundary": {
+          "inferred": 65,
+          "missing": 97.75,
+          "observed": 6.25,
+          "total": 294,
+          "unknown": 125
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          981.75,
+          0,
+          432.25,
+          0,
+          5.25,
+          20.5,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 71.5,
+          "missing": 89,
+          "observed": 8.5,
+          "total": 278,
+          "unknown": 109
+        },
+        "inferred": 396.75,
+        "missing": 1234.25,
+        "observed": 61.25,
+        "partial": false,
+        "total": 2674,
+        "unknown": 981.75
+      },
+      {
+        "unit": "P66",
+        "boundary": {
+          "inferred": 9.75,
+          "missing": 25.5,
+          "observed": 0,
+          "total": 121,
+          "unknown": 85.75
+        },
+        "building_height_support_m2": 0,
+        "building_p95_m": null,
+        "classes": [
+          410.5,
+          0,
+          0,
+          0,
+          14.75,
+          1,
+          0,
+          0
+        ],
+        "control": {
+          "inferred": 5,
+          "missing": 19.25,
+          "observed": 0,
+          "total": 97,
+          "unknown": 72.75
+        },
+        "inferred": 15.75,
+        "missing": 264.75,
+        "observed": 0,
+        "partial": true,
+        "total": 691,
+        "unknown": 410.5
+      }
+    ]
+  }
+}

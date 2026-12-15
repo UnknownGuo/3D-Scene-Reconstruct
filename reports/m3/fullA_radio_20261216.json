@@ -1,0 +1,302 @@
+{
+  "scope": "36 development links only. Coordinates are unchanged. No held-out flight test and no calibration claim. 3-D survey coverage does not imply a valid received signal.",
+  "source": "b011437704ee95719ce8e385213ddc1971d77972e71d84f39802febb2a462fde",
+  "first_seeds": [
+    42,
+    43,
+    44
+  ],
+  "first_sample_budget": 1000000,
+  "repeat_seeds": [
+    60,
+    61,
+    62
+  ],
+  "repeat_sample_budget": 3000000,
+  "rule": "For paired baseline and single-intervention power loss, require 6 paired positive solutions, disjoint ranges and at least 3 dB change in a common direction for all 6. Outage counts count runs, not links. Global effects are not attributable to a single body.",
+  "initial": {
+    "summary": {
+      "complete": 36,
+      "complete_robust": {
+        "canopy_unknown": 2,
+        "glass": 2,
+        "no_vehicle": 0,
+        "open_unknown": 5,
+        "simple_crown": 0
+      },
+      "links": 36,
+      "los": 11,
+      "mismatches": []
+    },
+    "cases": {
+      "canopy_unknown": {
+        "complete_pairs": 29,
+        "robust": 2,
+        "lost_baseline": 15,
+        "lost_alternative": 15,
+        "flips": 0,
+        "missing_baseline_links": 7
+      },
+      "glass": {
+        "complete_pairs": 29,
+        "robust": 2,
+        "lost_baseline": 15,
+        "lost_alternative": 12,
+        "flips": 0,
+        "missing_baseline_links": 7
+      },
+      "no_vehicle": {
+        "complete_pairs": 29,
+        "robust": 0,
+        "lost_baseline": 15,
+        "lost_alternative": 15,
+        "flips": 0,
+        "missing_baseline_links": 7
+      },
+      "open_unknown": {
+        "complete_pairs": 29,
+        "robust": 5,
+        "lost_baseline": 15,
+        "lost_alternative": 5,
+        "flips": 0,
+        "missing_baseline_links": 7
+      },
+      "simple_crown": {
+        "complete_pairs": 29,
+        "robust": 0,
+        "lost_baseline": 15,
+        "lost_alternative": 15,
+        "flips": 0,
+        "missing_baseline_links": 7
+      }
+    },
+    "face_check": [
+      {
+        "max_m": 0.00008234564876671401,
+        "n": 4437
+      },
+      {
+        "max_m": 0.00008264691994785508,
+        "n": 4667
+      }
+    ],
+    "sha256": "5a9f22576adfe2d170420a6e9c83627193d9ed5084fc8162f96174f5225ba09c",
+    "instances": {
+      "accepted": 39,
+      "area_m2": {
+        "C": {
+          "accepted": 29172.311566089713,
+          "rejected": 11403.96841763948,
+          "without_core": 1850.8205914509053
+        },
+        "E": {
+          "accepted": 137517.9610749431,
+          "rejected": 80461.09102504996,
+          "without_core": 21420.453471103952
+        },
+        "outside": {
+          "accepted": 108345.64950885331,
+          "rejected": 69057.12260741045,
+          "without_core": 19569.63287965305
+        },
+        "whole": {
+          "accepted": 137517.9610749431,
+          "rejected": 80461.09102504996,
+          "without_core": 21420.453471103952
+        }
+      },
+      "gate_counts": {
+        "accepted": 39,
+        "reject:area<150.0": 2,
+        "reject:roof_fraction<0.1": 12
+      },
+      "rejected": 14
+    },
+    "core_digest": "677c8af17f173e09f3f58e20a198dbac038abdef904315907b7ba39e219d3fbd"
+  },
+  "candidate": {
+    "summary": {
+      "complete": 36,
+      "complete_robust": {
+        "canopy_unknown": 3,
+        "glass": 2,
+        "no_vehicle": 0,
+        "open_unknown": 6,
+        "simple_crown": 0
+      },
+      "links": 36,
+      "los": 11,
+      "mismatches": []
+    },
+    "cases": {
+      "canopy_unknown": {
+        "complete_pairs": 30,
+        "robust": 3,
+        "lost_baseline": 14,
+        "lost_alternative": 14,
+        "flips": 0,
+        "missing_baseline_links": 6
+      },
+      "glass": {
+        "complete_pairs": 30,
+        "robust": 2,
+        "lost_baseline": 14,
+        "lost_alternative": 11,
+        "flips": 0,
+        "missing_baseline_links": 6
+      },
+      "no_vehicle": {
+        "complete_pairs": 30,
+        "robust": 0,
+        "lost_baseline": 14,
+        "lost_alternative": 14,
+        "flips": 0,
+        "missing_baseline_links": 6
+      },
+      "open_unknown": {
+        "complete_pairs": 30,
+        "robust": 6,
+        "lost_baseline": 14,
+        "lost_alternative": 3,
+        "flips": 0,
+        "missing_baseline_links": 6
+      },
+      "simple_crown": {
+        "complete_pairs": 29,
+        "robust": 0,
+        "lost_baseline": 14,
+        "lost_alternative": 15,
+        "flips": 0,
+        "missing_baseline_links": 6
+      }
+    },
+    "face_check": [
+      {
+        "max_m": 0.00008234564876671401,
+        "n": 4490
+      },
+      {
+        "max_m": 0.00008264691994785508,
+        "n": 4738
+      }
+    ],
+    "sha256": "a721e30a18ec6a12708eda166a6b60060ca35e8b5fa0266eae7a7eb1c1772175",
+    "instances": {
+      "accepted": 39,
+      "area_m2": {
+        "C": {
+          "accepted": 29172.311566089713,
+          "rejected": 11403.96841763948,
+          "without_core": 1850.8205914509053
+        },
+        "E": {
+          "accepted": 137517.9610749431,
+          "rejected": 80461.09102504996,
+          "without_core": 21420.453471103952
+        },
+        "outside": {
+          "accepted": 108345.64950885331,
+          "rejected": 69057.12260741045,
+          "without_core": 19569.63287965305
+        },
+        "whole": {
+          "accepted": 137517.9610749431,
+          "rejected": 80461.09102504996,
+          "without_core": 21420.453471103952
+        }
+      },
+      "gate_counts": {
+        "accepted": 39,
+        "reject:area<150.0": 2,
+        "reject:roof_fraction<0.1": 12
+      },
+      "rejected": 14
+    },
+    "core_digest": "677c8af17f173e09f3f58e20a198dbac038abdef904315907b7ba39e219d3fbd"
+  },
+  "both_robust_links": {
+    "canopy_unknown": 2,
+    "glass": 2,
+    "no_vehicle": 0,
+    "open_unknown": 5,
+    "simple_crown": 0
+  },
+  "receiver_top_surface": {
+    "bands_GHz": [
+      1.35,
+      3.2,
+      4.9
+    ],
+    "survey_minus_top_m": [
+      -5.679,
+      1.774,
+      -6.758
+    ],
+    "stages": [
+      "roof_review",
+      "tree_context",
+      "appearance",
+      "patch"
+    ],
+    "pairs": "class id, evidence type. 1 observed, 2 inferred",
+    "values": [
+      [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ]
+    ],
+    "validation_visual_review": "Three validation views per location, visually inspected by Codex. Canopy above receivers 1 and 3, paving below receiver 2. Ground under foliage unresolved."
+  }
+}
