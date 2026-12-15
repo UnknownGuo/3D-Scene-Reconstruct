@@ -1,0 +1,8 @@
+{
+  "subcells": 4,
+  "z_limits_m": [
+    -126,
+    -10
+  ],
+  "min_views": 3
+}

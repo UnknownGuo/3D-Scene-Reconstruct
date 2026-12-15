@@ -1,0 +1,10 @@
+{
+  "tile_m": 100,
+  "sight_stride": 4,
+  "z_tolerance_m": 0.5,
+  "range_differences_m": [
+    0.5,
+    1,
+    2
+  ]
+}

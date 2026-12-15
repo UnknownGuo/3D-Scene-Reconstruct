@@ -1,0 +1,170 @@
+{
+  "near": 254,
+  "semantic": 313,
+  "method": "L2 comparison at depth 10 trim 7. 2 m footprint hit statistics, direct cloud is the common distance reference. Group trace uses 0.5 m cells, eight exclusive occupancy states. E is the full reporting window, the pilot only covers part of it.",
+  "compare": {
+    "direct": {
+      "mesh": "ff35cedbd5f2d3d2777eb1c802c9d4d76167979e196064c2835fb8c3317017fa",
+      "faces": 2211116,
+      "hit_m2": 203596.0,
+      "fidelity": {
+        "distance_m": {
+          "n": 399970,
+          "p5": 0.006719077052548528,
+          "p50": 0.0855315625667572,
+          "p90": 0.3164381980895998,
+          "p95": 0.44544467777013774,
+          "p99": 0.9397236835956571
+        },
+        "within_0p3m": 0.8897967347551067,
+        "over_1m": 0.008605645423406756
+      },
+      "points_retained": 13599820
+    },
+    "split": {
+      "mesh": "b5662b81b9665d79915158465a8aeb53540dbd8811512ede0c27a850c568247e",
+      "faces": 2213722,
+      "hit_m2": 203484.0,
+      "fidelity": {
+        "distance_m": {
+          "n": 399970,
+          "p5": 0.006823090533725918,
+          "p50": 0.08661283180117607,
+          "p90": 0.31886090338230144,
+          "p95": 0.44728366136550857,
+          "p99": 0.924710358381271
+        },
+        "within_0p3m": 0.8881341100582544,
+        "over_1m": 0.008300622546691002
+      },
+      "points_retained": 14844017
+    }
+  },
+  "trace": {
+    "bindings": {
+      "columns": "8c4e481fc6b89fa23c313cf675cd33bd90af2df64aed6b9565dc83dbb1b73f44",
+      "coverage": "a338af35020b230b6add001112652d53dcaae932900b7a9081ad21dc34152360",
+      "mesh": "b5662b81b9665d79915158465a8aeb53540dbd8811512ede0c27a850c568247e",
+      "overlap": "2c6f24cba290c4010c8aea7da9418397be803ea7aaf08372a16e3b09301d0bc8",
+      "surface": "b649e8e7bb201f58537467d6ca2425d58946192a8efdf838779bf7e8c2f4dbf1",
+      "survey": null
+    },
+    "code": "2dc374ff051a0428e8f2c55db547fad3d2115334f03e0494e718146985dcaf11",
+    "config": {
+      "range_differences_m": [
+        0.5,
+        1,
+        2
+      ],
+      "sight_stride": 4,
+      "tile_m": 100,
+      "z_tolerance_m": 0.5
+    },
+    "cell_m2": 0.25,
+    "alert_m": 1,
+    "note": "Each stage uses horizontal occupancy in the same cell. A retained point can represent a lower surface. Compare to measured top separately. Sight checks project a fixed subset of mesh hits into training maps. A nearer depth is compatible with occlusion, registration error or a wrong surface. No ground truth, interpolation or change to labels.",
+    "E": {
+      "cells": 1969520,
+      "depth": 713097,
+      "fewer_three": 1296115,
+      "flat_transition": 46066,
+      "flat_transition_jump": 2,
+      "fused": 613317,
+      "fused_no_depth": 19,
+      "kept": 612793,
+      "ledger": {
+        "face_far_z": 26858,
+        "face_fused_not_retained": 523,
+        "face_near_z": 585509,
+        "face_no_fusion": 200973,
+        "gap_depth_not_fused": 6054,
+        "gap_fused_not_retained": 1,
+        "gap_no_depth_or_fusion": 1149176,
+        "gap_with_retained": 426
+      },
+      "missing": 1155657,
+      "other_overlap_gap": 10,
+      "overlap": 249097,
+      "sight": {
+        "by_tolerance": [
+          {
+            "at_least_three": 34763,
+            "at_least_three_measured": 45243,
+            "farther": 78604,
+            "majority_nearer": 13343,
+            "near": 624729,
+            "nearer": 414356,
+            "no_near": 13287
+          },
+          {
+            "at_least_three": 37022,
+            "at_least_three_measured": 45243,
+            "farther": 50450,
+            "majority_nearer": 11829,
+            "near": 693811,
+            "nearer": 373428,
+            "no_near": 11692
+          },
+          {
+            "at_least_three": 38411,
+            "at_least_three_measured": 45243,
+            "farther": 39231,
+            "majority_nearer": 10766,
+            "near": 732189,
+            "nearer": 346269,
+            "no_near": 10429
+          }
+        ],
+        "measured": 1117689,
+        "no_depth": 3709,
+        "no_projection": 133,
+        "projections": 1240759,
+        "sites": 50880
+      },
+      "transition": 85624,
+      "transition_gap": 1,
+      "transition_jump": 2599
+    }
+  },
+  "two_group_overlap": {
+    "by_group_count_m2": [
+      339050.75,
+      91055.0,
+      62274.25
+    ],
+    "flat": {
+      "above": 4,
+      "above_m2": 1.0,
+      "cells": 120153,
+      "m2": 30038.25,
+      "median_m": 0.0230712890625,
+      "p95_m": 0.14527130126953125
+    },
+    "flat_transition": {
+      "above": 2,
+      "above_m2": 0.5,
+      "cells": 46066,
+      "m2": 11516.5,
+      "median_m": 0.01573944091796875,
+      "p95_m": 0.10824966430664062
+    },
+    "overlap": {
+      "above": 10601,
+      "above_m2": 2650.25,
+      "cells": 249097,
+      "m2": 62274.25,
+      "median_m": 0.0357666015625,
+      "p95_m": 0.7460571527481079
+    },
+    "points": 43119482,
+    "total_m2": 492380.0,
+    "transition": {
+      "above": 2599,
+      "above_m2": 649.75,
+      "cells": 85624,
+      "m2": 21406.0,
+      "median_m": 0.02237701416015625,
+      "p95_m": 0.39031562209129333
+    }
+  }
+}
