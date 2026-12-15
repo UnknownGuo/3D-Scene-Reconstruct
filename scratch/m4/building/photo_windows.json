@@ -1,0 +1,12 @@
+{
+  "query": "window .",
+  "threshold": 0.2,
+  "text_threshold": 0.2,
+  "nms": 0.55,
+  "side_min_px": 8,
+  "side_max_fraction": 0.36,
+  "quality_min": 0.78,
+  "inside_min": 0.72,
+  "fill_min": 0.3,
+  "box_batch": 4
+}

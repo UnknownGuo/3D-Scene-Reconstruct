@@ -1,0 +1,15 @@
+{
+  "seed": 12544,
+  "probe_faces": 9000,
+  "probe_min_area_m2": 60,
+  "cos_min": 0.49,
+  "mpp_max": 0.052,
+  "view_separation_degrees": 14,
+  "max_cameras": 20,
+  "target_cameras": 4,
+  "minimum_marginal_m2": 18,
+  "border_px": 6,
+  "context_m": 2.5,
+  "long_edge_px": 1584,
+  "pixel_budget": 2400000
+}
