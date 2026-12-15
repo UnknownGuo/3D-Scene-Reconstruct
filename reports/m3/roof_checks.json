@@ -1,0 +1,472 @@
+{
+  "purpose": "Locked before full-A fusion. Diagnostic probe outcomes, no acceptance verdict.",
+  "source": "308ee787bfcaa7984c02b6041e8811344c5ddba241b4cac008741c8c64961465",
+  "points": 37,
+  "views": {
+    "train": 52,
+    "validation": 30,
+    "test": 0
+  },
+  "units": "m",
+  "radius_m": 5,
+  "geometry": {
+    "first": {
+      "faces": 273336,
+      "source": "f331a8bfe355994626d706df3a2f1633c7f890d282c5b08649e5a73393c566b3",
+      "steps": [
+        {
+          "probes": [
+            {
+              "cells": 18,
+              "hit": 0,
+              "median_z_m": null
+            },
+            {
+              "cells": 19,
+              "hit": 19,
+              "median_z_m": -83.3667221069336
+            },
+            {
+              "cells": 20,
+              "hit": 20,
+              "median_z_m": -86.60775756835938
+            }
+          ],
+          "step_m": 2
+        },
+        {
+          "probes": [
+            {
+              "cells": 317,
+              "hit": 0,
+              "median_z_m": null
+            },
+            {
+              "cells": 316,
+              "hit": 316,
+              "median_z_m": -83.36572265625
+            },
+            {
+              "cells": 312,
+              "hit": 312,
+              "median_z_m": -86.60042572021484
+            }
+          ],
+          "step_m": 0.5
+        }
+      ]
+    },
+    "pilot": {
+      "faces": 4549905,
+      "source": "c9a9df9e9fbee785af22cf73adc91a9dcf6ecae911c72fe6e0c3a12ba1477f98",
+      "steps": [
+        {
+          "probes": [
+            {
+              "cells": 18,
+              "hit": 0,
+              "median_z_m": null
+            },
+            {
+              "cells": 19,
+              "hit": 19,
+              "median_z_m": -83.38815307617188
+            },
+            {
+              "cells": 20,
+              "hit": 20,
+              "median_z_m": -86.63505554199219
+            }
+          ],
+          "step_m": 2
+        },
+        {
+          "probes": [
+            {
+              "cells": 317,
+              "hit": 1,
+              "median_z_m": -90.40113067626953
+            },
+            {
+              "cells": 316,
+              "hit": 316,
+              "median_z_m": -83.32386779785156
+            },
+            {
+              "cells": 312,
+              "hit": 312,
+              "median_z_m": -86.62211608886719
+            }
+          ],
+          "step_m": 0.5
+        }
+      ]
+    },
+    "windows": {
+      "faces": 87779,
+      "source": "5dd893bad56419474d9eb66f4dd7da21e495fe31a28c44a529c790e1abb96cf0",
+      "steps": [
+        {
+          "probes": [
+            {
+              "cells": 18,
+              "hit": 18,
+              "median_z_m": -87.72102355957031
+            },
+            {
+              "cells": 19,
+              "hit": 19,
+              "median_z_m": -85.78047180175781
+            },
+            {
+              "cells": 20,
+              "hit": 20,
+              "median_z_m": -87.83001708984375
+            }
+          ],
+          "step_m": 2
+        },
+        {
+          "probes": [
+            {
+              "cells": 317,
+              "hit": 317,
+              "median_z_m": -87.69999694824219
+            },
+            {
+              "cells": 316,
+              "hit": 316,
+              "median_z_m": -85.73365783691406
+            },
+            {
+              "cells": 312,
+              "hit": 312,
+              "median_z_m": -87.76901245117188
+            }
+          ],
+          "step_m": 0.5
+        }
+      ]
+    }
+  },
+  "pilot": {
+    "groups": {
+      "R1": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 1,
+        "center_missing": 0,
+        "center_unknown": 1,
+        "inside": 2,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 1,
+        "role": "residential"
+      },
+      "R2": {
+        "candidates": [
+          12
+        ],
+        "center_assigned": 0,
+        "center_building": 3,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 3,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "residential"
+      },
+      "R3": {
+        "candidates": [
+          15
+        ],
+        "center_assigned": 3,
+        "center_building": 3,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 3,
+        "nearby": [
+          13
+        ],
+        "objects": [
+          13
+        ],
+        "objects_with_context": [
+          13
+        ],
+        "outside": 0,
+        "role": "residential"
+      },
+      "R4": {
+        "candidates": [
+          8
+        ],
+        "center_assigned": 2,
+        "center_building": 2,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 2,
+        "nearby": [
+          7
+        ],
+        "objects": [
+          7
+        ],
+        "objects_with_context": [
+          7
+        ],
+        "outside": 1,
+        "role": "residential"
+      },
+      "R5": {
+        "candidates": [
+          9
+        ],
+        "center_assigned": 2,
+        "center_building": 2,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 2,
+        "nearby": [
+          8
+        ],
+        "objects": [
+          8
+        ],
+        "objects_with_context": [
+          8
+        ],
+        "outside": 1,
+        "role": "residential"
+      },
+      "R6": {
+        "candidates": [
+          11
+        ],
+        "center_assigned": 3,
+        "center_building": 3,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 3,
+        "nearby": [
+          10
+        ],
+        "objects": [
+          10
+        ],
+        "objects_with_context": [
+          10
+        ],
+        "outside": 0,
+        "role": "residential"
+      },
+      "R7": {
+        "candidates": [
+          13
+        ],
+        "center_assigned": 3,
+        "center_building": 3,
+        "center_missing": 0,
+        "center_unknown": 1,
+        "inside": 4,
+        "nearby": [
+          11
+        ],
+        "objects": [
+          11
+        ],
+        "objects_with_context": [
+          11
+        ],
+        "outside": 0,
+        "role": "complex"
+      },
+      "R8": {
+        "candidates": [
+          16
+        ],
+        "center_assigned": 4,
+        "center_building": 4,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 4,
+        "nearby": [
+          14
+        ],
+        "objects": [
+          14
+        ],
+        "objects_with_context": [
+          14
+        ],
+        "outside": 0,
+        "role": "complex"
+      },
+      "S1": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 0,
+        "center_missing": 0,
+        "center_unknown": 1,
+        "inside": 1,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "low_roof"
+      },
+      "S2": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 0,
+        "center_missing": 0,
+        "center_unknown": 1,
+        "inside": 1,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "gateway"
+      },
+      "S3": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 0,
+        "center_missing": 0,
+        "center_unknown": 1,
+        "inside": 1,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "low_roof"
+      },
+      "S4": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 0,
+        "center_missing": 0,
+        "center_unknown": 1,
+        "inside": 1,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "covered_ramp"
+      },
+      "S5": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 0,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 1,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "small_cover"
+      },
+      "S6": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 0,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 1,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "occluded"
+      },
+      "S7": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 0,
+        "center_missing": 0,
+        "center_unknown": 1,
+        "inside": 1,
+        "nearby": [
+          12
+        ],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "occluded"
+      },
+      "X1": {
+        "candidates": [
+          16
+        ],
+        "center_assigned": 1,
+        "center_building": 1,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 1,
+        "nearby": [
+          14
+        ],
+        "objects": [
+          14
+        ],
+        "objects_with_context": [
+          14
+        ],
+        "outside": 0,
+        "role": "low_wing"
+      },
+      "X2": {
+        "candidates": [
+          16
+        ],
+        "center_assigned": 1,
+        "center_building": 1,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 1,
+        "nearby": [
+          14
+        ],
+        "objects": [
+          14
+        ],
+        "objects_with_context": [
+          14
+        ],
+        "outside": 0,
+        "role": "low_wing"
+      },
+      "X3": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 0,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 1,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "road"
+      },
+      "X4": {
+        "candidates": [],
+        "center_assigned": 0,
+        "center_building": 0,
+        "center_missing": 0,
+        "center_unknown": 0,
+        "inside": 1,
+        "nearby": [],
+        "objects": [],
+        "objects_with_context": [],
+        "outside": 0,
+        "role": "vegetation"
+      }
+    },
+    "shared": {}
+  }
+}
