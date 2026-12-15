@@ -1,0 +1,13 @@
+{
+  "min_mask_quality": 0.82,
+  "min_box_short_px": 18,
+  "min_pixels": 85,
+  "min_box_fill": 0.35,
+  "max_mask_overlap": 0.1,
+  "mask_ambiguity": 0.11,
+  "max_center_offset": 0.42,
+  "margin_px": 3,
+  "min_baseline_deg": 10,
+  "min_iou": 0.85,
+  "min_photos": 2
+}
