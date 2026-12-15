@@ -1,0 +1,6 @@
+{
+  "subcells": 4,
+  "min_support": 3,
+  "max_local_range_m": 0.5,
+  "delta_m": 1
+}

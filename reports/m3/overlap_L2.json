@@ -1,0 +1,163 @@
+{
+  "code": "3b51c429326b0445217254a583b630d788a8ae617a85ede376fff54e60bde5a0",
+  "complete": "ec0960bcb324f271ce3abdc7454dae2c4607bd0fce053cbb59897f5b5df15317",
+  "config": {
+    "delta_m": 1,
+    "max_local_range_m": 0.5,
+    "min_support": 3,
+    "subcells": 4
+  },
+  "coverage": "a338af35020b230b6add001112652d53dcaae932900b7a9081ad21dc34152360",
+  "groups": [
+    {
+      "extent_m2": {
+        "E": 116210.25,
+        "EC": 132.75,
+        "outside": 116077.5
+      },
+      "group": 1,
+      "kept": 22754379,
+      "total": 22754412
+    },
+    {
+      "extent_m2": {
+        "E": 99393.25,
+        "EC": 0,
+        "outside": 99393.25
+      },
+      "group": 2,
+      "kept": 20367137,
+      "total": 20367149
+    }
+  ],
+  "note": "Point support before 3-D voxel thinning. Compare maximum heights of each contributing group. Flat uses all occupied groups. Transition requires adjacent nonempty cells with distinct highest-count owners, ties prefer earlier group. All groups share inputs. No independence or acceptance implied.",
+  "plan": "7a72309b72d100c4805765a0060a94ae08f1bd0c4dbce3b79221cff9ad0a66a5",
+  "sha256": "c33ca714d5fabf522b756929a283985a81c192f3ca9c56366946f1726cd1c654",
+  "summary": {
+    "E": {
+      "by_group_count_m2": [
+        339050.75,
+        91055,
+        62274.25
+      ],
+      "flat": {
+        "above": 4,
+        "above_m2": 1,
+        "cells": 120153,
+        "m2": 30038.25,
+        "median_m": 0.0230712890625,
+        "p95_m": 0.14527130126953125
+      },
+      "flat_transition": {
+        "above": 2,
+        "above_m2": 0.5,
+        "cells": 46066,
+        "m2": 11516.5,
+        "median_m": 0.01573944091796875,
+        "p95_m": 0.10824966430664062
+      },
+      "overlap": {
+        "above": 10601,
+        "above_m2": 2650.25,
+        "cells": 249097,
+        "m2": 62274.25,
+        "median_m": 0.0357666015625,
+        "p95_m": 0.7460571527481079
+      },
+      "points": 43119482,
+      "total_m2": 492380,
+      "transition": {
+        "above": 2599,
+        "above_m2": 649.75,
+        "cells": 85624,
+        "m2": 21406,
+        "median_m": 0.02237701416015625,
+        "p95_m": 0.39031562209129333
+      }
+    },
+    "EC": {
+      "by_group_count_m2": [
+        59831.25,
+        132.75,
+        0
+      ],
+      "flat": {
+        "above": 0,
+        "above_m2": 0,
+        "cells": 0,
+        "m2": 0,
+        "median_m": null,
+        "p95_m": null
+      },
+      "flat_transition": {
+        "above": 0,
+        "above_m2": 0,
+        "cells": 0,
+        "m2": 0,
+        "median_m": null,
+        "p95_m": null
+      },
+      "overlap": {
+        "above": 0,
+        "above_m2": 0,
+        "cells": 0,
+        "m2": 0,
+        "median_m": null,
+        "p95_m": null
+      },
+      "points": 9261,
+      "total_m2": 59964,
+      "transition": {
+        "above": 0,
+        "above_m2": 0,
+        "cells": 0,
+        "m2": 0,
+        "median_m": null,
+        "p95_m": null
+      }
+    },
+    "outside": {
+      "by_group_count_m2": [
+        279219.5,
+        90922.25,
+        62274.25
+      ],
+      "flat": {
+        "above": 4,
+        "above_m2": 1,
+        "cells": 120153,
+        "m2": 30038.25,
+        "median_m": 0.0230712890625,
+        "p95_m": 0.14527130126953125
+      },
+      "flat_transition": {
+        "above": 2,
+        "above_m2": 0.5,
+        "cells": 46066,
+        "m2": 11516.5,
+        "median_m": 0.01573944091796875,
+        "p95_m": 0.10824966430664062
+      },
+      "overlap": {
+        "above": 10601,
+        "above_m2": 2650.25,
+        "cells": 249097,
+        "m2": 62274.25,
+        "median_m": 0.0357666015625,
+        "p95_m": 0.7460571527481079
+      },
+      "points": 43110221,
+      "total_m2": 432416,
+      "transition": {
+        "above": 2599,
+        "above_m2": 649.75,
+        "cells": 85624,
+        "m2": 21406,
+        "median_m": 0.02237701416015625,
+        "p95_m": 0.39031562209129333
+      }
+    }
+  },
+  "surface": "b649e8e7bb201f58537467d6ca2425d58946192a8efdf838779bf7e8c2f4dbf1",
+  "grid_step_m": 0.5
+}
