@@ -1,7 +1,7 @@
 """Read a bound, triangle-coloured macro product without relying on a PLY importer.
 
-The individual IDs are local to one mesh. Colours encode individual IDs
-for buildings and candidates, and the macro class for everything else.
+Each macro class has one colour from the shared vocabulary. Instance IDs
+are preserved as selectable objects, including ungrouped surface classes.
 The "street" view is a presentation crop; it never feeds a vote or a solver.
 """
 
@@ -21,6 +21,11 @@ def load_product(root):
     folder = root / "product"
     manifest = folder / "manifest.json"
     info = json.loads(manifest.read_text())
+    opt = options()
+    if info["classes"] != opt["class_names"] or info["palette"] != [
+        list(bytes.fromhex(c)) for c in opt["semantic"]
+    ]:
+        raise ValueError("product and class vocabulary disagree")
     ply = folder / "macro7.ply"
     arrays = folder / "faces.npz"
     for path in (ply, arrays):
@@ -104,11 +109,12 @@ def parts(group, selection):
 
 
 def key_style(code, opt):
+    color = opt["semantic"]
     if code < 0:
-        return "V", -code, opt["candidates"][(-code - 1) * 3 % len(opt["candidates"])]
+        return "V", -code, color[7]
     if code > 7:
-        return "B", code - 7, opt["buildings"][(code - 8) % len(opt["buildings"])]
-    return "C", code, opt["classes"][code]
+        return "B", code - 7, color[1]
+    return "C", code, color[code]
 
 
 def palette(group, opt):
@@ -140,4 +146,17 @@ def crop(v, f, frame, pad=0.0):
 
 
 def options():
-    return json.loads(Path(__file__).with_suffix(".json").read_text())
+    path = Path(__file__).resolve()
+    opt = json.loads(path.with_suffix(".json").read_text())
+    table = json.loads(
+        (path.parents[3] / "configs/scene_vocab_macro7.json").read_text()
+    )["classes"]
+    if [row["class_id"] for row in table] != list(range(1, 8)):
+        raise ValueError("unexpected macro class order")
+    opt["class_names"] = ["unknown"] + [row["label"] for row in table]
+    opt["semantic"] = ["000000"] + [bytes(row["rgb"]).hex().upper() for row in table]
+    if len(set([*opt["semantic"], opt["empty"]])) != 9 or any(
+        len(k) != 6 for k in opt["semantic"]
+    ):
+        raise ValueError("ambiguous colour or background")
+    return opt

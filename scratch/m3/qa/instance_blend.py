@@ -2,7 +2,7 @@
 
 Run Blender with --background --factory-startup --disable-autoexec
 --python-exit-code 1 --python scratch/m3/qa/instance_blend.py --
-<mesh product parent> <L1|L2|street> <output.blend>.
+<mesh product parent> <L1|L2|street|A_draft> <output.blend>.
 No external texture paths, startup scripts or custom add-ons are embedded.
 """
 
@@ -82,9 +82,12 @@ def write_object(tag, code, ix, v, f, q, folders, matlib, opts):
     ):
         a = mesh.attributes.new(attr, "INT", domain)
         a.data.foreach_set("value", np.ascontiguousarray(vec, "i4"))
+    class_id = int(q["label_id"][ix[0]])
+    if color != opts["semantic"][class_id]:
+        raise ValueError("wrong group colour")
     if color not in matlib:
         matlib[color] = create_material(
-            name if kind != "V" else "车辆色 " + color, color
+            f"{class_id:02}  " + opts["class_names"][class_id], color
         )
     mesh.materials.append(matlib[color])
     obj = bpy.data.objects.new(name, mesh)
@@ -132,26 +135,22 @@ def style(scene, frames, opts):
     scene.unit_settings.scale_length = 1.0
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.view_settings.view_transform = "Standard"
-    scene.world = bpy.data.worlds.new("日光背景")
+    scene.world = bpy.data.worlds.new("无网格覆盖")
+    scene.render.dither_intensity = 0.0
+    scene.display.render_aa = "OFF"
+    scene.display.viewport_aa = "OFF"
     scene.world.color = linear(opts["empty"])
 
     def apply(sh):
-        sh.light = "STUDIO"
+        sh.light = "FLAT"
         sh.color_type = "MATERIAL"
         sh.show_specular_highlight = False
-        sh.show_cavity = True
-        sh.cavity_type = "WORLD"
-        sh.curvature_ridge_factor = 0.5
-        sh.curvature_valley_factor = 0.9
-        sh.cavity_ridge_factor = 0.35
-        sh.cavity_valley_factor = 0.85
-        sh.show_shadows = True
-        sh.shadow_intensity = 0.28
+        sh.show_cavity = False
+        sh.show_shadows = False
+        sh.show_object_outline = False
         sh.background_type = "WORLD"
 
     apply(scene.display.shading)
-    scene.display.light_direction = (0.35, -0.55, -0.85)
-    scene.display.matcap_ssao_distance = 1.3
     first = frames[0]
     for screen in bpy.data.screens:
         for area in screen.areas:
@@ -183,6 +182,15 @@ def readback(path, v, f, q, group, sel, opts):
     scene = bpy.context.scene
     if scene.camera is None or scene.camera.data.type != "ORTHO":
         raise ValueError("missing orthographic view")
+    display = scene.display.shading
+    if (
+        display.light != "FLAT"
+        or display.show_cavity
+        or display.show_shadows
+        or display.show_object_outline
+    ):
+        raise ValueError("shaded display")
+    material_by_class = {}
     seen = np.zeros(len(f), bool)
     count = dict(B=0, V=0, C=0)
     checked = 0
@@ -193,6 +201,13 @@ def readback(path, v, f, q, group, sel, opts):
         code = obj["group_code"]
         kind, index, color = scene_io.key_style(code, opts)
         count[kind] += 1
+        cid = obj["macro_id"]
+        if (
+            color != opts["semantic"][cid]
+            or material_by_class.setdefault(cid, obj.active_material.name)
+            != obj.active_material.name
+        ):
+            raise ValueError("mixed materials within class")
         if (
             obj.type != "MESH"
             or obj.modifiers
@@ -236,6 +251,7 @@ def readback(path, v, f, q, group, sel, opts):
         vehicle_candidates=count["V"],
         other_layers=count["C"],
         triangles=checked,
+        class_materials=material_by_class,
         source_triangles=len(f),
         camera=scene.camera.name,
         sha256=scene_io.sha(path),
@@ -252,17 +268,23 @@ def run(root, view, out):
     opts = scene_io.options()
     frames = opts["frames"][view]
     v, f, q, digest = scene_io.load_product(root)
+    meta = json.loads((root / "product/manifest.json").read_text())
+    draft = meta.get("phase") == "layout_draft_only"
+    if draft != (view == "A_draft"):
+        raise ValueError("draft must stay separate from the accepted scene")
     group = scene_io.grouping(q)
     crop = view == "street"
     sel = scene_io.crop(v, f, frames[0], pad=6.0) if crop else np.ones(len(f), bool)
     tag = "L2" if crop else view
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    scene.name = tag + "   三维实例  /  " + ("街道局部" if crop else "样区全网格")
+    scene.name = tag + "   七类语义  /  " + ("街道局部" if crop else "样区全网格")
+    if draft:
+        scene.name = "全 A 早期粗模 · 仅预览"
     scene["manifest_sha256"] = digest
     scene["display_scope"] = view
     scene["readme"] = (
-        "COLMAP | 米 | 楼栋及车辆候选按原记录分组。灰紫为未判定，粉灰为未分栋建筑。车辆候选不代表已核实车辆数。"
+        "COLMAP | 米 | 楼栋及车辆候选按原记录分组。同类同色，黑色为未判定，白色为无网格。车辆候选不代表已核实车辆数。"
     )
     scene["evidence"] = "0 unknown, 1 observed, 2 inferred"
     folders = {
@@ -287,7 +309,8 @@ def run(root, view, out):
         seconds=time.monotonic() - start,
         view=view,
         reader=scene_io.sha(Path(scene_io.__file__)),
-        palette=scene_io.sha(Path(scene_io.__file__).with_suffix(".json")),
+        settings=scene_io.sha(Path(scene_io.__file__).with_suffix(".json")),
+        palette=opts["semantic"],
         code=scene_io.sha(Path(__file__)),
         manifest=digest,
     )
@@ -300,6 +323,6 @@ def run(root, view, out):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument("view", choices=["street", "L1", "L2"])
+    p.add_argument("view", choices=["street", "L1", "L2", "A_draft"])
     p.add_argument("out", type=Path)
     run(**vars(p.parse_args(sys.argv[sys.argv.index("--") + 1 :])))
