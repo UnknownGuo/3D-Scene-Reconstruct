@@ -1,0 +1,19 @@
+{
+  "step_m": 0.085,
+  "padding_m": 0.6,
+  "stand_off_m": 1,
+  "max_pixels": 2200000,
+  "max_frames_per_side": 26,
+  "min_projection_cos": 0.35,
+  "max_view_distance": 280,
+  "min_facing": 0.48,
+  "downsample": 2,
+  "sector_boundaries_deg": [
+    -36,
+    -12,
+    12,
+    36
+  ],
+  "min_face_incidence": 0.32,
+  "selection_subset": 9000
+}
