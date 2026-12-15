@@ -11,11 +11,15 @@ import numpy as np
 from scratch.m3.qa import instance_scene as io
 
 
-def collapse(v, f, q, step):
+def collapse(v, f, q, step, fixed=None):
     if not 0 < step < np.inf:
         raise ValueError("invalid cell size")
     mobile = q["label_id"] == 7
     protected = np.zeros(len(v), bool)
+    if fixed is not None:
+        if fixed.dtype != bool or fixed.shape != protected.shape:
+            raise ValueError("invalid fixed vertex selection")
+        protected |= fixed
     protected[f[mobile]] = True
     # Retain at least one complete triangle per class and per instance.
     _, first = np.unique(io.grouping(q), return_index=True)

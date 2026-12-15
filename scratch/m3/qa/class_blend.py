@@ -236,7 +236,9 @@ def preview_selection(v, f, q, mask, limit):
     return step, (x, y, a, ids[source])
 
 
-def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT, review=None):
+def save_checked(
+    path, v, f, q, digest, opts, active, limit=LIMIT, review=None, boundary=None
+):
     import bpy
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -246,7 +248,15 @@ def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT, review=None):
     selected, metadata = (
         read_selection(review, digest, len(f)) if review is not None else (None, None)
     )
-    preview = preview_selection(v, f, q, selected, limit)
+    if boundary is None:
+        preview = preview_selection(v, f, q, selected, limit)
+        guard_digest = None
+    else:
+        from scratch.m3.qa import preview_boundary
+
+        preview, guard_digest = preview_boundary.restore(
+            boundary, digest, metadata, v, f, q, selected, limit
+        )
     default = bpy.context.scene
     exact = bpy.data.scenes.new(FULL) if preview else default
     materials = {}
@@ -268,6 +278,9 @@ def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT, review=None):
             + f"隐藏 {metadata['removed']:,} 面，未作填补。\n"
             + note.replace("原始网格，用于核对", "筛选后原尺寸三角面")
         )
+    if guard_digest is not None:
+        default["boundary_report"] = guard_digest
+        note += "\n\n开口边缘保留原三角面。\n轻量层仅用于浏览，\n核查以原始层为准。"
     add_key(note)
     bpy.context.view_layer.update()
     if "FINISHED" not in bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True):
@@ -276,6 +289,7 @@ def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT, review=None):
     if (
         bpy.context.scene.name != (FAST if preview else FULL)
         or bpy.data.texts[TITLE].as_string() != note
+        or bpy.context.scene.get("boundary_report") != guard_digest
         or not any(
             area.type == "TEXT_EDITOR"
             and area.spaces.active.text == bpy.data.texts[TITLE]
@@ -342,6 +356,8 @@ def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT, review=None):
     )
     if preview:
         result.update(light=verify(FAST, x, y, a, ids), step_m=step)
+    if guard_digest is not None:
+        result["boundary_report"] = guard_digest
     if metadata is not None:
         result["subset"] = metadata
     if set(seen) != set(active.values()):
@@ -355,7 +371,7 @@ def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT, review=None):
     return result
 
 
-def run(root, out, review=None):
+def run(root, out, review=None, boundary=None):
     if out.suffix != ".blend" or out.exists() or out.with_suffix(".json").exists():
         raise ValueError("need a fresh .blend destination")
     if review is not None and out.name == "A_macro7.blend":
@@ -367,7 +383,9 @@ def run(root, out, review=None):
     out.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         path = Path(tmp) / out.name
-        result = save_checked(path, v, f, q, digest, opts, active, review=review)
+        result = save_checked(
+            path, v, f, q, digest, opts, active, review=review, boundary=boundary
+        )
         result["code"] = {
             p.name: io.sha(p)
             for p in map(
@@ -389,4 +407,7 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--review", type=Path)
+    parser.add_argument(
+        "--boundary", type=Path, help="directory of verified opening constraints"
+    )
     run(**vars(parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])))
