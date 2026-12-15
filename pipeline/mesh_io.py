@@ -8,7 +8,6 @@ mesh by accident.
 import hashlib
 import json
 import os
-import struct
 
 import numpy as np
 
@@ -43,6 +42,8 @@ def _header(f):
             fmt = p[1]
         elif p[0] == "element":
             cur = {"name": p[1], "count": int(p[2]), "props": []}
+            if cur["count"] < 0 or any(e["name"] == cur["name"] for e in elements):
+                raise ValueError("negative or repeated PLY element")
             elements.append(cur)
         elif p[0] == "property" and cur is not None:
             if p[1] == "list":
@@ -64,6 +65,61 @@ def _vertex_dtype(props, endian):
             raise ValueError(f"unsupported vertex type: {prop[1]}")
         fields.append((prop[2], endian + typ))
     return np.dtype(fields)
+
+
+def _face_layout(props, endian):
+    """A triangle has a fixed byte stride. Honour the declared scalar order."""
+    fields = []
+    index = None
+    for i, p in enumerate(props):
+        if p[0] == "list":
+            if index is not None or p[3] not in ("vertex_indices", "vertex_index"):
+                raise ValueError("expected exactly one face vertex index list")
+            nt = _LIST_TYPES.get(p[1])
+            it = _TYPES.get(p[2])
+            if nt is None or it not in ("b", "B", "h", "H", "i", "I"):
+                raise ValueError("unsupported face list types")
+            fields.extend([("__count", endian + nt), ("__indices", endian + it, (3,))])
+            index = i
+        else:
+            if p[1] not in _TYPES:
+                raise ValueError(f"unsupported face scalar type: {p[1]}")
+            fields.append((p[2], endian + _TYPES[p[1]]))
+    if index is None:
+        raise ValueError("face element must contain an index list")
+    return np.dtype(fields), index
+
+
+def _triangle_errors(vertices, faces, batch=1 << 18):
+    """Same per-triangle area gate, with workspace independent of mesh size."""
+    result = 0
+    for start in range(0, len(faces), batch):
+        tri = vertices[faces[start:start + batch]]
+        cross = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        result += int(np.count_nonzero(0.5 * np.linalg.norm(cross, axis=1) <= 1e-12))
+    return result
+
+
+def _non_manifold(faces, n):
+    """Count undirected edges with more than two incident triangles."""
+    if n > 1 << 32:
+        edges = np.concatenate([faces[:, [i, (i + 1) % 3]] for i in range(3)])
+        edges.sort(axis=1)
+        _, counts = np.unique(edges, axis=0, return_counts=True)
+        return int(np.count_nonzero(counts > 2))
+    keys = np.empty((3, len(faces)), dtype=np.uint64)
+    for i in range(3):
+        a, b = faces[:, i], faces[:, (i + 1) % 3]
+        keys[i] = np.minimum(a, b)
+        keys[i] <<= 32
+        keys[i] |= np.maximum(a, b).astype(np.uint64)
+    flat = keys.reshape(-1)
+    flat.sort()
+    # Find starts of runs of 3+ equal keys, including the first and the last.
+    if len(flat) < 3:
+        return 0
+    return int(flat[0] == flat[2]) + int(np.count_nonzero(
+        (flat[1:-2] == flat[3:]) & (flat[:-3] != flat[1:-2])))
 
 
 def _read_ascii(f, elements):
@@ -89,35 +145,28 @@ def _read_ascii(f, elements):
             if all(k in idx for k in ("red", "green", "blue")):
                 colors = data[:, [idx["red"], idx["green"], idx["blue"]]].astype(np.uint8)
         elif elem["name"] == "face":
-            rows = []
-            cols = []
-            list_props = [p for p in elem["props"] if p[0] == "list"]
-            if not list_props:
-                raise ValueError("face element has no index list")
+            dt, offset = _face_layout(elem["props"], "<")
+            rows, cols = [], []
+            rgb = ("red", "green", "blue")
+            color_offsets = [i if i < offset else i + 3 for k in rgb
+                             for i, p in enumerate(elem["props"]) if p[0] == "scalar" and p[2] == k]
             for _ in range(elem["count"]):
-                line = f.readline()
-                if not line:
+                values = f.readline().split()
+                if len(values) <= offset:
                     raise ValueError("truncated face block")
-                p = line.split()
-                if not p:
-                    raise ValueError("empty face line")
-                n = int(p[0])
-                supplied = len(p) - 1
-                if supplied < n:
-                    raise ValueError(f"face declares {n} indices but supplies {supplied}")
+                n = int(values[offset])
                 if n != 3:
                     raise ValueError("mesh contains non-triangular faces")
-                rows.append([int(v) for v in p[1:1 + n]])
-                extra = p[1 + n:]
-                # Face RGB in ASCII appears after the index list.
-                scalar_names = [q[2] for q in elem["props"] if q[0] == "scalar"]
-                if all(k in scalar_names for k in ("red", "green", "blue")):
-                    pos = {name: i for i, name in enumerate(scalar_names)}
-                    if len(extra) >= len(scalar_names):
-                        cols.append([int(extra[pos[k]]) for k in ("red", "green", "blue")])
+                if len(values) != len(elem["props"]) + 3:
+                    raise ValueError("truncated face indices or unexpected face properties")
+                rows.append([int(v) for v in values[offset + 1:offset + 4]])
+                if all(k in dt.names for k in rgb):
+                    cols.append([int(values[i]) for i in color_offsets])
             faces = np.asarray(rows, dtype=np.int64)
-            if cols and len(cols) == len(rows):
+            if cols:
                 face_colors = np.asarray(cols, dtype=np.uint8)
+        elif elem["count"]:
+            raise ValueError(f"unsupported PLY element: {elem['name']}")
     return verts, faces, face_colors, colors
 
 
@@ -138,54 +187,20 @@ def _read_binary(f, elements, endian):
             if all(k in arr.dtype.names for k in ("red", "green", "blue")):
                 colors = np.stack([arr["red"], arr["green"], arr["blue"]], axis=1).astype(np.uint8)
         elif elem["name"] == "face":
-            rows = []
-            cols = []
-            scalar_names = [p[2] for p in elem["props"] if p[0] == "scalar"]
-            index_prop = None
-            for p in elem["props"]:
-                if p[0] == "list":
-                    index_prop = p
-                    break
-            if index_prop is None:
-                raise ValueError("face element must contain an index list")
-            ntyp = _LIST_TYPES.get(index_prop[1])
-            ityp = _TYPES.get(index_prop[2])
-            if ntyp is None or ityp is None:
-                raise ValueError("unsupported face list types")
-            nsz = struct.calcsize(endian + ntyp)
-            isz = struct.calcsize(endian + ityp)
-            scalar_sizes = []
-            for p in elem["props"]:
-                if p[0] == "scalar":
-                    typ = _TYPES.get(p[1])
-                    if typ is None:
-                        raise ValueError(f"unsupported face scalar type: {p[1]}")
-                    scalar_sizes.append((p[2], struct.calcsize(endian + typ)))
-            for _ in range(elem["count"]):
-                raw = f.read(nsz)
-                if len(raw) != nsz:
-                    raise ValueError("truncated face block")
-                n = struct.unpack(endian + ntyp, raw)[0]
-                if n != 3:
-                    raise ValueError("mesh contains non-triangular faces")
-                raw = f.read(isz * n)
-                if len(raw) != isz * n:
-                    raise ValueError("truncated face indices")
-                idx = struct.unpack(endian + ityp * n, raw)
-                rows.append(list(idx))
-                # Skip every declared trailing property so the stream stays aligned.
-                extra = {}
-                for name, size in scalar_sizes:
-                    raw = f.read(size)
-                    if len(raw) != size:
-                        raise ValueError("truncated face property")
-                    extra[name] = struct.unpack(endian + {1: "B", 2: "H", 4: "I", 8: "Q"}.get(
-                        size, "B"), raw)[0] if size in (1, 2, 4, 8) else raw
-                if all(k in extra for k in ("red", "green", "blue")):
-                    cols.append([int(extra["red"]), int(extra["green"]), int(extra["blue"])])
-            faces = np.asarray(rows, dtype=np.int64)
-            if cols and len(cols) == len(rows):
-                face_colors = np.asarray(cols, dtype=np.uint8)
+            dt, _ = _face_layout(elem["props"], endian)
+            size = dt.itemsize * elem["count"]
+            raw = f.read(size)
+            if len(raw) != size:
+                raise ValueError("truncated face block")
+            records = np.frombuffer(raw, dtype=dt, count=elem["count"])
+            if (records["__count"] != 3).any():
+                raise ValueError("mesh contains non-triangular faces")
+            faces = records["__indices"].astype(np.int64)
+            if all(k in dt.names for k in ("red", "green", "blue")):
+                face_colors = np.stack([records[k] for k in ("red", "green", "blue")],
+                                       axis=1).astype(np.uint8)
+        elif elem["count"]:
+            raise ValueError(f"unsupported PLY element: {elem['name']}")
     return verts, faces, face_colors, colors
 
 
@@ -212,16 +227,11 @@ def load_mesh(path, allow_degenerate=False):
     n = len(verts)
     if faces.min() < 0 or faces.max() >= n:
         raise ValueError("face index out of range")
-    v0, v1, v2 = verts[faces[:, 0]], verts[faces[:, 1]], verts[faces[:, 2]]
-    area = 0.5 * np.linalg.norm(np.cross(v1 - v0, v2 - v0), axis=1)
-    degenerate = int((area <= 1e-12).sum())
+    degenerate = _triangle_errors(verts, faces)
     if degenerate and not allow_degenerate:
         raise ValueError(f"mesh contains {degenerate} degenerate faces")
-    e = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]], axis=0)
-    e.sort(axis=1)
-    _, counts = np.unique(e, axis=0, return_counts=True)
-    non_manifold = int((counts > 2).sum())
-    return {"vertices": verts, "faces": faces.astype(np.int64), "colors": colors,
+    non_manifold = _non_manifold(faces, n)
+    return {"vertices": verts, "faces": faces.astype(np.int64, copy=False), "colors": colors,
             "face_colors": face_colors,
             "degenerate_faces": degenerate, "non_manifold_edges": non_manifold,
             "path": os.path.abspath(path)}
