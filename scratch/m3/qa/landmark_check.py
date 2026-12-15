@@ -47,10 +47,10 @@ def regions(xyz, mat, coverage, l1, selection, rois=None):
     labels = {k: contains(xyz[:, :2], grid, b) for k, b in mask.items()}
     if not np.array_equal(labels["EC"] | labels["outside"], labels["E"]):
         raise ValueError("region accounting drift")
-    # Both selectors clip x with [0:2], y with [2:4] despite the historic field name.
+    # L1 stores [x0,x1,y0,y1]. frames.freeze reshuffles L2 to [x0,y0,x1,y1] before serialization.
     colmap = (xyz - mat[:3, 3]) @ mat[:3, :3]
     x0, x1, y0, y1 = json.loads(l1.read_text())["L1"]["bbox"]
-    u0, u1, v0, v1 = json.loads(selection.read_text())["bbox_colmap_xyxy"]
+    u0, v0, u1, v1 = json.loads(selection.read_text())["bbox_colmap_xyxy"]
     if not (x0 < x1 and y0 < y1 and u0 < u1 and v0 < v1):
         raise ValueError("bad regional bounds")
 
