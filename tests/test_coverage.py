@@ -87,3 +87,20 @@ if __name__ == "__main__":
     test_camera_behind_ground_has_no_footprint()
     test_azimuth_direction_changes()
     print("ALL_PASS")
+
+def test_camera_footprints_can_exceed_camera_bbox(tmp_path):
+    specs = [("f1", 280, -40, 400, 0), ("f2", 320, 40, 400, 0),
+             ("f3", 280, 40, 400, 0), ("f4", 320, -40, 400, 0)]
+    frames = [dict(global_index=i, image_id=i, filename=f[0], region="A", split="train")
+              for i, f in enumerate(specs, 1)]
+    manifest = {i: dict(x=f[1], y=f[2], z=f[3]) for i, f in enumerate(specs, 1)}
+    summary = coverage.analyze(FakeModel(specs), frames, manifest, str(tmp_path))
+    g = summary["grid"]
+    assert g["x0"] < 40 and g["y0"] < -280
+    assert g["x0"] + g["nx"] * g["step"] > 570
+    with np.load(tmp_path / "coverage_masks.npz") as arrays:
+        for key in ["geometry", "semantic"]:
+            mask = arrays[key].astype(bool)
+            assert not mask[[0,-1],:].any() and not mask[:,[0,-1]].any()
+            x = g["x0"] + (np.arange(g["nx"]) + .5) * g["step"]
+            assert np.count_nonzero(mask[:, x < 190]) > 0

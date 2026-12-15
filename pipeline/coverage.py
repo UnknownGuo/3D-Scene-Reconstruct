@@ -153,6 +153,22 @@ def analyze(model, frames, manifest_by_gi, out_dir, ground_z=0.0, step=2.0,
     y1 = max(max(ys) + 60, CORE["y1"] + 20)
     nx = int(math.ceil((x1 - x0) / step))
     ny = int(math.ceil((y1 - y0) / step))
+    # Preserve the historical cell lattice. Camera centres alone do not bound
+    # the ground footprints of oblique cameras. Pad by one empty raster cell.
+    lo = np.array([x0, y0])
+    lower = np.zeros(2, dtype=np.int64)
+    upper = np.array([nx, ny], dtype=np.int64)
+    for row in frames:
+        polygon = camera_footprint(model, model.images[row["image_id"]], ground_z=ground_z)
+        if polygon is None:
+            continue
+        cells = np.floor((polygon.astype(float) - lo) / step)
+        if not np.isfinite(cells).all():
+            raise ValueError("non-finite camera footprint")
+        lower = np.minimum(lower, cells.min(axis=0).astype(np.int64) - 1)
+        upper = np.maximum(upper, cells.max(axis=0).astype(np.int64) + 2)
+    x0, y0 = (lo + lower * step).tolist()
+    nx, ny = (upper - lower).tolist()
     shape = (ny, nx)
     xx, yy = np.meshgrid(x0 + (np.arange(nx) + 0.5) * step,
                          y0 + (np.arange(ny) + 0.5) * step)
@@ -163,8 +179,10 @@ def analyze(model, frames, manifest_by_gi, out_dir, ground_z=0.0, step=2.0,
     E_sem, rows_sem, dir_sem = direction_support(
         model, frames, x0, y0, step, shape, ground_z, use="semantic")
 
+    for mask in (E_geom, E_sem):
+        if mask[[0, -1], :].any() or mask[:, [0, -1]].any():
+            raise ValueError("coverage reaches the grid boundary")
     rows_out = []
-    by_gi_sem = {r["global_index"]: r for r in rows_sem}
     for r in rows_geom:
         r = dict(r)
         image = model.images[r["image_id"]]
