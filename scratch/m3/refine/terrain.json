@@ -1,0 +1,14 @@
+{
+  "subcells": 4,
+  "min_ground_up": 0.84,
+  "min_offset_m": -0.65,
+  "max_offset_m": 1.85,
+  "min_supported_cells": 4,
+  "neighbors": 24,
+  "search_m": 18,
+  "max_nearest_m": 12,
+  "robust_spread_m": 1.25,
+  "max_angle_gap_deg": 190,
+  "holdout_step": 11,
+  "seed": 37943
+}
