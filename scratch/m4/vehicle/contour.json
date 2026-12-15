@@ -1,0 +1,15 @@
+{
+  "min_iou": 0.85,
+  "min_group_views": 2,
+  "min_external_views": 2,
+  "trial_min_median_improvement": 0.002,
+  "max_adjustment_xy_m": 0.22,
+  "max_adjustment_deg": 5,
+  "max_adjustment_scale": 0.075,
+  "margin_fraction": 0.28,
+  "initial_step_xy_m": 0.06,
+  "initial_step_deg": 1.6,
+  "initial_step_scale": 0.025,
+  "reductions": 4,
+  "rounds": 3
+}
