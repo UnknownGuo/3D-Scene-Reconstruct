@@ -1,0 +1,9 @@
+{
+  "minimum_m2": 3.5,
+  "smooth_sigma_m": 0.7,
+  "prominence_m": 1.1,
+  "check_prominence_m": 1.8,
+  "min_separation_m": 2.5,
+  "profile_step_m": 1.0,
+  "min_columns": 8
+}
