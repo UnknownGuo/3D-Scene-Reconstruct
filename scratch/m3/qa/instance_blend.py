@@ -179,7 +179,12 @@ def readback(path, v, f, q, group, sel, opts):
     import bpy
 
     bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=True, use_scripts=False)
-    scene = bpy.context.scene
+    check = verify_mesh(bpy.context.scene, v, f, q, group, sel, opts)
+    check.update(sha256=scene_io.sha(path), size_bytes=path.stat().st_size)
+    return check
+
+
+def verify_mesh(scene, v, f, q, group, sel, opts, parents=None):
     if scene.camera is None or scene.camera.data.type != "ORTHO":
         raise ValueError("missing orthographic view")
     display = scene.display.shading
@@ -227,8 +232,17 @@ def readback(path, v, f, q, group, sel, opts):
         def ids(name):
             return read(m.attributes[name].data, "value")
 
-        ix = ids("source_face")
-        vi = ids("source_vertex")
+        ix = ids("source_face" if parents is None else "preview_face")
+        vi = ids("source_vertex" if parents is None else "preview_vertex")
+        if (
+            np.any(ix < 0)
+            or np.any(ix >= len(f))
+            or np.any(vi < 0)
+            or np.any(vi >= len(v))
+        ):
+            raise ValueError("index out of range")
+        if parents is not None and not np.array_equal(ids("parent_face"), parents[ix]):
+            raise ValueError("invalid preview provenance")
         if (
             not (read(m.polygons, "loop_total") == 3).all()
             or (np.diff(ix) <= 0).any()
@@ -254,8 +268,6 @@ def readback(path, v, f, q, group, sel, opts):
         class_materials=material_by_class,
         source_triangles=len(f),
         camera=scene.camera.name,
-        sha256=scene_io.sha(path),
-        size_bytes=path.stat().st_size,
     )
 
 

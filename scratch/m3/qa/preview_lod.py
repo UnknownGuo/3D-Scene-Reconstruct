@@ -9,9 +9,6 @@ import argparse
 from pathlib import Path
 import numpy as np
 from scratch.m3.qa import instance_scene as io
-from scratch.m3.qa.class_views import orthographic
-from scratch.m3.refine import geometry
-from scratch.m3.rf.solve import publish
 
 
 def collapse(v, f, q, step):
@@ -20,10 +17,9 @@ def collapse(v, f, q, step):
     mobile = q["label_id"] == 7
     protected = np.zeros(len(v), bool)
     protected[f[mobile]] = True
-    # Ensure even very small identified building fragments remain selectable.
-    buildings = q["building_instance_id"]
-    _, first = np.unique(buildings, return_index=True)
-    protected[f[first[buildings[first] > 0]]] = True
+    # Retain at least one complete triangle per class and per instance.
+    _, first = np.unique(io.grouping(q), return_index=True)
+    protected[f[first]] = True
     cells = np.floor(v / step).astype("i8")
     cells -= cells.min(0)
     if cells.max() >= 1 << 20:
@@ -63,6 +59,10 @@ def collapse(v, f, q, step):
 
 
 def run(root, view, out, step):
+    from scratch.m3.qa.class_views import orthographic
+    from scratch.m3.refine import geometry
+    from scratch.m3.rf.solve import publish
+
     opts = io.options()
     v, f, q, manifest = io.load_product(root)
     v = np.array(v, dtype="f", order="C", copy=True)
