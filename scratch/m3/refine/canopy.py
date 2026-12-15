@@ -93,6 +93,17 @@ def derive(data, patch):
     return lab, ev
 
 
+def mixed_candidates(label, protected, views, excess, opts):
+    """A second path for non-planar crowns, never used to seed a new footprint."""
+    return (
+        ~protected
+        & np.isin(label, [2, 4, 5])
+        & (views[:, 3] > 0)
+        & (views[:, 1] == 0)
+        & (excess >= opts["context_excess_green"])
+    )
+
+
 def propose(v, f, data, g, terrain, excess, views, opts):
     label = data["label_id"]
     hit = terrain["face"]
@@ -114,13 +125,27 @@ def propose(v, f, data, g, terrain, excess, views, opts):
     )
     good = ok & ~protected[i] & ((excess[i] >= opts["excess_green"]) | (label[i] == 3))
     crown, support = coherent(g, top, height, strong, good, opts)
+    candidate = mixed_candidates(label, protected, views, excess, opts)
+    # Demand relief within the elevated footprint itself, not merely a step to the street.
+    hi = nd.maximum_filter(np.where(crown, top, -np.inf), size=5)
+    lo = nd.minimum_filter(np.where(crown, top, np.inf), size=5)
+    section_ok = (
+        crown
+        & (hi - lo >= opts["context_min_relief_m"])
+        & (support >= opts["context_min_neighbors"])
+    )
+    mixed = np.zeros(len(f), bool)
     patch = np.zeros(len(f), bool)
     current = np.zeros(len(f), bool)
     for start in range(0, len(f), 200000):
         stop = min(start + 200000, len(f))
         use = (
             np.flatnonzero(
-                (eligible[start:stop] | (label[start:stop] == 3))
+                (
+                    eligible[start:stop]
+                    | candidate[start:stop]
+                    | (label[start:stop] == 3)
+                )
                 & ~protected[start:stop]
             )
             + start
@@ -136,8 +161,15 @@ def propose(v, f, data, g, terrain, excess, views, opts):
             & (h <= opts["max_top_m"])
             & crown[y, x]
         )
-        current[use] = section & ((label[use] == 3) | eligible[use])
-        patch[use] = section & (label[use] != 3) & eligible[use]
+        mixed[use] = (
+            section
+            & section_ok[y, x]
+            & candidate[use]
+            & ~eligible[use]
+            & (h >= opts["context_min_top_m"])
+        )
+        current[use] = section & ((label[use] == 3) | eligible[use] | mixed[use])
+        patch[use] = section & (label[use] != 3) & (eligible[use] | mixed[use])
     lab, ev = derive(data, patch)
     if (
         not np.array_equal(lab == 0, label == 0)
@@ -151,6 +183,7 @@ def propose(v, f, data, g, terrain, excess, views, opts):
         footprint=crown,
         top_support=support,
         seed=strong,
+        contextual=mixed,
         woody_faces=current,
         inferred=patch,
         label_id=lab,
@@ -169,6 +202,7 @@ def run(manifest, folder, survey, options, out):
     before = bundle.data["label_id"]
     summary = dict(
         inferred=int(patch.sum()),
+        contextual=int(arrays["contextual"].sum()),
         crown_m2=float(arrays["crown"].sum() * g["step"] ** 2),
         elevated_wood_faces=int(arrays["woody_faces"].sum()),
         from_labels=np.bincount(before[patch], minlength=8).tolist(),

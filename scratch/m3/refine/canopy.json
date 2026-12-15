@@ -9,5 +9,9 @@
   "min_crown_m2": 3.5,
   "neighbor_m": 1.25,
   "min_seeds": 3,
-  "max_ground_sigma_m": 0.75
+  "max_ground_sigma_m": 0.75,
+  "context_excess_green": 11,
+  "context_min_relief_m": 0.7,
+  "context_min_top_m": 3,
+  "context_min_neighbors": 4
 }

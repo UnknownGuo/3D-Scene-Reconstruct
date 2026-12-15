@@ -6,12 +6,10 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import open3d as o3d
-import building_instances as b
-from gate3_vote import camera_of
 
 
 def scene_of(v, f):
+    import open3d as o3d
     scene = o3d.t.geometry.RaycastingScene(nthreads=4)
     scene.add_triangles(np.ascontiguousarray(v, np.float32), np.ascontiguousarray(f, np.uint32))
     return scene
@@ -35,6 +33,7 @@ def top(scene, bounds, step, above):
 
 
 def cameras(frames, poses, split='train'):
+    from gate3_vote import camera_of
     used = set()
     for r in frames:
         gi = int(r['global_index'])
@@ -127,6 +126,7 @@ if __name__ == '__main__':
     ap.add_argument('--step', type=float, default=.15)
     ap.add_argument('--limit', type=int, default=32)
     args = ap.parse_args()
+    import building_instances as b
     v, f, *_ = b.load_mesh_entry(args.manifest, 'A')
     pose = json.loads((Path(b.GATE)/'gate3/poses_local.json').read_text())['A']
     with args.frames.open() as stream:
