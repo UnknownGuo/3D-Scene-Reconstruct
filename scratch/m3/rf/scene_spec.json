@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "unknown_high_m": 2.5,
+  "facade_max_abs_nz": 0.5,
+  "canopy_neighborhood_m": 1.5,
+  "crown_min_clear_m": 1.9,
+  "crown_target_fraction": 0.3,
+  "crown_error_m": 0.6,
+  "ground": {
+    "min_clear_m": 2.2,
+    "max_nearest_m": 9,
+    "max_spread_m": 0.65,
+    "max_step_m": 0.35,
+    "separation_m": 0.3,
+    "minimum_m2": 1
+  },
+  "materials": {
+    "concrete": {
+      "itu": "concrete",
+      "thickness_m": 0.35
+    },
+    "glass": {
+      "itu": "glass",
+      "thickness_m": 0.35
+    },
+    "ground": {
+      "itu": "medium_dry_ground",
+      "thickness_m": 0.1
+    },
+    "dry": {
+      "itu": "very_dry_ground",
+      "thickness_m": 0.1
+    },
+    "metal": {
+      "itu": "metal",
+      "thickness_m": 0.02
+    },
+    "wood": {
+      "itu": "wood",
+      "thickness_m": 0.2
+    },
+    "water": {
+      "relative_permittivity": 78,
+      "conductivity": 1,
+      "thickness_m": 0.01
+    },
+    "leaf": {
+      "relative_permittivity": 15,
+      "conductivity": 0.3,
+      "thickness_m": 0.2
+    }
+  },
+  "scenarios": {
+    "baseline": {},
+    "no_vehicle": {
+      "drop": [
+        "vehicle"
+      ]
+    },
+    "simple_crown": {
+      "replace": {
+        "crown": "coarse_crown"
+      }
+    },
+    "glass": {
+      "material": {
+        "facade": "glass"
+      }
+    },
+    "open_unknown": {
+      "drop": [
+        "unknown_low",
+        "unknown_high",
+        "unknown_near_crown"
+      ]
+    },
+    "canopy_unknown": {
+      "material": {
+        "unknown_near_crown": "wood"
+      }
+    },
+    "understory": {
+      "add": [
+        "inferred_ground"
+      ]
+    },
+    "leaf_loss": {
+      "material": {
+        "crown": "leaf"
+      }
+    }
+  },
+  "notes": [
+    "All materials are sensitivity assumptions, not calibrated site constants.",
+    "Thickness is electromagnetic slab thickness in metres. Glass keeps the baseline slab thickness for isolation. It is not an as-built window estimate.",
+    "Unobserved opening and under-canopy ground trials are excluded from the reference. The master observed geometry never moves."
+  ]
+}
