@@ -73,3 +73,14 @@ def test_confirmatory_failure_cannot_be_pooled_away():
     assert not repeated(rec, runs)[0]["robust_3db"]
     runs[1] = (group([99, 100]), group([88, 89]))
     assert repeated(rec, runs)[0]["robust_3db"]
+
+
+def test_reject_unregistered_scene(tmp_path):
+    from scratch.m3.qa.body_audit import run as bodies
+    from scratch.m3.rf.ray_audit import run
+
+    for key in ["rf0", "../rf1", ""]:
+        with pytest.raises(ValueError, match="unrecognized RF variant"):
+            run(tmp_path, tmp_path, tmp_path, tmp_path, variant=key)
+        with pytest.raises(ValueError, match="unrecognized RF variant"):
+            bodies(tmp_path, tmp_path, tmp_path, variant=key)

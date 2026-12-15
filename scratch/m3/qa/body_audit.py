@@ -87,7 +87,9 @@ def summarize(xyz, area, nz, height, ev, cut):
     )
 
 
-def run(root, coverage, out, rays=None):
+def run(root, coverage, out, rays=None, variant="rf1"):
+    if variant not in {"rf1", "rf2"}:
+        raise ValueError("unrecognized RF variant")
     import building_instances as bi
 
     b = read(root / "bound/mesh_manifest.json", root / "semantic")
@@ -105,7 +107,7 @@ def run(root, coverage, out, rays=None):
     if rays:
         data = load_json(rays)
         if (
-            data["scene"] != digest(root / "rf1/scene.json")
+            data["scene"] != digest(root / variant / "scene.json")
             or data["summary"]["mismatches"]
         ):
             raise ValueError("unbound radio crossings")
@@ -207,4 +209,5 @@ if __name__ == "__main__":
     for k in ("root", "coverage", "out"):
         ap.add_argument(k, type=Path)
     ap.add_argument("--rays", type=Path)
+    ap.add_argument("--variant", choices=["rf1", "rf2"], default="rf1")
     run(**vars(ap.parse_args()))

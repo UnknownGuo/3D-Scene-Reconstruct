@@ -199,11 +199,13 @@ def rank(links, records, data, ids):
     )
 
 
-def run(root, primary, confirm, out):
+def run(root, primary, confirm, out, variant="rf1"):
+    if variant not in {"rf1", "rf2"}:
+        raise ValueError("unrecognized RF variant")
     pairs = [read_trials(p) for p in [primary, confirm]]
     plans, data = zip(*pairs)
     independent(plans)
-    rf = root / "rf1"
+    rf = root / variant
     meta = load_json(rf / "scene.json")
     m = rf / "membership.npz"
     if (
@@ -275,4 +277,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     for k in ("root", "primary", "confirm", "out"):
         ap.add_argument(k, type=Path)
+    ap.add_argument("--variant", choices=["rf1", "rf2"], default="rf1")
     run(**vars(ap.parse_args()))
