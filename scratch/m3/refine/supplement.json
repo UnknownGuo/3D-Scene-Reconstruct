@@ -1,0 +1,32 @@
+{
+  "min_sightlines": 4,
+  "min_sectors": 2,
+  "min_score": 0.86,
+  "min_class_views": 3,
+  "neighbors": 14,
+  "maximum_ground_distance": 1.8,
+  "maximum_structure_distance": 3.5,
+  "maximum_tree_distance": 2.5,
+  "ground_min": 5,
+  "wall_min": 3,
+  "tree_min": 3,
+  "roof_abs_nz": 0.86,
+  "ground_abs_nz": 0.84,
+  "ground_delta_m": 0.6,
+  "tree_min_height_m": 2.6,
+  "tree_max_height_m": 24,
+  "roof_min_height_m": 5,
+  "non_green": 0.25,
+  "appearance": {
+    "min_views": 3,
+    "min_positive": 3,
+    "min_fraction": 0.67,
+    "green_min": 8,
+    "min_incidence": 0.25,
+    "max_distance_m": 250,
+    "min_sector_count": 2,
+    "sector_deg": 60,
+    "reduction": 4,
+    "patch_r_px": 1
+  }
+}
