@@ -1,0 +1,13 @@
+{
+  "version": "propose-v1",
+  "training_labels": "a80f85b9fd5395c952d027e6a350bdbacee8cc8dedce57ba5e1101a45f1e79d8",
+  "guard_m": 10,
+  "ridge": 0.3,
+  "min_per_group": 6,
+  "margin": 0.4,
+  "agreement": 0.75,
+  "rare_margin": 0.8,
+  "rare_votes": 3,
+  "rare_disagreement": 0.15,
+  "overlap_m2": 0.1
+}
