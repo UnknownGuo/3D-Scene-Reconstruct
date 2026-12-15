@@ -1,0 +1,86 @@
+{
+  "blender": "5.2.2 LTS",
+  "sha256": "5fb41b2ca8009a32d6824a8bbb395ddf2df11c83112b9d51a02f8726374ecefa",
+  "size_bytes": 388820965,
+  "manifest": "b011437704ee95719ce8e385213ddc1971d77972e71d84f39802febb2a462fde",
+  "boundary_report": "910fe8eb253a778d2adf43542bdd98ec7f61c230cbd8c0b8bb3d149e7cc5375e",
+  "step_m": 1.6,
+  "proposal": "daffc922bbc6661fc349ec2749390164dfed07bc30407199567cac60b6fc6ae6",
+  "verification": "df2584d33b6e28eb97207d1650707c3b0fcc96adf3555ec0519aad4a007313d5",
+  "startup": "01 轻量 · 铺装候选",
+  "legend": "铺装候选 · 未采用\n原网格 62,750 面由棕改灰。\n改色均为推断，未补面。\n\n顶部场景菜单可切换\n01  候选 · 轻量浏览\n02  候选 · 全部原面\n03  原版 · 轻量对照\n\n全 A · 类别图例\n\n红  建筑  #DC3C3C\n灰  道路与铺装  #78787D\n深绿  树木灌丛  #288C3C\n浅绿  草地  #6EC86E\n棕  裸土  #967850\n蓝  水面  #3C6EC8\n黄  车辆  #FAD23C\n黑  未判定  #000000\n白  无网格  #FFFFFF\n\n轻量视图沿用原版简化边界。\n以 02 的原面为准。",
+  "palette": [
+    "000000",
+    "DC3C3C",
+    "78787D",
+    "288C3C",
+    "6EC86E",
+    "967850",
+    "3C6EC8",
+    "FAD23C"
+  ],
+  "changed_faces": 62750,
+  "light_changed": 5099,
+  "light": {
+    "buildings": 39,
+    "vehicle_candidates": 396,
+    "other_layers": 8,
+    "triangles": 971187,
+    "class_materials": {
+      "0": "黑 · 未判定  #000000",
+      "1": "红 · 建筑  #DC3C3C",
+      "2": "灰 · 道路与铺装  #78787D",
+      "3": "深绿 · 树木灌丛  #288C3C",
+      "4": "浅绿 · 草地  #6EC86E",
+      "5": "棕 · 裸土  #967850",
+      "6": "蓝 · 水面  #3C6EC8",
+      "7": "黄 · 车辆  #FAD23C"
+    },
+    "source_triangles": 971187,
+    "camera": "01  正交顶视  全 A"
+  },
+  "full": {
+    "buildings": 39,
+    "vehicle_candidates": 396,
+    "other_layers": 8,
+    "triangles": 10022957,
+    "class_materials": {
+      "0": "黑 · 未判定  #000000",
+      "1": "红 · 建筑  #DC3C3C",
+      "2": "灰 · 道路与铺装  #78787D",
+      "3": "深绿 · 树木灌丛  #288C3C",
+      "4": "浅绿 · 草地  #6EC86E",
+      "5": "棕 · 裸土  #967850",
+      "6": "蓝 · 水面  #3C6EC8",
+      "7": "黄 · 车辆  #FAD23C"
+    },
+    "source_triangles": 10022957,
+    "camera": "01  正交顶视  全 A.001"
+  },
+  "baseline_light": {
+    "buildings": 39,
+    "vehicle_candidates": 396,
+    "other_layers": 8,
+    "triangles": 971187,
+    "class_materials": {
+      "0": "黑 · 未判定  #000000",
+      "1": "红 · 建筑  #DC3C3C",
+      "2": "灰 · 道路与铺装  #78787D",
+      "3": "深绿 · 树木灌丛  #288C3C",
+      "4": "浅绿 · 草地  #6EC86E",
+      "5": "棕 · 裸土  #967850",
+      "6": "蓝 · 水面  #3C6EC8",
+      "7": "黄 · 车辆  #FAD23C"
+    },
+    "source_triangles": 971187,
+    "camera": "01  正交顶视  全 A.002"
+  },
+  "code": {
+    "paving_blend.py": "8dc357213a839db253e4ded6073b9721a2bfe07ca74ce1e225da584270e23c6b",
+    "class_blend.py": "8e4838f16b0537199228cdeff730c454d8936007b79bd7b6da284d798e99e5df",
+    "instance_blend.py": "69255ccff278441e657ddf70d294d2c106ba1a981a7e8f7c3e70e65679fb1946",
+    "instance_scene.py": "cc332e4289ff643d40a129e8d4f0a45f5c80fc4d8b1d2282bc9dbf3f48535db9",
+    "preview_boundary.py": "0840730d735aa81b57806f522dd37ddab1afb2d1ea733d02e6dd8aaa5d9f2e87",
+    "preview_lod.py": "71d57850086ddead6bc4932c8d6699dba17371d2c8fa6be92435807a7e59303d"
+  }
+}
