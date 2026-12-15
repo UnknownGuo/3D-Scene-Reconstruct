@@ -1,0 +1,22 @@
+{
+  "scale_min": 0.825,
+  "scale_max": 1.18,
+  "center_limit_m": 0.5,
+  "axis_limit_deg": 14,
+  "max_asset_delta_m": [
+    0.56,
+    0.34,
+    0.45
+  ],
+  "max_road_height_delta_m": 0.46,
+  "fit_iou": 0.725,
+  "internal_iou": 0.675,
+  "min_individual": 0.46,
+  "agreement": 0.62,
+  "overlap_m2": 0.1,
+  "delta_fit_hull": 0.065,
+  "hull_directions": 24,
+  "loss_scale_m": 0.082,
+  "max_iter": 25,
+  "heading_separation_m": 0.011
+}
