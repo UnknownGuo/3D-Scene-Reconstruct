@@ -1,0 +1,8566 @@
+{
+  "additional": {
+    "anchors": "b9807a1ab92707381616e95ab6185860d36ef9cb35879a4c721e5602adef0238",
+    "code": "b2b70b6c1dd74475fb282ebed19bbb939e00679bce5c0112a69d866cedaf7ca2",
+    "counts": {
+      "roof": 86,
+      "tree": 4,
+      "unclear": 3,
+      "unpaired": 119
+    },
+    "n_views": 136,
+    "options": {
+      "cosine": 0.32,
+      "degrees": 12,
+      "margin": 4,
+      "max_mpp": 0.047,
+      "per_label": 16,
+      "seed": 12831,
+      "spacing": 3
+    },
+    "points": [
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C01-Q1",
+        "inside": 0,
+        "ordinal": 1,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C01-Q2",
+        "inside": 0,
+        "ordinal": 2,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C01-Q3",
+        "inside": 0,
+        "ordinal": 3,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C01-Q4",
+        "inside": 0,
+        "ordinal": 4,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C02-Q1",
+        "inside": 1,
+        "ordinal": 5,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C02-Q2",
+        "inside": 1,
+        "ordinal": 6,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C02-Q3",
+        "inside": 1,
+        "ordinal": 7,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C02-Q4",
+        "inside": 1,
+        "ordinal": 8,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C03-Q1",
+        "inside": 2,
+        "ordinal": 9,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C03-Q2",
+        "inside": 2,
+        "ordinal": 10,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C03-Q3",
+        "inside": 2,
+        "ordinal": 11,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C03-Q4",
+        "inside": 2,
+        "ordinal": 12,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C04-Q1",
+        "inside": 0,
+        "ordinal": 13,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C04-Q2",
+        "inside": 0,
+        "ordinal": 14,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C04-Q3",
+        "inside": 0,
+        "ordinal": 15,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C04-Q4",
+        "inside": 0,
+        "ordinal": 16,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C05-Q1",
+        "inside": 0,
+        "ordinal": 17,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C05-Q2",
+        "inside": 0,
+        "ordinal": 18,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C05-Q3",
+        "inside": 0,
+        "ordinal": 19,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C05-Q4",
+        "inside": 0,
+        "ordinal": 20,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C06-Q1",
+        "inside": 0,
+        "ordinal": 21,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C06-Q2",
+        "inside": 0,
+        "ordinal": 22,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C06-Q3",
+        "inside": 0,
+        "ordinal": 23,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C06-Q4",
+        "inside": 0,
+        "ordinal": 24,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C07-Q1",
+        "inside": 2,
+        "ordinal": 25,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C07-Q2",
+        "inside": 3,
+        "ordinal": 26,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C07-Q3",
+        "inside": 3,
+        "ordinal": 27,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C07-Q4",
+        "inside": 3,
+        "ordinal": 28,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C08-Q1",
+        "inside": 1,
+        "ordinal": 29,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C08-Q2",
+        "inside": 1,
+        "ordinal": 30,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C08-Q3",
+        "inside": 0,
+        "ordinal": 31,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C08-Q4",
+        "inside": 1,
+        "ordinal": 32,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C09-Q1",
+        "inside": 1,
+        "ordinal": 33,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C09-Q2",
+        "inside": 1,
+        "ordinal": 34,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C09-Q3",
+        "inside": 1,
+        "ordinal": 35,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C09-Q4",
+        "inside": 1,
+        "ordinal": 36,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C10-Q1",
+        "inside": 0,
+        "ordinal": 37,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C10-Q2",
+        "inside": 0,
+        "ordinal": 38,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C10-Q3",
+        "inside": 0,
+        "ordinal": 39,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C10-Q4",
+        "inside": 0,
+        "ordinal": 40,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C11-Q1",
+        "inside": 1,
+        "ordinal": 41,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C11-Q2",
+        "inside": 1,
+        "ordinal": 42,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C11-Q3",
+        "inside": 1,
+        "ordinal": 43,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C11-Q4",
+        "inside": 1,
+        "ordinal": 44,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C12-Q1",
+        "inside": 0,
+        "ordinal": 45,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C12-Q2",
+        "inside": 1,
+        "ordinal": 46,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C12-Q3",
+        "inside": 0,
+        "ordinal": 47,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C12-Q4",
+        "inside": 0,
+        "ordinal": 48,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C13-Q1",
+        "inside": 1,
+        "ordinal": 49,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C13-Q2",
+        "inside": 0,
+        "ordinal": 50,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C13-Q3",
+        "inside": 1,
+        "ordinal": 51,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C13-Q4",
+        "inside": 0,
+        "ordinal": 52,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 1,
+        "id": "C14-Q1",
+        "inside": 3,
+        "ordinal": 53,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 2,
+        "id": "C14-Q2",
+        "inside": 3,
+        "ordinal": 54,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 2,
+        "id": "C14-Q3",
+        "inside": 3,
+        "ordinal": 55,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C14-Q4",
+        "inside": 3,
+        "ordinal": 56,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 1,
+        "id": "C15-Q1",
+        "inside": 2,
+        "ordinal": 57,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C15-Q2",
+        "inside": 3,
+        "ordinal": 58,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C15-Q3",
+        "inside": 2,
+        "ordinal": 59,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 3,
+        "id": "C15-Q4",
+        "inside": 5,
+        "ordinal": 60,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C16-Q1",
+        "inside": 1,
+        "ordinal": 61,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C16-Q2",
+        "inside": 1,
+        "ordinal": 62,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C16-Q3",
+        "inside": 2,
+        "ordinal": 63,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C16-Q4",
+        "inside": 1,
+        "ordinal": 64,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 2,
+        "id": "C17-Q1",
+        "inside": 3,
+        "ordinal": 65,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C17-Q2",
+        "inside": 3,
+        "ordinal": 66,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C17-Q3",
+        "inside": 4,
+        "ordinal": 67,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C17-Q4",
+        "inside": 2,
+        "ordinal": 68,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C18-Q1",
+        "inside": 2,
+        "ordinal": 69,
+        "pair": true,
+        "reading": "tree",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C18-Q2",
+        "inside": 4,
+        "ordinal": 70,
+        "pair": true,
+        "reading": "tree",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C18-Q3",
+        "inside": 2,
+        "ordinal": 71,
+        "pair": true,
+        "reading": "tree",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C18-Q4",
+        "inside": 3,
+        "ordinal": 72,
+        "pair": true,
+        "reading": "tree",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C19-Q1",
+        "inside": 3,
+        "ordinal": 73,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C19-Q2",
+        "inside": 1,
+        "ordinal": 74,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C19-Q3",
+        "inside": 0,
+        "ordinal": 75,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C19-Q4",
+        "inside": 0,
+        "ordinal": 76,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C20-Q1",
+        "inside": 5,
+        "ordinal": 77,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C20-Q2",
+        "inside": 4,
+        "ordinal": 78,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C20-Q3",
+        "inside": 5,
+        "ordinal": 79,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C20-Q4",
+        "inside": 4,
+        "ordinal": 80,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C21-Q1",
+        "inside": 2,
+        "ordinal": 81,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C21-Q2",
+        "inside": 2,
+        "ordinal": 82,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C21-Q3",
+        "inside": 2,
+        "ordinal": 83,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C21-Q4",
+        "inside": 4,
+        "ordinal": 84,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C22-Q1",
+        "inside": 0,
+        "ordinal": 85,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C22-Q2",
+        "inside": 0,
+        "ordinal": 86,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C22-Q3",
+        "inside": 0,
+        "ordinal": 87,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C22-Q4",
+        "inside": 0,
+        "ordinal": 88,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 2,
+        "id": "C23-Q1",
+        "inside": 5,
+        "ordinal": 89,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 2,
+        "id": "C23-Q2",
+        "inside": 6,
+        "ordinal": 90,
+        "pair": true,
+        "reading": "unclear",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 3,
+        "id": "C23-Q3",
+        "inside": 4,
+        "ordinal": 91,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 2,
+        "id": "C23-Q4",
+        "inside": 5,
+        "ordinal": 92,
+        "pair": true,
+        "reading": "unclear",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C24-Q1",
+        "inside": 3,
+        "ordinal": 93,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C24-Q2",
+        "inside": 4,
+        "ordinal": 94,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C24-Q3",
+        "inside": 4,
+        "ordinal": 95,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 3,
+        "id": "C24-Q4",
+        "inside": 5,
+        "ordinal": 96,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 2,
+        "id": "C25-Q1",
+        "inside": 7,
+        "ordinal": 97,
+        "pair": false,
+        "reading": null,
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 3,
+        "id": "C25-Q2",
+        "inside": 7,
+        "ordinal": 98,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 3,
+        "id": "C25-Q3",
+        "inside": 6,
+        "ordinal": 99,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 3,
+        "id": "C25-Q4",
+        "inside": 7,
+        "ordinal": 100,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 11,
+        "id": "C26-Q1",
+        "inside": 12,
+        "ordinal": 101,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 12
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 12,
+        "id": "C26-Q2",
+        "inside": 14,
+        "ordinal": 102,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 14
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 10,
+        "id": "C26-Q3",
+        "inside": 12,
+        "ordinal": 103,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 10,
+        "id": "C26-Q4",
+        "inside": 12,
+        "ordinal": 104,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 12
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 1,
+        "id": "C27-Q1",
+        "inside": 3,
+        "ordinal": 105,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C27-Q2",
+        "inside": 3,
+        "ordinal": 106,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C27-Q3",
+        "inside": 2,
+        "ordinal": 107,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C27-Q4",
+        "inside": 4,
+        "ordinal": 108,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C28-Q1",
+        "inside": 4,
+        "ordinal": 109,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 0,
+        "id": "C28-Q2",
+        "inside": 5,
+        "ordinal": 110,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 0,
+        "id": "C28-Q3",
+        "inside": 4,
+        "ordinal": 111,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 0,
+        "id": "C28-Q4",
+        "inside": 4,
+        "ordinal": 112,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 5,
+        "id": "C29-Q1",
+        "inside": 7,
+        "ordinal": 113,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C29-Q2",
+        "inside": 8,
+        "ordinal": 114,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 8
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C29-Q3",
+        "inside": 5,
+        "ordinal": 115,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 6,
+        "id": "C29-Q4",
+        "inside": 9,
+        "ordinal": 116,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C30-Q1",
+        "inside": 0,
+        "ordinal": 117,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C30-Q2",
+        "inside": 0,
+        "ordinal": 118,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C30-Q3",
+        "inside": 1,
+        "ordinal": 119,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C30-Q4",
+        "inside": 0,
+        "ordinal": 120,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 5,
+        "id": "C31-Q1",
+        "inside": 6,
+        "ordinal": 121,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 6
+      },
+      {
+        "earlier_1m": 7,
+        "eligible": 1,
+        "id": "C31-Q2",
+        "inside": 8,
+        "ordinal": 122,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 5,
+        "id": "C31-Q3",
+        "inside": 7,
+        "ordinal": 123,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 7,
+        "id": "C31-Q4",
+        "inside": 10,
+        "ordinal": 124,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 10
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C32-Q1",
+        "inside": 1,
+        "ordinal": 125,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C32-Q2",
+        "inside": 0,
+        "ordinal": 126,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C32-Q3",
+        "inside": 0,
+        "ordinal": 127,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C32-Q4",
+        "inside": 0,
+        "ordinal": 128,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 6,
+        "id": "C33-Q1",
+        "inside": 10,
+        "ordinal": 129,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 10
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 12,
+        "id": "C33-Q2",
+        "inside": 14,
+        "ordinal": 130,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 14
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 11,
+        "id": "C33-Q3",
+        "inside": 11,
+        "ordinal": 131,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 7,
+        "eligible": 11,
+        "id": "C33-Q4",
+        "inside": 19,
+        "ordinal": 132,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 12
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 3,
+        "id": "C34-Q1",
+        "inside": 10,
+        "ordinal": 133,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 8,
+        "eligible": 2,
+        "id": "C34-Q2",
+        "inside": 11,
+        "ordinal": 134,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 4,
+        "id": "C34-Q3",
+        "inside": 11,
+        "ordinal": 135,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C34-Q4",
+        "inside": 14,
+        "ordinal": 136,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C35-Q1",
+        "inside": 0,
+        "ordinal": 137,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C35-Q2",
+        "inside": 0,
+        "ordinal": 138,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C35-Q3",
+        "inside": 0,
+        "ordinal": 139,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C35-Q4",
+        "inside": 0,
+        "ordinal": 140,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 3,
+        "id": "C36-Q1",
+        "inside": 10,
+        "ordinal": 141,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 11,
+        "id": "C36-Q2",
+        "inside": 13,
+        "ordinal": 142,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 13
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 10,
+        "id": "C36-Q3",
+        "inside": 11,
+        "ordinal": 143,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 9,
+        "id": "C36-Q4",
+        "inside": 17,
+        "ordinal": 144,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C37-Q1",
+        "inside": 3,
+        "ordinal": 145,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C37-Q2",
+        "inside": 4,
+        "ordinal": 146,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C37-Q3",
+        "inside": 4,
+        "ordinal": 147,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C37-Q4",
+        "inside": 3,
+        "ordinal": 148,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C38-Q1",
+        "inside": 3,
+        "ordinal": 149,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C38-Q2",
+        "inside": 3,
+        "ordinal": 150,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C38-Q3",
+        "inside": 3,
+        "ordinal": 151,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C38-Q4",
+        "inside": 3,
+        "ordinal": 152,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C39-Q1",
+        "inside": 0,
+        "ordinal": 153,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C39-Q2",
+        "inside": 2,
+        "ordinal": 154,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C39-Q3",
+        "inside": 1,
+        "ordinal": 155,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C39-Q4",
+        "inside": 1,
+        "ordinal": 156,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 18,
+        "id": "C40-Q1",
+        "inside": 25,
+        "ordinal": 157,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 19
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 22,
+        "id": "C40-Q2",
+        "inside": 25,
+        "ordinal": 158,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 25
+      },
+      {
+        "earlier_1m": 11,
+        "eligible": 14,
+        "id": "C40-Q3",
+        "inside": 26,
+        "ordinal": 159,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 15
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 21,
+        "id": "C40-Q4",
+        "inside": 28,
+        "ordinal": 160,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 25
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 9,
+        "id": "C41-Q1",
+        "inside": 15,
+        "ordinal": 161,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 9,
+        "id": "C41-Q2",
+        "inside": 17,
+        "ordinal": 162,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 16
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 15,
+        "id": "C41-Q3",
+        "inside": 17,
+        "ordinal": 163,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 16
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 8,
+        "id": "C41-Q4",
+        "inside": 18,
+        "ordinal": 164,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 14
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 18,
+        "id": "C42-Q1",
+        "inside": 25,
+        "ordinal": 165,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 19
+      },
+      {
+        "earlier_1m": 7,
+        "eligible": 19,
+        "id": "C42-Q2",
+        "inside": 27,
+        "ordinal": 166,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 20
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 21,
+        "id": "C42-Q3",
+        "inside": 24,
+        "ordinal": 167,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 22
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 23,
+        "id": "C42-Q4",
+        "inside": 27,
+        "ordinal": 168,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 24
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 1,
+        "id": "C43-Q1",
+        "inside": 6,
+        "ordinal": 169,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 0,
+        "id": "C43-Q2",
+        "inside": 5,
+        "ordinal": 170,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C43-Q3",
+        "inside": 5,
+        "ordinal": 171,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 1,
+        "id": "C43-Q4",
+        "inside": 4,
+        "ordinal": 172,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 7,
+        "id": "C44-Q1",
+        "inside": 10,
+        "ordinal": 173,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 10
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 5,
+        "id": "C44-Q2",
+        "inside": 9,
+        "ordinal": 174,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 6
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 3,
+        "id": "C44-Q3",
+        "inside": 9,
+        "ordinal": 175,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 5,
+        "id": "C44-Q4",
+        "inside": 9,
+        "ordinal": 176,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 15,
+        "id": "C45-Q1",
+        "inside": 24,
+        "ordinal": 177,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 24
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 18,
+        "id": "C45-Q2",
+        "inside": 26,
+        "ordinal": 178,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 26
+      },
+      {
+        "earlier_1m": 7,
+        "eligible": 16,
+        "id": "C45-Q3",
+        "inside": 26,
+        "ordinal": 179,
+        "pair": true,
+        "reading": "unclear",
+        "same_face": 18
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 17,
+        "id": "C45-Q4",
+        "inside": 26,
+        "ordinal": 180,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 20
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 13,
+        "id": "C46-Q1",
+        "inside": 18,
+        "ordinal": 181,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 18
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 20,
+        "id": "C46-Q2",
+        "inside": 20,
+        "ordinal": 182,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 20
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C46-Q3",
+        "inside": 18,
+        "ordinal": 183,
+        "pair": false,
+        "reading": null,
+        "same_face": 6
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 16,
+        "id": "C46-Q4",
+        "inside": 23,
+        "ordinal": 184,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 18
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 1,
+        "id": "C47-Q1",
+        "inside": 2,
+        "ordinal": 185,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C47-Q2",
+        "inside": 2,
+        "ordinal": 186,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 1,
+        "id": "C47-Q3",
+        "inside": 2,
+        "ordinal": 187,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C47-Q4",
+        "inside": 2,
+        "ordinal": 188,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 21,
+        "id": "C48-Q1",
+        "inside": 28,
+        "ordinal": 189,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 27
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 25,
+        "id": "C48-Q2",
+        "inside": 28,
+        "ordinal": 190,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 28
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 24,
+        "id": "C48-Q3",
+        "inside": 29,
+        "ordinal": 191,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 29
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 20,
+        "id": "C48-Q4",
+        "inside": 25,
+        "ordinal": 192,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 24
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C49-Q1",
+        "inside": 4,
+        "ordinal": 193,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C49-Q2",
+        "inside": 2,
+        "ordinal": 194,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C49-Q3",
+        "inside": 2,
+        "ordinal": 195,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C49-Q4",
+        "inside": 0,
+        "ordinal": 196,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 10,
+        "id": "C50-Q1",
+        "inside": 17,
+        "ordinal": 197,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 14
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 15,
+        "id": "C50-Q2",
+        "inside": 20,
+        "ordinal": 198,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 18
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 8,
+        "id": "C50-Q3",
+        "inside": 13,
+        "ordinal": 199,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 12
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 9,
+        "id": "C50-Q4",
+        "inside": 12,
+        "ordinal": 200,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 12
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 10,
+        "id": "C51-Q1",
+        "inside": 24,
+        "ordinal": 201,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 17
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 23,
+        "id": "C51-Q2",
+        "inside": 24,
+        "ordinal": 202,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 24
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 23,
+        "id": "C51-Q3",
+        "inside": 27,
+        "ordinal": 203,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 27
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 25,
+        "id": "C51-Q4",
+        "inside": 28,
+        "ordinal": 204,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 28
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C52-Q1",
+        "inside": 2,
+        "ordinal": 205,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C52-Q2",
+        "inside": 4,
+        "ordinal": 206,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C52-Q3",
+        "inside": 2,
+        "ordinal": 207,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 2,
+        "id": "C52-Q4",
+        "inside": 4,
+        "ordinal": 208,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C53-Q1",
+        "inside": 3,
+        "ordinal": 209,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C53-Q2",
+        "inside": 0,
+        "ordinal": 210,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C53-Q3",
+        "inside": 2,
+        "ordinal": 211,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C53-Q4",
+        "inside": 0,
+        "ordinal": 212,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      }
+    ],
+    "product": "b011437704ee95719ce8e385213ddc1971d77972e71d84f39802febb2a462fde",
+    "projection": "098994ca9927a29a8cda5ae43ac74d16557bef0c32ed6ef1762a56fb0f52923b",
+    "split": "val",
+    "views": "3b31a72db7f21dcca14576eb87c0d78bfced3f969f877f9414bca8921f2eeabf"
+  },
+  "catalog": "934eb1a6ba821067850943ad8af99f43247870c0f2390420f6cc57584769cb59",
+  "code": "1cf9e394d4f9c107a9b8c2e3a8c5ccb383a2315983c3fe0b65f6ba07fd65149a",
+  "config": {
+    "core_cell_m": 2.5,
+    "core_merge_m": 8.0,
+    "core_min_area_m2": 60.0,
+    "core_min_clearance_m": 8.0,
+    "ground_cell_m": 2.0,
+    "ground_percentile": 5.0,
+    "ground_radius_m": 25.0,
+    "min_area_m2": 150.0,
+    "min_height_span_m": 6.0,
+    "min_observed_faces": 1,
+    "min_roof_fraction": 0.1,
+    "min_wall_fraction": 0.2,
+    "roof_abs_nz": 0.5,
+    "vehicle_max_area_m2": 80.0,
+    "vehicle_max_span_m": 4.5,
+    "vehicle_min_area_m2": 2.0
+  },
+  "first": {
+    "anchors": "fed3d5a0568d8e47594da3c807e452536c2209e3dc15a2c0c327f867b66cc003",
+    "code": "b2b70b6c1dd74475fb282ebed19bbb939e00679bce5c0112a69d866cedaf7ca2",
+    "counts": {
+      "roof": 24,
+      "tree": 1,
+      "unclear": 2,
+      "unpaired": 123,
+      "wall": 72
+    },
+    "n_views": 136,
+    "options": {
+      "cosine": 0.32,
+      "degrees": 12,
+      "margin": 4,
+      "max_mpp": 0.047,
+      "per_label": 16,
+      "seed": 12831,
+      "spacing": 3
+    },
+    "points": [
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C01-roof",
+        "inside": 0,
+        "ordinal": 1,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C01-wall1",
+        "inside": 1,
+        "ordinal": 2,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C01-wall4",
+        "inside": 1,
+        "ordinal": 3,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C02-roof",
+        "inside": 1,
+        "ordinal": 4,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 1,
+        "id": "C03-roof",
+        "inside": 2,
+        "ordinal": 5,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C04-roof",
+        "inside": 0,
+        "ordinal": 6,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C04-wall1",
+        "inside": 0,
+        "ordinal": 7,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C04-wall2",
+        "inside": 0,
+        "ordinal": 8,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C04-wall3",
+        "inside": 0,
+        "ordinal": 9,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C04-wall4",
+        "inside": 0,
+        "ordinal": 10,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C05-roof",
+        "inside": 0,
+        "ordinal": 11,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C05-wall1",
+        "inside": 1,
+        "ordinal": 12,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C05-wall4",
+        "inside": 1,
+        "ordinal": 13,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C06-roof",
+        "inside": 0,
+        "ordinal": 14,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C06-wall1",
+        "inside": 3,
+        "ordinal": 15,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C06-wall4",
+        "inside": 3,
+        "ordinal": 16,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C07-roof",
+        "inside": 2,
+        "ordinal": 17,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C07-wall1",
+        "inside": 3,
+        "ordinal": 18,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 3,
+        "id": "C07-wall2",
+        "inside": 4,
+        "ordinal": 19,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 1,
+        "id": "C07-wall4",
+        "inside": 4,
+        "ordinal": 20,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C08-roof",
+        "inside": 1,
+        "ordinal": 21,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C08-wall1",
+        "inside": 2,
+        "ordinal": 22,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C08-wall4",
+        "inside": 1,
+        "ordinal": 23,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C09-roof",
+        "inside": 1,
+        "ordinal": 24,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C09-wall1",
+        "inside": 4,
+        "ordinal": 25,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C09-wall2",
+        "inside": 3,
+        "ordinal": 26,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C09-wall3",
+        "inside": 3,
+        "ordinal": 27,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C09-wall4",
+        "inside": 4,
+        "ordinal": 28,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C10-roof",
+        "inside": 0,
+        "ordinal": 29,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C10-wall1",
+        "inside": 1,
+        "ordinal": 30,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C10-wall2",
+        "inside": 1,
+        "ordinal": 31,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C10-wall3",
+        "inside": 1,
+        "ordinal": 32,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C10-wall4",
+        "inside": 1,
+        "ordinal": 33,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C11-roof",
+        "inside": 1,
+        "ordinal": 34,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C11-wall1",
+        "inside": 2,
+        "ordinal": 35,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 1,
+        "id": "C11-wall2",
+        "inside": 2,
+        "ordinal": 36,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 1,
+        "id": "C11-wall3",
+        "inside": 2,
+        "ordinal": 37,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C11-wall4",
+        "inside": 1,
+        "ordinal": 38,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C12-roof",
+        "inside": 0,
+        "ordinal": 39,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C12-wall1",
+        "inside": 4,
+        "ordinal": 40,
+        "pair": false,
+        "reading": null,
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C12-wall2",
+        "inside": 4,
+        "ordinal": 41,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C12-wall3",
+        "inside": 3,
+        "ordinal": 42,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C12-wall4",
+        "inside": 3,
+        "ordinal": 43,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C13-roof",
+        "inside": 0,
+        "ordinal": 44,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C13-wall1",
+        "inside": 1,
+        "ordinal": 45,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C13-wall2",
+        "inside": 1,
+        "ordinal": 46,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C13-wall3",
+        "inside": 2,
+        "ordinal": 47,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C13-wall4",
+        "inside": 1,
+        "ordinal": 48,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 2,
+        "id": "C14-roof",
+        "inside": 3,
+        "ordinal": 49,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C14-wall1",
+        "inside": 5,
+        "ordinal": 50,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C14-wall2",
+        "inside": 4,
+        "ordinal": 51,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 3,
+        "id": "C15-roof",
+        "inside": 4,
+        "ordinal": 52,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 2,
+        "id": "C15-wall1",
+        "inside": 6,
+        "ordinal": 53,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 1,
+        "id": "C15-wall2",
+        "inside": 5,
+        "ordinal": 54,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C15-wall3",
+        "inside": 3,
+        "ordinal": 55,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C15-wall4",
+        "inside": 6,
+        "ordinal": 56,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C16-roof",
+        "inside": 2,
+        "ordinal": 57,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C16-wall1",
+        "inside": 4,
+        "ordinal": 58,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 0,
+        "id": "C16-wall2",
+        "inside": 5,
+        "ordinal": 59,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 0,
+        "id": "C16-wall3",
+        "inside": 4,
+        "ordinal": 60,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C16-wall4",
+        "inside": 5,
+        "ordinal": 61,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C17-roof",
+        "inside": 2,
+        "ordinal": 62,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C17-wall1",
+        "inside": 4,
+        "ordinal": 63,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C17-wall2",
+        "inside": 4,
+        "ordinal": 64,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C17-wall3",
+        "inside": 2,
+        "ordinal": 65,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C17-wall4",
+        "inside": 3,
+        "ordinal": 66,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C18-roof",
+        "inside": 3,
+        "ordinal": 67,
+        "pair": true,
+        "reading": "tree",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C19-roof",
+        "inside": 2,
+        "ordinal": 68,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C19-wall1",
+        "inside": 4,
+        "ordinal": 69,
+        "pair": false,
+        "reading": null,
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 0,
+        "id": "C19-wall2",
+        "inside": 4,
+        "ordinal": 70,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C19-wall3",
+        "inside": 3,
+        "ordinal": 71,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C19-wall4",
+        "inside": 4,
+        "ordinal": 72,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C20-roof",
+        "inside": 6,
+        "ordinal": 73,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C20-wall1",
+        "inside": 4,
+        "ordinal": 74,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 1,
+        "id": "C20-wall2",
+        "inside": 6,
+        "ordinal": 75,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 1,
+        "id": "C20-wall3",
+        "inside": 6,
+        "ordinal": 76,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C20-wall4",
+        "inside": 6,
+        "ordinal": 77,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C21-roof",
+        "inside": 2,
+        "ordinal": 78,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 5,
+        "id": "C21-wall1",
+        "inside": 7,
+        "ordinal": 79,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 1,
+        "id": "C21-wall2",
+        "inside": 6,
+        "ordinal": 80,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C21-wall3",
+        "inside": 3,
+        "ordinal": 81,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 1,
+        "id": "C21-wall4",
+        "inside": 5,
+        "ordinal": 82,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C22-roof",
+        "inside": 0,
+        "ordinal": 83,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C22-wall1",
+        "inside": 7,
+        "ordinal": 84,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C22-wall2",
+        "inside": 5,
+        "ordinal": 85,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C22-wall3",
+        "inside": 3,
+        "ordinal": 86,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C22-wall4",
+        "inside": 4,
+        "ordinal": 87,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 4,
+        "id": "C23-roof",
+        "inside": 5,
+        "ordinal": 88,
+        "pair": true,
+        "reading": "unclear",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C24-roof",
+        "inside": 4,
+        "ordinal": 89,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 1,
+        "id": "C24-wall1",
+        "inside": 7,
+        "ordinal": 90,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 1,
+        "id": "C24-wall2",
+        "inside": 7,
+        "ordinal": 91,
+        "pair": false,
+        "reading": null,
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C24-wall3",
+        "inside": 4,
+        "ordinal": 92,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C24-wall4",
+        "inside": 5,
+        "ordinal": 93,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 3,
+        "id": "C25-roof",
+        "inside": 7,
+        "ordinal": 94,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 12,
+        "id": "C26-roof",
+        "inside": 13,
+        "ordinal": 95,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 13
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 11,
+        "id": "C26-wall1",
+        "inside": 14,
+        "ordinal": 96,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 9,
+        "eligible": 5,
+        "id": "C26-wall2",
+        "inside": 14,
+        "ordinal": 97,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 10,
+        "id": "C26-wall4",
+        "inside": 13,
+        "ordinal": 98,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 10
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C27-roof",
+        "inside": 3,
+        "ordinal": 99,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C27-wall1",
+        "inside": 5,
+        "ordinal": 100,
+        "pair": false,
+        "reading": null,
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 0,
+        "id": "C27-wall2",
+        "inside": 4,
+        "ordinal": 101,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C27-wall3",
+        "inside": 2,
+        "ordinal": 102,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 3,
+        "id": "C27-wall4",
+        "inside": 6,
+        "ordinal": 103,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 0,
+        "id": "C28-roof",
+        "inside": 6,
+        "ordinal": 104,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 4,
+        "id": "C29-roof",
+        "inside": 4,
+        "ordinal": 105,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 3,
+        "id": "C29-wall1",
+        "inside": 10,
+        "ordinal": 106,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 0,
+        "id": "C29-wall2",
+        "inside": 6,
+        "ordinal": 107,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 0,
+        "id": "C29-wall3",
+        "inside": 7,
+        "ordinal": 108,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 1,
+        "id": "C29-wall4",
+        "inside": 6,
+        "ordinal": 109,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C30-roof",
+        "inside": 1,
+        "ordinal": 110,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C30-wall1",
+        "inside": 5,
+        "ordinal": 111,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 0,
+        "id": "C30-wall2",
+        "inside": 4,
+        "ordinal": 112,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C30-wall3",
+        "inside": 3,
+        "ordinal": 113,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C30-wall4",
+        "inside": 4,
+        "ordinal": 114,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 4,
+        "id": "C31-roof",
+        "inside": 10,
+        "ordinal": 115,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 6
+      },
+      {
+        "earlier_1m": 9,
+        "eligible": 3,
+        "id": "C31-wall1",
+        "inside": 12,
+        "ordinal": 116,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 8,
+        "id": "C31-wall2",
+        "inside": 12,
+        "ordinal": 117,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 9
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 0,
+        "id": "C31-wall3",
+        "inside": 9,
+        "ordinal": 118,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 9,
+        "eligible": 0,
+        "id": "C31-wall4",
+        "inside": 12,
+        "ordinal": 119,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C32-roof",
+        "inside": 0,
+        "ordinal": 120,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 2,
+        "id": "C32-wall1",
+        "inside": 6,
+        "ordinal": 121,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 0,
+        "id": "C32-wall2",
+        "inside": 5,
+        "ordinal": 122,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 0,
+        "id": "C32-wall3",
+        "inside": 5,
+        "ordinal": 123,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 3,
+        "id": "C32-wall4",
+        "inside": 6,
+        "ordinal": 124,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 10,
+        "id": "C33-roof",
+        "inside": 17,
+        "ordinal": 125,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 13,
+        "eligible": 6,
+        "id": "C33-wall1",
+        "inside": 26,
+        "ordinal": 126,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 13
+      },
+      {
+        "earlier_1m": 9,
+        "eligible": 5,
+        "id": "C33-wall2",
+        "inside": 20,
+        "ordinal": 127,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 10
+      },
+      {
+        "earlier_1m": 8,
+        "eligible": 2,
+        "id": "C33-wall3",
+        "inside": 12,
+        "ordinal": 128,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 14,
+        "eligible": 3,
+        "id": "C33-wall4",
+        "inside": 20,
+        "ordinal": 129,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 6
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 8,
+        "id": "C34-roof",
+        "inside": 15,
+        "ordinal": 130,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 8
+      },
+      {
+        "earlier_1m": 11,
+        "eligible": 6,
+        "id": "C34-wall1",
+        "inside": 17,
+        "ordinal": 131,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 6
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 6,
+        "id": "C34-wall2",
+        "inside": 15,
+        "ordinal": 132,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 9
+      },
+      {
+        "earlier_1m": 9,
+        "eligible": 2,
+        "id": "C34-wall3",
+        "inside": 12,
+        "ordinal": 133,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 12,
+        "eligible": 0,
+        "id": "C34-wall4",
+        "inside": 15,
+        "ordinal": 134,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C35-roof",
+        "inside": 0,
+        "ordinal": 135,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 3,
+        "id": "C35-wall1",
+        "inside": 9,
+        "ordinal": 136,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 0,
+        "id": "C35-wall2",
+        "inside": 6,
+        "ordinal": 137,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 0,
+        "id": "C35-wall3",
+        "inside": 4,
+        "ordinal": 138,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 1,
+        "id": "C35-wall4",
+        "inside": 8,
+        "ordinal": 139,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 7,
+        "id": "C36-roof",
+        "inside": 14,
+        "ordinal": 140,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 9
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 4,
+        "id": "C36-wall1",
+        "inside": 20,
+        "ordinal": 141,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 14
+      },
+      {
+        "earlier_1m": 15,
+        "eligible": 1,
+        "id": "C36-wall2",
+        "inside": 17,
+        "ordinal": 142,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 10,
+        "eligible": 1,
+        "id": "C36-wall3",
+        "inside": 11,
+        "ordinal": 143,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 8,
+        "id": "C36-wall4",
+        "inside": 15,
+        "ordinal": 144,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 3,
+        "id": "C37-roof",
+        "inside": 4,
+        "ordinal": 145,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 5,
+        "id": "C37-wall1",
+        "inside": 12,
+        "ordinal": 146,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 3,
+        "id": "C37-wall2",
+        "inside": 8,
+        "ordinal": 147,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 5,
+        "id": "C37-wall3",
+        "inside": 11,
+        "ordinal": 148,
+        "pair": true,
+        "reading": "unclear",
+        "same_face": 8
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 6,
+        "id": "C37-wall4",
+        "inside": 11,
+        "ordinal": 149,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 8
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 1,
+        "id": "C38-roof",
+        "inside": 3,
+        "ordinal": 150,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 1,
+        "id": "C39-roof",
+        "inside": 2,
+        "ordinal": 151,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 4,
+        "id": "C39-wall1",
+        "inside": 8,
+        "ordinal": 152,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 7,
+        "eligible": 2,
+        "id": "C39-wall2",
+        "inside": 9,
+        "ordinal": 153,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 7,
+        "eligible": 0,
+        "id": "C39-wall3",
+        "inside": 7,
+        "ordinal": 154,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 3,
+        "id": "C39-wall4",
+        "inside": 8,
+        "ordinal": 155,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 6
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 19,
+        "id": "C40-roof",
+        "inside": 23,
+        "ordinal": 156,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 23
+      },
+      {
+        "earlier_1m": 16,
+        "eligible": 6,
+        "id": "C40-wall1",
+        "inside": 27,
+        "ordinal": 157,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 18,
+        "eligible": 4,
+        "id": "C40-wall2",
+        "inside": 27,
+        "ordinal": 158,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 9
+      },
+      {
+        "earlier_1m": 19,
+        "eligible": 0,
+        "id": "C40-wall3",
+        "inside": 20,
+        "ordinal": 159,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 11,
+        "eligible": 6,
+        "id": "C40-wall4",
+        "inside": 25,
+        "ordinal": 160,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 13
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 12,
+        "id": "C41-roof",
+        "inside": 22,
+        "ordinal": 161,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 22
+      },
+      {
+        "earlier_1m": 20,
+        "eligible": 8,
+        "id": "C41-wall1",
+        "inside": 29,
+        "ordinal": 162,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 9
+      },
+      {
+        "earlier_1m": 10,
+        "eligible": 14,
+        "id": "C41-wall2",
+        "inside": 28,
+        "ordinal": 163,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 18
+      },
+      {
+        "earlier_1m": 11,
+        "eligible": 8,
+        "id": "C41-wall3",
+        "inside": 21,
+        "ordinal": 164,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 10
+      },
+      {
+        "earlier_1m": 21,
+        "eligible": 3,
+        "id": "C41-wall4",
+        "inside": 24,
+        "ordinal": 165,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 22,
+        "id": "C42-roof",
+        "inside": 25,
+        "ordinal": 166,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 22
+      },
+      {
+        "earlier_1m": 16,
+        "eligible": 10,
+        "id": "C42-wall1",
+        "inside": 28,
+        "ordinal": 167,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 12
+      },
+      {
+        "earlier_1m": 15,
+        "eligible": 8,
+        "id": "C42-wall2",
+        "inside": 25,
+        "ordinal": 168,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 10
+      },
+      {
+        "earlier_1m": 19,
+        "eligible": 4,
+        "id": "C42-wall3",
+        "inside": 23,
+        "ordinal": 169,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 3,
+        "id": "C43-roof",
+        "inside": 6,
+        "ordinal": 170,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 1,
+        "id": "C43-wall1",
+        "inside": 7,
+        "ordinal": 171,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 3,
+        "id": "C43-wall2",
+        "inside": 9,
+        "ordinal": 172,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 7,
+        "eligible": 0,
+        "id": "C43-wall3",
+        "inside": 9,
+        "ordinal": 173,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 3,
+        "id": "C43-wall4",
+        "inside": 9,
+        "ordinal": 174,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 5,
+        "id": "C44-roof",
+        "inside": 9,
+        "ordinal": 175,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 9,
+        "eligible": 2,
+        "id": "C44-wall1",
+        "inside": 11,
+        "ordinal": 176,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 4,
+        "id": "C44-wall2",
+        "inside": 13,
+        "ordinal": 177,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 10,
+        "eligible": 1,
+        "id": "C44-wall3",
+        "inside": 15,
+        "ordinal": 178,
+        "pair": false,
+        "reading": null,
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 13,
+        "eligible": 2,
+        "id": "C44-wall4",
+        "inside": 16,
+        "ordinal": 179,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 15,
+        "id": "C45-roof",
+        "inside": 26,
+        "ordinal": 180,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 19
+      },
+      {
+        "earlier_1m": 19,
+        "eligible": 2,
+        "id": "C45-wall1",
+        "inside": 25,
+        "ordinal": 181,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 10,
+        "eligible": 12,
+        "id": "C45-wall2",
+        "inside": 26,
+        "ordinal": 182,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 16
+      },
+      {
+        "earlier_1m": 17,
+        "eligible": 10,
+        "id": "C45-wall3",
+        "inside": 31,
+        "ordinal": 183,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 14
+      },
+      {
+        "earlier_1m": 18,
+        "eligible": 2,
+        "id": "C45-wall4",
+        "inside": 26,
+        "ordinal": 184,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 12,
+        "id": "C46-roof",
+        "inside": 20,
+        "ordinal": 185,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 16
+      },
+      {
+        "earlier_1m": 19,
+        "eligible": 0,
+        "id": "C46-wall1",
+        "inside": 21,
+        "ordinal": 186,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 12,
+        "eligible": 6,
+        "id": "C46-wall2",
+        "inside": 23,
+        "ordinal": 187,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 11
+      },
+      {
+        "earlier_1m": 17,
+        "eligible": 5,
+        "id": "C46-wall3",
+        "inside": 23,
+        "ordinal": 188,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 6
+      },
+      {
+        "earlier_1m": 16,
+        "eligible": 0,
+        "id": "C46-wall4",
+        "inside": 20,
+        "ordinal": 189,
+        "pair": false,
+        "reading": null,
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 1,
+        "id": "C47-roof",
+        "inside": 2,
+        "ordinal": 190,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 4,
+        "id": "C47-wall1",
+        "inside": 10,
+        "ordinal": 191,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 8,
+        "eligible": 1,
+        "id": "C47-wall2",
+        "inside": 11,
+        "ordinal": 192,
+        "pair": false,
+        "reading": null,
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 10,
+        "eligible": 1,
+        "id": "C47-wall3",
+        "inside": 12,
+        "ordinal": 193,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 7,
+        "eligible": 5,
+        "id": "C47-wall4",
+        "inside": 12,
+        "ordinal": 194,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 22,
+        "id": "C48-roof",
+        "inside": 25,
+        "ordinal": 195,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 25
+      },
+      {
+        "earlier_1m": 24,
+        "eligible": 5,
+        "id": "C48-wall1",
+        "inside": 31,
+        "ordinal": 196,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 7
+      },
+      {
+        "earlier_1m": 10,
+        "eligible": 13,
+        "id": "C48-wall2",
+        "inside": 28,
+        "ordinal": 197,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 18
+      },
+      {
+        "earlier_1m": 19,
+        "eligible": 2,
+        "id": "C48-wall3",
+        "inside": 27,
+        "ordinal": 198,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 8
+      },
+      {
+        "earlier_1m": 24,
+        "eligible": 3,
+        "id": "C48-wall4",
+        "inside": 29,
+        "ordinal": 199,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 0,
+        "id": "C49-roof",
+        "inside": 1,
+        "ordinal": 200,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 2,
+        "id": "C49-wall1",
+        "inside": 8,
+        "ordinal": 201,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 6
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 1,
+        "id": "C49-wall2",
+        "inside": 6,
+        "ordinal": 202,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 2,
+        "id": "C49-wall3",
+        "inside": 9,
+        "ordinal": 203,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 3,
+        "eligible": 2,
+        "id": "C49-wall4",
+        "inside": 7,
+        "ordinal": 204,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 1,
+        "eligible": 15,
+        "id": "C50-roof",
+        "inside": 19,
+        "ordinal": 205,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 18
+      },
+      {
+        "earlier_1m": 9,
+        "eligible": 3,
+        "id": "C50-wall1",
+        "inside": 14,
+        "ordinal": 206,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 7,
+        "eligible": 1,
+        "id": "C50-wall2",
+        "inside": 12,
+        "ordinal": 207,
+        "pair": false,
+        "reading": null,
+        "same_face": 4
+      },
+      {
+        "earlier_1m": 9,
+        "eligible": 5,
+        "id": "C50-wall3",
+        "inside": 20,
+        "ordinal": 208,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 14,
+        "eligible": 5,
+        "id": "C50-wall4",
+        "inside": 22,
+        "ordinal": 209,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 16,
+        "id": "C51-roof",
+        "inside": 25,
+        "ordinal": 210,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 25
+      },
+      {
+        "earlier_1m": 22,
+        "eligible": 4,
+        "id": "C51-wall1",
+        "inside": 27,
+        "ordinal": 211,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 5
+      },
+      {
+        "earlier_1m": 13,
+        "eligible": 10,
+        "id": "C51-wall2",
+        "inside": 29,
+        "ordinal": 212,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 15
+      },
+      {
+        "earlier_1m": 14,
+        "eligible": 11,
+        "id": "C51-wall3",
+        "inside": 26,
+        "ordinal": 213,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 12
+      },
+      {
+        "earlier_1m": 26,
+        "eligible": 2,
+        "id": "C51-wall4",
+        "inside": 29,
+        "ordinal": 214,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 2,
+        "id": "C52-roof",
+        "inside": 3,
+        "ordinal": 215,
+        "pair": true,
+        "reading": "roof",
+        "same_face": 3
+      },
+      {
+        "earlier_1m": 4,
+        "eligible": 0,
+        "id": "C52-wall1",
+        "inside": 7,
+        "ordinal": 216,
+        "pair": false,
+        "reading": null,
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 6,
+        "eligible": 0,
+        "id": "C52-wall2",
+        "inside": 8,
+        "ordinal": 217,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 2,
+        "id": "C52-wall3",
+        "inside": 4,
+        "ordinal": 218,
+        "pair": true,
+        "reading": "wall",
+        "same_face": 2
+      },
+      {
+        "earlier_1m": 5,
+        "eligible": 0,
+        "id": "C52-wall4",
+        "inside": 6,
+        "ordinal": 219,
+        "pair": false,
+        "reading": null,
+        "same_face": 1
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C53-roof",
+        "inside": 0,
+        "ordinal": 220,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 0,
+        "eligible": 0,
+        "id": "C53-wall2",
+        "inside": 0,
+        "ordinal": 221,
+        "pair": false,
+        "reading": null,
+        "same_face": 0
+      },
+      {
+        "earlier_1m": 2,
+        "eligible": 2,
+        "id": "C53-wall3",
+        "inside": 7,
+        "ordinal": 222,
+        "pair": false,
+        "reading": null,
+        "same_face": 5
+      }
+    ],
+    "product": "b011437704ee95719ce8e385213ddc1971d77972e71d84f39802febb2a462fde",
+    "projection": "fb5574d92a0a2bb5933e3942ba9007efdb2fa1941dfa6d751705936ef4649fb1",
+    "split": "val",
+    "views": "3b31a72db7f21dcca14576eb87c0d78bfced3f969f877f9414bca8921f2eeabf"
+  },
+  "gates": "038f6a6a451ee156e90f875edb50592856dddfa6d06f7b4e3c7b3b8731c1d41a",
+  "levels": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "note": "All original IDs and gates remain fixed. Diagnostic sections at fractions of the face-centre p02 to p98 vertical extent. Radial origin is inside the largest connected top-view roof patch. A hit in four quadrants does not imply a closed, isolated, correct or independent building. Neither direct roof projection nor evidence flags are approval criteria.",
+  "product": "b011437704ee95719ce8e385213ddc1971d77972e71d84f39802febb2a462fde",
+  "profiles": [
+    {
+      "components": 1,
+      "core": 1,
+      "direct_top_m2": 2.25,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.2853436768054962,
+      "height_p98_m": 22.51866340637207,
+      "largest_top_m2": 101.25,
+      "observed_faces": 641,
+      "official": 1,
+      "readings": {
+        "unpaired": 7
+      },
+      "sections": [
+        {
+          "hit": 19,
+          "observed_wall": 2,
+          "quadrants": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "wall": 15
+        },
+        {
+          "hit": 26,
+          "observed_wall": 7,
+          "quadrants": [
+            5,
+            0,
+            0,
+            2
+          ],
+          "wall": 26
+        },
+        {
+          "hit": 32,
+          "observed_wall": 7,
+          "quadrants": [
+            6,
+            0,
+            0,
+            1
+          ],
+          "wall": 32
+        }
+      ],
+      "sources": {
+        "building_votes": 4500,
+        "changes": 0,
+        "direct": 641,
+        "direct_building": 2252,
+        "direct_tree": 6,
+        "faces": 2262,
+        "inferred": 1621,
+        "raw_building": 2262,
+        "smoothed": 15,
+        "tree_votes": 21,
+        "valid_views": 4521,
+        "views": 4583,
+        "without_building_vote": 8
+      },
+      "span_m": 22.91644287109375,
+      "surface_m2": 571.2464599609375,
+      "top_m2": 174.0,
+      "upper_top_m2": 101.25,
+      "wall_fraction": 0.7146562337875366
+    },
+    {
+      "components": 2,
+      "core": 2,
+      "direct_top_m2": 0.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.4668920934200287,
+      "height_p98_m": 24.20712661743164,
+      "largest_top_m2": 92.0,
+      "observed_faces": 143,
+      "official": 2,
+      "readings": {
+        "unpaired": 5
+      },
+      "sections": [
+        {
+          "hit": 13,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 13
+        },
+        {
+          "hit": 12,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 12
+        },
+        {
+          "hit": 13,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 12
+        }
+      ],
+      "sources": {
+        "building_votes": 3303,
+        "changes": 0,
+        "direct": 143,
+        "direct_building": 2754,
+        "direct_tree": 0,
+        "faces": 2872,
+        "inferred": 2729,
+        "raw_building": 2872,
+        "smoothed": 145,
+        "tree_votes": 0,
+        "valid_views": 4059,
+        "views": 5939,
+        "without_building_vote": 72
+      },
+      "span_m": 24.96551513671875,
+      "surface_m2": 512.4960327148438,
+      "top_m2": 208.75,
+      "upper_top_m2": 125.25,
+      "wall_fraction": 0.5331078767776489
+    },
+    {
+      "components": 2,
+      "core": 3,
+      "direct_top_m2": 12.75,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.6780705451965332,
+      "height_p98_m": 17.793766021728516,
+      "largest_top_m2": 31.75,
+      "observed_faces": 21,
+      "official": 3,
+      "readings": {
+        "unpaired": 5
+      },
+      "sections": [
+        {
+          "hit": 11,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 6
+        },
+        {
+          "hit": 13,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 7
+        },
+        {
+          "hit": 25,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 0
+        }
+      ],
+      "sources": {
+        "building_votes": 644,
+        "changes": 0,
+        "direct": 21,
+        "direct_building": 523,
+        "direct_tree": 0,
+        "faces": 538,
+        "inferred": 517,
+        "raw_building": 538,
+        "smoothed": 16,
+        "tree_votes": 0,
+        "valid_views": 765,
+        "views": 925,
+        "without_building_vote": 14
+      },
+      "span_m": 19.241302490234375,
+      "surface_m2": 175.97244262695312,
+      "top_m2": 91.0,
+      "upper_top_m2": 57.0,
+      "wall_fraction": 0.3219294846057892
+    },
+    {
+      "components": 2,
+      "core": 4,
+      "direct_top_m2": 1.5,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.14740167558193207,
+      "height_p98_m": 50.47069549560547,
+      "largest_top_m2": 304.0,
+      "observed_faces": 15984,
+      "official": 4,
+      "readings": {
+        "unpaired": 9
+      },
+      "sections": [
+        {
+          "hit": 49,
+          "observed_wall": 26,
+          "quadrants": [
+            13,
+            5,
+            0,
+            8
+          ],
+          "wall": 49
+        },
+        {
+          "hit": 46,
+          "observed_wall": 29,
+          "quadrants": [
+            12,
+            8,
+            1,
+            8
+          ],
+          "wall": 45
+        },
+        {
+          "hit": 46,
+          "observed_wall": 27,
+          "quadrants": [
+            16,
+            5,
+            0,
+            6
+          ],
+          "wall": 44
+        }
+      ],
+      "sources": {
+        "building_votes": 90710,
+        "changes": 0,
+        "direct": 15984,
+        "direct_building": 24955,
+        "direct_tree": 1,
+        "faces": 24980,
+        "inferred": 8996,
+        "raw_building": 24980,
+        "smoothed": 31,
+        "tree_votes": 3,
+        "valid_views": 91208,
+        "views": 109720,
+        "without_building_vote": 25
+      },
+      "span_m": 51.91519546508789,
+      "surface_m2": 2811.75341796875,
+      "top_m2": 363.5,
+      "upper_top_m2": 306.25,
+      "wall_fraction": 0.8525983691215515
+    },
+    {
+      "components": 5,
+      "core": 5,
+      "direct_top_m2": 0.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.19516876339912415,
+      "height_p98_m": 50.216312408447266,
+      "largest_top_m2": 249.25,
+      "observed_faces": 7023,
+      "official": 5,
+      "readings": {
+        "unpaired": 7
+      },
+      "sections": [
+        {
+          "hit": 32,
+          "observed_wall": 27,
+          "quadrants": [
+            11,
+            0,
+            2,
+            14
+          ],
+          "wall": 32
+        },
+        {
+          "hit": 31,
+          "observed_wall": 12,
+          "quadrants": [
+            6,
+            0,
+            0,
+            6
+          ],
+          "wall": 31
+        },
+        {
+          "hit": 29,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 29
+        }
+      ],
+      "sources": {
+        "building_votes": 47010,
+        "changes": 0,
+        "direct": 7023,
+        "direct_building": 18419,
+        "direct_tree": 0,
+        "faces": 18518,
+        "inferred": 11495,
+        "raw_building": 18518,
+        "smoothed": 154,
+        "tree_votes": 0,
+        "valid_views": 48025,
+        "views": 50028,
+        "without_building_vote": 50
+      },
+      "span_m": 54.3390007019043,
+      "surface_m2": 2438.822998046875,
+      "top_m2": 467.0,
+      "upper_top_m2": 251.5,
+      "wall_fraction": 0.8048312664031982
+    },
+    {
+      "components": 7,
+      "core": 6,
+      "direct_top_m2": 8.25,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.10600456595420837,
+      "height_p98_m": 59.332637786865234,
+      "largest_top_m2": 134.75,
+      "observed_faces": 19142,
+      "official": 6,
+      "readings": {
+        "unpaired": 7
+      },
+      "sections": [
+        {
+          "hit": 59,
+          "observed_wall": 30,
+          "quadrants": [
+            15,
+            0,
+            0,
+            15
+          ],
+          "wall": 58
+        },
+        {
+          "hit": 61,
+          "observed_wall": 30,
+          "quadrants": [
+            16,
+            0,
+            0,
+            14
+          ],
+          "wall": 57
+        },
+        {
+          "hit": 46,
+          "observed_wall": 35,
+          "quadrants": [
+            17,
+            0,
+            1,
+            17
+          ],
+          "wall": 46
+        }
+      ],
+      "sources": {
+        "building_votes": 142383,
+        "changes": 0,
+        "direct": 19142,
+        "direct_building": 37672,
+        "direct_tree": 9,
+        "faces": 37697,
+        "inferred": 18555,
+        "raw_building": 37697,
+        "smoothed": 34,
+        "tree_votes": 113,
+        "valid_views": 142998,
+        "views": 163726,
+        "without_building_vote": 25
+      },
+      "span_m": 63.47838592529297,
+      "surface_m2": 4076.809326171875,
+      "top_m2": 310.0,
+      "upper_top_m2": 255.75,
+      "wall_fraction": 0.893995463848114
+    },
+    {
+      "components": 8,
+      "core": 7,
+      "direct_top_m2": 651.25,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.2769763171672821,
+      "height_p98_m": 26.126691818237305,
+      "largest_top_m2": 763.75,
+      "observed_faces": 26839,
+      "official": 7,
+      "readings": {
+        "roof": 1,
+        "unpaired": 6,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 38,
+          "observed_wall": 19,
+          "quadrants": [
+            8,
+            9,
+            0,
+            2
+          ],
+          "wall": 38
+        },
+        {
+          "hit": 38,
+          "observed_wall": 21,
+          "quadrants": [
+            9,
+            9,
+            0,
+            3
+          ],
+          "wall": 38
+        },
+        {
+          "hit": 34,
+          "observed_wall": 21,
+          "quadrants": [
+            11,
+            5,
+            0,
+            5
+          ],
+          "wall": 33
+        }
+      ],
+      "sources": {
+        "building_votes": 216766,
+        "changes": 1813,
+        "direct": 26839,
+        "direct_building": 40682,
+        "direct_tree": 3,
+        "faces": 42784,
+        "inferred": 15945,
+        "raw_building": 40971,
+        "smoothed": 457,
+        "tree_votes": 77,
+        "valid_views": 352951,
+        "views": 506608,
+        "without_building_vote": 186
+      },
+      "span_m": 26.340492248535156,
+      "surface_m2": 3741.760986328125,
+      "top_m2": 867.75,
+      "upper_top_m2": 767.5,
+      "wall_fraction": 0.7230237126350403
+    },
+    {
+      "components": 2,
+      "core": 8,
+      "direct_top_m2": 1.75,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.17974741756916046,
+      "height_p98_m": 55.76102828979492,
+      "largest_top_m2": 229.5,
+      "observed_faces": 11255,
+      "official": 8,
+      "readings": {
+        "unpaired": 7
+      },
+      "sections": [
+        {
+          "hit": 22,
+          "observed_wall": 19,
+          "quadrants": [
+            14,
+            0,
+            0,
+            5
+          ],
+          "wall": 22
+        },
+        {
+          "hit": 22,
+          "observed_wall": 19,
+          "quadrants": [
+            13,
+            0,
+            0,
+            6
+          ],
+          "wall": 22
+        },
+        {
+          "hit": 21,
+          "observed_wall": 14,
+          "quadrants": [
+            13,
+            0,
+            0,
+            1
+          ],
+          "wall": 21
+        }
+      ],
+      "sources": {
+        "building_votes": 55125,
+        "changes": 0,
+        "direct": 11255,
+        "direct_building": 16386,
+        "direct_tree": 4,
+        "faces": 16402,
+        "inferred": 5147,
+        "raw_building": 16402,
+        "smoothed": 53,
+        "tree_votes": 125,
+        "valid_views": 55304,
+        "views": 61189,
+        "without_building_vote": 14
+      },
+      "span_m": 56.80806350708008,
+      "surface_m2": 1715.36962890625,
+      "top_m2": 261.0,
+      "upper_top_m2": 229.75,
+      "wall_fraction": 0.8202525973320007
+    },
+    {
+      "components": 6,
+      "core": 9,
+      "direct_top_m2": 65.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.11379943042993546,
+      "height_p98_m": 72.71011352539062,
+      "largest_top_m2": 457.25,
+      "observed_faces": 37613,
+      "official": 9,
+      "readings": {
+        "unpaired": 7,
+        "wall": 2
+      },
+      "sections": [
+        {
+          "hit": 59,
+          "observed_wall": 48,
+          "quadrants": [
+            16,
+            12,
+            5,
+            15
+          ],
+          "wall": 59
+        },
+        {
+          "hit": 58,
+          "observed_wall": 34,
+          "quadrants": [
+            14,
+            3,
+            2,
+            15
+          ],
+          "wall": 58
+        },
+        {
+          "hit": 53,
+          "observed_wall": 32,
+          "quadrants": [
+            13,
+            3,
+            2,
+            14
+          ],
+          "wall": 53
+        }
+      ],
+      "sources": {
+        "building_votes": 251382,
+        "changes": 3,
+        "direct": 37613,
+        "direct_building": 55545,
+        "direct_tree": 18,
+        "faces": 55616,
+        "inferred": 18003,
+        "raw_building": 55613,
+        "smoothed": 97,
+        "tree_votes": 650,
+        "valid_views": 252941,
+        "views": 321181,
+        "without_building_vote": 53
+      },
+      "span_m": 74.23026275634766,
+      "surface_m2": 5666.3896484375,
+      "top_m2": 507.25,
+      "upper_top_m2": 460.75,
+      "wall_fraction": 0.8862005472183228
+    },
+    {
+      "components": 7,
+      "core": 10,
+      "direct_top_m2": 293.75,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.09548266232013702,
+      "height_p98_m": 74.03707885742188,
+      "largest_top_m2": 385.25,
+      "observed_faces": 32242,
+      "official": null,
+      "readings": {
+        "unpaired": 9
+      },
+      "sections": [
+        {
+          "hit": 50,
+          "observed_wall": 34,
+          "quadrants": [
+            15,
+            5,
+            0,
+            14
+          ],
+          "wall": 50
+        },
+        {
+          "hit": 52,
+          "observed_wall": 35,
+          "quadrants": [
+            13,
+            8,
+            1,
+            13
+          ],
+          "wall": 52
+        },
+        {
+          "hit": 36,
+          "observed_wall": 11,
+          "quadrants": [
+            9,
+            2,
+            0,
+            0
+          ],
+          "wall": 35
+        }
+      ],
+      "sources": {
+        "building_votes": 186317,
+        "changes": 0,
+        "direct": 32242,
+        "direct_building": 55833,
+        "direct_tree": 4,
+        "faces": 55899,
+        "inferred": 23657,
+        "raw_building": 55899,
+        "smoothed": 116,
+        "tree_votes": 281,
+        "valid_views": 188942,
+        "views": 239525,
+        "without_building_vote": 40
+      },
+      "span_m": 76.12747192382812,
+      "surface_m2": 5698.6318359375,
+      "top_m2": 499.75,
+      "upper_top_m2": 395.25,
+      "wall_fraction": 0.904517412185669
+    },
+    {
+      "components": 2,
+      "core": 11,
+      "direct_top_m2": 432.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.23307926952838898,
+      "height_p98_m": 25.906410217285156,
+      "largest_top_m2": 436.25,
+      "observed_faces": 29384,
+      "official": 10,
+      "readings": {
+        "unpaired": 9
+      },
+      "sections": [
+        {
+          "hit": 54,
+          "observed_wall": 49,
+          "quadrants": [
+            14,
+            16,
+            3,
+            16
+          ],
+          "wall": 54
+        },
+        {
+          "hit": 55,
+          "observed_wall": 53,
+          "quadrants": [
+            18,
+            17,
+            2,
+            16
+          ],
+          "wall": 55
+        },
+        {
+          "hit": 54,
+          "observed_wall": 51,
+          "quadrants": [
+            18,
+            17,
+            2,
+            14
+          ],
+          "wall": 54
+        }
+      ],
+      "sources": {
+        "building_votes": 314647,
+        "changes": 2,
+        "direct": 29384,
+        "direct_building": 31883,
+        "direct_tree": 15,
+        "faces": 32011,
+        "inferred": 2627,
+        "raw_building": 32009,
+        "smoothed": 177,
+        "tree_votes": 206,
+        "valid_views": 376576,
+        "views": 477867,
+        "without_building_vote": 102
+      },
+      "span_m": 26.408531188964844,
+      "surface_m2": 2753.665771484375,
+      "top_m2": 538.0,
+      "upper_top_m2": 436.5,
+      "wall_fraction": 0.766920804977417
+    },
+    {
+      "components": 8,
+      "core": 12,
+      "direct_top_m2": 261.5,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.1354377567768097,
+      "height_p98_m": 74.60154724121094,
+      "largest_top_m2": 473.25,
+      "observed_faces": 36582,
+      "official": 11,
+      "readings": {
+        "unpaired": 9
+      },
+      "sections": [
+        {
+          "hit": 58,
+          "observed_wall": 38,
+          "quadrants": [
+            16,
+            17,
+            5,
+            0
+          ],
+          "wall": 58
+        },
+        {
+          "hit": 61,
+          "observed_wall": 49,
+          "quadrants": [
+            18,
+            18,
+            5,
+            8
+          ],
+          "wall": 61
+        },
+        {
+          "hit": 57,
+          "observed_wall": 36,
+          "quadrants": [
+            16,
+            14,
+            5,
+            1
+          ],
+          "wall": 57
+        }
+      ],
+      "sources": {
+        "building_votes": 238468,
+        "changes": 2417,
+        "direct": 36582,
+        "direct_building": 53593,
+        "direct_tree": 38,
+        "faces": 56276,
+        "inferred": 19694,
+        "raw_building": 53859,
+        "smoothed": 633,
+        "tree_votes": 1133,
+        "valid_views": 252139,
+        "views": 336370,
+        "without_building_vote": 155
+      },
+      "span_m": 75.63971710205078,
+      "surface_m2": 5667.46484375,
+      "top_m2": 589.0,
+      "upper_top_m2": 479.5,
+      "wall_fraction": 0.8645622134208679
+    },
+    {
+      "components": 23,
+      "core": 13,
+      "direct_top_m2": 221.0,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.08333936333656311,
+      "height_p98_m": 70.90125274658203,
+      "largest_top_m2": 136.25,
+      "observed_faces": 38614,
+      "official": null,
+      "readings": {
+        "unpaired": 9
+      },
+      "sections": [
+        {
+          "hit": 45,
+          "observed_wall": 33,
+          "quadrants": [
+            16,
+            8,
+            2,
+            7
+          ],
+          "wall": 45
+        },
+        {
+          "hit": 58,
+          "observed_wall": 43,
+          "quadrants": [
+            17,
+            11,
+            4,
+            11
+          ],
+          "wall": 58
+        },
+        {
+          "hit": 51,
+          "observed_wall": 40,
+          "quadrants": [
+            15,
+            15,
+            5,
+            5
+          ],
+          "wall": 48
+        }
+      ],
+      "sources": {
+        "building_votes": 282236,
+        "changes": 17,
+        "direct": 38614,
+        "direct_building": 51715,
+        "direct_tree": 25,
+        "faces": 51791,
+        "inferred": 13177,
+        "raw_building": 51774,
+        "smoothed": 92,
+        "tree_votes": 109,
+        "valid_views": 283043,
+        "views": 306477,
+        "without_building_vote": 24
+      },
+      "span_m": 76.66372680664062,
+      "surface_m2": 5235.94580078125,
+      "top_m2": 397.25,
+      "upper_top_m2": 265.25,
+      "wall_fraction": 0.9166606664657593
+    },
+    {
+      "components": 5,
+      "core": 14,
+      "direct_top_m2": 46.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.35953083634376526,
+      "height_p98_m": 26.405813217163086,
+      "largest_top_m2": 571.25,
+      "observed_faces": 6952,
+      "official": 12,
+      "readings": {
+        "roof": 4,
+        "unpaired": 2,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 29,
+          "observed_wall": 13,
+          "quadrants": [
+            4,
+            8,
+            1,
+            0
+          ],
+          "wall": 29
+        },
+        {
+          "hit": 31,
+          "observed_wall": 18,
+          "quadrants": [
+            7,
+            11,
+            0,
+            0
+          ],
+          "wall": 31
+        },
+        {
+          "hit": 33,
+          "observed_wall": 20,
+          "quadrants": [
+            7,
+            13,
+            0,
+            0
+          ],
+          "wall": 33
+        }
+      ],
+      "sources": {
+        "building_votes": 65337,
+        "changes": 7193,
+        "direct": 6952,
+        "direct_building": 14932,
+        "direct_tree": 0,
+        "faces": 22161,
+        "inferred": 15209,
+        "raw_building": 14968,
+        "smoothed": 122,
+        "tree_votes": 131,
+        "valid_views": 229064,
+        "views": 352933,
+        "without_building_vote": 48
+      },
+      "span_m": 25.157684326171875,
+      "surface_m2": 1958.764404296875,
+      "top_m2": 612.25,
+      "upper_top_m2": 573.0,
+      "wall_fraction": 0.6404690742492676
+    },
+    {
+      "components": 1,
+      "core": 15,
+      "direct_top_m2": 429.25,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.23487335443496704,
+      "height_p98_m": 25.871042251586914,
+      "largest_top_m2": 433.5,
+      "observed_faces": 27749,
+      "official": 13,
+      "readings": {
+        "roof": 3,
+        "unpaired": 6
+      },
+      "sections": [
+        {
+          "hit": 65,
+          "observed_wall": 59,
+          "quadrants": [
+            17,
+            14,
+            11,
+            17
+          ],
+          "wall": 65
+        },
+        {
+          "hit": 65,
+          "observed_wall": 59,
+          "quadrants": [
+            17,
+            15,
+            11,
+            16
+          ],
+          "wall": 64
+        },
+        {
+          "hit": 66,
+          "observed_wall": 63,
+          "quadrants": [
+            17,
+            17,
+            11,
+            18
+          ],
+          "wall": 66
+        }
+      ],
+      "sources": {
+        "building_votes": 232854,
+        "changes": 64,
+        "direct": 27749,
+        "direct_building": 32112,
+        "direct_tree": 16,
+        "faces": 32365,
+        "inferred": 4616,
+        "raw_building": 32301,
+        "smoothed": 271,
+        "tree_votes": 327,
+        "valid_views": 310424,
+        "views": 449303,
+        "without_building_vote": 166
+      },
+      "span_m": 26.315673828125,
+      "surface_m2": 2801.63916015625,
+      "top_m2": 558.75,
+      "upper_top_m2": 433.5,
+      "wall_fraction": 0.7651267051696777
+    },
+    {
+      "components": 32,
+      "core": 16,
+      "direct_top_m2": 229.75,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.09846705943346024,
+      "height_p98_m": 73.55545806884766,
+      "largest_top_m2": 299.5,
+      "observed_faces": 41957,
+      "official": null,
+      "readings": {
+        "unpaired": 8,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 63,
+          "observed_wall": 56,
+          "quadrants": [
+            17,
+            17,
+            9,
+            13
+          ],
+          "wall": 63
+        },
+        {
+          "hit": 63,
+          "observed_wall": 43,
+          "quadrants": [
+            18,
+            9,
+            4,
+            12
+          ],
+          "wall": 63
+        },
+        {
+          "hit": 55,
+          "observed_wall": 22,
+          "quadrants": [
+            17,
+            2,
+            0,
+            3
+          ],
+          "wall": 55
+        }
+      ],
+      "sources": {
+        "building_votes": 255004,
+        "changes": 0,
+        "direct": 41957,
+        "direct_building": 64933,
+        "direct_tree": 9,
+        "faces": 65155,
+        "inferred": 23198,
+        "raw_building": 65155,
+        "smoothed": 413,
+        "tree_votes": 586,
+        "valid_views": 261004,
+        "views": 342542,
+        "without_building_vote": 113
+      },
+      "span_m": 75.79436492919922,
+      "surface_m2": 6230.8076171875,
+      "top_m2": 439.75,
+      "upper_top_m2": 354.5,
+      "wall_fraction": 0.9015329480171204
+    },
+    {
+      "components": 4,
+      "core": 17,
+      "direct_top_m2": 380.0,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.28330039978027344,
+      "height_p98_m": 25.901535034179688,
+      "largest_top_m2": 694.5,
+      "observed_faces": 21429,
+      "official": 14,
+      "readings": {
+        "roof": 4,
+        "unpaired": 4,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 59,
+          "observed_wall": 42,
+          "quadrants": [
+            18,
+            6,
+            2,
+            16
+          ],
+          "wall": 59
+        },
+        {
+          "hit": 58,
+          "observed_wall": 35,
+          "quadrants": [
+            18,
+            6,
+            1,
+            10
+          ],
+          "wall": 58
+        },
+        {
+          "hit": 56,
+          "observed_wall": 38,
+          "quadrants": [
+            18,
+            5,
+            3,
+            12
+          ],
+          "wall": 56
+        }
+      ],
+      "sources": {
+        "building_votes": 158116,
+        "changes": 4094,
+        "direct": 21429,
+        "direct_building": 30951,
+        "direct_tree": 43,
+        "faces": 35194,
+        "inferred": 13765,
+        "raw_building": 31100,
+        "smoothed": 334,
+        "tree_votes": 442,
+        "valid_views": 311291,
+        "views": 531441,
+        "without_building_vote": 154
+      },
+      "span_m": 26.340370178222656,
+      "surface_m2": 3153.744873046875,
+      "top_m2": 767.0,
+      "upper_top_m2": 695.25,
+      "wall_fraction": 0.7166996598243713
+    },
+    {
+      "components": 47,
+      "core": 18,
+      "direct_top_m2": 5.75,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.37338727712631226,
+      "height_p98_m": 12.178176879882812,
+      "largest_top_m2": 11.75,
+      "observed_faces": 102,
+      "official": 15,
+      "readings": {
+        "tree": 5
+      },
+      "sections": [
+        {
+          "hit": 10,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 7
+        },
+        {
+          "hit": 27,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 10
+        },
+        {
+          "hit": 27,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 17
+        }
+      ],
+      "sources": {
+        "building_votes": 3056,
+        "changes": 0,
+        "direct": 102,
+        "direct_building": 2861,
+        "direct_tree": 25,
+        "faces": 3030,
+        "inferred": 2928,
+        "raw_building": 3030,
+        "smoothed": 264,
+        "tree_votes": 242,
+        "valid_views": 4643,
+        "views": 7207,
+        "without_building_vote": 134
+      },
+      "span_m": 12.307945251464844,
+      "surface_m2": 262.2394714355469,
+      "top_m2": 92.25,
+      "upper_top_m2": 62.5,
+      "wall_fraction": 0.6266127228736877
+    },
+    {
+      "components": 27,
+      "core": 19,
+      "direct_top_m2": 154.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.06950449198484421,
+      "height_p98_m": 77.2050552368164,
+      "largest_top_m2": 88.25,
+      "observed_faces": 41389,
+      "official": null,
+      "readings": {
+        "unpaired": 8,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 64,
+          "observed_wall": 50,
+          "quadrants": [
+            15,
+            17,
+            9,
+            9
+          ],
+          "wall": 64
+        },
+        {
+          "hit": 60,
+          "observed_wall": 39,
+          "quadrants": [
+            16,
+            18,
+            4,
+            1
+          ],
+          "wall": 60
+        },
+        {
+          "hit": 42,
+          "observed_wall": 36,
+          "quadrants": [
+            15,
+            17,
+            4,
+            0
+          ],
+          "wall": 40
+        }
+      ],
+      "sources": {
+        "building_votes": 264158,
+        "changes": 0,
+        "direct": 41389,
+        "direct_building": 55350,
+        "direct_tree": 19,
+        "faces": 55442,
+        "inferred": 14053,
+        "raw_building": 55442,
+        "smoothed": 120,
+        "tree_votes": 130,
+        "valid_views": 265548,
+        "views": 309252,
+        "without_building_vote": 47
+      },
+      "span_m": 83.63838958740234,
+      "surface_m2": 5607.1962890625,
+      "top_m2": 357.0,
+      "upper_top_m2": 192.75,
+      "wall_fraction": 0.93049556016922
+    },
+    {
+      "components": 1,
+      "core": 20,
+      "direct_top_m2": 656.0,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.2377208024263382,
+      "height_p98_m": 27.111722946166992,
+      "largest_top_m2": 661.25,
+      "observed_faces": 37037,
+      "official": 16,
+      "readings": {
+        "roof": 4,
+        "unpaired": 5
+      },
+      "sections": [
+        {
+          "hit": 51,
+          "observed_wall": 42,
+          "quadrants": [
+            14,
+            14,
+            2,
+            12
+          ],
+          "wall": 51
+        },
+        {
+          "hit": 50,
+          "observed_wall": 44,
+          "quadrants": [
+            14,
+            16,
+            3,
+            11
+          ],
+          "wall": 49
+        },
+        {
+          "hit": 52,
+          "observed_wall": 44,
+          "quadrants": [
+            18,
+            12,
+            2,
+            12
+          ],
+          "wall": 52
+        }
+      ],
+      "sources": {
+        "building_votes": 353709,
+        "changes": 35,
+        "direct": 37037,
+        "direct_building": 43704,
+        "direct_tree": 26,
+        "faces": 43910,
+        "inferred": 6873,
+        "raw_building": 43875,
+        "smoothed": 219,
+        "tree_votes": 481,
+        "valid_views": 460167,
+        "views": 612651,
+        "without_building_vote": 138
+      },
+      "span_m": 26.35175323486328,
+      "surface_m2": 3813.99609375,
+      "top_m2": 781.25,
+      "upper_top_m2": 661.25,
+      "wall_fraction": 0.762279212474823
+    },
+    {
+      "components": 8,
+      "core": 21,
+      "direct_top_m2": 360.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.23672620952129364,
+      "height_p98_m": 25.85637092590332,
+      "largest_top_m2": 651.5,
+      "observed_faces": 26950,
+      "official": 17,
+      "readings": {
+        "roof": 5,
+        "unpaired": 3,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 53,
+          "observed_wall": 45,
+          "quadrants": [
+            17,
+            2,
+            9,
+            17
+          ],
+          "wall": 53
+        },
+        {
+          "hit": 52,
+          "observed_wall": 42,
+          "quadrants": [
+            18,
+            3,
+            6,
+            15
+          ],
+          "wall": 52
+        },
+        {
+          "hit": 56,
+          "observed_wall": 44,
+          "quadrants": [
+            17,
+            3,
+            9,
+            15
+          ],
+          "wall": 56
+        }
+      ],
+      "sources": {
+        "building_votes": 230344,
+        "changes": 4282,
+        "direct": 26950,
+        "direct_building": 36557,
+        "direct_tree": 15,
+        "faces": 40960,
+        "inferred": 14010,
+        "raw_building": 36678,
+        "smoothed": 287,
+        "tree_votes": 418,
+        "valid_views": 408918,
+        "views": 644510,
+        "without_building_vote": 123
+      },
+      "span_m": 26.179473876953125,
+      "surface_m2": 3669.59765625,
+      "top_m2": 738.5,
+      "upper_top_m2": 654.5,
+      "wall_fraction": 0.7632738351821899
+    },
+    {
+      "components": 22,
+      "core": 22,
+      "direct_top_m2": 154.75,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.07900731265544891,
+      "height_p98_m": 79.15562438964844,
+      "largest_top_m2": 297.25,
+      "observed_faces": 48594,
+      "official": null,
+      "readings": {
+        "unpaired": 8,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 63,
+          "observed_wall": 47,
+          "quadrants": [
+            17,
+            8,
+            5,
+            17
+          ],
+          "wall": 62
+        },
+        {
+          "hit": 63,
+          "observed_wall": 49,
+          "quadrants": [
+            17,
+            12,
+            2,
+            18
+          ],
+          "wall": 63
+        },
+        {
+          "hit": 59,
+          "observed_wall": 35,
+          "quadrants": [
+            17,
+            4,
+            2,
+            12
+          ],
+          "wall": 59
+        }
+      ],
+      "sources": {
+        "building_votes": 496649,
+        "changes": 675,
+        "direct": 48594,
+        "direct_building": 63963,
+        "direct_tree": 44,
+        "faces": 64859,
+        "inferred": 16265,
+        "raw_building": 64184,
+        "smoothed": 477,
+        "tree_votes": 217,
+        "valid_views": 500917,
+        "views": 786386,
+        "without_building_vote": 146
+      },
+      "span_m": 84.71527862548828,
+      "surface_m2": 6730.05615234375,
+      "top_m2": 498.0,
+      "upper_top_m2": 326.0,
+      "wall_fraction": 0.9209926724433899
+    },
+    {
+      "components": 42,
+      "core": 23,
+      "direct_top_m2": 2.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": false,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": false,
+        "walls": false
+      },
+      "gate": "reject:area<150.0",
+      "gate_roof_fraction": 0.9697722792625427,
+      "height_p98_m": 10.104536056518555,
+      "largest_top_m2": 36.0,
+      "observed_faces": 23,
+      "official": null,
+      "readings": {
+        "roof": 1,
+        "unclear": 3,
+        "unpaired": 1
+      },
+      "sections": [
+        {
+          "hit": 4,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 4
+        },
+        {
+          "hit": 32,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 2
+        },
+        {
+          "hit": 55,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 0
+        }
+      ],
+      "sources": {
+        "building_votes": 1113,
+        "changes": 0,
+        "direct": 23,
+        "direct_building": 1007,
+        "direct_tree": 0,
+        "faces": 1283,
+        "inferred": 1260,
+        "raw_building": 1283,
+        "smoothed": 338,
+        "tree_votes": 0,
+        "valid_views": 1835,
+        "views": 1866,
+        "without_building_vote": 259
+      },
+      "span_m": 2.7991256713867188,
+      "surface_m2": 126.73947143554688,
+      "top_m2": 117.5,
+      "upper_top_m2": 78.0,
+      "wall_fraction": 0.030227717012166977
+    },
+    {
+      "components": 2,
+      "core": 24,
+      "direct_top_m2": 637.75,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.2624652683734894,
+      "height_p98_m": 23.102510452270508,
+      "largest_top_m2": 653.0,
+      "observed_faces": 33235,
+      "official": 18,
+      "readings": {
+        "roof": 5,
+        "unpaired": 4
+      },
+      "sections": [
+        {
+          "hit": 59,
+          "observed_wall": 52,
+          "quadrants": [
+            15,
+            11,
+            8,
+            18
+          ],
+          "wall": 56
+        },
+        {
+          "hit": 63,
+          "observed_wall": 57,
+          "quadrants": [
+            17,
+            14,
+            9,
+            17
+          ],
+          "wall": 62
+        },
+        {
+          "hit": 65,
+          "observed_wall": 57,
+          "quadrants": [
+            18,
+            11,
+            10,
+            18
+          ],
+          "wall": 65
+        }
+      ],
+      "sources": {
+        "building_votes": 284844,
+        "changes": 442,
+        "direct": 33235,
+        "direct_building": 39796,
+        "direct_tree": 20,
+        "faces": 40464,
+        "inferred": 7229,
+        "raw_building": 40022,
+        "smoothed": 326,
+        "tree_votes": 574,
+        "valid_views": 443495,
+        "views": 592222,
+        "without_building_vote": 183
+      },
+      "span_m": 23.272193908691406,
+      "surface_m2": 3447.10302734375,
+      "top_m2": 738.25,
+      "upper_top_m2": 653.25,
+      "wall_fraction": 0.737534761428833
+    },
+    {
+      "components": 6,
+      "core": 25,
+      "direct_top_m2": 119.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.6724268794059753,
+      "height_p98_m": 11.593277931213379,
+      "largest_top_m2": 186.0,
+      "observed_faces": 1171,
+      "official": 19,
+      "readings": {
+        "roof": 4,
+        "unpaired": 1
+      },
+      "sections": [
+        {
+          "hit": 7,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 6
+        },
+        {
+          "hit": 20,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 20
+        },
+        {
+          "hit": 25,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 25
+        }
+      ],
+      "sources": {
+        "building_votes": 6458,
+        "changes": 0,
+        "direct": 1171,
+        "direct_building": 3896,
+        "direct_tree": 0,
+        "faces": 3930,
+        "inferred": 2759,
+        "raw_building": 3930,
+        "smoothed": 82,
+        "tree_votes": 0,
+        "valid_views": 8192,
+        "views": 8733,
+        "without_building_vote": 23
+      },
+      "span_m": 9.986434936523438,
+      "surface_m2": 366.8026123046875,
+      "top_m2": 237.5,
+      "upper_top_m2": 190.25,
+      "wall_fraction": 0.32757318019866943
+    },
+    {
+      "components": 31,
+      "core": 26,
+      "direct_top_m2": 0.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.6778807640075684,
+      "height_p98_m": 10.598888397216797,
+      "largest_top_m2": 930.5,
+      "observed_faces": 3440,
+      "official": 20,
+      "readings": {
+        "roof": 5,
+        "wall": 3
+      },
+      "sections": [
+        {
+          "hit": 39,
+          "observed_wall": 25,
+          "quadrants": [
+            8,
+            12,
+            0,
+            5
+          ],
+          "wall": 39
+        },
+        {
+          "hit": 36,
+          "observed_wall": 21,
+          "quadrants": [
+            11,
+            6,
+            0,
+            4
+          ],
+          "wall": 36
+        },
+        {
+          "hit": 50,
+          "observed_wall": 25,
+          "quadrants": [
+            14,
+            11,
+            0,
+            0
+          ],
+          "wall": 50
+        }
+      ],
+      "sources": {
+        "building_votes": 49291,
+        "changes": 10481,
+        "direct": 3440,
+        "direct_building": 5880,
+        "direct_tree": 17,
+        "faces": 16385,
+        "inferred": 12945,
+        "raw_building": 5904,
+        "smoothed": 95,
+        "tree_votes": 1782,
+        "valid_views": 525959,
+        "views": 660322,
+        "without_building_vote": 34
+      },
+      "span_m": 9.811965942382812,
+      "surface_m2": 1501.653076171875,
+      "top_m2": 972.75,
+      "upper_top_m2": 962.25,
+      "wall_fraction": 0.32211920619010925
+    },
+    {
+      "components": 4,
+      "core": 27,
+      "direct_top_m2": 365.25,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.24426047503948212,
+      "height_p98_m": 25.92278289794922,
+      "largest_top_m2": 607.75,
+      "observed_faces": 27580,
+      "official": 21,
+      "readings": {
+        "unpaired": 8,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 62,
+          "observed_wall": 41,
+          "quadrants": [
+            15,
+            1,
+            7,
+            18
+          ],
+          "wall": 62
+        },
+        {
+          "hit": 68,
+          "observed_wall": 51,
+          "quadrants": [
+            16,
+            11,
+            6,
+            18
+          ],
+          "wall": 68
+        },
+        {
+          "hit": 66,
+          "observed_wall": 47,
+          "quadrants": [
+            17,
+            7,
+            5,
+            18
+          ],
+          "wall": 66
+        }
+      ],
+      "sources": {
+        "building_votes": 270748,
+        "changes": 3934,
+        "direct": 27580,
+        "direct_building": 39458,
+        "direct_tree": 50,
+        "faces": 43573,
+        "inferred": 15993,
+        "raw_building": 39639,
+        "smoothed": 384,
+        "tree_votes": 789,
+        "valid_views": 448048,
+        "views": 781402,
+        "without_building_vote": 202
+      },
+      "span_m": 26.120742797851562,
+      "surface_m2": 3757.18212890625,
+      "top_m2": 761.25,
+      "upper_top_m2": 608.5,
+      "wall_fraction": 0.7557395696640015
+    },
+    {
+      "components": 16,
+      "core": 28,
+      "direct_top_m2": 48.75,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.36767852306365967,
+      "height_p98_m": 21.39266586303711,
+      "largest_top_m2": 173.5,
+      "observed_faces": 2150,
+      "official": 22,
+      "readings": {
+        "unpaired": 5
+      },
+      "sections": [
+        {
+          "hit": 40,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 37
+        },
+        {
+          "hit": 51,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 11
+        },
+        {
+          "hit": 2,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 0
+        }
+      ],
+      "sources": {
+        "building_votes": 19185,
+        "changes": 0,
+        "direct": 2150,
+        "direct_building": 10284,
+        "direct_tree": 0,
+        "faces": 10373,
+        "inferred": 8223,
+        "raw_building": 10373,
+        "smoothed": 141,
+        "tree_votes": 0,
+        "valid_views": 20710,
+        "views": 26177,
+        "without_building_vote": 60
+      },
+      "span_m": 21.51116180419922,
+      "surface_m2": 1188.728271484375,
+      "top_m2": 356.5,
+      "upper_top_m2": 193.25,
+      "wall_fraction": 0.6323214769363403
+    },
+    {
+      "components": 3,
+      "core": 29,
+      "direct_top_m2": 642.25,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.22089073061943054,
+      "height_p98_m": 25.860498428344727,
+      "largest_top_m2": 677.25,
+      "observed_faces": 43326,
+      "official": 23,
+      "readings": {
+        "roof": 4,
+        "unpaired": 4,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 53,
+          "observed_wall": 44,
+          "quadrants": [
+            17,
+            5,
+            4,
+            18
+          ],
+          "wall": 53
+        },
+        {
+          "hit": 65,
+          "observed_wall": 48,
+          "quadrants": [
+            17,
+            6,
+            7,
+            18
+          ],
+          "wall": 65
+        },
+        {
+          "hit": 67,
+          "observed_wall": 46,
+          "quadrants": [
+            16,
+            5,
+            7,
+            18
+          ],
+          "wall": 67
+        }
+      ],
+      "sources": {
+        "building_votes": 611593,
+        "changes": 1020,
+        "direct": 43326,
+        "direct_building": 49792,
+        "direct_tree": 19,
+        "faces": 50929,
+        "inferred": 7603,
+        "raw_building": 49909,
+        "smoothed": 238,
+        "tree_votes": 713,
+        "valid_views": 884378,
+        "views": 1431769,
+        "without_building_vote": 113
+      },
+      "span_m": 26.229476928710938,
+      "surface_m2": 4403.9130859375,
+      "top_m2": 816.5,
+      "upper_top_m2": 678.75,
+      "wall_fraction": 0.7791094183921814
+    },
+    {
+      "components": 16,
+      "core": 30,
+      "direct_top_m2": 204.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.07179956138134003,
+      "height_p98_m": 78.92102813720703,
+      "largest_top_m2": 291.25,
+      "observed_faces": 54320,
+      "official": null,
+      "readings": {
+        "unpaired": 9
+      },
+      "sections": [
+        {
+          "hit": 64,
+          "observed_wall": 58,
+          "quadrants": [
+            17,
+            15,
+            8,
+            18
+          ],
+          "wall": 64
+        },
+        {
+          "hit": 64,
+          "observed_wall": 61,
+          "quadrants": [
+            17,
+            18,
+            8,
+            18
+          ],
+          "wall": 64
+        },
+        {
+          "hit": 60,
+          "observed_wall": 48,
+          "quadrants": [
+            18,
+            10,
+            3,
+            17
+          ],
+          "wall": 60
+        }
+      ],
+      "sources": {
+        "building_votes": 437544,
+        "changes": 0,
+        "direct": 54320,
+        "direct_building": 69624,
+        "direct_tree": 3,
+        "faces": 69747,
+        "inferred": 15427,
+        "raw_building": 69747,
+        "smoothed": 242,
+        "tree_votes": 92,
+        "valid_views": 443919,
+        "views": 653479,
+        "without_building_vote": 89
+      },
+      "span_m": 80.71356201171875,
+      "surface_m2": 6230.345703125,
+      "top_m2": 363.5,
+      "upper_top_m2": 320.75,
+      "wall_fraction": 0.9282004833221436
+    },
+    {
+      "components": 3,
+      "core": 31,
+      "direct_top_m2": 498.0,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.3135577142238617,
+      "height_p98_m": 24.390201568603516,
+      "largest_top_m2": 653.5,
+      "observed_faces": 27663,
+      "official": 24,
+      "readings": {
+        "roof": 4,
+        "unpaired": 3,
+        "wall": 2
+      },
+      "sections": [
+        {
+          "hit": 53,
+          "observed_wall": 44,
+          "quadrants": [
+            18,
+            3,
+            5,
+            18
+          ],
+          "wall": 53
+        },
+        {
+          "hit": 56,
+          "observed_wall": 47,
+          "quadrants": [
+            18,
+            6,
+            5,
+            18
+          ],
+          "wall": 56
+        },
+        {
+          "hit": 57,
+          "observed_wall": 44,
+          "quadrants": [
+            17,
+            4,
+            5,
+            18
+          ],
+          "wall": 56
+        }
+      ],
+      "sources": {
+        "building_votes": 432098,
+        "changes": 2421,
+        "direct": 27663,
+        "direct_building": 31342,
+        "direct_tree": 26,
+        "faces": 33856,
+        "inferred": 6193,
+        "raw_building": 31435,
+        "smoothed": 183,
+        "tree_votes": 335,
+        "valid_views": 685544,
+        "views": 884073,
+        "without_building_vote": 92
+      },
+      "span_m": 23.31055450439453,
+      "surface_m2": 2837.60888671875,
+      "top_m2": 733.0,
+      "upper_top_m2": 654.0,
+      "wall_fraction": 0.6864422559738159
+    },
+    {
+      "components": 10,
+      "core": 32,
+      "direct_top_m2": 391.0,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.08770465850830078,
+      "height_p98_m": 79.03946685791016,
+      "largest_top_m2": 460.0,
+      "observed_faces": 55542,
+      "official": null,
+      "readings": {
+        "unpaired": 7,
+        "wall": 2
+      },
+      "sections": [
+        {
+          "hit": 53,
+          "observed_wall": 35,
+          "quadrants": [
+            12,
+            7,
+            3,
+            13
+          ],
+          "wall": 53
+        },
+        {
+          "hit": 59,
+          "observed_wall": 45,
+          "quadrants": [
+            16,
+            17,
+            3,
+            9
+          ],
+          "wall": 56
+        },
+        {
+          "hit": 57,
+          "observed_wall": 47,
+          "quadrants": [
+            16,
+            16,
+            2,
+            13
+          ],
+          "wall": 57
+        }
+      ],
+      "sources": {
+        "building_votes": 326423,
+        "changes": 0,
+        "direct": 55542,
+        "direct_building": 77209,
+        "direct_tree": 5,
+        "faces": 77260,
+        "inferred": 21718,
+        "raw_building": 77260,
+        "smoothed": 126,
+        "tree_votes": 155,
+        "valid_views": 330277,
+        "views": 565682,
+        "without_building_vote": 32
+      },
+      "span_m": 82.86682891845703,
+      "surface_m2": 7308.044921875,
+      "top_m2": 573.0,
+      "upper_top_m2": 463.25,
+      "wall_fraction": 0.9122953414916992
+    },
+    {
+      "components": 2,
+      "core": 33,
+      "direct_top_m2": 669.0,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.21258801221847534,
+      "height_p98_m": 25.860816955566406,
+      "largest_top_m2": 685.75,
+      "observed_faces": 49760,
+      "official": 25,
+      "readings": {
+        "roof": 5,
+        "wall": 4
+      },
+      "sections": [
+        {
+          "hit": 70,
+          "observed_wall": 70,
+          "quadrants": [
+            18,
+            18,
+            16,
+            18
+          ],
+          "wall": 70
+        },
+        {
+          "hit": 70,
+          "observed_wall": 69,
+          "quadrants": [
+            17,
+            18,
+            16,
+            18
+          ],
+          "wall": 69
+        },
+        {
+          "hit": 70,
+          "observed_wall": 70,
+          "quadrants": [
+            18,
+            18,
+            16,
+            18
+          ],
+          "wall": 70
+        }
+      ],
+      "sources": {
+        "building_votes": 1100125,
+        "changes": 500,
+        "direct": 49760,
+        "direct_building": 55457,
+        "direct_tree": 32,
+        "faces": 56086,
+        "inferred": 6326,
+        "raw_building": 55586,
+        "smoothed": 245,
+        "tree_votes": 775,
+        "valid_views": 1409437,
+        "views": 1885043,
+        "without_building_vote": 111
+      },
+      "span_m": 26.145599365234375,
+      "surface_m2": 4821.439453125,
+      "top_m2": 868.0,
+      "upper_top_m2": 686.0,
+      "wall_fraction": 0.7874120473861694
+    },
+    {
+      "components": 3,
+      "core": 34,
+      "direct_top_m2": 641.75,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.2509937882423401,
+      "height_p98_m": 23.139429092407227,
+      "largest_top_m2": 646.0,
+      "observed_faces": 42706,
+      "official": 26,
+      "readings": {
+        "roof": 4,
+        "unpaired": 2,
+        "wall": 3
+      },
+      "sections": [
+        {
+          "hit": 66,
+          "observed_wall": 63,
+          "quadrants": [
+            14,
+            17,
+            14,
+            18
+          ],
+          "wall": 64
+        },
+        {
+          "hit": 70,
+          "observed_wall": 69,
+          "quadrants": [
+            18,
+            18,
+            15,
+            18
+          ],
+          "wall": 70
+        },
+        {
+          "hit": 70,
+          "observed_wall": 68,
+          "quadrants": [
+            18,
+            18,
+            14,
+            18
+          ],
+          "wall": 70
+        }
+      ],
+      "sources": {
+        "building_votes": 623212,
+        "changes": 287,
+        "direct": 42706,
+        "direct_building": 46903,
+        "direct_tree": 24,
+        "faces": 47355,
+        "inferred": 4649,
+        "raw_building": 47068,
+        "smoothed": 251,
+        "tree_votes": 1415,
+        "valid_views": 873071,
+        "views": 1166272,
+        "without_building_vote": 148
+      },
+      "span_m": 23.273582458496094,
+      "surface_m2": 3986.545654296875,
+      "top_m2": 804.75,
+      "upper_top_m2": 646.5,
+      "wall_fraction": 0.7490062713623047
+    },
+    {
+      "components": 6,
+      "core": 35,
+      "direct_top_m2": 476.75,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.1077638566493988,
+      "height_p98_m": 79.62268829345703,
+      "largest_top_m2": 481.25,
+      "observed_faces": 74037,
+      "official": 27,
+      "readings": {
+        "unpaired": 8,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 69,
+          "observed_wall": 66,
+          "quadrants": [
+            18,
+            18,
+            12,
+            18
+          ],
+          "wall": 69
+        },
+        {
+          "hit": 70,
+          "observed_wall": 64,
+          "quadrants": [
+            18,
+            16,
+            12,
+            18
+          ],
+          "wall": 67
+        },
+        {
+          "hit": 67,
+          "observed_wall": 56,
+          "quadrants": [
+            16,
+            17,
+            5,
+            18
+          ],
+          "wall": 67
+        }
+      ],
+      "sources": {
+        "building_votes": 604139,
+        "changes": 45,
+        "direct": 74037,
+        "direct_building": 90395,
+        "direct_tree": 48,
+        "faces": 90701,
+        "inferred": 16664,
+        "raw_building": 90656,
+        "smoothed": 629,
+        "tree_votes": 500,
+        "valid_views": 624901,
+        "views": 944451,
+        "without_building_vote": 226
+      },
+      "span_m": 82.50788116455078,
+      "surface_m2": 8981.4287109375,
+      "top_m2": 897.0,
+      "upper_top_m2": 483.25,
+      "wall_fraction": 0.8922361135482788
+    },
+    {
+      "components": 2,
+      "core": 36,
+      "direct_top_m2": 356.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.21144899725914001,
+      "height_p98_m": 26.262794494628906,
+      "largest_top_m2": 376.75,
+      "observed_faces": 29751,
+      "official": 28,
+      "readings": {
+        "roof": 5,
+        "unpaired": 2,
+        "wall": 2
+      },
+      "sections": [
+        {
+          "hit": 69,
+          "observed_wall": 68,
+          "quadrants": [
+            18,
+            18,
+            14,
+            18
+          ],
+          "wall": 68
+        },
+        {
+          "hit": 69,
+          "observed_wall": 67,
+          "quadrants": [
+            18,
+            18,
+            13,
+            18
+          ],
+          "wall": 69
+        },
+        {
+          "hit": 69,
+          "observed_wall": 66,
+          "quadrants": [
+            18,
+            18,
+            12,
+            18
+          ],
+          "wall": 69
+        }
+      ],
+      "sources": {
+        "building_votes": 425425,
+        "changes": 623,
+        "direct": 29751,
+        "direct_building": 32634,
+        "direct_tree": 17,
+        "faces": 33343,
+        "inferred": 3592,
+        "raw_building": 32720,
+        "smoothed": 135,
+        "tree_votes": 838,
+        "valid_views": 585171,
+        "views": 919326,
+        "without_building_vote": 77
+      },
+      "span_m": 26.303146362304688,
+      "surface_m2": 2801.65625,
+      "top_m2": 474.25,
+      "upper_top_m2": 377.0,
+      "wall_fraction": 0.7885510921478271
+    },
+    {
+      "components": 1,
+      "core": 37,
+      "direct_top_m2": 270.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.0878576785326004,
+      "height_p98_m": 56.34275436401367,
+      "largest_top_m2": 290.25,
+      "observed_faces": 32181,
+      "official": null,
+      "readings": {
+        "roof": 4,
+        "unclear": 1,
+        "unpaired": 1,
+        "wall": 3
+      },
+      "sections": [
+        {
+          "hit": 63,
+          "observed_wall": 38,
+          "quadrants": [
+            16,
+            1,
+            3,
+            18
+          ],
+          "wall": 63
+        },
+        {
+          "hit": 63,
+          "observed_wall": 43,
+          "quadrants": [
+            17,
+            5,
+            3,
+            18
+          ],
+          "wall": 63
+        },
+        {
+          "hit": 64,
+          "observed_wall": 47,
+          "quadrants": [
+            18,
+            7,
+            4,
+            18
+          ],
+          "wall": 64
+        }
+      ],
+      "sources": {
+        "building_votes": 430200,
+        "changes": 344,
+        "direct": 32181,
+        "direct_building": 48023,
+        "direct_tree": 4,
+        "faces": 48459,
+        "inferred": 16278,
+        "raw_building": 48115,
+        "smoothed": 174,
+        "tree_votes": 162,
+        "valid_views": 482269,
+        "views": 903435,
+        "without_building_vote": 80
+      },
+      "span_m": 57.38594436645508,
+      "surface_m2": 4171.86328125,
+      "top_m2": 350.75,
+      "upper_top_m2": 290.25,
+      "wall_fraction": 0.9121422171592712
+    },
+    {
+      "components": 9,
+      "core": 38,
+      "direct_top_m2": 0.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": false,
+        "observed": false,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": false
+      },
+      "gate": "reject:area<150.0",
+      "gate_roof_fraction": 0.9917359948158264,
+      "height_p98_m": 10.190272331237793,
+      "largest_top_m2": 70.5,
+      "observed_faces": 0,
+      "official": null,
+      "readings": {
+        "unpaired": 5
+      },
+      "sections": [
+        {
+          "hit": 17,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 0
+        },
+        {
+          "hit": 25,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 0
+        },
+        {
+          "hit": 59,
+          "observed_wall": 0,
+          "quadrants": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "wall": 0
+        }
+      ],
+      "sources": {
+        "building_votes": 557,
+        "changes": 0,
+        "direct": 0,
+        "direct_building": 555,
+        "direct_tree": 0,
+        "faces": 654,
+        "inferred": 654,
+        "raw_building": 654,
+        "smoothed": 109,
+        "tree_votes": 0,
+        "valid_views": 873,
+        "views": 873,
+        "without_building_vote": 97
+      },
+      "span_m": 6.0012359619140625,
+      "surface_m2": 138.6033935546875,
+      "top_m2": 128.25,
+      "upper_top_m2": 76.5,
+      "wall_fraction": 0.00826399214565754
+    },
+    {
+      "components": 5,
+      "core": 39,
+      "direct_top_m2": 275.75,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.07031646370887756,
+      "height_p98_m": 81.27609252929688,
+      "largest_top_m2": 403.25,
+      "observed_faces": 80835,
+      "official": null,
+      "readings": {
+        "unpaired": 6,
+        "wall": 3
+      },
+      "sections": [
+        {
+          "hit": 69,
+          "observed_wall": 67,
+          "quadrants": [
+            17,
+            18,
+            14,
+            18
+          ],
+          "wall": 69
+        },
+        {
+          "hit": 70,
+          "observed_wall": 70,
+          "quadrants": [
+            18,
+            18,
+            16,
+            18
+          ],
+          "wall": 70
+        },
+        {
+          "hit": 71,
+          "observed_wall": 66,
+          "quadrants": [
+            18,
+            18,
+            12,
+            18
+          ],
+          "wall": 71
+        }
+      ],
+      "sources": {
+        "building_votes": 740258,
+        "changes": 1602,
+        "direct": 80835,
+        "direct_building": 87834,
+        "direct_tree": 61,
+        "faces": 89579,
+        "inferred": 8744,
+        "raw_building": 87977,
+        "smoothed": 261,
+        "tree_votes": 1245,
+        "valid_views": 766241,
+        "views": 1280698,
+        "without_building_vote": 104
+      },
+      "span_m": 83.12866973876953,
+      "surface_m2": 8039.8798828125,
+      "top_m2": 512.25,
+      "upper_top_m2": 405.0,
+      "wall_fraction": 0.9296835064888
+    },
+    {
+      "components": 1,
+      "core": 40,
+      "direct_top_m2": 616.75,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.2120465636253357,
+      "height_p98_m": 25.835941314697266,
+      "largest_top_m2": 638.25,
+      "observed_faces": 48802,
+      "official": 29,
+      "readings": {
+        "roof": 5,
+        "unpaired": 1,
+        "wall": 3
+      },
+      "sections": [
+        {
+          "hit": 68,
+          "observed_wall": 65,
+          "quadrants": [
+            18,
+            14,
+            15,
+            18
+          ],
+          "wall": 68
+        },
+        {
+          "hit": 72,
+          "observed_wall": 71,
+          "quadrants": [
+            17,
+            18,
+            18,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 72,
+          "observed_wall": 69,
+          "quadrants": [
+            18,
+            18,
+            15,
+            18
+          ],
+          "wall": 72
+        }
+      ],
+      "sources": {
+        "building_votes": 865957,
+        "changes": 805,
+        "direct": 48802,
+        "direct_building": 52326,
+        "direct_tree": 27,
+        "faces": 53306,
+        "inferred": 4504,
+        "raw_building": 52501,
+        "smoothed": 259,
+        "tree_votes": 956,
+        "valid_views": 1253979,
+        "views": 2110477,
+        "without_building_vote": 161
+      },
+      "span_m": 26.145553588867188,
+      "surface_m2": 4579.1025390625,
+      "top_m2": 790.75,
+      "upper_top_m2": 638.25,
+      "wall_fraction": 0.7879533767700195
+    },
+    {
+      "components": 4,
+      "core": 41,
+      "direct_top_m2": 564.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.22704365849494934,
+      "height_p98_m": 24.415634155273438,
+      "largest_top_m2": 565.25,
+      "observed_faces": 44400,
+      "official": 30,
+      "readings": {
+        "roof": 5,
+        "wall": 4
+      },
+      "sections": [
+        {
+          "hit": 64,
+          "observed_wall": 60,
+          "quadrants": [
+            15,
+            10,
+            17,
+            18
+          ],
+          "wall": 61
+        },
+        {
+          "hit": 71,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            18,
+            17,
+            18
+          ],
+          "wall": 71
+        },
+        {
+          "hit": 71,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            18,
+            17,
+            18
+          ],
+          "wall": 71
+        }
+      ],
+      "sources": {
+        "building_votes": 716124,
+        "changes": 231,
+        "direct": 44400,
+        "direct_building": 47374,
+        "direct_tree": 28,
+        "faces": 47759,
+        "inferred": 3359,
+        "raw_building": 47528,
+        "smoothed": 245,
+        "tree_votes": 2304,
+        "valid_views": 1042449,
+        "views": 1515922,
+        "without_building_vote": 124
+      },
+      "span_m": 23.517051696777344,
+      "surface_m2": 4048.343017578125,
+      "top_m2": 759.25,
+      "upper_top_m2": 566.0,
+      "wall_fraction": 0.7729563117027283
+    },
+    {
+      "components": 1,
+      "core": 42,
+      "direct_top_m2": 0.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.4705279767513275,
+      "height_p98_m": 9.408143043518066,
+      "largest_top_m2": 382.5,
+      "observed_faces": 4115,
+      "official": 31,
+      "readings": {
+        "roof": 5,
+        "wall": 3
+      },
+      "sections": [
+        {
+          "hit": 36,
+          "observed_wall": 32,
+          "quadrants": [
+            14,
+            14,
+            3,
+            1
+          ],
+          "wall": 36
+        },
+        {
+          "hit": 41,
+          "observed_wall": 38,
+          "quadrants": [
+            17,
+            18,
+            3,
+            0
+          ],
+          "wall": 41
+        },
+        {
+          "hit": 57,
+          "observed_wall": 33,
+          "quadrants": [
+            17,
+            13,
+            3,
+            0
+          ],
+          "wall": 57
+        }
+      ],
+      "sources": {
+        "building_votes": 82317,
+        "changes": 4184,
+        "direct": 4115,
+        "direct_building": 5501,
+        "direct_tree": 0,
+        "faces": 9697,
+        "inferred": 5582,
+        "raw_building": 5513,
+        "smoothed": 45,
+        "tree_votes": 93,
+        "valid_views": 382902,
+        "views": 486874,
+        "without_building_vote": 16
+      },
+      "span_m": 9.176246643066406,
+      "surface_m2": 833.831787109375,
+      "top_m2": 389.75,
+      "upper_top_m2": 382.5,
+      "wall_fraction": 0.5294721126556396
+    },
+    {
+      "components": 2,
+      "core": 43,
+      "direct_top_m2": 503.75,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.10946062207221985,
+      "height_p98_m": 57.264122009277344,
+      "largest_top_m2": 506.25,
+      "observed_faces": 96212,
+      "official": 32,
+      "readings": {
+        "roof": 1,
+        "unpaired": 6,
+        "wall": 2
+      },
+      "sections": [
+        {
+          "hit": 72,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            18,
+            18,
+            17
+          ],
+          "wall": 71
+        },
+        {
+          "hit": 72,
+          "observed_wall": 72,
+          "quadrants": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 72,
+          "observed_wall": 67,
+          "quadrants": [
+            18,
+            13,
+            18,
+            18
+          ],
+          "wall": 67
+        }
+      ],
+      "sources": {
+        "building_votes": 2104704,
+        "changes": 138,
+        "direct": 96212,
+        "direct_building": 98585,
+        "direct_tree": 20,
+        "faces": 98887,
+        "inferred": 2675,
+        "raw_building": 98749,
+        "smoothed": 228,
+        "tree_votes": 2201,
+        "valid_views": 2235693,
+        "views": 2925559,
+        "without_building_vote": 135
+      },
+      "span_m": 58.84811019897461,
+      "surface_m2": 8356.3828125,
+      "top_m2": 696.75,
+      "upper_top_m2": 506.5,
+      "wall_fraction": 0.8905393481254578
+    },
+    {
+      "components": 4,
+      "core": 44,
+      "direct_top_m2": 228.0,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.08509606868028641,
+      "height_p98_m": 55.28582000732422,
+      "largest_top_m2": 253.0,
+      "observed_faces": 51349,
+      "official": null,
+      "readings": {
+        "roof": 5,
+        "unpaired": 1,
+        "wall": 3
+      },
+      "sections": [
+        {
+          "hit": 72,
+          "observed_wall": 70,
+          "quadrants": [
+            18,
+            18,
+            16,
+            18
+          ],
+          "wall": 70
+        },
+        {
+          "hit": 72,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            17,
+            18,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 72,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            18,
+            17,
+            18
+          ],
+          "wall": 71
+        }
+      ],
+      "sources": {
+        "building_votes": 473640,
+        "changes": 599,
+        "direct": 51349,
+        "direct_building": 54580,
+        "direct_tree": 0,
+        "faces": 55277,
+        "inferred": 3928,
+        "raw_building": 54678,
+        "smoothed": 155,
+        "tree_votes": 2,
+        "valid_views": 572714,
+        "views": 1107780,
+        "without_building_vote": 81
+      },
+      "span_m": 57.121028900146484,
+      "surface_m2": 4794.533203125,
+      "top_m2": 335.75,
+      "upper_top_m2": 263.75,
+      "wall_fraction": 0.9149038791656494
+    },
+    {
+      "components": 1,
+      "core": 45,
+      "direct_top_m2": 637.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.21835966408252716,
+      "height_p98_m": 25.873571395874023,
+      "largest_top_m2": 638.0,
+      "observed_faces": 53066,
+      "official": 33,
+      "readings": {
+        "roof": 4,
+        "unclear": 1,
+        "wall": 4
+      },
+      "sections": [
+        {
+          "hit": 69,
+          "observed_wall": 67,
+          "quadrants": [
+            15,
+            18,
+            16,
+            18
+          ],
+          "wall": 69
+        },
+        {
+          "hit": 72,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            18,
+            17,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 72,
+          "observed_wall": 72,
+          "quadrants": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "wall": 72
+        }
+      ],
+      "sources": {
+        "building_votes": 1267170,
+        "changes": 285,
+        "direct": 53066,
+        "direct_building": 54789,
+        "direct_tree": 37,
+        "faces": 55177,
+        "inferred": 2111,
+        "raw_building": 54892,
+        "smoothed": 211,
+        "tree_votes": 2259,
+        "valid_views": 1689718,
+        "views": 2454765,
+        "without_building_vote": 103
+      },
+      "span_m": 26.02422332763672,
+      "surface_m2": 4717.48046875,
+      "top_m2": 806.75,
+      "upper_top_m2": 638.0,
+      "wall_fraction": 0.781640350818634
+    },
+    {
+      "components": 1,
+      "core": 46,
+      "direct_top_m2": 434.25,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.2254326492547989,
+      "height_p98_m": 23.06821060180664,
+      "largest_top_m2": 434.25,
+      "observed_faces": 34141,
+      "official": 34,
+      "readings": {
+        "roof": 4,
+        "unpaired": 3,
+        "wall": 2
+      },
+      "sections": [
+        {
+          "hit": 69,
+          "observed_wall": 68,
+          "quadrants": [
+            18,
+            17,
+            15,
+            18
+          ],
+          "wall": 68
+        },
+        {
+          "hit": 72,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            17,
+            18,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 72,
+          "observed_wall": 72,
+          "quadrants": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "wall": 72
+        }
+      ],
+      "sources": {
+        "building_votes": 651253,
+        "changes": 230,
+        "direct": 34141,
+        "direct_building": 35785,
+        "direct_tree": 38,
+        "faces": 36097,
+        "inferred": 1956,
+        "raw_building": 35867,
+        "smoothed": 146,
+        "tree_votes": 3021,
+        "valid_views": 956740,
+        "views": 1372023,
+        "without_building_vote": 64
+      },
+      "span_m": 23.29681396484375,
+      "surface_m2": 3011.345458984375,
+      "top_m2": 549.5,
+      "upper_top_m2": 434.25,
+      "wall_fraction": 0.7745673060417175
+    },
+    {
+      "components": 1,
+      "core": 47,
+      "direct_top_m2": 418.25,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.08204597234725952,
+      "height_p98_m": 81.40953826904297,
+      "largest_top_m2": 521.0,
+      "observed_faces": 106736,
+      "official": null,
+      "readings": {
+        "unpaired": 7,
+        "wall": 2
+      },
+      "sections": [
+        {
+          "hit": 72,
+          "observed_wall": 72,
+          "quadrants": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 72,
+          "observed_wall": 72,
+          "quadrants": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 71,
+          "observed_wall": 67,
+          "quadrants": [
+            18,
+            13,
+            18,
+            18
+          ],
+          "wall": 67
+        }
+      ],
+      "sources": {
+        "building_votes": 1062495,
+        "changes": 1236,
+        "direct": 106736,
+        "direct_building": 111951,
+        "direct_tree": 9,
+        "faces": 113375,
+        "inferred": 6639,
+        "raw_building": 112139,
+        "smoothed": 309,
+        "tree_votes": 421,
+        "valid_views": 1084803,
+        "views": 1468895,
+        "without_building_vote": 147
+      },
+      "span_m": 83.50150299072266,
+      "surface_m2": 10007.9970703125,
+      "top_m2": 646.0,
+      "upper_top_m2": 521.0,
+      "wall_fraction": 0.9179539680480957
+    },
+    {
+      "components": 5,
+      "core": 48,
+      "direct_top_m2": 498.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.21127517521381378,
+      "height_p98_m": 24.0839786529541,
+      "largest_top_m2": 549.25,
+      "observed_faces": 44420,
+      "official": 35,
+      "readings": {
+        "roof": 5,
+        "wall": 4
+      },
+      "sections": [
+        {
+          "hit": 70,
+          "observed_wall": 66,
+          "quadrants": [
+            18,
+            15,
+            15,
+            18
+          ],
+          "wall": 70
+        },
+        {
+          "hit": 72,
+          "observed_wall": 72,
+          "quadrants": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 72,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            18,
+            17,
+            18
+          ],
+          "wall": 72
+        }
+      ],
+      "sources": {
+        "building_votes": 855820,
+        "changes": 1422,
+        "direct": 44420,
+        "direct_building": 46541,
+        "direct_tree": 18,
+        "faces": 48060,
+        "inferred": 3640,
+        "raw_building": 46638,
+        "smoothed": 185,
+        "tree_votes": 1188,
+        "valid_views": 1319529,
+        "views": 2101890,
+        "without_building_vote": 85
+      },
+      "span_m": 23.491470336914062,
+      "surface_m2": 4011.15087890625,
+      "top_m2": 657.0,
+      "upper_top_m2": 550.5,
+      "wall_fraction": 0.7887248396873474
+    },
+    {
+      "components": 4,
+      "core": 49,
+      "direct_top_m2": 291.75,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "reject:roof_fraction<0.1",
+      "gate_roof_fraction": 0.0758632943034172,
+      "height_p98_m": 81.41663360595703,
+      "largest_top_m2": 476.0,
+      "observed_faces": 110043,
+      "official": null,
+      "readings": {
+        "unpaired": 6,
+        "wall": 3
+      },
+      "sections": [
+        {
+          "hit": 72,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            18,
+            17,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 71,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            18,
+            17,
+            18
+          ],
+          "wall": 71
+        },
+        {
+          "hit": 71,
+          "observed_wall": 71,
+          "quadrants": [
+            18,
+            18,
+            17,
+            18
+          ],
+          "wall": 71
+        }
+      ],
+      "sources": {
+        "building_votes": 1536362,
+        "changes": 2980,
+        "direct": 110043,
+        "direct_building": 116211,
+        "direct_tree": 17,
+        "faces": 119314,
+        "inferred": 9271,
+        "raw_building": 116334,
+        "smoothed": 302,
+        "tree_votes": 930,
+        "valid_views": 1582083,
+        "views": 2241701,
+        "without_building_vote": 109
+      },
+      "span_m": 82.95209503173828,
+      "surface_m2": 10140.4453125,
+      "top_m2": 587.75,
+      "upper_top_m2": 476.75,
+      "wall_fraction": 0.9241368770599365
+    },
+    {
+      "components": 12,
+      "core": 50,
+      "direct_top_m2": 0.0,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": false,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.6360302567481995,
+      "height_p98_m": 16.130041122436523,
+      "largest_top_m2": 2144.75,
+      "observed_faces": 11885,
+      "official": 36,
+      "readings": {
+        "roof": 5,
+        "unpaired": 1,
+        "wall": 3
+      },
+      "sections": [
+        {
+          "hit": 44,
+          "observed_wall": 40,
+          "quadrants": [
+            7,
+            3,
+            15,
+            15
+          ],
+          "wall": 43
+        },
+        {
+          "hit": 56,
+          "observed_wall": 50,
+          "quadrants": [
+            7,
+            10,
+            15,
+            18
+          ],
+          "wall": 56
+        },
+        {
+          "hit": 12,
+          "observed_wall": 12,
+          "quadrants": [
+            0,
+            8,
+            4,
+            0
+          ],
+          "wall": 12
+        }
+      ],
+      "sources": {
+        "building_votes": 251268,
+        "changes": 24860,
+        "direct": 11885,
+        "direct_building": 17240,
+        "direct_tree": 92,
+        "faces": 42249,
+        "inferred": 30364,
+        "raw_building": 17389,
+        "smoothed": 330,
+        "tree_votes": 602,
+        "valid_views": 1405941,
+        "views": 1639576,
+        "without_building_vote": 77
+      },
+      "span_m": 16.197479248046875,
+      "surface_m2": 3717.41162109375,
+      "top_m2": 2200.5,
+      "upper_top_m2": 2149.0,
+      "wall_fraction": 0.3639698624610901
+    },
+    {
+      "components": 4,
+      "core": 51,
+      "direct_top_m2": 553.5,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.22130510210990906,
+      "height_p98_m": 23.21427345275879,
+      "largest_top_m2": 581.0,
+      "observed_faces": 43180,
+      "official": 37,
+      "readings": {
+        "roof": 5,
+        "wall": 4
+      },
+      "sections": [
+        {
+          "hit": 71,
+          "observed_wall": 68,
+          "quadrants": [
+            16,
+            16,
+            18,
+            18
+          ],
+          "wall": 68
+        },
+        {
+          "hit": 72,
+          "observed_wall": 72,
+          "quadrants": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "wall": 72
+        },
+        {
+          "hit": 72,
+          "observed_wall": 72,
+          "quadrants": [
+            18,
+            18,
+            18,
+            18
+          ],
+          "wall": 72
+        }
+      ],
+      "sources": {
+        "building_votes": 721950,
+        "changes": 1473,
+        "direct": 43180,
+        "direct_building": 45177,
+        "direct_tree": 16,
+        "faces": 46727,
+        "inferred": 3547,
+        "raw_building": 45254,
+        "smoothed": 144,
+        "tree_votes": 1503,
+        "valid_views": 1239720,
+        "views": 1962367,
+        "without_building_vote": 76
+      },
+      "span_m": 27.545547485351562,
+      "surface_m2": 3912.4697265625,
+      "top_m2": 705.75,
+      "upper_top_m2": 588.25,
+      "wall_fraction": 0.7786948680877686
+    },
+    {
+      "components": 8,
+      "core": 52,
+      "direct_top_m2": 381.75,
+      "evidence": {
+        "all_quadrants": true,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.10205245018005371,
+      "height_p98_m": 56.71320343017578,
+      "largest_top_m2": 466.0,
+      "observed_faces": 83699,
+      "official": 38,
+      "readings": {
+        "roof": 3,
+        "unpaired": 5,
+        "wall": 1
+      },
+      "sections": [
+        {
+          "hit": 70,
+          "observed_wall": 66,
+          "quadrants": [
+            18,
+            15,
+            15,
+            18
+          ],
+          "wall": 68
+        },
+        {
+          "hit": 70,
+          "observed_wall": 65,
+          "quadrants": [
+            17,
+            15,
+            17,
+            16
+          ],
+          "wall": 70
+        },
+        {
+          "hit": 70,
+          "observed_wall": 68,
+          "quadrants": [
+            18,
+            15,
+            17,
+            18
+          ],
+          "wall": 69
+        }
+      ],
+      "sources": {
+        "building_votes": 889954,
+        "changes": 1457,
+        "direct": 83699,
+        "direct_building": 89635,
+        "direct_tree": 6,
+        "faces": 91221,
+        "inferred": 7522,
+        "raw_building": 89764,
+        "smoothed": 282,
+        "tree_votes": 393,
+        "valid_views": 990371,
+        "views": 1543908,
+        "without_building_vote": 96
+      },
+      "span_m": 58.34727478027344,
+      "surface_m2": 7777.05126953125,
+      "top_m2": 610.0,
+      "upper_top_m2": 467.75,
+      "wall_fraction": 0.8979474902153015
+    },
+    {
+      "components": 71,
+      "core": 53,
+      "direct_top_m2": 530.25,
+      "evidence": {
+        "all_quadrants": false,
+        "area": true,
+        "observed": true,
+        "observed_roof_area": true,
+        "span": true,
+        "walls": true
+      },
+      "gate": "accepted",
+      "gate_roof_fraction": 0.549336314201355,
+      "height_p98_m": 24.826387405395508,
+      "largest_top_m2": 3861.0,
+      "observed_faces": 24174,
+      "official": 39,
+      "readings": {
+        "roof": 1,
+        "unpaired": 6
+      },
+      "sections": [
+        {
+          "hit": 33,
+          "observed_wall": 10,
+          "quadrants": [
+            0,
+            4,
+            6,
+            0
+          ],
+          "wall": 33
+        },
+        {
+          "hit": 28,
+          "observed_wall": 14,
+          "quadrants": [
+            0,
+            8,
+            6,
+            0
+          ],
+          "wall": 28
+        },
+        {
+          "hit": 41,
+          "observed_wall": 15,
+          "quadrants": [
+            0,
+            8,
+            7,
+            0
+          ],
+          "wall": 30
+        }
+      ],
+      "sources": {
+        "building_votes": 218359,
+        "changes": 34156,
+        "direct": 24174,
+        "direct_building": 57995,
+        "direct_tree": 105,
+        "faces": 92518,
+        "inferred": 68344,
+        "raw_building": 58362,
+        "smoothed": 1847,
+        "tree_votes": 6385,
+        "valid_views": 483212,
+        "views": 605508,
+        "without_building_vote": 514
+      },
+      "span_m": 27.945632934570312,
+      "surface_m2": 8667.59765625,
+      "top_m2": 4329.5,
+      "upper_top_m2": 3894.25,
+      "wall_fraction": 0.450663685798645
+    }
+  ],
+  "review_scope": "Codex readings of eligible validation pairs. A pair counts as a single location and the same photograph may reappear. Not independent adjudication or a population estimate. Four further top-view positions per candidate were chosen after initial review. The measurements are not revised instance decisions.",
+  "spacing_m": 3,
+  "spokes": 72,
+  "spreading": "a9beb3f274bbf284980345e852a74555603b44ebcfbefec55e51aae4434228ac"
+}
