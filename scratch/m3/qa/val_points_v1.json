@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "samples_sha256": "8f21980c7ce9f5f5b1255543e03a884f4b68fd76bd3b57a24e5d9faf7bb0cea2",
+  "source": "Two-view validation contact sheets, visually coded by Codex before reading any per-point predictions. No human verification.",
+  "codes": {
+    "?": null,
+    "R": "building",
+    "W": "building",
+    "P": "hard_ground",
+    "D": "bare_soil",
+    "G": "grass",
+    "T": "woody_vegetation",
+    "V": "vehicle",
+    "A": "water"
+  },
+  "notes": [
+    "R roof, W facade. Unresolved boundaries, obscured and ambiguous targets are kept as ?. Low herbs and crops use grass.",
+    "144 spatial checks, unweighted. No water samples. Not full-class ground truth. No population accuracy estimate."
+  ],
+  "plates": [
+    "?PP?RR?R?RRRP?PPR?PRRPWP",
+    "P?WDRRRR?P?PPTPPPWPT?PPP",
+    "PW??R?PWP?PRPP?WVP???RWW",
+    "P?WWP?PRPRPP??R?W?RRP?PP",
+    "PPG?RD?PG?PPW?GRRTPPGP??",
+    "?W?PVGPVDGG?PWVRTP??PWWR"
+  ]
+}
