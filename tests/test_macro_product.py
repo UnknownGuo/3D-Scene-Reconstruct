@@ -51,3 +51,56 @@ def test_edits_cannot_disappear():
     c["changed_faces"] = np.arange(3, 7)
     with pytest.raises(ValueError):
         provenance(a, b, c)
+
+
+@pytest.mark.parametrize("coarse", [True, False])
+def test_catalog_scope_and_stale_inputs(tmp_path, coarse):
+    import json
+    from scratch.m3.refine.macro_product import catalogs, digest
+
+    bodies = tmp_path / "bodies"
+    bodies.mkdir()
+    cores = bodies / "cores.npz"
+    cores.write_bytes(b"bound")
+    (bodies / "catalog.json").write_text(
+        json.dumps(dict(binding="b", sha256=digest(cores), summary={"accepted": 2}))
+    )
+
+    def check():
+        return catalogs(tmp_path, "b", "p", coarse)
+
+    if coarse:
+        assert check() == ({"accepted": 2}, None, ())
+    else:
+        with pytest.raises(FileNotFoundError):
+            check()
+    columns = tmp_path / "columns"
+    columns.mkdir()
+    col = columns / "columns.json"
+    col.write_text(json.dumps({"patch": "p"}))
+    trees = tmp_path / "trees"
+    trees.mkdir()
+    (trees / "units").write_bytes(b"unit")
+    (trees / "catalog.json").write_text(
+        json.dumps(
+            dict(
+                columns=digest(col),
+                outputs={"units": digest(trees / "units")},
+                summary={"candidates": 3},
+            )
+        )
+    )
+    if coarse:
+        assert check() == ({"accepted": 2}, None, ())
+    else:
+        assert check() == (
+            {"accepted": 2},
+            {"candidates": 3},
+            ("trees/catalog.json", "columns/columns.json"),
+        )
+        (trees / "units").write_bytes(b"drift")
+        with pytest.raises(ValueError, match="crown"):
+            check()
+    cores.write_bytes(b"wrong")
+    with pytest.raises(ValueError, match="structure"):
+        check()

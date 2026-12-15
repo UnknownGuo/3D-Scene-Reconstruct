@@ -104,7 +104,32 @@ def ply(path, b, colors):
             raise ValueError("PLY round-trip failed: " + k)
 
 
-def run(root, coverage, packages, spots, out):
+def catalogs(root, binding, patch, coarse_only):
+    """Always verify building evidence. Tree-instance work is optional, never implied."""
+    body = load_json(root / "bodies/catalog.json")
+    if body["binding"] != binding or body["sha256"] != digest(
+        root / "bodies/cores.npz"
+    ):
+        raise ValueError("wrong structure catalog")
+    if coarse_only:
+        return body["summary"], None, ()
+    units = load_json(root / "trees/catalog.json")
+    if (
+        units["columns"] != digest(root / "columns/columns.json")
+        or load_json(root / "columns/columns.json")["patch"] != patch
+        or any(
+            digest(root / "trees" / name) != h for name, h in units["outputs"].items()
+        )
+    ):
+        raise ValueError("wrong crown catalog")
+    return (
+        body["summary"],
+        units["summary"],
+        ("trees/catalog.json", "columns/columns.json"),
+    )
+
+
+def run(root, coverage, packages, spots, out, coarse_only=False):
     b = read(root / "bound/mesh_manifest.json", root / "semantic")
     pkg = load_json(packages)
     if pkg["binding"] != b.binding:
@@ -120,18 +145,7 @@ def run(root, coverage, packages, spots, out):
     owner, rf = check_layer_source(root / "rf2", b, g, t, a)
     if rf["patch"] != digest(root / "patch/vote.json"):
         raise ValueError("wrong variant")
-    units = load_json(root / "trees/catalog.json")
-    body = load_json(root / "bodies/catalog.json")
-    if (
-        units["columns"] != digest(root / "columns/columns.json")
-        or load_json(root / "columns/columns.json")["patch"] != rf["patch"]
-        or body["binding"] != b.binding
-        or body["sha256"] != digest(root / "bodies/cores.npz")
-        or any(
-            digest(root / "trees" / name) != h for name, h in units["outputs"].items()
-        )
-    ):
-        raise ValueError("wrong crown or structure catalog")
+    bodies, trees, optional_inputs = catalogs(root, b.binding, rf["patch"], coarse_only)
     reg = region_codes(*grid_data(coverage), g)
     area, count, items = surface(b, g, reg, t, a, 3.0)
     sky = group(footprint(reg, t, a) * g["step"] ** 2)
@@ -166,8 +180,7 @@ def run(root, coverage, packages, spots, out):
         k: digest(root / k)
         for k in (
             "rf2/scene.json",
-            "trees/catalog.json",
-            "columns/columns.json",
+            *optional_inputs,
             "bodies/catalog.json",
             "patch/vote.json",
             "bound/mesh_manifest.json",
@@ -208,8 +221,9 @@ def run(root, coverage, packages, spots, out):
         counts=count,
         surface_m2=area,
         objects=items,
-        trees=units["summary"],
-        bodies=body["summary"],
+        scope="macro7_only" if coarse_only else "macro7_with_crown_inventory",
+        trees=trees,
+        bodies=bodies,
         validation=scores,
         notes=[
             "Both PLYs are already in the local frame. Do not apply the source transform again.",
@@ -229,4 +243,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     for k in ("root", "coverage", "packages", "spots", "out"):
         ap.add_argument(k, type=Path)
+    ap.add_argument(
+        "--coarse-only",
+        action="store_true",
+        help="Build seven-class surfaces without individual crown analysis.",
+    )
     run(**vars(ap.parse_args()))
