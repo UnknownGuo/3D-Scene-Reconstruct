@@ -1,0 +1,18 @@
+{
+  "body_inset_m": [
+    0.18,
+    0.13,
+    0.15
+  ],
+  "ground_clearance_m": 0.36,
+  "outer_margin_m": [
+    0.48,
+    0.33,
+    0.37
+  ],
+  "minimum_observed_vehicle_faces": 3,
+  "maximum_wheel_distance_m": 3.5,
+  "maximum_road_residual_m": 0.22,
+  "neighbours": 8,
+  "max_shared_area_m2": 0.05
+}
