@@ -256,7 +256,7 @@ def write_xml(path, assets, mat, plan):
     )
 
 
-def run(manifest, folder, terrain, crown, photos, spec, out):
+def run(manifest, folder, terrain, crown, photos, spec, out, patch_root=None):
     opt = json.loads(spec.read_text())
     src = Path(__file__).resolve().parents[3] / "configs/scene_vocab_macro7.json"
     classes = json.loads(src.read_text())["classes"]
@@ -264,7 +264,23 @@ def run(manifest, folder, terrain, crown, photos, spec, out):
         raise ValueError("changed macro materials")
     b = read(manifest, folder)
     g, t = terrain_grid.load_survey(terrain, b)
-    a = appearance.load(photos, crown, terrain, b)
+    source = None
+    if patch_root is None:
+        a = appearance.load(photos, crown, terrain, b)
+    else:
+        from scratch.m3.refine import patch_vote
+
+        for p, k in (
+            (manifest, "bound/mesh_manifest.json"),
+            (folder, "semantic"),
+            (terrain, "terrain"),
+            (photos, "appearance"),
+            (crown, "canopy2"),
+        ):
+            if p.resolve() != (patch_root / k).resolve():
+                raise ValueError("mixed scene roots")
+        source = digest(patch_root / "patch/vote.json")
+        a = patch_vote.load(patch_root, b, g, t)
     keys = assignment(b, g, t, a, opt)
     out.mkdir(parents=True, exist_ok=False)
     (out / "meshes").mkdir()
@@ -310,6 +326,7 @@ def run(manifest, folder, terrain, crown, photos, spec, out):
         matrix=b.mat.tolist(),
         frame=b.entry["target_frame"],
         appearance=digest(photos / "appearance.json"),
+        patch=source,
         registry=registry,
         scenarios=runs,
         owner_names=list(LAYERS),
@@ -324,4 +341,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for k in ("manifest", "folder", "terrain", "crown", "photos", "spec", "out"):
         parser.add_argument(k, type=Path)
+    parser.add_argument("--patch-root", type=Path)
     run(**vars(parser.parse_args()))
