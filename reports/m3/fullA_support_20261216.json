@@ -1,0 +1,1200 @@
+{
+  "scope": "Top-down coverage before appearance changes. Terrain support and photo checks are diagnostics only. Missing cells remain empty. No tuning or testing against the sealed test split.",
+  "columns_and_grid": {
+    "alert_m": 1,
+    "bindings": {
+      "columns": "6b20c0db52c89cb16f13fa4051ef03ddbc6c283a7e4c3714b378167cb257eb2e",
+      "coverage": "a338af35020b230b6add001112652d53dcaae932900b7a9081ad21dc34152360",
+      "mesh": "143f46bb9d8c59eeb02c3d27724aa6e5d428485480e98608a016e37ed794ccc6",
+      "overlap": "7443b6a1c002a1cb5cbd7d9352ff72133b730e299589c900a3856d189726efce",
+      "surface": "4b076b0b02c5b2aab91a48586bb592abb725378bc503ef3987327f74a3924d53",
+      "survey": "b32acb8de2ac6f03c65fcd29276225da2a0f335b64a668c829dcfe77ec03dd4d"
+    },
+    "cell_m2": 0.25,
+    "code": "2dc374ff051a0428e8f2c55db547fad3d2115334f03e0494e718146985dcaf11",
+    "config": {
+      "range_differences_m": [
+        0.5,
+        1,
+        2
+      ],
+      "sight_stride": 4,
+      "tile_m": 100,
+      "z_tolerance_m": 0.5
+    },
+    "note": "Each stage uses horizontal occupancy in the same cell. A retained point can represent a lower surface. Compare to measured top separately. Sight checks project a fixed subset of mesh hits into training maps. A nearer depth is compatible with occlusion, registration error or a wrong surface. No ground truth, interpolation or change to labels.",
+    "sha256": "52f1f575f823c696256ae9ce1b21bb90eaf2a6285a28c84a709b867de77de111",
+    "zones": {
+      "E": {
+        "cells": 1969520,
+        "depth": 1583484,
+        "fewer_three": 438241,
+        "flat_transition": 124232,
+        "flat_transition_jump": 204,
+        "fused": 1443922,
+        "fused_no_depth": 40,
+        "kept": 1443112,
+        "ledger": {
+          "face_far_z": 41715,
+          "face_fused_not_retained": 810,
+          "face_near_z": 1401305,
+          "face_no_fusion": 323718,
+          "gap_depth_not_fused": 1542,
+          "gap_fused_not_retained": 0,
+          "gap_no_depth_or_fusion": 200338,
+          "gap_with_retained": 92
+        },
+        "missing": 201972,
+        "other_overlap_gap": 1,
+        "overlap": 1004531,
+        "sight": {
+          "by_tolerance": [
+            {
+              "at_least_three": 85190,
+              "at_least_three_measured": 101450,
+              "farther": 256019,
+              "majority_nearer": 39506,
+              "near": 2796765,
+              "nearer": 2749055,
+              "no_near": 21341
+            },
+            {
+              "at_least_three": 88371,
+              "at_least_three_measured": 101450,
+              "farther": 153182,
+              "majority_nearer": 36084,
+              "near": 3080672,
+              "nearer": 2567985,
+              "no_near": 19110
+            },
+            {
+              "at_least_three": 90534,
+              "at_least_three_measured": 101450,
+              "farther": 113581,
+              "majority_nearer": 33366,
+              "near": 3256481,
+              "nearer": 2431777,
+              "no_near": 17225
+            }
+          ],
+          "measured": 5801839,
+          "no_depth": 6453,
+          "no_projection": 1096,
+          "projections": 6431861,
+          "sites": 110518
+        },
+        "transition": 349486,
+        "transition_gap": 0,
+        "transition_jump": 43065
+      },
+      "EC": {
+        "cells": 239856,
+        "depth": 223841,
+        "fewer_three": 18287,
+        "flat_transition": 17526,
+        "flat_transition_jump": 40,
+        "fused": 217251,
+        "fused_no_depth": 1,
+        "kept": 217190,
+        "ledger": {
+          "face_far_z": 3049,
+          "face_fused_not_retained": 61,
+          "face_near_z": 214141,
+          "face_no_fusion": 19818,
+          "gap_depth_not_fused": 1,
+          "gap_fused_not_retained": 0,
+          "gap_no_depth_or_fusion": 2786,
+          "gap_with_retained": 0
+        },
+        "missing": 2787,
+        "other_overlap_gap": 0,
+        "overlap": 207079,
+        "sight": {
+          "by_tolerance": [
+            {
+              "at_least_three": 13120,
+              "at_least_three_measured": 14461,
+              "farther": 49885,
+              "majority_nearer": 6022,
+              "near": 568095,
+              "nearer": 614562,
+              "no_near": 1392
+            },
+            {
+              "at_least_three": 13391,
+              "at_least_three_measured": 14461,
+              "farther": 30115,
+              "majority_nearer": 5373,
+              "near": 623839,
+              "nearer": 578588,
+              "no_near": 1209
+            },
+            {
+              "at_least_three": 13540,
+              "at_least_three_measured": 14461,
+              "farther": 21965,
+              "majority_nearer": 4830,
+              "near": 663983,
+              "nearer": 546594,
+              "no_near": 1089
+            }
+          ],
+          "measured": 1232542,
+          "no_depth": 250,
+          "no_projection": 0,
+          "projections": 1369279,
+          "sites": 14822
+        },
+        "transition": 50905,
+        "transition_gap": 0,
+        "transition_jump": 9907
+      },
+      "geometry_only": {
+        "cells": 58256,
+        "depth": 8710,
+        "fewer_three": 51121,
+        "flat_transition": 913,
+        "flat_transition_jump": 0,
+        "fused": 4759,
+        "fused_no_depth": 1,
+        "kept": 4753,
+        "ledger": {
+          "face_far_z": 288,
+          "face_fused_not_retained": 6,
+          "face_near_z": 4443,
+          "face_no_fusion": 11281,
+          "gap_depth_not_fused": 181,
+          "gap_fused_not_retained": 0,
+          "gap_no_depth_or_fusion": 42035,
+          "gap_with_retained": 22
+        },
+        "missing": 42238,
+        "other_overlap_gap": 0,
+        "overlap": 2404,
+        "sight": {
+          "by_tolerance": [
+            {
+              "at_least_three": 284,
+              "at_least_three_measured": 477,
+              "farther": 378,
+              "majority_nearer": 110,
+              "near": 1514,
+              "nearer": 756,
+              "no_near": 649
+            },
+            {
+              "at_least_three": 335,
+              "at_least_three_measured": 477,
+              "farther": 234,
+              "majority_nearer": 90,
+              "near": 1788,
+              "nearer": 626,
+              "no_near": 616
+            },
+            {
+              "at_least_three": 376,
+              "at_least_three_measured": 477,
+              "farther": 129,
+              "majority_nearer": 73,
+              "near": 2005,
+              "nearer": 514,
+              "no_near": 587
+            }
+          ],
+          "measured": 2648,
+          "no_depth": 382,
+          "no_projection": 103,
+          "projections": 4617,
+          "sites": 1004
+        },
+        "transition": 1755,
+        "transition_gap": 0,
+        "transition_jump": 14
+      },
+      "outside": {
+        "cells": 1729664,
+        "depth": 1359643,
+        "fewer_three": 419954,
+        "flat_transition": 106706,
+        "flat_transition_jump": 164,
+        "fused": 1226671,
+        "fused_no_depth": 39,
+        "kept": 1225922,
+        "ledger": {
+          "face_far_z": 38666,
+          "face_fused_not_retained": 749,
+          "face_near_z": 1187164,
+          "face_no_fusion": 303900,
+          "gap_depth_not_fused": 1541,
+          "gap_fused_not_retained": 0,
+          "gap_no_depth_or_fusion": 197552,
+          "gap_with_retained": 92
+        },
+        "missing": 199185,
+        "other_overlap_gap": 1,
+        "overlap": 797452,
+        "sight": {
+          "by_tolerance": [
+            {
+              "at_least_three": 72070,
+              "at_least_three_measured": 86989,
+              "farther": 206134,
+              "majority_nearer": 33484,
+              "near": 2228670,
+              "nearer": 2134493,
+              "no_near": 19949
+            },
+            {
+              "at_least_three": 74980,
+              "at_least_three_measured": 86989,
+              "farther": 123067,
+              "majority_nearer": 30711,
+              "near": 2456833,
+              "nearer": 1989397,
+              "no_near": 17901
+            },
+            {
+              "at_least_three": 76994,
+              "at_least_three_measured": 86989,
+              "farther": 91616,
+              "majority_nearer": 28536,
+              "near": 2592498,
+              "nearer": 1885183,
+              "no_near": 16136
+            }
+          ],
+          "measured": 4569297,
+          "no_depth": 6203,
+          "no_projection": 1096,
+          "projections": 5062582,
+          "sites": 95696
+        },
+        "transition": 298581,
+        "transition_gap": 0,
+        "transition_jump": 33158
+      },
+      "semantic": {
+        "cells": 1911264,
+        "depth": 1574774,
+        "fewer_three": 387120,
+        "flat_transition": 123319,
+        "flat_transition_jump": 204,
+        "fused": 1439163,
+        "fused_no_depth": 39,
+        "kept": 1438359,
+        "ledger": {
+          "face_far_z": 41427,
+          "face_fused_not_retained": 804,
+          "face_near_z": 1396862,
+          "face_no_fusion": 312437,
+          "gap_depth_not_fused": 1361,
+          "gap_fused_not_retained": 0,
+          "gap_no_depth_or_fusion": 158303,
+          "gap_with_retained": 70
+        },
+        "missing": 159734,
+        "other_overlap_gap": 1,
+        "overlap": 1002127,
+        "sight": {
+          "by_tolerance": [
+            {
+              "at_least_three": 84906,
+              "at_least_three_measured": 100973,
+              "farther": 255641,
+              "majority_nearer": 39396,
+              "near": 2795251,
+              "nearer": 2748299,
+              "no_near": 20692
+            },
+            {
+              "at_least_three": 88036,
+              "at_least_three_measured": 100973,
+              "farther": 152948,
+              "majority_nearer": 35994,
+              "near": 3078884,
+              "nearer": 2567359,
+              "no_near": 18494
+            },
+            {
+              "at_least_three": 90158,
+              "at_least_three_measured": 100973,
+              "farther": 113452,
+              "majority_nearer": 33293,
+              "near": 3254476,
+              "nearer": 2431263,
+              "no_near": 16638
+            }
+          ],
+          "measured": 5799191,
+          "no_depth": 6071,
+          "no_projection": 993,
+          "projections": 6427244,
+          "sites": 109514
+        },
+        "transition": 347731,
+        "transition_gap": 0,
+        "transition_jump": 43051
+      }
+    }
+  },
+  "nearest_retained_point": {
+    "bindings": {
+      "coverage": "a338af35020b230b6add001112652d53dcaae932900b7a9081ad21dc34152360",
+      "mesh": "143f46bb9d8c59eeb02c3d27724aa6e5d428485480e98608a016e37ed794ccc6",
+      "surface": "4b076b0b02c5b2aab91a48586bb592abb725378bc503ef3987327f74a3924d53",
+      "survey": "b32acb8de2ac6f03c65fcd29276225da2a0f335b64a668c829dcfe77ec03dd4d"
+    },
+    "code": "ecc95f3555e7d3b41c1a8a393372dd06ceebb5835cdcb259e791c6d16d6255c4",
+    "note": "Nearest retained 3-D point to each top hit. Half-cell to four-cell upper bounds are inclusive, followed by an open-ended bin. Four-connected regions beyond the last bound are review candidates, not deletion masks. Missing and out-of-scope cells are never populated.",
+    "retained": 53340814,
+    "sha256": "2063213114af75055c350621442524dc6bc601ac960a2e68c79d9b981af9d43a",
+    "trace": "46c6535435ccc9bbaf37526715b307baba477fe65f27a0745e2865fe8617508d",
+    "zones": {
+      "E": {
+        "all": {
+          "bins_m2": [
+            334805,
+            27206.5,
+            18984,
+            16561,
+            44330.5
+          ],
+          "hit_m2": 441887,
+          "p50_p95_p99_max_m": [
+            0.09846402825162533,
+            5.333035124600998,
+            10.511589920820992,
+            20.523234363394508
+          ]
+        },
+        "distant_components": 770,
+        "edges_inclusive_m": [
+          0.25,
+          0.5,
+          1,
+          2
+        ],
+        "largest_m2": 12083,
+        "missing_m2": 50493,
+        "no_sample": {
+          "bins_m2": [
+            0,
+            9426.75,
+            14387,
+            14823.25,
+            42495
+          ],
+          "hit_m2": 81132,
+          "p50_p95_p99_max_m": [
+            2.1918474735237545,
+            10.527875983055841,
+            13.784979161765127,
+            20.523234363394508
+          ]
+        },
+        "total_m2": 492380,
+        "with_sample": {
+          "bins_m2": [
+            334805,
+            17779.75,
+            4597,
+            1737.75,
+            1835.5
+          ],
+          "hit_m2": 360755,
+          "p50_p95_p99_max_m": [
+            0.08543674030777743,
+            0.3003618740566676,
+            0.9910735024318382,
+            17.660313862105802
+          ]
+        }
+      },
+      "EC": {
+        "all": {
+          "bins_m2": [
+            51952.75,
+            2331.75,
+            1068.25,
+            716.5,
+            3198
+          ],
+          "hit_m2": 59267.25,
+          "p50_p95_p99_max_m": [
+            0.08118769672539908,
+            2.5534918680308007,
+            13.056014271489216,
+            20.523234363394508
+          ]
+        },
+        "distant_components": 29,
+        "edges_inclusive_m": [
+          0.25,
+          0.5,
+          1,
+          2
+        ],
+        "largest_m2": 2079.75,
+        "missing_m2": 696.75,
+        "no_sample": {
+          "bins_m2": [
+            0,
+            489,
+            675.75,
+            621.75,
+            3183.25
+          ],
+          "hit_m2": 4969.75,
+          "p50_p95_p99_max_m": [
+            4.167554263445242,
+            16.14358064159569,
+            18.873802670009336,
+            20.523234363394508
+          ]
+        },
+        "total_m2": 59964,
+        "with_sample": {
+          "bins_m2": [
+            51952.75,
+            1842.75,
+            392.5,
+            94.75,
+            14.75
+          ],
+          "hit_m2": 54297.5,
+          "p50_p95_p99_max_m": [
+            0.07749478193501029,
+            0.23352727378271734,
+            0.4828225976672492,
+            6.036500095320943
+          ]
+        }
+      },
+      "geometry_only": {
+        "all": {
+          "bins_m2": [
+            966,
+            352.25,
+            302.25,
+            381.25,
+            2002.75
+          ],
+          "hit_m2": 4004.5,
+          "p50_p95_p99_max_m": [
+            2.0045028635918127,
+            10.603246016652022,
+            11.950750792204282,
+            13.349514665211682
+          ]
+        },
+        "distant_components": 47,
+        "edges_inclusive_m": [
+          0.25,
+          0.5,
+          1,
+          2
+        ],
+        "largest_m2": 625,
+        "missing_m2": 10559.5,
+        "no_sample": {
+          "bins_m2": [
+            0,
+            198.25,
+            276.75,
+            364.75,
+            1982
+          ],
+          "hit_m2": 2821.75,
+          "p50_p95_p99_max_m": [
+            4.390618275270069,
+            10.958971670086463,
+            12.118336711570674,
+            13.349514665211682
+          ]
+        },
+        "total_m2": 14564,
+        "with_sample": {
+          "bins_m2": [
+            966,
+            154,
+            25.5,
+            16.5,
+            20.75
+          ],
+          "hit_m2": 1182.75,
+          "p50_p95_p99_max_m": [
+            0.13990509919498995,
+            0.53312942756021,
+            4.2279675669985775,
+            11.664067726997924
+          ]
+        }
+      },
+      "outside": {
+        "all": {
+          "bins_m2": [
+            282852.25,
+            24874.75,
+            17915.75,
+            15844.5,
+            41132.5
+          ],
+          "hit_m2": 382619.75,
+          "p50_p95_p99_max_m": [
+            0.10270830125102215,
+            5.502373260803137,
+            10.288517765382757,
+            18.47139192949285
+          ]
+        },
+        "distant_components": 747,
+        "edges_inclusive_m": [
+          0.25,
+          0.5,
+          1,
+          2
+        ],
+        "largest_m2": 12083,
+        "missing_m2": 49796.25,
+        "no_sample": {
+          "bins_m2": [
+            0,
+            8937.75,
+            13711.25,
+            14201.5,
+            39311.75
+          ],
+          "hit_m2": 76162.25,
+          "p50_p95_p99_max_m": [
+            2.125662370121631,
+            10.12782012554932,
+            12.457691869065233,
+            18.47139192949285
+          ]
+        },
+        "total_m2": 432416,
+        "with_sample": {
+          "bins_m2": [
+            282852.25,
+            15937,
+            4204.5,
+            1643,
+            1820.75
+          ],
+          "hit_m2": 306457.5,
+          "p50_p95_p99_max_m": [
+            0.0871767681342286,
+            0.31265703615451723,
+            1.1344681533070096,
+            17.660313862105802
+          ]
+        }
+      },
+      "semantic": {
+        "all": {
+          "bins_m2": [
+            333839,
+            26854.25,
+            18681.75,
+            16179.75,
+            42327.75
+          ],
+          "hit_m2": 437882.5,
+          "p50_p95_p99_max_m": [
+            0.09783376019177562,
+            5.112144164709604,
+            10.421035440741479,
+            20.523234363394508
+          ]
+        },
+        "distant_components": 762,
+        "edges_inclusive_m": [
+          0.25,
+          0.5,
+          1,
+          2
+        ],
+        "largest_m2": 12059,
+        "missing_m2": 39933.5,
+        "no_sample": {
+          "bins_m2": [
+            0,
+            9228.5,
+            14110.25,
+            14458.5,
+            40513
+          ],
+          "hit_m2": 78310.25,
+          "p50_p95_p99_max_m": [
+            2.1375280133881227,
+            10.489743955913035,
+            13.875668166424433,
+            20.523234363394508
+          ]
+        },
+        "total_m2": 477816,
+        "with_sample": {
+          "bins_m2": [
+            333839,
+            17625.75,
+            4571.5,
+            1721.25,
+            1814.75
+          ],
+          "hit_m2": 359572.25,
+          "p50_p95_p99_max_m": [
+            0.08534125599748096,
+            0.2997218118793718,
+            0.9844355702562952,
+            17.660313862105802
+          ]
+        }
+      }
+    }
+  },
+  "top_m2_after_roof": {
+    "C": {
+      "class_evidence": [
+        [
+          3575.75,
+          0,
+          0
+        ],
+        [
+          0,
+          2875.25,
+          6411.25
+        ],
+        [
+          0,
+          20571.5,
+          1440
+        ],
+        [
+          0,
+          4717.5,
+          2266.25
+        ],
+        [
+          0,
+          11689.75,
+          794
+        ],
+        [
+          0,
+          3083.25,
+          393.5
+        ],
+        [
+          0,
+          514.5,
+          0
+        ],
+        [
+          0,
+          832,
+          102.75
+        ]
+      ],
+      "classes": [
+        3575.75,
+        9286.5,
+        22011.5,
+        6983.75,
+        12483.75,
+        3476.75,
+        514.5,
+        934.75
+      ],
+      "hit": 59267.25,
+      "inferred": 11407.75,
+      "missing": 732.75,
+      "observed": 44283.75,
+      "total": 60000,
+      "unknown": 3575.75
+    },
+    "E": {
+      "class_evidence": [
+        [
+          58879.75,
+          0,
+          0
+        ],
+        [
+          0,
+          21388.75,
+          18843.25
+        ],
+        [
+          0,
+          86228.25,
+          16913
+        ],
+        [
+          0,
+          15660.75,
+          9737
+        ],
+        [
+          0,
+          113704.75,
+          22766.25
+        ],
+        [
+          0,
+          55281.75,
+          15868.25
+        ],
+        [
+          0,
+          2498.25,
+          104
+        ],
+        [
+          0,
+          3030,
+          983
+        ]
+      ],
+      "classes": [
+        58879.75,
+        40232,
+        103141.25,
+        25397.75,
+        136471,
+        71150,
+        2602.25,
+        4013
+      ],
+      "hit": 441887,
+      "inferred": 85214.75,
+      "missing": 50493,
+      "observed": 297792.5,
+      "total": 492380,
+      "unknown": 58879.75
+    },
+    "EC": {
+      "class_evidence": [
+        [
+          3575.75,
+          0,
+          0
+        ],
+        [
+          0,
+          2875.25,
+          6411.25
+        ],
+        [
+          0,
+          20571.5,
+          1440
+        ],
+        [
+          0,
+          4717.5,
+          2266.25
+        ],
+        [
+          0,
+          11689.75,
+          794
+        ],
+        [
+          0,
+          3083.25,
+          393.5
+        ],
+        [
+          0,
+          514.5,
+          0
+        ],
+        [
+          0,
+          832,
+          102.75
+        ]
+      ],
+      "classes": [
+        3575.75,
+        9286.5,
+        22011.5,
+        6983.75,
+        12483.75,
+        3476.75,
+        514.5,
+        934.75
+      ],
+      "hit": 59267.25,
+      "inferred": 11407.75,
+      "missing": 696.75,
+      "observed": 44283.75,
+      "total": 59964,
+      "unknown": 3575.75
+    },
+    "fringe": {
+      "class_evidence": [
+        [
+          5328.5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1191.25,
+          1458.75
+        ],
+        [
+          0,
+          0,
+          0.25
+        ],
+        [
+          0,
+          852,
+          3472.75
+        ],
+        [
+          0,
+          2228,
+          3827.25
+        ],
+        [
+          0,
+          461.5,
+          271.75
+        ],
+        [
+          0,
+          1,
+          13.75
+        ]
+      ],
+      "classes": [
+        5328.5,
+        0,
+        2650,
+        0.25,
+        4324.75,
+        6055.25,
+        733.25,
+        14.75
+      ],
+      "hit": 19106.75,
+      "inferred": 9044.5,
+      "missing": 329401.25,
+      "observed": 4733.75,
+      "total": 348508,
+      "unknown": 5328.5
+    },
+    "geometry_only": {
+      "class_evidence": [
+        [
+          1255.5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          89,
+          197.5
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          471.5,
+          932
+        ],
+        [
+          0,
+          471.75,
+          565
+        ],
+        [
+          0,
+          0,
+          21.25
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "classes": [
+        1255.5,
+        1,
+        286.5,
+        0,
+        1403.5,
+        1036.75,
+        21.25,
+        0
+      ],
+      "hit": 4004.5,
+      "inferred": 1716.75,
+      "missing": 10559.5,
+      "observed": 1032.25,
+      "total": 14564,
+      "unknown": 1255.5
+    },
+    "outside": {
+      "class_evidence": [
+        [
+          55304,
+          0,
+          0
+        ],
+        [
+          0,
+          18513.5,
+          12432
+        ],
+        [
+          0,
+          65656.75,
+          15473
+        ],
+        [
+          0,
+          10943.25,
+          7470.75
+        ],
+        [
+          0,
+          102015,
+          21972.25
+        ],
+        [
+          0,
+          52198.5,
+          15474.75
+        ],
+        [
+          0,
+          1983.75,
+          104
+        ],
+        [
+          0,
+          2198,
+          880.25
+        ]
+      ],
+      "classes": [
+        55304,
+        30945.5,
+        81129.75,
+        18414,
+        123987.25,
+        67673.25,
+        2087.75,
+        3078.25
+      ],
+      "hit": 382619.75,
+      "inferred": 73807,
+      "missing": 49796.25,
+      "observed": 253508.75,
+      "total": 432416,
+      "unknown": 55304
+    },
+    "semantic": {
+      "class_evidence": [
+        [
+          57624.25,
+          0,
+          0
+        ],
+        [
+          0,
+          21388.75,
+          18842.25
+        ],
+        [
+          0,
+          86139.25,
+          16715.5
+        ],
+        [
+          0,
+          15660.75,
+          9737
+        ],
+        [
+          0,
+          113233.25,
+          21834.25
+        ],
+        [
+          0,
+          54810,
+          15303.25
+        ],
+        [
+          0,
+          2498.25,
+          82.75
+        ],
+        [
+          0,
+          3030,
+          983
+        ]
+      ],
+      "classes": [
+        57624.25,
+        40231,
+        102854.75,
+        25397.75,
+        135067.5,
+        70113.25,
+        2581,
+        4013
+      ],
+      "hit": 437882.5,
+      "inferred": 83498,
+      "missing": 39933.5,
+      "observed": 296760.25,
+      "total": 477816,
+      "unknown": 57624.25
+    },
+    "whole": {
+      "class_evidence": [
+        [
+          64208.25,
+          0,
+          0
+        ],
+        [
+          0,
+          21388.75,
+          18843.25
+        ],
+        [
+          0,
+          87419.5,
+          18371.75
+        ],
+        [
+          0,
+          15660.75,
+          9737.25
+        ],
+        [
+          0,
+          114556.75,
+          26239
+        ],
+        [
+          0,
+          57509.75,
+          19695.5
+        ],
+        [
+          0,
+          2959.75,
+          375.75
+        ],
+        [
+          0,
+          3031,
+          996.75
+        ]
+      ],
+      "classes": [
+        64208.25,
+        40232,
+        105791.25,
+        25398,
+        140795.75,
+        77205.25,
+        3335.5,
+        4027.75
+      ],
+      "hit": 460993.75,
+      "inferred": 94259.25,
+      "missing": 379930.25,
+      "observed": 302526.25,
+      "total": 840924,
+      "unknown": 64208.25
+    }
+  },
+  "sight_by_distance": {
+    "E": {
+      "le_0p5": {
+        "sites": 90546,
+        "no_data": 127,
+        "no_near": 1392,
+        "three_or_more": 87490
+      },
+      "middle": {
+        "sites": 8861,
+        "no_data": 926,
+        "no_near": 6685,
+        "three_or_more": 878
+      },
+      "gt_2": {
+        "sites": 11111,
+        "no_data": 5400,
+        "no_near": 11033,
+        "three_or_more": 3
+      }
+    },
+    "EC": {
+      "le_0p5": {
+        "sites": 13577,
+        "no_data": 4,
+        "no_near": 93,
+        "three_or_more": 13342
+      },
+      "middle": {
+        "sites": 453,
+        "no_data": 42,
+        "no_near": 333,
+        "three_or_more": 49
+      },
+      "gt_2": {
+        "sites": 792,
+        "no_data": 204,
+        "no_near": 783,
+        "three_or_more": 0
+      }
+    },
+    "outside": {
+      "le_0p5": {
+        "sites": 76969,
+        "no_data": 123,
+        "no_near": 1299,
+        "three_or_more": 74148
+      },
+      "middle": {
+        "sites": 8408,
+        "no_data": 884,
+        "no_near": 6352,
+        "three_or_more": 829
+      },
+      "gt_2": {
+        "sites": 10319,
+        "no_data": 5196,
+        "no_near": 10250,
+        "three_or_more": 3
+      }
+    }
+  },
+  "sight_note": "Sites sampled once per 2 m square where the same selected 0.5 m subcell was hit. Bins are 0-0.5, 0.5-2 and >2 m from a retained point. Compare first-hit range with per-view training depths (1 m band). no_data is a subset of no_near. Lack of support does not establish error."
+}
