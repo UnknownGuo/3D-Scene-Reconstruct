@@ -1,0 +1,11 @@
+{
+  "spacing": 3,
+  "seed": 75213,
+  "degrees": 12,
+  "margin": 4,
+  "cosine": 0.32,
+  "max_mpp": 0.047,
+  "per_label": 8,
+  "width": 186,
+  "pool": 2500
+}
