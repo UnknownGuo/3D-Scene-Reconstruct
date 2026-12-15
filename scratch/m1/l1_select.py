@@ -13,7 +13,7 @@ import sys
 
 import numpy as np
 
-REPO = "/home/guo/data2/worktrees/3D-Scene-Construct_r4"
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "pipeline"))
 import mesh_io  # noqa: E402
 
