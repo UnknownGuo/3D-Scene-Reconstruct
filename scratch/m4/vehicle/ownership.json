@@ -1,0 +1,8 @@
+{
+  "max_area_m2": 0.02,
+  "max_extent_m": 0.5,
+  "minimum_fit_views": 3,
+  "minimum_fit_span_deg": 12,
+  "observed_ring_with_photos": 2,
+  "observed_ring_without_photos": 3
+}
