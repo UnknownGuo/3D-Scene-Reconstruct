@@ -1,0 +1,34 @@
+{
+  "directions": 20,
+  "maximum_views": 18,
+  "loss_scale_m": 0.085,
+  "min_support": 4,
+  "max_iterations": 40,
+  "coarse_angle_steps": 24,
+  "min_dimensions_m": [
+    1.9,
+    1.05,
+    0.82
+  ],
+  "max_dimensions_m": [
+    16.8,
+    3.45,
+    4.4
+  ],
+  "max_translation_m": 2.2,
+  "min_fit_iou": 0.74,
+  "min_check_iou": 0.69,
+  "min_check_single_iou": 0.47,
+  "max_center_jitter_m": 0.38,
+  "max_lwh_jitter_m": [
+    0.62,
+    0.38,
+    0.46
+  ],
+  "max_axis_jitter_deg": 12,
+  "max_height_gap_m": 0.55,
+  "max_lw_overlap_m2": 0.15,
+  "min_fit_separation_deg": 14,
+  "shape": "rounded_midroof_v1",
+  "roof_weight": 0.08
+}
