@@ -1,0 +1,15 @@
+{
+  "inset": 0.12,
+  "min_cells": 4,
+  "min_face_fraction": 0.6,
+  "min_sector_votes": 2,
+  "min_bin_distance": 2,
+  "min_direction_fraction": 0.5,
+  "floor_min": 2.4,
+  "floor_max": 4.5,
+  "min_width_ratio": 0.61,
+  "min_height_ratio": 0.61,
+  "alignment": 0.32,
+  "alignment_m": 0.23,
+  "min_score": 0.26
+}

@@ -1,0 +1,11 @@
+{
+  "query": "window .",
+  "text_min": 0.2,
+  "box_min": 0.16,
+  "nms": 0.48,
+  "max_side_m": 6.5,
+  "min_side_m": 0.36,
+  "known_min": 0.7,
+  "vertical_min": 0.62,
+  "min_direction_cells": 1800
+}
