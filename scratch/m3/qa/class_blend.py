@@ -94,7 +94,20 @@ def legend(active, opts, light):
     return "\n".join(rows)
 
 
-def build(scene, tag, v, f, q, opt, active, view, materials, manifest, source=None):
+def build(
+    scene,
+    tag,
+    v,
+    f,
+    q,
+    opt,
+    active,
+    view,
+    materials,
+    manifest,
+    source=None,
+    selection=None,
+):
     import bpy
 
     exact = source is None
@@ -114,7 +127,8 @@ def build(scene, tag, v, f, q, opt, active, view, materials, manifest, source=No
     scene.camera.data.passepartout_alpha = 0
     native.style(scene, [view], opt)
     group = io.grouping(q)
-    for code, ids in io.parts(group, np.ones(len(f), bool)):
+    keep = np.ones(len(f), bool) if selection is None else selection
+    for code, ids in io.parts(group, keep):
         cid = int(q["label_id"][ids[0]])
         key = active[cid]
         folders_by_kind = dict.fromkeys("BCV", folders[key])
@@ -176,23 +190,84 @@ def simplified(v, f, q, limit=LIMIT):
     return step, lod
 
 
-def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT):
+def read_selection(folder, manifest, n):
+    # A review subset is never interpreted as an updated production mesh.
+    report = folder / "report.json"
+    data = json.loads(report.read_text())
+    archive = folder / "subset.npz"
+    if (
+        data["product"] != manifest
+        or data["faces"] != n
+        or data["sha256"] != io.sha(archive)
+        or not data["limit_m"] > 0
+        or not np.isfinite(data["limit_m"])
+    ):
+        raise ValueError("unbound review selection")
+    with np.load(archive, allow_pickle=False) as z:
+        keep = z["keep"]
+    if (
+        keep.shape != (n,)
+        or keep.dtype != bool
+        or not keep.any()
+        or data["keep"] != int(keep.sum())
+        or data["removed"] != int((~keep).sum())
+    ):
+        raise ValueError("invalid review selection")
+    return keep, dict(
+        report=io.sha(report),
+        subset=data["sha256"],
+        threshold_m=data["limit_m"],
+        removed=data["removed"],
+    )
+
+
+def preview_selection(v, f, q, mask, limit):
+    if mask is None:
+        return simplified(v, f, q, limit)
+    ids = np.flatnonzero(mask)
+    # Compact before clustering. Removed faces and unused vertices must
+    # not affect the geometry or origin indices of the light view.
+    used, inv = np.unique(f[ids].reshape(-1), return_inverse=True)
+    subset = {k: values[ids] for k, values in q.items()}
+    item = simplified(v[used], inv.reshape(-1, 3).astype("i4"), subset, limit)
+    if item is None:
+        return None
+    step, (x, y, a, source) = item
+    return step, (x, y, a, ids[source])
+
+
+def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT, review=None):
     import bpy
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.file_preview_type = "NONE"
     bpy.context.preferences.filepaths.save_version = 0
     view = frame(v)
-    preview = simplified(v, f, q, limit)
+    selected, metadata = (
+        read_selection(review, digest, len(f)) if review is not None else (None, None)
+    )
+    preview = preview_selection(v, f, q, selected, limit)
     default = bpy.context.scene
     exact = bpy.data.scenes.new(FULL) if preview else default
     materials = {}
-    build(exact, "原", v, f, q, opts, active, view, materials, digest)
+    build(
+        exact, "原", v, f, q, opts, active, view, materials, digest, selection=selected
+    )
     if preview:
         step, (x, y, a, ids) = preview
         build(default, "简", x, y, a, opts, active, view, materials, digest, ids)
         default["cell_m"] = step
     note = legend(active, opts, bool(preview))
+    if metadata is not None:
+        for sc in bpy.data.scenes:
+            sc["subset_report"] = metadata["report"]
+            sc["usage"] = "删面检查副本。保留面号，勿用于测量或仿真。"
+            sc["original_mesh"] = False
+        note = (
+            "跨空面检查副本 · 仅供比较\n"
+            + f"隐藏 {metadata['removed']:,} 面，未作填补。\n"
+            + note.replace("原始网格，用于核对", "筛选后原尺寸三角面")
+        )
     add_key(note)
     bpy.context.view_layer.update()
     if "FINISHED" not in bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True):
@@ -226,7 +301,11 @@ def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT):
         scene = bpy.data.scenes[name]
         if (
             scene["manifest_sha256"] != digest
-            or scene["original_mesh"] != (parents is None)
+            or scene["original_mesh"] != (parents is None and metadata is None)
+            or (
+                metadata is not None
+                and scene.get("subset_report") != metadata["report"]
+            )
             or scene.camera.data.sensor_fit != "HORIZONTAL"
             or scene.display.shading.color_type != "MATERIAL"
         ):
@@ -247,7 +326,9 @@ def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT):
             faces,
             pack,
             io.grouping(pack),
-            np.ones(len(faces), bool),
+            selected
+            if parents is None and selected is not None
+            else np.ones(len(faces), bool),
             opts,
             parents,
         )
@@ -261,6 +342,8 @@ def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT):
     )
     if preview:
         result.update(light=verify(FAST, x, y, a, ids), step_m=step)
+    if metadata is not None:
+        result["subset"] = metadata
     if set(seen) != set(active.values()):
         raise ValueError("lost semantic class")
     result.update(
@@ -272,9 +355,11 @@ def save_checked(path, v, f, q, digest, opts, active, limit=LIMIT):
     return result
 
 
-def run(root, out):
+def run(root, out, review=None):
     if out.suffix != ".blend" or out.exists() or out.with_suffix(".json").exists():
         raise ValueError("need a fresh .blend destination")
+    if review is not None and out.name == "A_macro7.blend":
+        raise ValueError("use a separate filename for subset review")
     v, f, q, digest = io.load_product(root)
     check_product(root, q, digest)
     opts = io.options()
@@ -282,7 +367,7 @@ def run(root, out):
     out.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         path = Path(tmp) / out.name
-        result = save_checked(path, v, f, q, digest, opts, active)
+        result = save_checked(path, v, f, q, digest, opts, active, review=review)
         result["code"] = {
             p.name: io.sha(p)
             for p in map(
@@ -303,4 +388,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--review", type=Path)
     run(**vars(parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])))
