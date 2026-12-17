@@ -16,17 +16,21 @@ from scratch.m3.train_workspace import digest
 from scratch.m4.holdout import load_scene
 
 
-def order(catalog, radio=True):
+def order(catalog, radio=True, *, editable=False):
     """A global material control is a prior for inspection, not causal attribution."""
     result = []
     for item in catalog["candidates"]:
-        if item["gate"] != "accepted" or not item["building"]:
+        accepted = item["gate"] == "accepted" and bool(item["building"])
+        candidate = (not item["building"] and item.get("core", 0) > 0
+                     and item["gate"].startswith("reject:"))
+        if not accepted and (editable or not candidate):
             continue
         links = [r for r in item["radio"] if r["complete"]]
         sensitive = sum(bool(r["glass_sensitive"]) for r in links)
         if radio and not sensitive:
             continue
-        priority = (-sensitive, -len(links), -item["wall_m2"], int(item["building"]))
+        key = int(item["building"] if accepted else item["core"])
+        priority = (-sensitive, -len(links), -item["wall_m2"], not accepted, key)
         result.append((priority, item))
     return [x for _, x in sorted(result, key=lambda a: a[0])]
 
@@ -151,7 +155,9 @@ def frame(v, f, inside):
 
 
 def select(b, catalog, mode, index, prior):
-    choices = order(catalog, mode != "control")
+    # The survey command can propose seam repairs; its index is always in
+    # the official-only namespace, never in the broader inspection queue.
+    choices = order(catalog, mode != "control", editable=True)
     if not choices:
         raise ValueError("no qualifying building for requested experiment")
     if mode == "match":
@@ -210,7 +216,79 @@ def support(b, g, t, fids, body):
     )
 
 
-def run(root, catalog, out, mode="radio", index=0, prior=None):
+def check_membership(chosen, owner, work, quarantine):
+    key = chosen["building"]
+    if (not key or chosen["core"] in quarantine or owner.shape != work.shape
+            or int((owner == key).sum()) != chosen["faces"]
+            or not np.array_equal(owner == key, work == key)):
+        raise ValueError("quarantined or unbound working identity")
+
+
+def _check_reviews(report, p0, trial, chosen):
+    from scratch.m3.qa import body_trial, surface_contract
+
+    complete = p0 / "complete.json"
+    if not complete.is_file() or not trial.is_file():
+        raise ValueError("missing P0 complete.json or trial.json")
+    p0_hash = digest(complete)
+    if report.get("p0") != p0_hash or report.get("trial") != digest(trial):
+        raise ValueError("stale intake: P0 or trial changed")
+    surface, current = load_json(complete), load_json(trial)
+    if (surface.get("product") != report["product"]
+            or current.get("product") != report["product"]
+            or surface.get("catalog") != report["catalog"]
+            or surface.get("code") != digest(Path(surface_contract.__file__))
+            or current.get("code") != digest(Path(body_trial.__file__))
+            or not current.get("profile")
+            or current["profile"] != surface.get("inputs", {}).get("profiles")):
+        raise ValueError("foreign P0 or trial evidence")
+
+    core = chosen["core"]
+    rows = [r for r in current.get("rows", []) if r["core"] == core]
+    if (current.get("flagged") != report["quarantine"]
+            or current.get("review") != report["provisional"]
+            or core in current["flagged"] or core in current["review"]
+            or len(rows) != 1 or rows[0]["official"] != chosen["building"]
+            or rows[0]["trial"] != "unchanged"):
+        raise ValueError("conflicting trial or quarantine")
+    for name in ("ground.npz", "faces.npz"):
+        path = p0 / name
+        if not path.is_file() or surface.get("outputs", {}).get(name) != digest(path):
+            raise ValueError("missing or changed P0 evidence: " + name)
+    return p0_hash
+
+
+def guard(entry, intake, root, catalog, chosen, owner, *, p0=None, trial=None):
+    """This command proposes only exact seam joins; never approve novel geometry."""
+    if intake is None:
+        if entry.get("provenance", {}).get("region") in ("L1", "L2"):
+            return None
+        raise ValueError("full-scene survey requires --intake")
+    if p0 is None or trial is None:
+        raise ValueError("survey with intake requires --p0 and --trial")
+    from scratch.m4.building import intake as source
+
+    report = load_json(intake / "complete.json")
+    path = intake / "identities.npz"
+    if (report["product"] != digest(root / "product/manifest.json")
+            or report["catalog"] != digest(catalog / "catalog.json")
+            or report["survey_code"] != digest(Path(__file__))
+            or report["code"] != digest(Path(source.__file__))
+            or report["outputs"][path.name] != digest(path)):
+        raise ValueError("stale intake")
+    p0_hash = _check_reviews(report, p0, trial, chosen)
+    with np.load(path) as layers:
+        check_membership(chosen, owner, layers["working_official"], report["quarantine"])
+    jobs = [j for j in report["jobs"] if j["core"] == chosen["core"]]
+    if (len(jobs) != 1 or jobs[0]["official"] != chosen["building"]
+            or jobs[0]["role"] != "unchanged" or jobs[0]["automatic_edit"]):
+        raise ValueError("conflicting work order")
+    return dict(receipt=digest(intake / "complete.json"), p0=p0_hash,
+                restrictions=jobs[0]["review"], automatic_edit=False)
+
+
+def run(root, catalog, out, mode="radio", index=0, prior=None, intake=None, *,
+        p0=None, trial=None):
     b, variants = load_scene(root)
     info = load_json(catalog / "catalog.json")
     if (
@@ -220,6 +298,8 @@ def run(root, catalog, out, mode="radio", index=0, prior=None):
     ):
         raise ValueError("wrong building catalog or development links")
     chosen = select(b, info, mode, index, prior)
+    receipt = guard(b.entry, intake, root, catalog, chosen, b.data["building_instance_id"],
+                    p0=p0, trial=trial)
     region = b.data["building_instance_id"] == chosen["building"]
     verts = np.unique(b.f[region])
     fids = np.flatnonzero(np.isin(b.f, verts).any(1))
@@ -257,6 +337,7 @@ def run(root, catalog, out, mode="radio", index=0, prior=None):
         mode=mode,
         position=index,
         building=chosen,
+        intake=receipt,
         frame=frame_info,
         before=before,
         after=after,
@@ -312,4 +393,7 @@ if __name__ == "__main__":
     p.add_argument("--mode", choices=["radio", "match", "control"], default="radio")
     p.add_argument("--index", type=int, default=0)
     p.add_argument("--prior", type=Path)
+    p.add_argument("--intake", type=Path)
+    p.add_argument("--p0", type=Path, help="Current surface directory containing complete.json")
+    p.add_argument("--trial", type=Path, help="Current candidate review trial.json file")
     run(**vars(p.parse_args()))
