@@ -1,0 +1,359 @@
+{
+  "scope": "Development only. Geometry diagnostics, not survey accuracy. View links use detection proxies, not raw instance masks. No changes to official identities, baseline geometry or RT materials.",
+  "product": "b011437704ee95719ce8e385213ddc1971d77972e71d84f39802febb2a462fde",
+  "train": "ec261231cfca2df4944977cc79847c48f2f378f5d331681d3dd4c7d02fde162e",
+  "references": 1175,
+  "diagnostic_band_m": 1.0,
+  "minimum_views": 3,
+  "source_faces": {
+    "anchor": 6783533,
+    "clearance_open": 4072,
+    "clearance_probes": 7048,
+    "contact_bodies": 40,
+    "far": 121769,
+    "guard_cells": 46245,
+    "matched": 7797666,
+    "no_fov": 9549,
+    "no_valid": 128875,
+    "occlusion": 7080002,
+    "semantic_cross": [
+      [
+        1789893,
+        1174185
+      ],
+      [
+        799714,
+        4382771
+      ],
+      [
+        649817,
+        1226577
+      ]
+    ],
+    "through": 1353793,
+    "tight": 7391012,
+    "total": 10022957
+  },
+  "faces_note": "Semantic cross rows unknown, direct, inferred; columns other, geometry anchor. All surface flags can overlap. Clearance count is transects, not passages.",
+  "ground_checks": {
+    "baseline": {
+      "errors_m": {
+        "n": 5768,
+        "p5": 0.004999923706054688,
+        "p50": 0.07022857666015625,
+        "p90": 0.2884391784667969,
+        "p95": 0.4098197937011713,
+        "p99": 0.7980397033691404
+      },
+      "withheld": 5852
+    },
+    "estimated_cells": 1356521,
+    "filtered": {
+      "errors_m": {
+        "n": 5667,
+        "p5": 0.004772186279296875,
+        "p50": 0.06912994384765625,
+        "p90": 0.28540039062500006,
+        "p95": 0.4201782226562499,
+        "p99": 0.8183734130859377
+      },
+      "withheld": 5852
+    },
+    "paired_m": [
+      {
+        "n": 5661,
+        "p5": 0.00492095947265625,
+        "p50": 0.0696258544921875,
+        "p90": 0.28461456298828125,
+        "p95": 0.40587615966796875,
+        "p99": 0.801864624023436
+      },
+      {
+        "n": 5661,
+        "p5": 0.0047607421875,
+        "p50": 0.0690765380859375,
+        "p90": 0.2853546142578125,
+        "p95": 0.419708251953125,
+        "p99": 0.8173767089843746
+      }
+    ],
+    "prior_seed_cells": 763813,
+    "seed_cells": 710505
+  },
+  "gaps_m2": {
+    "column_has_samples": 408.5,
+    "few_depths": 13443.25,
+    "few_in_range": 224.0,
+    "few_views": 12595.75,
+    "foreground_only": 23785.5,
+    "other_depths": 36.0
+  },
+  "source_samples": {
+    "gap": {
+      "cells": 201972,
+      "cells_selected": 9,
+      "cells_with_points": 92,
+      "points": 244,
+      "selected": 46
+    },
+    "weak_top": {
+      "cells": 177322,
+      "cells_selected": 4506,
+      "cells_with_points": 7342,
+      "points": 318761,
+      "selected": 216591
+    }
+  },
+  "tracks": {
+    "C": {
+      "candidates": 53,
+      "conflicting_pairs": 20,
+      "flags": {
+        "glue_suspect": 22,
+        "inconsistent": 49,
+        "split_suspect": 8,
+        "unconfirmed": 5
+      },
+      "linked": 48,
+      "pairs": 75,
+      "review": 53,
+      "split_pairs": 4
+    },
+    "V": {
+      "candidates": 396,
+      "conflicting_pairs": 9,
+      "flags": {
+        "glue_suspect": 33,
+        "inconsistent": 290,
+        "split_suspect": 24,
+        "unconfirmed": 115
+      },
+      "linked": 281,
+      "pairs": 81,
+      "review": 361,
+      "split_pairs": 12
+    }
+  },
+  "track_rules": {
+    "building_samples": 768,
+    "exclude_truncated": true,
+    "min_angle_deg": 10,
+    "min_common": 6,
+    "min_competing_share": 0.5,
+    "min_faces": 3,
+    "min_overlap": 0.3,
+    "min_pixels": 6,
+    "min_sam_iou": 0.7,
+    "min_samples": 8,
+    "min_visible_share": 0.2,
+    "seed": 1729,
+    "vehicle_samples": 128
+  },
+  "identity": {
+    "radio": [
+      43,
+      49
+    ],
+    "provisional": [
+      37,
+      39,
+      44,
+      47,
+      49
+    ],
+    "quarantine": [
+      18
+    ],
+    "fragments": 33568,
+    "unseeded_faces": 217788,
+    "provisional_faces": 426004,
+    "quarantined_faces": 3030,
+    "radio_links": 36,
+    "crossings": 88,
+    "registered": 39,
+    "eligible_for_seam_check_only": 38,
+    "blocked_from_seam_check": 15,
+    "unassigned_core_is_not_editable": true
+  },
+  "rf": {
+    "note": "Per-object material sensitivity on two development links, not measured wall properties. Delta PL dB = glass minus same-partition concrete. No field test coordinates.",
+    "by_candidate": {
+      "C49": [
+        {
+          "band": 3.2,
+          "crossed": true,
+          "paired_db": -20.993243394101313,
+          "robust": true,
+          "second": 480
+        },
+        {
+          "band": 4.9,
+          "crossed": false,
+          "paired_db": 0.0,
+          "robust": false,
+          "second": 205
+        }
+      ],
+      "C43": [
+        {
+          "band": 3.2,
+          "crossed": false,
+          "paired_db": -8.268120744503449e-06,
+          "robust": false,
+          "second": 480
+        },
+        {
+          "band": 4.9,
+          "crossed": true,
+          "paired_db": -28.81111499435702,
+          "robust": true,
+          "second": 205
+        }
+      ]
+    },
+    "replay_consistent": true,
+    "faces": {
+      "C43": 87273,
+      "C49": 109617,
+      "facade": 2099151,
+      "other_facade": 1902261
+    },
+    "schedules": {
+      "patch_confirm": [
+        60,
+        61,
+        62
+      ],
+      "patch_dev": [
+        42,
+        43,
+        44
+      ]
+    },
+    "paired": [
+      {
+        "band": 3.2,
+        "second": 480,
+        "seeds": [
+          42,
+          43,
+          44,
+          60,
+          61,
+          62
+        ],
+        "baseline_to_split": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "split_to_glass_C49": [
+          -22.430514134370966,
+          -43.35410747414099,
+          -37.26387705095044,
+          -19.55597265383166,
+          -18.311626491950562,
+          -16.966867652794306
+        ],
+        "split_to_glass_C43": [
+          -11.124495235552374,
+          -1.641240723415649e-05,
+          1.3960160174519842e-06,
+          -1.238342548504079e-07,
+          -1.0781349146782304e-08,
+          -0.2486721040430666
+        ]
+      },
+      {
+        "band": 4.9,
+        "second": 205,
+        "seeds": [
+          42,
+          43,
+          44,
+          60,
+          61,
+          62
+        ],
+        "baseline_to_split": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "split_to_glass_C49": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "split_to_glass_C43": [
+          -39.499806095576716,
+          -34.7844749653793,
+          -37.192900050626534,
+          -22.837755023334736,
+          -18.577437488026234,
+          -22.34737565284378
+        ]
+      }
+    ],
+    "same_source_paths": true,
+    "archive_identical": 11,
+    "archive_compared": 12,
+    "archive_max_abs_difference": {
+      "ds_ns": 5.684341886080802e-14,
+      "gain": 0.0,
+      "mean_delay_ns": 1.1368683772161603e-13,
+      "pl_db": 0.0
+    }
+  },
+  "receipts": {
+    "intake": "71059cfc0fb0df7eb5083488502748bac98dd650a38ed30411709bf3e8b14f11",
+    "p0": "0122e26fbd6bf19a29c52c98a6bf983c8d67d2d20a72a9e528df7867b37b4dc5",
+    "radio": "39f068666fe5fc1c98e61a4f2314169493c0f1e51c25441af46a09a3f7530ae2",
+    "tracks": "70b30d06a2a6d42e205c3b3631ba545e94be41e4d5b1f3746177821c8519d21b",
+    "handoff": "d6d825555854cc2b9fd434b811656c97b0c0093a1fc7d1e92652a2a5c38d4bb6",
+    "trial": "f286087a72166a07a987c8cc6c05aaadecbf45ca2953ec76c6731fb2b2deba7c",
+    "face_depth": "53bf8646a2056377651163d02adacf7a498cd0c5dd1164a72e810b05d52965ef",
+    "gap_sources": "928e315e9d12558cd5c3e8640d63681542b1947250afec3edfe3af58b5f95ef2"
+  },
+  "work_orders": 449,
+  "automatic_edits": 0,
+  "review_notes": "All orders are review-only. Multibox is a review signal; conflict flags may overlap. Contact and clearance tests do not establish ground truth.",
+  "review_per_track": 414,
+  "track_multibox_candidates": {
+    "buildings": 37,
+    "vehicles": 51
+  },
+  "review_pairs": 156,
+  "split_pair_counts": {
+    "C": 4,
+    "V": 12
+  },
+  "receipts_verified": true,
+  "missing_grid_followup": {
+    "cells": 9,
+    "samples": 46,
+    "in_frame_projections": 196,
+    "by_outcome": {
+      "agree": 180,
+      "hidden": 11,
+      "near": 2,
+      "invalid": 3
+    },
+    "max_angle_between_support_rays_deg_min_max": [
+      4.6636501884732064,
+      7.9241301660884504
+    ],
+    "largest_within_cell_height_range_m": 1.2197312275504402,
+    "automatic_fill": false,
+    "note": "Each retained point was independently projected using its source index and the same frozen training poses/depth. This is an internal consistency check, not an independent measurement."
+  }
+}
