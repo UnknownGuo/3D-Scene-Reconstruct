@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="东侧小样 · 哪些候选被单独保留" viewBox="0 0 620 245">
+<title>东侧小样 · 哪些候选被单独保留</title><rect width="620" height="245" fill="#f6f9fc" rx="14"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#15324a"><text x="24" y="38" font-size="22" fill="#15324a" text-anchor="start" font-weight="650">东侧小样 · 哪些候选被单独保留</text>
+<text x="24" y="80" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">屋面候选</text>
+<rect x="136" y="64" width="350" height="20" rx="4" fill="#e7eef5"/>
+<rect x="136" y="64" width="32.55813953488372" height="20" rx="4" fill="#2765ae"/>
+<text x="595" y="80" font-size="18" fill="#2765ae" text-anchor="end" font-weight="600">16 组</text>
+<text x="24" y="126" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">独立建筑</text>
+<rect x="136" y="110" width="350" height="20" rx="4" fill="#e7eef5"/>
+<rect x="136" y="110" width="28.488372093023255" height="20" rx="4" fill="#07796e"/>
+<text x="595" y="126" font-size="18" fill="#07796e" text-anchor="end" font-weight="600">14 组</text>
+<text x="24" y="172" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">车辆候选</text>
+<rect x="136" y="156" width="350" height="20" rx="4" fill="#e7eef5"/>
+<rect x="136" y="156" width="350" height="20" rx="4" fill="#2765ae"/>
+<text x="595" y="172" font-size="18" fill="#2765ae" text-anchor="end" font-weight="600">172 组</text>
+<text x="24" y="218" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">独立车辆</text>
+<rect x="136" y="202" width="350" height="20" rx="4" fill="#e7eef5"/>
+<rect x="136" y="202" width="234.01162790697674" height="20" rx="4" fill="#07796e"/>
+<text x="595" y="218" font-size="18" fill="#07796e" text-anchor="end" font-weight="600">115 组</text>
+</g></svg>

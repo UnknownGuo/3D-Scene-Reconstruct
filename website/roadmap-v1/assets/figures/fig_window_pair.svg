@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="用另一张照片独立估计的位置检查窗角配对，示意图" viewBox="0 0 620 231">
+<title>用另一张照片独立估计的位置检查窗角配对，示意图</title><rect width="620" height="231" fill="#f6f9fc" rx="14"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#15324a"><text x="24" y="38" font-size="22" fill="#15324a" text-anchor="start" font-weight="650">窗户相似时，先检查位置是否对得上</text>
+<rect x="26" y="61" width="258" height="95" rx="4" fill="#dce8f4"/>
+<rect x="48" y="77" width="53" height="62" rx="4" fill="white"/>
+<path d="M74 77v62M48 104h53" stroke="#8294a8" stroke-width="1.2" stroke-linejoin="round" fill="none" />
+<rect x="127" y="77" width="53" height="62" rx="4" fill="white"/>
+<path d="M153 77v62M127 104h53" stroke="#8294a8" stroke-width="1.2" stroke-linejoin="round" fill="none" />
+<rect x="206" y="77" width="53" height="62" rx="4" fill="white"/>
+<path d="M232 77v62M206 104h53" stroke="#8294a8" stroke-width="1.2" stroke-linejoin="round" fill="none" />
+<circle cx="127" cy="77" r="6" fill="#07796e"/>
+<circle cx="127" cy="77" r="3" fill="#15324a"/>
+<text x="151" y="188" font-size="20" fill="#07796e" text-anchor="middle" font-weight="600">投回同一个窗角</text>
+<rect x="334" y="61" width="258" height="95" rx="4" fill="#dce8f4"/>
+<rect x="356" y="77" width="53" height="62" rx="4" fill="white"/>
+<path d="M382 77v62M356 104h53" stroke="#8294a8" stroke-width="1.2" stroke-linejoin="round" fill="none" />
+<rect x="435" y="77" width="53" height="62" rx="4" fill="white"/>
+<path d="M461 77v62M435 104h53" stroke="#8294a8" stroke-width="1.2" stroke-linejoin="round" fill="none" />
+<rect x="514" y="77" width="53" height="62" rx="4" fill="white"/>
+<path d="M540 77v62M514 104h53" stroke="#8294a8" stroke-width="1.2" stroke-linejoin="round" fill="none" />
+<circle cx="435" cy="77" r="6" fill="#07796e"/>
+<circle cx="514" cy="77" r="6" fill="#bb5c1b"/>
+<path d="M445 77h60m-7 -6l7 6l-7 6" stroke="#bb5c1b" stroke-width="2" stroke-linejoin="round" fill="none" />
+<text x="459" y="188" font-size="20" fill="#bb5c1b" text-anchor="middle" font-weight="600">偏到邻窗，需复查</text>
+<text x="310" y="218" font-size="16" fill="#526981" text-anchor="middle" font-weight="600">圆点表示同一位置从两个视角投回后的落点</text>
+</g></svg>

@@ -1,0 +1,114 @@
+{
+ "fig_1a_sparse_cloud.png": {
+  "source": "ad3845f0e4ab3d8e35d108c17f1109db781c42a68ba876fe4a4efe5b4397e0cb",
+  "file": "web_fig_1a_sparse_cloud.webp",
+  "sha256": "91ac89d5801dec38da43ab8510803ee6f0d5701839e3f0e0421fb77fd8b1be0d",
+  "width": 1100,
+  "height": 572
+ },
+ "fig_1c_l1_mesh.png": {
+  "source": "780abc7bc3ebd0646a71e8735d8cd28ed7ba97d9afc0ab9db685e2ca29080824",
+  "file": "web_fig_1c_l1_mesh.webp",
+  "sha256": "4ce79cadf39d12878d2d9892319ba51422f63a4cf1600359ea2d8b03d2a60596",
+  "width": 1100,
+  "height": 825
+ },
+ "fig_1d_facade_overlay.jpg": {
+  "source": "8ea145a2e7e96b1bb97416f971597b8e13de040d71411710b1b41005d16faa1a",
+  "file": "web_fig_1d_facade_overlay.webp",
+  "sha256": "171ce8b3f6015fa1a571d311594c6c169b16f784b6e1f18bf410a5e5d992d80a",
+  "width": 1100,
+  "height": 733
+ },
+ "fig_2c_instances.png": {
+  "source": "845142ddfac80df8a3765ee4ec9d6ab1e3b1cf5a84e9ecaf064dd4edff4b5379",
+  "file": "web_fig_2c_instances.webp",
+  "sha256": "6bcc6dad39e0f255be6484d1566db591db3fc0385db05338db0fb9473bd9ffbe",
+  "width": 651,
+  "height": 1100
+ },
+ "fig_3a_l2_blocks.png": {
+  "source": "3cacf40793106a2658f2b0f8d4f9bf21cd31c92249d6545f245739ec143bcc9e",
+  "file": "web_fig_3a_l2_blocks.webp",
+  "sha256": "68eb949a5e338cf550b7e7e06239270c50db7a939453093cd77e4af2c683866c",
+  "width": 1100,
+  "height": 749
+ },
+ "fig_3b_depth.png": {
+  "source": "852e52e046f540e048a28d390eb7429f44a9a4da1841c66e60b6eb5cd1967b06",
+  "file": "web_fig_3b_depth.webp",
+  "sha256": "c0d7f6403acbc55a8e03fed3b3f223b613b31b0371fd5dd5abc28dff94d53be7",
+  "width": 1100,
+  "height": 1020
+ },
+ "fig_3b_overlap.png": {
+  "source": "8ef4e299c99291094dc208d359ea8361791b7d2f96b79d4f373e3d2ff68910d6",
+  "file": "web_fig_3b_overlap.webp",
+  "sha256": "e6d94dc23e89367c7f6221f0d27fe4a4bc3608224bc338110600e9a569119baa",
+  "width": 1100,
+  "height": 1020
+ },
+ "fig_3b_proximity.png": {
+  "source": "b0900ec0cd537225ccb4bd448a8ee529d264ed2adfb24ca4cd4fe84ccfb5ca09",
+  "file": "web_fig_3b_proximity.webp",
+  "sha256": "9785230ff96971dc20244ee217d9b6f9731596b9be6b01a30c48085932fa77fe",
+  "width": 1100,
+  "height": 1020
+ },
+ "fig_4b_canopy_profile.png": {
+  "source": "4d5f4942b5c760f64c322f8a5b6e03ba812066953d2299e07066fba767de88af",
+  "file": "web_fig_4b_canopy_profile.webp",
+  "sha256": "60adb6ca8f0d4df0dcf5058c0d6d26b24c97a10f8855f81609d80a35ad9bb215",
+  "width": 1100,
+  "height": 639
+ },
+ "fig_4c_facade_boundary.jpg": {
+  "source": "7166b1e2610a77505c0a1296024c20fb5f5cdae82e456f26cd6f123739b18ad1",
+  "file": "web_fig_4c_facade_boundary.webp",
+  "sha256": "707637418291175b567db55fe20efef51e67071881953ffb30442739782e7e53",
+  "width": 1100,
+  "height": 681
+ },
+ "fig_c_reservoir_top.png": {
+  "source": "318cf31c83fbb4ff502d83466d81916fa4a38be4fce873ac97d749a109a1545d",
+  "file": "fig_c_reservoir_top.webp",
+  "sha256": "80c6cc989e389f3a637b1285c3eb61925c030b6ac75c404a87473a24d088f849",
+  "width": 900,
+  "height": 900
+ },
+ "fig_c_reservoir_clean.png": {
+  "source": "5677b95c9792c0ff41e4562a82d6180fc8885e5d52e26134e0f8befe2af7954a",
+  "file": "fig_c_reservoir_clean.webp",
+  "sha256": "e2429de4446120e03c270c8b695924ed9e0529478b5bfdf0aa43a28070941ed1",
+  "width": 900,
+  "height": 900
+ },
+ "fig_c_farm_top.png": {
+  "source": "13c27b3025fcd0e71e11e182aaf988be48b9a8ec78ea7c8b5c703bd8bb7b018f",
+  "file": "fig_c_farm_top.webp",
+  "sha256": "ef966fe36a18fd3904ee751a898ba97f0231ac90441f5519330d787aec829200",
+  "width": 900,
+  "height": 900
+ },
+ "fig_c_farm_clean.png": {
+  "source": "baa27b6957f1c29a65a18cd8b14312d98518af1c4cc742c7ce37abd155b59f18",
+  "file": "fig_c_farm_clean.webp",
+  "sha256": "8b625b82ebb578e69c701c414649d4c12583b7c57dbfeca4159d853ccf3ed8bf",
+  "width": 900,
+  "height": 900
+ },
+ "fig_c_b_top.png": {
+  "source": "a4593c5d2f32e0c71fed093e74439715572a3f5c56c1414fa0a884c14bdcb06c",
+  "file": "fig_c_b_top.webp",
+  "sha256": "25cf3ff2e7b18cdb2ec8e988c56aae19d6c94f29d58385e409245ffa7b70fc15",
+  "width": 900,
+  "height": 900
+ },
+ "fig_c_b_clean.png": {
+  "source": "13cc78d5a2a79709bb9b3c4f88c415451eb92bddc774d7d65db4f6a0a1cdcfde",
+  "file": "fig_c_b_clean.webp",
+  "sha256": "2b2b48a1f1ad6785eb78349186868109beaad8b0ea0536db87639d0db255533e",
+  "width": 900,
+  "height": 900
+ }
+}

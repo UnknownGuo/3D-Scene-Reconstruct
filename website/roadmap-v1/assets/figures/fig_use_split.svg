@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A 区航拍照片的用途 · 1,451 张" viewBox="0 0 620 155">
+<title>A 区航拍照片的用途 · 1,451 张</title><rect width="620" height="155" fill="#f6f9fc" rx="14"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#15324a"><text x="24" y="38" font-size="22" fill="#15324a" text-anchor="start" font-weight="650">A 区航拍照片的用途 · 1,451 张</text>
+<rect x="24" y="62" width="463.197794624397" height="32" rx="0" fill="#2765ae"/>
+<rect x="24" y="118" width="13" height="13" rx="3" fill="#2765ae"/>
+<text x="45" y="131" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">训练 1,175 张</text>
+<rect x="487.197794624397" y="62" width="53.61268090971744" height="32" rx="0" fill="#07796e"/>
+<rect x="214.66666666666666" y="118" width="13" height="13" rx="3" fill="#07796e"/>
+<text x="235.66666666666666" y="131" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">验证 136 张</text>
+<rect x="540.8104755341144" y="62" width="55.1895244658856" height="32" rx="0" fill="#8294a8"/>
+<rect x="405.3333333333333" y="118" width="13" height="13" rx="3" fill="#8294a8"/>
+<text x="426.3333333333333" y="131" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">测试 140 张</text>
+</g></svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="核心与外围的四类面积占比。照片直接支持的比例分别为 68.50% 和 55.72%。" viewBox="0 0 620 242">
+<title>核心与外围的四类面积占比。照片直接支持的比例分别为 68.50% 和 55.72%。</title><rect width="620" height="242" fill="#f6f9fc" rx="14"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#15324a"><text x="24" y="38" font-size="22" fill="#15324a" text-anchor="start" font-weight="650">从正上方看，有多少表面能得到照片支持？</text>
+<rect x="25" y="60" width="17" height="17" rx="2" fill="#07796e"/>
+<text x="50" y="75" font-size="19" fill="#15324a" text-anchor="start" font-weight="500">照片支持</text>
+<rect x="171" y="60" width="17" height="17" rx="2" fill="#e1b442"/>
+<text x="196" y="75" font-size="19" fill="#15324a" text-anchor="start" font-weight="500">推断</text>
+<rect x="317" y="60" width="17" height="17" rx="2" fill="#8494aa"/>
+<text x="342" y="75" font-size="19" fill="#15324a" text-anchor="start" font-weight="500">未判定</text>
+<rect x="463" y="60" width="17" height="17" rx="2" fill="#ffffff"/>
+<path d="M463 60h17v17h-17z" stroke="#8294a8" stroke-width="1" stroke-linejoin="round" fill="none" />
+<text x="488" y="75" font-size="19" fill="#15324a" text-anchor="start" font-weight="500">没有网格</text>
+<text x="24" y="128" font-size="21" fill="#15324a" text-anchor="start" font-weight="650">核心区</text>
+<rect x="117" y="99" width="326.0751617637249" height="43" rx="0" fill="#07796e"/>
+<text x="280.0375808818625" y="128" font-size="22" fill="#fff" text-anchor="middle" font-weight="600">68.50%</text>
+<rect x="443.0751617637249" y="99" width="97.08886998865987" height="43" rx="0" fill="#e1b442"/>
+<rect x="540.1640317523847" y="99" width="47.30509972650257" height="43" rx="0" fill="#8494aa"/>
+<rect x="587.4691314788873" y="99" width="5.530868521112668" height="43" rx="0" fill="#ffffff"/>
+<path d="M117 99h476v43h-476z" stroke="#748699" stroke-width="1.1" stroke-linejoin="round" fill="none" />
+<text x="24" y="200" font-size="21" fill="#15324a" text-anchor="start" font-weight="650">外围</text>
+<rect x="117" y="171" width="265.2330394805003" height="43" rx="0" fill="#07796e"/>
+<text x="249.61651974025014" y="200" font-size="22" fill="#fff" text-anchor="middle" font-weight="600">55.72%</text>
+<rect x="382.2330394805003" y="171" width="80.79068998371937" height="43" rx="0" fill="#e1b442"/>
+<rect x="463.0237294642196" y="171" width="75.16096536668394" height="43" rx="0" fill="#8494aa"/>
+<rect x="538.1846948309036" y="171" width="54.815305169096426" height="43" rx="0" fill="#ffffff"/>
+<path d="M117 171h476v43h-476z" stroke="#748699" stroke-width="1.1" stroke-linejoin="round" fill="none" />
+</g></svg>

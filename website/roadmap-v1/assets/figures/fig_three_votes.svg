@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="与验证照片自动分类一致的比例" viewBox="0 0 620 199">
+<title>与验证照片自动分类一致的比例</title><rect width="620" height="199" fill="#f6f9fc" rx="14"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#15324a"><text x="24" y="38" font-size="22" fill="#15324a" text-anchor="start" font-weight="650">与验证照片自动分类一致的比例</text>
+<text x="24" y="80" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">原始投票</text>
+<rect x="150" y="64" width="330" height="20" rx="4" fill="#e7eef5"/>
+<rect x="150" y="64" width="209.81399999999996" height="20" rx="4" fill="#2765ae"/>
+<text x="595" y="80" font-size="18" fill="#2765ae" text-anchor="end" font-weight="600">63.58%</text>
+<text x="24" y="126" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">检查屋顶后</text>
+<rect x="150" y="110" width="330" height="20" rx="4" fill="#e7eef5"/>
+<rect x="150" y="110" width="205.821" height="20" rx="4" fill="#2765ae"/>
+<text x="595" y="126" font-size="18" fill="#2765ae" text-anchor="end" font-weight="600">62.37%</text>
+<text x="24" y="172" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">七类成品</text>
+<rect x="150" y="156" width="330" height="20" rx="4" fill="#e7eef5"/>
+<rect x="150" y="156" width="197.703" height="20" rx="4" fill="#07796e"/>
+<text x="595" y="172" font-size="18" fill="#07796e" text-anchor="end" font-weight="600">59.91%</text>
+</g></svg>

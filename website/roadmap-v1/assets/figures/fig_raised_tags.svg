@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="标为地面却高出附近地面 3 米以上的三角面" viewBox="0 0 620 199">
+<title>标为地面却高出附近地面 3 米以上的三角面</title><rect width="620" height="199" fill="#f6f9fc" rx="14"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#15324a"><text x="24" y="38" font-size="22" fill="#15324a" text-anchor="start" font-weight="650">标为地面却高出附近地面 3 米以上的三角面</text>
+<text x="24" y="80" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">铺装</text>
+<rect x="120" y="64" width="333" height="20" rx="4" fill="#e7eef5"/>
+<rect x="120" y="64" width="181.25523" height="20" rx="4" fill="#2765ae"/>
+<text x="595" y="80" font-size="18" fill="#2765ae" text-anchor="end" font-weight="600">108,862 面</text>
+<text x="24" y="126" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">草地</text>
+<rect x="120" y="110" width="333" height="20" rx="4" fill="#e7eef5"/>
+<rect x="120" y="110" width="329.068935" height="20" rx="4" fill="#07796e"/>
+<text x="595" y="126" font-size="18" fill="#07796e" text-anchor="end" font-weight="600">197,639 面</text>
+<text x="24" y="172" font-size="18" fill="#15324a" text-anchor="start" font-weight="500">裸土</text>
+<rect x="120" y="156" width="333" height="20" rx="4" fill="#e7eef5"/>
+<rect x="120" y="156" width="100.344555" height="20" rx="4" fill="#bb5c1b"/>
+<text x="595" y="172" font-size="18" fill="#bb5c1b" text-anchor="end" font-weight="600">60,267 面</text>
+</g></svg>

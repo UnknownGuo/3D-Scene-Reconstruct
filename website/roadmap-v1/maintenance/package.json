@@ -1,0 +1,10 @@
+{
+  "name": "coarse-atlas-review",
+  "private": true,
+  "scripts": {
+    "test": "node verify_browser.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

@@ -1,0 +1,2295 @@
+{
+ "title": "三维重建 · 研发进展",
+ "subtitle": "从航拍照片到七类三维粗模，按街区核对形状、分类和可用范围",
+ "currentStage": "跨场景通用粗模",
+ "domain": "3d.mingqiguo.com",
+ "chapters": [
+  "进展章节/07_跨场景通用粗模.md",
+  "进展章节/06_产品研发路线与粗模验收.md",
+  "进展章节/00_项目总览.md",
+  "进展章节/01_M1_真实几何底座.md",
+  "进展章节/02_M2_七类语义与仿真闭环.md",
+  "进展章节/03_M3_全A扩展与无线敏感性.md",
+  "进展章节/04_M4_局部对象精修与交付.md",
+  "进展章节/05_研究风险与工程经验录.md"
+ ],
+ "spine": [
+  {
+   "id": "C1",
+   "code": "C1",
+   "label": "样块与基线",
+   "status": "done",
+   "statusText": "三地冻结 520 张",
+   "kind": "spine",
+   "children": []
+  },
+  {
+   "id": "C2",
+   "code": "C2",
+   "label": "相机与几何",
+   "status": "done",
+   "statusText": "双机稠密完成",
+   "kind": "spine",
+   "children": []
+  },
+  {
+   "id": "C3",
+   "code": "C3",
+   "label": "七类语义",
+   "status": "done",
+   "statusText": "v4 三地全量",
+   "kind": "spine",
+   "children": []
+  },
+  {
+   "id": "C4",
+   "code": "C4",
+   "label": "水陆与地形",
+   "status": "done",
+   "statusText": "假水全拦截",
+   "kind": "spine",
+   "children": []
+  },
+  {
+   "id": "C5",
+   "code": "C5",
+   "label": "对象粗模装配",
+   "status": "done",
+   "statusText": "三地装配完成",
+   "kind": "spine",
+   "children": []
+  },
+  {
+   "id": "C6",
+   "code": "C6",
+   "label": "Blender 交付",
+   "status": "done",
+   "statusText": "三份可编辑粗模",
+   "kind": "spine",
+   "children": []
+  },
+  {
+   "id": "C7",
+   "code": "C7",
+   "label": "三地对照验收",
+   "status": "done",
+   "statusText": "复验通过",
+   "kind": "spine",
+   "children": []
+  },
+  {
+   "id": "P0",
+   "code": "P0",
+   "label": "产品研发路线",
+   "status": "active",
+   "statusText": "三版可预览",
+   "kind": "spine",
+   "children": []
+  },
+  {
+   "id": "P1",
+   "code": "P1",
+   "label": "确立验证样本",
+   "status": "active",
+   "statusText": "范围已核",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "P1A",
+     "code": "P1A",
+     "label": "首批样区与交付",
+     "status": "active",
+     "statusText": "查看粗模",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P1A-1",
+       "code": "P1A-1",
+       "label": "核对可复用观测",
+       "status": "active",
+       "statusText": "尺度待核",
+       "kind": "step",
+       "children": []
+      },
+      {
+       "id": "P1A-2",
+       "code": "P1A-2",
+       "label": "圈定第一条街",
+       "status": "done",
+       "statusText": "清单已定",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P1A-1"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P1B",
+     "code": "P1B",
+     "label": "独立参照与校准",
+     "status": "active",
+     "statusText": "补独立参照",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P1B-1",
+       "code": "P1B-1",
+       "label": "隔离建模与评价数据",
+       "status": "done",
+       "statusText": "清单核对",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P1A-1"
+       ]
+      },
+      {
+       "id": "P1B-2",
+       "code": "P1B-2",
+       "label": "标定参考误差",
+       "status": "pending",
+       "statusText": "待交叉复核",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P1A-2",
+        "P1B-1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "code": "P2",
+   "label": "按对象生成粗模",
+   "status": "active",
+   "statusText": "三版已生成",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "P2A",
+     "code": "P2A",
+     "label": "地形、道路和水面",
+     "status": "risk",
+     "statusText": "估算待核",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P2A-1",
+       "code": "P2A-1",
+       "label": "恢复分段地面",
+       "status": "active",
+       "statusText": "已分层补面",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P1B-2"
+       ]
+      },
+      {
+       "id": "P2A-2",
+       "code": "P2A-2",
+       "label": "保留道路和水岸",
+       "status": "active",
+       "statusText": "水岸待实测",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P2A-1"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P2B",
+     "code": "P2B",
+     "label": "建筑主体与通道",
+     "status": "active",
+     "statusText": "34 处轮廓调整",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P2B-1",
+       "code": "P2B-1",
+       "label": "分栋并恢复轮廓",
+       "status": "active",
+       "statusText": "全区已提取",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P2A-1"
+       ]
+      },
+      {
+       "id": "P2B-2",
+       "code": "P2B-2",
+       "label": "建立分层体量",
+       "status": "active",
+       "statusText": "保留 70 片",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P2B-1"
+       ]
+      },
+      {
+       "id": "P2B-3",
+       "code": "P2B-3",
+       "label": "核对通道与连廊",
+       "status": "active",
+       "statusText": "复查楼前净空",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P2B-2"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P2C",
+     "code": "P2C",
+     "label": "车辆分类与替换",
+     "status": "active",
+     "statusText": "404 个候选",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P2C-1",
+       "code": "P2C-1",
+       "label": "分车与判断车型",
+       "status": "active",
+       "statusText": "小样 20 / 20",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P1B-2"
+       ]
+      },
+      {
+       "id": "P2C-2",
+       "code": "P2C-2",
+       "label": "选择模板并落地",
+       "status": "risk",
+       "statusText": "3 辆支撑不全",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P2C-1",
+        "P2A-1"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P2D",
+     "code": "P2D",
+     "label": "树冠形状与疏密",
+     "status": "risk",
+     "statusText": "树冠待核",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P2D-1",
+       "code": "P2D-1",
+       "label": "拟合树冠外形",
+       "status": "active",
+       "statusText": "保留冠隙",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P2A-1",
+        "P2B-2"
+       ]
+      },
+      {
+       "id": "P2D-2",
+       "code": "P2D-2",
+       "label": "估计厚度与疏密",
+       "status": "risk",
+       "statusText": "密度待核",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P2D-1"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P2E",
+     "code": "P2E",
+     "label": "重复与特殊物体",
+     "status": "active",
+     "statusText": "原型与例外",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P2E-1",
+       "code": "P2E-1",
+       "label": "一次建模，多处复用",
+       "status": "active",
+       "statusText": "8 种原型",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P1B-2"
+       ]
+      },
+      {
+       "id": "P2E-2",
+       "code": "P2E-2",
+       "label": "处理独特外形",
+       "status": "active",
+       "statusText": "特殊外形待核",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P1B-2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "code": "P3",
+   "label": "装配与自动复核",
+   "status": "active",
+   "statusText": "三版装配",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "P3A",
+     "code": "P3A",
+     "label": "场景装配与回退",
+     "status": "risk",
+     "statusText": "遮挡复核",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P3A-1",
+       "code": "P3A-1",
+       "label": "合并分块与去重",
+       "status": "active",
+       "statusText": "位置时序复查",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P2A-2",
+        "P2B-3",
+        "P2C-2",
+        "P2D-2",
+        "P2E-1",
+        "P2E-2"
+       ]
+      },
+      {
+       "id": "P3A-2",
+       "code": "P3A-2",
+       "label": "遮挡补全与自查",
+       "status": "active",
+       "statusText": "80 条退步",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P3A-1"
+       ]
+      },
+      {
+       "id": "P3A-3",
+       "code": "P3A-3",
+       "label": "失败后换方法复验",
+       "status": "active",
+       "statusText": "小样通过扩区",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P3A-2"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P3B",
+     "code": "P3B",
+     "label": "编辑与交付",
+     "status": "active",
+     "statusText": "三版已复开",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P3B-1",
+       "code": "P3B-1",
+       "label": "复查编辑与重开",
+       "status": "active",
+       "statusText": "双端已重开",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P3A-3"
+       ]
+      },
+      {
+       "id": "P3B-2",
+       "code": "P3B-2",
+       "label": "形成可复核报告",
+       "status": "active",
+       "statusText": "11 处同机位",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P3B-1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "code": "P4",
+   "label": "分区验收与放行",
+   "status": "risk",
+   "statusText": "未通过",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "P4A",
+     "code": "P4A",
+     "label": "粗模验收总表",
+     "status": "active",
+     "statusText": "待标定",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P4A-1",
+       "code": "P4A-1",
+       "label": "统一计数和误差口径",
+       "status": "pending",
+       "statusText": "待验证",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P1B-2"
+       ]
+      },
+      {
+       "id": "P4A-2",
+       "code": "P4A-2",
+       "label": "核心区与外围门槛",
+       "status": "pending",
+       "statusText": "待验证",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P4A-1"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P4B",
+     "code": "P4B",
+     "label": "全区范围与验证",
+     "status": "active",
+     "statusText": "按原边界统计",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "P4B-1",
+       "code": "P4B-1",
+       "label": "第一条街验证",
+       "status": "risk",
+       "statusText": "首段记录",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P3B-2",
+        "P4A-2"
+       ]
+      },
+      {
+       "id": "P4B-2",
+       "code": "P4B-2",
+       "label": "独立街区复验",
+       "status": "pending",
+       "statusText": "待验证",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P4B-1"
+       ]
+      },
+      {
+       "id": "P4B-3",
+       "code": "P4B-3",
+       "label": "全区分块与最终验收",
+       "status": "risk",
+       "statusText": "未通过",
+       "kind": "step",
+       "children": [],
+       "requires": [
+        "P4B-2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "code": "P5",
+   "label": "后续产品路线",
+   "status": "pending",
+   "statusText": "后续",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "P5A",
+     "code": "P5A",
+     "label": "浏览、写实与产品化",
+     "status": "pending",
+     "statusText": "暂缓",
+     "kind": "branch",
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "M0",
+   "code": "总览",
+   "label": "项目总览",
+   "status": "active",
+   "statusText": "粗模可浏览",
+   "kind": "spine",
+   "children": []
+  },
+  {
+   "id": "M1",
+   "code": "M1",
+   "label": "重建街区形状",
+   "status": "done",
+   "statusText": "小样有缺口",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "1A",
+     "code": "1A",
+     "label": "相机位置和方向",
+     "status": "done",
+     "statusText": "两区照片已定位",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "1A-01",
+       "code": "1A-01",
+       "kind": "step",
+       "label": "选择航片并核对定位",
+       "status": "done",
+       "statusText": "A 区 1,451 张",
+       "requires": []
+      },
+      {
+       "id": "1A-02",
+       "code": "1A-02",
+       "kind": "step",
+       "label": "从同一屋角找相机位置",
+       "status": "done",
+       "statusText": "两区全部定位",
+       "requires": [
+        "1A-01"
+       ]
+      },
+      {
+       "id": "1A-03",
+       "code": "1A-03",
+       "kind": "step",
+       "label": "用其他测量查尺度和高度",
+       "status": "done",
+       "statusText": "B 区雷达对照",
+       "requires": [
+        "1A-02"
+       ]
+      },
+      {
+       "id": "1A-compute",
+       "code": "分工",
+       "label": "两台电脑各算哪一步",
+       "status": "done",
+       "statusText": "按实测耗时分工",
+       "kind": "leaf"
+      }
+     ]
+    },
+    {
+     "id": "1B",
+     "code": "1B",
+     "label": "按用途分开照片",
+     "status": "done",
+     "statusText": "三组已固定",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "1B-01",
+       "code": "1B-01",
+       "kind": "step",
+       "label": "按采集编号分配用途",
+       "status": "done",
+       "statusText": "三组共 1,451 张",
+       "requires": [
+        "1A-02"
+       ]
+      },
+      {
+       "id": "1B-02",
+       "code": "1B-02",
+       "kind": "step",
+       "label": "排查邻图是否用错",
+       "status": "done",
+       "statusText": "排除 276 张",
+       "requires": [
+        "1B-01"
+       ]
+      },
+      {
+       "id": "1B-03",
+       "code": "1B-03",
+       "kind": "step",
+       "label": "验证照片能查到哪里",
+       "status": "done",
+       "statusText": "10,079 个检查点",
+       "requires": [
+        "1B-01"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "1C",
+     "code": "1C",
+     "label": "重建街区白模",
+     "status": "risk",
+     "statusText": "一处屋面缺失",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "1C-01",
+       "code": "1C-01",
+       "kind": "step",
+       "label": "选定屋面和近景",
+       "status": "done",
+       "statusText": "340 张近景",
+       "requires": [
+        "1B-01"
+       ]
+      },
+      {
+       "id": "1C-02",
+       "code": "1C-02",
+       "kind": "step",
+       "label": "从照片得到三维点",
+       "status": "done",
+       "statusText": "4,055 万个点",
+       "requires": [
+        "1C-01"
+       ]
+      },
+      {
+       "id": "1C-03",
+       "code": "1C-03",
+       "kind": "step",
+       "label": "把三维点连成表面",
+       "status": "done",
+       "statusText": "273,336 个面",
+       "requires": [
+        "1C-02"
+       ]
+      },
+      {
+       "id": "1C-04",
+       "code": "1C-04",
+       "label": "逐格查屋顶缺口",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "初版 317 格全空",
+       "requires": [
+        "1C-03"
+       ]
+      },
+      {
+       "id": "1C-05",
+       "code": "1C-05",
+       "label": "追查哪张照片拍到缺口",
+       "kind": "step",
+       "status": "done",
+       "statusText": "近景 0 张，中距 11 张",
+       "requires": [
+        "1C-04",
+        "1B-02"
+       ]
+      },
+      {
+       "id": "B1",
+       "code": "经验 B1",
+       "label": "合并深度图为什么变慢",
+       "status": "bug",
+       "statusText": "改成七组",
+       "kind": "bug"
+      }
+     ]
+    },
+    {
+     "id": "1D",
+     "code": "1D",
+     "label": "对照照片检查外墙",
+     "status": "active",
+     "statusText": "东向缺验证照",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "1D-01",
+       "code": "1D-01",
+       "kind": "step",
+       "label": "量屋面四侧的网格面积",
+       "status": "done",
+       "statusText": "12 条窄带",
+       "requires": [
+        "1C-03"
+       ]
+      },
+      {
+       "id": "1D-02",
+       "code": "1D-02",
+       "kind": "step",
+       "label": "把网格叠回真实照片",
+       "status": "risk",
+       "statusText": "东向缺照片",
+       "requires": [
+        "1D-01"
+       ]
+      },
+      {
+       "id": "R1",
+       "code": "风险 R1",
+       "label": "北侧面少，东侧缺照片",
+       "status": "risk",
+       "statusText": "尚待核实",
+       "kind": "risk"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "code": "M2",
+   "label": "小样三维语义粗建模",
+   "status": "done",
+   "statusText": "小样已试跑",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "2A",
+     "code": "2A",
+     "label": "选帧与七类分割",
+     "status": "done",
+     "statusText": "435 张照片",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "2A-01",
+       "code": "2A-01",
+       "kind": "step",
+       "label": "分类类别及判定规则",
+       "status": "done",
+       "statusText": "七类地物",
+       "requires": [
+        "1B-01"
+       ]
+      },
+      {
+       "id": "2A-02",
+       "code": "2A-02",
+       "kind": "step",
+       "label": "近景和中距照片怎么选",
+       "status": "done",
+       "statusText": "共选 435 张",
+       "requires": [
+        "2A-01",
+        "1C-01"
+       ]
+      },
+      {
+       "id": "2A-03",
+       "code": "2A-03",
+       "kind": "step",
+       "label": "把一张照片变成分类图",
+       "status": "done",
+       "statusText": "435 张已处理",
+       "requires": [
+        "2A-02"
+       ]
+      },
+      {
+       "id": "B2",
+       "code": "经验 B2",
+       "label": "旧版分类和叠图错在哪",
+       "status": "bug",
+       "statusText": "改用七类",
+       "kind": "bug"
+      }
+     ]
+    },
+    {
+     "id": "2B",
+     "code": "2B",
+     "label": "照片与三维表面对齐",
+     "status": "done",
+     "statusText": "实拍 68.1%",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "2B-01",
+       "code": "2B-01",
+       "kind": "step",
+       "label": "树挡住楼时，票投给谁",
+       "status": "done",
+       "statusText": "只投最近面",
+       "requires": [
+        "2A-03",
+        "1C-03"
+       ]
+      },
+      {
+       "id": "2B-02",
+       "code": "2B-02",
+       "kind": "step",
+       "label": "多张照片意见不同怎么办",
+       "status": "done",
+       "statusText": "未判定 17.0%",
+       "requires": [
+        "2B-01"
+       ]
+      },
+      {
+       "id": "2B-03",
+       "code": "2B-03",
+       "kind": "step",
+       "label": "分块计算会不会改变结果",
+       "status": "done",
+       "statusText": "逐面一致",
+       "requires": [
+        "2B-02"
+       ]
+      },
+      {
+       "id": "B3",
+       "code": "经验 B3",
+       "label": "照片为什么投偏了",
+       "status": "bug",
+       "statusText": "方向已更正",
+       "kind": "bug"
+      }
+     ]
+    },
+    {
+     "id": "2C",
+     "code": "2C",
+     "label": "分开楼栋和车辆",
+     "status": "active",
+     "statusText": "14 组楼和 115 组车",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "2C-01",
+       "code": "2C-01",
+       "kind": "step",
+       "label": "从屋顶找到同一栋楼的墙面",
+       "status": "risk",
+       "statusText": "保留 14 组",
+       "requires": [
+        "2B-02"
+       ]
+      },
+      {
+       "id": "2C-02",
+       "code": "2C-02",
+       "kind": "step",
+       "label": "把路边的车辆分开编号",
+       "status": "done",
+       "statusText": "保留 115 组",
+       "requires": [
+        "2B-02"
+       ]
+      },
+      {
+       "id": "R2",
+       "code": "风险 R2",
+       "label": "屋顶为什么被当成路面",
+       "status": "risk",
+       "statusText": "仍有混淆",
+       "kind": "risk"
+      }
+     ]
+    },
+    {
+     "id": "2D",
+     "code": "2D",
+     "label": "仿真接口试算",
+     "status": "done",
+     "statusText": "接口可用",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "2D-01",
+       "code": "2D-01",
+       "kind": "step",
+       "label": "把地物类别转换成材料假设",
+       "status": "done",
+       "statusText": "8 组已加载",
+       "requires": [
+        "2B-02"
+       ]
+      },
+      {
+       "id": "2D-02",
+       "code": "2D-02",
+       "kind": "step",
+       "label": "比较屋顶间和楼后街面的路径",
+       "status": "done",
+       "statusText": "三频均有结果",
+       "requires": [
+        "2D-01"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "code": "M3",
+   "label": "全 A 区七类粗建模",
+   "status": "active",
+   "statusText": "整区待验收",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "3A",
+     "code": "3A",
+     "label": "换一片街区再试",
+     "status": "done",
+     "statusText": "23 组建筑候选",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "3A-01",
+       "code": "3A-01",
+       "kind": "step",
+       "label": "换一批不重复的照片",
+       "status": "done",
+       "statusText": "另选 313 张",
+       "requires": [
+        "1B-01"
+       ]
+      },
+      {
+       "id": "3A-02",
+       "code": "3A-02",
+       "kind": "step",
+       "label": "比较两处街区的结果",
+       "status": "done",
+       "statusText": "14 组和 23 组",
+       "requires": [
+        "3A-01",
+        "2C-01",
+        "2C-02"
+       ]
+      },
+      {
+       "id": "3A-03",
+       "code": "3A-03",
+       "label": "把同批照片分两组试算",
+       "kind": "step",
+       "status": "done",
+       "statusText": "覆盖少 112 m²",
+       "requires": [
+        "3A-01"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "3B",
+     "code": "3B",
+     "label": "重建整区表面",
+     "status": "risk",
+     "statusText": "空缺与跨接待查",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "3B-01",
+       "code": "3B-01",
+       "kind": "step",
+       "label": "核对旧版用了哪些照片",
+       "status": "done",
+       "statusText": "移出 276 张",
+       "requires": [
+        "1B-02",
+        "3A-02"
+       ]
+      },
+      {
+       "id": "3B-02",
+       "code": "3B-02",
+       "kind": "step",
+       "label": "第一遍估计物体远近",
+       "status": "done",
+       "statusText": "1,175 对图",
+       "requires": [
+        "3B-01"
+       ]
+      },
+      {
+       "id": "3B-03",
+       "code": "3B-03",
+       "kind": "step",
+       "label": "第二遍复核空间位置",
+       "status": "done",
+       "statusText": "1,175 对图齐备",
+       "requires": [
+        "3B-02"
+       ],
+       "verifiedText": "1,175 对图齐备"
+      },
+      {
+       "id": "3B-04",
+       "code": "3B-04",
+       "kind": "step",
+       "label": "逐张检查距离和朝向",
+       "status": "done",
+       "statusText": "1,175 张已核对",
+       "requires": [
+        "3B-03"
+       ]
+      },
+      {
+       "id": "3B-05",
+       "code": "3B-05",
+       "kind": "step",
+       "label": "分七组合并三维点",
+       "status": "done",
+       "statusText": "七组完成",
+       "requires": [
+        "3B-04"
+       ],
+       "verifiedText": "七组完成"
+      },
+      {
+       "id": "3B-06",
+       "code": "3B-06",
+       "kind": "step",
+       "label": "去掉远点和重复点",
+       "status": "done",
+       "statusText": "保留 5,334 万点",
+       "requires": [
+        "3B-05"
+       ]
+      },
+      {
+       "id": "3B-07",
+       "code": "3B-07",
+       "kind": "step",
+       "label": "建网后核对位置和缺口",
+       "status": "done",
+       "statusText": "1,002 万面",
+       "requires": [
+        "3B-06"
+       ],
+       "verifiedText": "1,002 万面"
+      },
+      {
+       "id": "3B-08",
+       "code": "3B-08",
+       "kind": "step",
+       "label": "单独重建核心区有用吗",
+       "status": "done",
+       "statusText": "保留整区网格",
+       "requires": [
+        "3B-07",
+        "1B-03"
+       ],
+       "verifiedText": "保留全区网格"
+      },
+      {
+       "id": "3B-09",
+       "code": "3B-09",
+       "label": "两组测到的屋顶同高吗",
+       "kind": "step",
+       "status": "done",
+       "statusText": "501 格待核对",
+       "requires": [
+        "3B-05",
+        "3A-03"
+       ]
+      },
+      {
+       "id": "3B-10",
+       "code": "3B-10",
+       "label": "哪一步开始缺面",
+       "kind": "step",
+       "status": "done",
+       "statusText": "缺面 50,493 m²",
+       "requires": [
+        "3B-04",
+        "3B-09",
+        "3E-04"
+       ]
+      },
+      {
+       "id": "3B-11",
+       "code": "3B-11",
+       "label": "检查三角面离采样点多远",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "远处表面待核",
+       "requires": [
+        "3B-10"
+       ]
+      },
+      {
+       "id": "3B-12",
+       "code": "3B-12",
+       "label": "删掉可疑面会损失什么",
+       "kind": "step",
+       "status": "done",
+       "statusText": "只改检查副本",
+       "requires": [
+        "3B-11",
+        "3E-06"
+       ]
+      },
+      {
+       "id": "3B-13",
+       "code": "3B-13",
+       "label": "照片为什么量得更近",
+       "kind": "step",
+       "status": "done",
+       "statusText": "80.51% 能解释",
+       "requires": [
+        "3B-10",
+        "3E-06"
+       ]
+      },
+      {
+       "id": "3B-14",
+       "code": "3B-14",
+       "label": "先从高点找可能漏掉的楼",
+       "kind": "step",
+       "status": "done",
+       "statusText": "48 米以上 15 片",
+       "requires": [
+        "3B-06",
+        "3B-11"
+       ]
+      },
+      {
+       "id": "3B-15",
+       "code": "3B-15",
+       "label": "五组高楼疑点对照",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "3 组四次都吻合",
+       "requires": [
+        "3B-14",
+        "3E-10",
+        "L3-02"
+       ]
+      },
+      {
+       "id": "3B-16",
+       "code": "3B-16",
+       "label": "逐格查高楼有哪些照片支持",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "可查 53 组",
+       "requires": [
+        "3B-15",
+        "3B-13",
+        "3E-10"
+       ]
+      },
+      {
+       "id": "B4",
+       "code": "经验 B4",
+       "label": "分组计算怎样避免漏件与版本错配",
+       "status": "bug",
+       "statusText": "先查文件再续算",
+       "kind": "bug"
+      }
+     ]
+    },
+    {
+     "id": "3E",
+     "code": "3E",
+     "label": "分类与分栋",
+     "status": "done",
+     "statusText": "七类粗模可查",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "3E-01",
+       "code": "3E-01",
+       "kind": "step",
+       "label": "核对每张照片的分类图",
+       "status": "done",
+       "statusText": "1,175 张配齐",
+       "requires": [
+        "2A-03",
+        "1B-01"
+       ]
+      },
+      {
+       "id": "3E-02",
+       "code": "3E-02",
+       "kind": "step",
+       "label": "照片怎样给每个面投票",
+       "status": "pending",
+       "statusText": "整区投票完成",
+       "requires": [
+        "3E-01",
+        "3B-07",
+        "2B-03"
+       ],
+       "verifiedText": "整区投票完成"
+      },
+      {
+       "id": "3E-03",
+       "code": "3E-03",
+       "kind": "step",
+       "label": "把高处的路面再看一次",
+       "status": "pending",
+       "statusText": "47 片满足条件",
+       "requires": [
+        "3E-02"
+       ]
+      },
+      {
+       "id": "3E-04",
+       "code": "3E-04",
+       "kind": "step",
+       "label": "楼和车怎样单独选中",
+       "status": "pending",
+       "statusText": "435 组可单选",
+       "requires": [
+        "3E-03"
+       ],
+       "verifiedText": "435 组可单选"
+      },
+      {
+       "id": "3E-05",
+       "code": "3E-05",
+       "kind": "step",
+       "label": "为什么有高楼没被编号",
+       "status": "pending",
+       "statusText": "14 组未入选",
+       "requires": [
+        "3E-04",
+        "3D-03"
+       ],
+       "verifiedText": "14 组未入选"
+      },
+      {
+       "id": "3E-06",
+       "code": "3E-06",
+       "kind": "step",
+       "label": "查看七类表面和证据",
+       "status": "pending",
+       "statusText": "原面逐一核对",
+       "requires": [
+        "3E-05",
+        "3D-04"
+       ],
+       "verifiedText": "39 组楼与 396 组车"
+      },
+      {
+       "id": "3E-07",
+       "code": "3E-07",
+       "label": "把高楼切开看墙面",
+       "kind": "step",
+       "status": "done",
+       "statusText": "检查 53 组",
+       "requires": [
+        "3E-05",
+        "3E-06"
+       ]
+      },
+      {
+       "id": "3E-08",
+       "code": "3E-08",
+       "label": "对照照片分清楼和树",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "15 号疑似树冠",
+       "requires": [
+        "3E-07",
+        "3C-09"
+       ]
+      },
+      {
+       "id": "3E-09",
+       "code": "3E-09",
+       "label": "检查红色表面更像什么",
+       "kind": "step",
+       "status": "done",
+       "statusText": "检查 260 万面",
+       "requires": [
+        "3E-06",
+        "3C-03"
+       ]
+      },
+      {
+       "id": "3E-10",
+       "code": "3E-10",
+       "label": "查楼栋漏收和误收",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "疑似误收 1，漏收 5",
+       "requires": [
+        "3E-07",
+        "3E-08",
+        "3E-09"
+       ]
+      },
+      {
+       "id": "3E-11",
+       "code": "3E-11",
+       "label": "只改一组还是全区一起改",
+       "kind": "step",
+       "status": "done",
+       "statusText": "保留原版",
+       "requires": [
+        "3E-10",
+        "3C-08"
+       ]
+      },
+      {
+       "id": "3E-12",
+       "code": "3E-12",
+       "label": "跨过核心框的楼只算一次",
+       "kind": "step",
+       "status": "done",
+       "statusText": "3 组跨界",
+       "requires": [
+        "L3-02",
+        "3E-10"
+       ]
+      },
+      {
+       "id": "3E-13",
+       "code": "3E-13",
+       "label": "没有楼号的红色区域",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "6,436 m² 待查",
+       "requires": [
+        "3E-12",
+        "3B-12"
+       ]
+      },
+      {
+       "id": "3E-14",
+       "code": "3E-14",
+       "label": "把半米格再细分一次",
+       "kind": "step",
+       "status": "done",
+       "statusText": "66 块已复算",
+       "requires": [
+        "3E-02",
+        "3C-17",
+        "3E-12"
+       ]
+      },
+      {
+       "id": "3E-15",
+       "code": "3E-15",
+       "label": "按七类抽查照片",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "裸土分歧最多",
+       "requires": [
+        "3E-14",
+        "3C-19"
+       ]
+      },
+      {
+       "id": "3E-16",
+       "code": "3E-16",
+       "label": "把路认成土，错在哪一步",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "数照片能改回 3 处",
+       "requires": [
+        "3E-15",
+        "3E-02"
+       ]
+      },
+      {
+       "id": "3E-17",
+       "code": "3E-17",
+       "label": "看更大范围能认出路吗",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "改对 8，改错 10",
+       "requires": [
+        "3E-16",
+        "3C-14"
+       ]
+      },
+      {
+       "id": "3E-18",
+       "code": "3E-18",
+       "label": "只看目标点附近的纹理",
+       "kind": "step",
+       "status": "done",
+       "statusText": "原来 10 处找回 6 处",
+       "requires": [
+        "3E-16",
+        "3E-17"
+       ]
+      },
+      {
+       "id": "3E-19",
+       "code": "3E-19",
+       "label": "换街区查误改和漏改",
+       "kind": "step",
+       "status": "done",
+       "statusText": "再查 186 处",
+       "requires": [
+        "3E-18",
+        "3E-15"
+       ]
+      },
+      {
+       "id": "3E-20",
+       "code": "3E-20",
+       "label": "拖动比较道路改色",
+       "kind": "step",
+       "status": "done",
+       "statusText": "62,750 面供对照",
+       "requires": [
+        "3E-19",
+        "3C-18"
+       ]
+      },
+      {
+       "id": "3E-21",
+       "code": "3E-21",
+       "label": "换位置检查整块路面",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "73 处支持，18 处难辨",
+       "requires": [
+        "3E-20",
+        "3C-19"
+       ]
+      },
+      {
+       "id": "3E-22",
+       "code": "3E-22",
+       "label": "回原照看谁把路认成土",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "80 处中 79 处见铺装",
+       "requires": [
+        "3E-21",
+        "3C-15"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "3C",
+     "code": "3C",
+     "label": "换 136 张照片查错",
+     "status": "risk",
+     "statusText": "分歧待核实",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "3C-01",
+       "code": "3C-01",
+       "kind": "step",
+       "label": "黑色和空白分别是什么",
+       "status": "pending",
+       "statusText": "有面 89.75%",
+       "requires": [
+        "3E-04"
+       ],
+       "verifiedText": "有面 89.75%"
+      },
+      {
+       "id": "3C-02",
+       "code": "3C-02",
+       "kind": "step",
+       "label": "找出离地很高的地面标签",
+       "status": "pending",
+       "statusText": "366,768 面待辨",
+       "requires": [
+        "3E-04"
+       ],
+       "verifiedText": "366,768 面待辨"
+      },
+      {
+       "id": "3C-03",
+       "code": "3C-03",
+       "kind": "step",
+       "label": "找相似的照片纹理",
+       "status": "pending",
+       "statusText": "用四组作参照",
+       "requires": [
+        "3C-01"
+       ],
+       "verifiedText": "用四组作参照"
+      },
+      {
+       "id": "3C-04",
+       "code": "3C-04",
+       "kind": "step",
+       "label": "决定改类还是暂不判断",
+       "status": "pending",
+       "statusText": "比较同一批面",
+       "requires": [
+        "3C-02",
+        "3C-03"
+       ],
+       "verifiedText": "核对 1,252 万条视线"
+      },
+      {
+       "id": "3C-05",
+       "code": "3C-05",
+       "kind": "step",
+       "label": "用相同照片比较三个版本",
+       "status": "pending",
+       "statusText": "一致率降 3.67 个百分点",
+       "requires": [
+        "3E-06",
+        "3C-04"
+       ],
+       "verifiedText": "一致率降 3.67 个百分点"
+      },
+      {
+       "id": "3C-06",
+       "code": "3C-06",
+       "kind": "step",
+       "label": "追查为什么被标成黑色",
+       "status": "pending",
+       "statusText": "74,238 m² 未判定",
+       "requires": [
+        "3E-06"
+       ],
+       "verifiedText": "未判定 7.42 万 m²"
+      },
+      {
+       "id": "3C-07",
+       "code": "3C-07",
+       "kind": "step",
+       "label": "给黑色区域试着分类",
+       "status": "pending",
+       "statusText": "抽查 69 处",
+       "requires": [
+        "3C-06"
+       ],
+       "verifiedText": "抽查 69 处"
+      },
+      {
+       "id": "3C-08",
+       "code": "3C-08",
+       "kind": "step",
+       "label": "逐项找出分歧从哪来",
+       "status": "done",
+       "statusText": "净少 125,436 次",
+       "requires": [
+        "3C-05"
+       ]
+      },
+      {
+       "id": "3C-09",
+       "code": "3C-09",
+       "kind": "step",
+       "label": "遮住类别后看两张照片",
+       "status": "done",
+       "statusText": "整区另抽 48 处",
+       "requires": [
+        "3C-08"
+       ]
+      },
+      {
+       "id": "3C-10",
+       "code": "3C-10",
+       "label": "单独看屋顶改判有没有用",
+       "kind": "step",
+       "status": "done",
+       "statusText": "108 个可辨位置",
+       "requires": [
+        "1B-03",
+        "3E-03"
+       ]
+      },
+      {
+       "id": "3C-11",
+       "code": "3C-11",
+       "label": "没归到楼的红面是什么",
+       "kind": "step",
+       "status": "done",
+       "statusText": "8,416 格有双视角",
+       "requires": [
+        "3E-13",
+        "3C-09"
+       ]
+      },
+      {
+       "id": "3C-12",
+       "code": "3C-12",
+       "label": "旧清单多出的七项是什么",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "4 处可见低屋面或顶盖",
+       "requires": [
+        "L3-02",
+        "3E-12",
+        "3C-09"
+       ]
+      },
+      {
+       "id": "3C-13",
+       "code": "3C-13",
+       "label": "蓝色是水面还是活动场地",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "两片场地有疑点",
+       "requires": [
+        "3C-12",
+        "3E-02"
+       ]
+      },
+      {
+       "id": "3C-14",
+       "code": "3C-14",
+       "label": "从周边环境辨别水面",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "仅保存改色建议",
+       "requires": [
+        "3C-13",
+        "3E-02"
+       ]
+      },
+      {
+       "id": "3C-15",
+       "code": "3C-15",
+       "label": "回照片找活动场地",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "复查 10 张照片",
+       "requires": [
+        "3C-14",
+        "3C-05"
+       ]
+      },
+      {
+       "id": "3C-16",
+       "code": "3C-16",
+       "label": "高处的黑色平面是什么",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "查过 19 片",
+       "requires": [
+        "3C-12",
+        "3C-14",
+        "3C-07"
+       ]
+      },
+      {
+       "id": "R3",
+       "code": "风险 R3",
+       "label": "改过后为何更不一致",
+       "status": "risk",
+       "statusText": "待独立复核",
+       "kind": "risk"
+      },
+      {
+       "id": "3C-17",
+       "code": "3C-17",
+       "label": "改色到底影响多大面积",
+       "kind": "step",
+       "status": "done",
+       "statusText": "四档间距已核",
+       "requires": [
+        "3C-15",
+        "3C-16"
+       ]
+      },
+      {
+       "id": "3C-18",
+       "code": "3C-18",
+       "label": "沿三角形边界核对改色",
+       "kind": "step",
+       "status": "done",
+       "statusText": "13,875 面未越界",
+       "requires": [
+        "3C-17"
+       ]
+      },
+      {
+       "id": "3C-19",
+       "code": "3C-19",
+       "label": "新位置上还能看见屋顶吗",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "另选 48 处",
+       "requires": [
+        "3C-18"
+       ]
+      },
+      {
+       "id": "3C-20",
+       "code": "3C-20",
+       "label": "改色后与照片逐点比较",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "沿用原版",
+       "requires": [
+        "3C-18",
+        "3C-19",
+        "3C-05"
+       ]
+      },
+      {
+       "id": "3C-21",
+       "code": "3C-21",
+       "label": "随机抽 400 处再找照片",
+       "kind": "step",
+       "status": "done",
+       "statusText": "两区各 200 处",
+       "requires": [
+        "L3-01",
+        "3C-05",
+        "3E-06"
+       ]
+      },
+      {
+       "id": "3C-22",
+       "code": "3C-22",
+       "label": "400 处里能看清多少",
+       "kind": "step",
+       "status": "risk",
+       "statusText": "122 处可辨，17 处分歧",
+       "requires": [
+        "3C-21"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "3D",
+     "code": "3D",
+     "label": "无线传播试算",
+     "status": "done",
+     "statusText": "36 条开发链路",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "3D-01",
+       "code": "3D-01",
+       "kind": "step",
+       "label": "天线在树下还是地下",
+       "status": "pending",
+       "statusText": "两处需核高程",
+       "requires": [
+        "3E-04"
+       ]
+      },
+      {
+       "id": "3D-02",
+       "code": "3D-02",
+       "kind": "step",
+       "label": "一次只换一个条件",
+       "status": "pending",
+       "statusText": "每条试算 8 组",
+       "requires": [
+        "3D-01"
+       ],
+       "verifiedText": "每条试算 8 组"
+      },
+      {
+       "id": "3D-03",
+       "code": "3D-03",
+       "kind": "step",
+       "label": "换一批方向再算一次",
+       "status": "pending",
+       "statusText": "29 条可完整比较",
+       "requires": [
+        "3D-02"
+       ],
+       "verifiedText": "29 条可完整比较"
+      },
+      {
+       "id": "3D-04",
+       "code": "3D-04",
+       "kind": "step",
+       "label": "七类怎样对应仿真材料",
+       "status": "pending",
+       "statusText": "12 个仿真分组",
+       "requires": [
+        "3C-04",
+        "3D-03"
+       ],
+       "verifiedText": "12 个仿真分组"
+      },
+      {
+       "id": "3D-05",
+       "code": "3D-05",
+       "kind": "step",
+       "label": "同一航迹换模型再算",
+       "status": "pending",
+       "statusText": "2 条稳定变化",
+       "requires": [
+        "3D-04"
+       ],
+       "verifiedText": "2 条稳定变化"
+      },
+      {
+       "id": "3D-06",
+       "code": "3D-06",
+       "kind": "step",
+       "label": "复算并查回相交表面",
+       "status": "pending",
+       "statusText": "30 条六次都有解",
+       "requires": [
+        "3D-05"
+       ],
+       "verifiedText": "30 条六次都有解"
+      },
+      {
+       "id": "R4",
+       "code": "风险 R4",
+       "label": "范围、车辆与树下天线",
+       "status": "risk",
+       "statusText": "三项分开核对",
+       "kind": "risk"
+      }
+     ]
+    },
+    {
+     "id": "L3",
+     "code": "L3",
+     "label": "核心与外围分开验收",
+     "status": "risk",
+     "statusText": "尚未通过",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "L3-01",
+       "code": "L3-01",
+       "kind": "step",
+       "label": "橙框内外分别怎么算",
+       "status": "done",
+       "statusText": "492,380 m²",
+       "requires": [
+        "1A-02",
+        "1B-01"
+       ]
+      },
+      {
+       "id": "L3-02",
+       "code": "L3-02",
+       "kind": "step",
+       "label": "核心区的楼都分开了吗",
+       "status": "risk",
+       "statusText": "两组高楼未编号",
+       "requires": [
+        "L3-01",
+        "3E-05",
+        "3B-08",
+        "1B-03",
+        "1C-04"
+       ]
+      },
+      {
+       "id": "L3-03",
+       "code": "L3-03",
+       "kind": "step",
+       "label": "逐块找外围缺口",
+       "status": "done",
+       "statusText": "可查 66 块",
+       "requires": [
+        "L3-01",
+        "3B-07",
+        "3E-06",
+        "3B-09",
+        "3B-10",
+        "3B-11",
+        "3B-13"
+       ]
+      },
+      {
+       "id": "L3-04",
+       "code": "L3-04",
+       "kind": "step",
+       "label": "哪些问题还没通过",
+       "status": "risk",
+       "statusText": "本轮未通过",
+       "requires": [
+        "L3-02",
+        "L3-03",
+        "3C-05",
+        "3C-07",
+        "3D-06",
+        "3E-08",
+        "3E-09",
+        "3E-10",
+        "3E-11",
+        "3E-12",
+        "3C-11",
+        "3C-12",
+        "3C-13",
+        "3C-14",
+        "3C-15",
+        "3C-16",
+        "3C-17",
+        "3C-18",
+        "3C-19",
+        "3C-20",
+        "3E-14",
+        "3E-15",
+        "3E-16",
+        "3E-17",
+        "3E-18",
+        "3E-19",
+        "3E-20",
+        "3E-21",
+        "3E-22",
+        "3B-14",
+        "3B-15",
+        "3B-16",
+        "3C-21",
+        "3C-22"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "code": "M4",
+   "label": "对象精修试验",
+   "status": "pending",
+   "statusText": "本轮暂停",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "4A",
+     "code": "4A",
+     "label": "试用标准车型替代",
+     "status": "pending",
+     "statusText": "历史试验",
+     "kind": "branch",
+     "children": []
+    },
+    {
+     "id": "4B",
+     "code": "4B",
+     "label": "树冠有多宽、多厚",
+     "status": "pending",
+     "statusText": "历史试验",
+     "kind": "branch",
+     "children": []
+    },
+    {
+     "id": "4C",
+     "code": "4C",
+     "label": "墙面裂缝和窗户",
+     "status": "pending",
+     "statusText": "历史试验",
+     "kind": "branch",
+     "children": []
+    },
+    {
+     "id": "4D",
+     "code": "4D",
+     "label": "怎样判断精修是否值得",
+     "status": "pending",
+     "statusText": "本轮暂停",
+     "kind": "branch",
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "M5",
+   "code": "M5",
+   "label": "查看和交付粗模",
+   "status": "done",
+   "statusText": "粗模可浏览",
+   "kind": "spine",
+   "children": [
+    {
+     "id": "D",
+     "code": "D",
+     "label": "按用途找模型和照片",
+     "status": "done",
+     "statusText": "整区可查",
+     "kind": "branch",
+     "children": [
+      {
+       "id": "D-01",
+       "code": "D-01",
+       "kind": "step",
+       "label": "看七类颜色和三维局部",
+       "status": "pending",
+       "statusText": "轻量和原面两版",
+       "requires": [
+        "3E-06"
+       ],
+       "verifiedText": "两版可重开"
+      },
+      {
+       "id": "D-02",
+       "code": "D-02",
+       "kind": "step",
+       "label": "文件传回后能否重开",
+       "status": "done",
+       "statusText": "两份均可重开",
+       "requires": [
+        "D-01"
+       ]
+      },
+      {
+       "id": "D-03",
+       "code": "D-03",
+       "label": "单独选楼和查编号",
+       "kind": "step",
+       "status": "done",
+       "statusText": "53 组可选",
+       "requires": [
+        "D-02",
+        "3E-12",
+        "3E-13"
+       ]
+      },
+      {
+       "id": "D-04",
+       "code": "D-04",
+       "label": "轻量版会遮住空白吗",
+       "kind": "step",
+       "status": "done",
+       "statusText": "两版均已抽查",
+       "requires": [
+        "D-02",
+        "3B-12"
+       ]
+      },
+      {
+       "id": "D-05",
+       "code": "D-05",
+       "label": "离线看原照和标记",
+       "kind": "step",
+       "status": "done",
+       "statusText": "11 组与分区抽样",
+       "requires": [
+        "3C-19",
+        "3C-20",
+        "3E-15",
+        "3E-16",
+        "3E-17",
+        "3E-19",
+        "3E-21",
+        "3E-22",
+        "3C-21"
+       ]
+      },
+      {
+       "id": "D-06",
+       "code": "D-06",
+       "label": "切换原版和铺装建议",
+       "kind": "step",
+       "status": "done",
+       "statusText": "三场景已核对",
+       "requires": [
+        "3E-20",
+        "3E-21",
+        "D-04"
+       ]
+      },
+      {
+       "id": "D-07",
+       "code": "D-07",
+       "label": "单独取出一栋楼或一辆车",
+       "kind": "step",
+       "status": "done",
+       "statusText": "930 份已核对",
+       "requires": [
+        "3E-06",
+        "3D-06",
+        "3B-16"
+       ]
+      },
+      {
+       "id": "D-08",
+       "code": "D-08",
+       "label": "查看三频复算记录",
+       "kind": "step",
+       "status": "done",
+       "statusText": "三频各抽算一次",
+       "requires": [
+        "D-07",
+        "3D-06"
+       ]
+      },
+      {
+       "id": "D-09",
+       "code": "D-09",
+       "label": "地图查类别和证据",
+       "kind": "step",
+       "status": "done",
+       "statusText": "449 组可查询",
+       "requires": [
+        "D-07",
+        "3E-06",
+        "3B-16"
+       ]
+      },
+      {
+       "id": "D-10",
+       "code": "D-10",
+       "label": "为什么有些车在图上找不到",
+       "kind": "step",
+       "status": "done",
+       "statusText": "25 组已查明",
+       "requires": [
+        "D-07",
+        "D-09"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reviewPaths": [
+  {
+   "title": "有建筑标签，楼体没有编号",
+   "finding": "核心区有 5 个屋面检查点属于 C47 和 C49。两组楼体都没有原编号。",
+   "to": "3B-15",
+   "back": "3B-16",
+   "how": "查屋顶附近的三维点和照片深度，再按独立楼栋清单逐栋比较。跨界楼只计一次。"
+  },
+  {
+   "title": "把乔灌木当作建筑",
+   "finding": "C18 的 5 个抽查点都落在树冠。",
+   "to": "3E-10",
+   "back": "3E-11",
+   "how": "把同一规则用到全区，检查哪些位置改后与照片相符，哪些出现新分歧，哪些照片无法判断。"
+  },
+  {
+   "title": "缺网格或表面离点云太远",
+   "finding": "全区缺面 50,493 m²。直接删去远离点云的面还会增加空白。",
+   "to": "3B-10",
+   "back": "L3-03",
+   "how": "依次查深度、融合、去重和建网，对照 66 个外围块及核心区。没有面就留空。"
+  },
+  {
+   "title": "修改类别后出现分歧",
+   "finding": "在同一批检查位置上，模型与验证照片自动分类的吻合率从 63.58% 降到 59.91%。",
+   "to": "3C-08",
+   "back": "3C-11",
+   "how": "分开统计退回未判定和改成其他类别的情况，再换两张照片核对。找不到两张照片的位置单列。"
+  },
+  {
+   "title": "铺装与裸土混淆",
+   "finding": "建议把 62,750 个三角面从裸土改成铺装。",
+   "to": "3E-20",
+   "back": "3E-22",
+   "how": "拖动分界线比较两版。改后与自动分类不再吻合的位置中，抽查 80 处，79 处能看见铺装。样本只来自 8 张照片，仍保留原版。"
+  }
+ ],
+ "recentChecks": [
+  "3B-10",
+  "3E-10",
+  "3D-06"
+ ],
+ "stepTopics": {
+  "3B": [
+   [
+    "3B-01",
+    "建网"
+   ],
+   [
+    "3B-08",
+    "核查"
+   ],
+   [
+    "3B-14",
+    "高楼"
+   ]
+  ],
+  "3E": [
+   [
+    "3E-01",
+    "投票"
+   ],
+   [
+    "3E-07",
+    "楼体"
+   ],
+   [
+    "3E-14",
+    "抽查"
+   ],
+   [
+    "3E-16",
+    "地面"
+   ]
+  ],
+  "3C": [
+   [
+    "3C-01",
+    "屋面"
+   ],
+   [
+    "3C-05",
+    "验证"
+   ],
+   [
+    "3C-11",
+    "错分"
+   ],
+   [
+    "3C-17",
+    "复查"
+   ]
+  ],
+  "D": [
+   [
+    "D-01",
+    "浏览"
+   ],
+   [
+    "D-05",
+    "交付"
+   ],
+   [
+    "D-09",
+    "查图"
+   ]
+  ]
+ }
+}

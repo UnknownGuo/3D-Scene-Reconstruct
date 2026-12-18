@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="估计深度时只在训练照片之间进行比较" viewBox="0 0 620 225">
+<title>估计深度时只在训练照片之间进行比较</title><rect width="620" height="225" fill="#f6f9fc" rx="14"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#15324a"><text x="24" y="38" font-size="22" fill="#15324a" text-anchor="start" font-weight="650">估计深度时，另一次拍摄提供了什么？</text>
+<rect x="23" y="64" width="126" height="72" rx="4" fill="#dcecff"/>
+<rect x="238" y="64" width="127" height="72" rx="4" fill="#dcecff"/>
+<text x="86" y="94" font-size="18" fill="#2765ae" text-anchor="middle" font-weight="600">训练照甲</text>
+<text x="86" y="118" font-size="16" fill="#2765ae" text-anchor="middle" font-weight="600">估计深度</text>
+<text x="301" y="94" font-size="18" fill="#2765ae" text-anchor="middle" font-weight="600">训练照乙</text>
+<text x="301" y="118" font-size="16" fill="#2765ae" text-anchor="middle" font-weight="600">对照屋角</text>
+<path d="M160 99H227M218 92L227 99L218 106M169 92L160 99L169 106" stroke="#2765ae" stroke-width="2.5" stroke-linejoin="round" fill="none" />
+<path d="M395 54V204" stroke="#8294a8" stroke-width="1" stroke-linejoin="round" fill="none" stroke-dasharray="5 4"/>
+<rect x="414" y="64" width="182" height="40" rx="4" fill="#d8eee9"/>
+<rect x="414" y="111" width="182" height="40" rx="4" fill="#e7eef5"/>
+<text x="505" y="91" font-size="18" fill="#07796e" text-anchor="middle" font-weight="600">验证照 136 张</text>
+<text x="505" y="138" font-size="18" fill="#526981" text-anchor="middle" font-weight="600">测试照 140 张</text>
+<text x="194" y="187" font-size="18" fill="#2765ae" text-anchor="middle" font-weight="600">1,175 张训练照内互相选图</text>
+<text x="505" y="187" font-size="18" fill="#526981" text-anchor="middle" font-weight="600">均不作邻图</text>
+</g></svg>

@@ -1,0 +1,74 @@
+{
+  "version": "t03-first-pass-v1",
+  "frozen_at_note": "第一次冻结(选样时)。第二次(开发试跑后)补对象清单数值、断面、机位、容差。",
+  "common": {
+    "grade_scale": "S0/S1/S2 见 configs/common.json error_grades",
+    "photo_denominators": {
+      "reservoir": {"modeling": 135, "dev_check_marked": 20, "holdout": 25, "backup": 20},
+      "village_farm": {"modeling": 135, "dev_check_marked": 20, "holdout": 25, "backup": 20},
+      "b_block": "待隔离结论"
+    },
+    "indivisible_rules": [
+      "正式留出只在候选版本冻结且独立复跑完成后打开",
+      "看过结果再改模型时原记录转开发复查, 换用未查看备用组",
+      "禁止事后更换分母、放宽阈值、把失败降为诊断项"
+    ]
+  },
+  "reservoir": {
+    "key_objects": [
+      {"id": "R-K01", "name": "坝顶断面", "critical": true,
+       "where_m_local": "坝脊线 y约-159..-94, x 255..405",
+       "method": "粗模坝脊高程 - 水位 >= 0.30 m (初判, 开发组标定后锁定)",
+       "denominator": "坝脊线按 5 m 弧段, 约 30 段, 最低可判 80%",
+       "zero_tolerance": "水面淹没坝顶任一段"},
+      {"id": "R-K02", "name": "迎水坡连续性", "critical": true,
+       "method": "坝顶到水线的混凝土坡面连续且在水线以上, 水面不得跨坝",
+       "zero_tolerance": "跨坝错连"},
+      {"id": "R-K03", "name": "主水面完整性", "critical": true,
+       "method": "可辨水域单连通、统一水位 inferred, 裁切边不作岸线; 水位依据=多岸段接触高程, 记录离散度",
+       "zero_tolerance": "无点区域无标记直接铺水"},
+      {"id": "R-K04", "name": "自然岸线段", "critical": true, "min_segments": 2,
+       "method": "东侧植被岸/浅滩走向, 与留出照同视角比对, 初判偏差 2 m, 待标定"},
+      {"id": "R-K05", "name": "疑似小岛/水中斑块", "critical": false,
+       "method": "按证据保留或留空, 岛陆关系不得臆断"},
+      {"id": "R-K06", "name": "坝后陆地", "critical": false,
+       "method": "草地/道路/房屋高程趋势合理, 不被水面误涂"}
+    ],
+    "positives": ["反光或浑浊水面", "混凝土坝坡", "坝顶道路", "植被岸", "浅滩", "水中斑块"],
+    "confusable_negatives": ["坝后草地误水面/误硬地", "树影误水", "湿地浅滩与水面合并", "坝顶道路误作硬地面主结构遗漏坝体"]
+  },
+  "village_farm": {
+    "key_objects": [
+      {"id": "F-K01", "name": "村屋主排", "critical": true,
+       "where_m_local": "x -190..40, y -270..-120",
+       "method": "开发组编制对象清单后以清单为分母, 查全率初判 >=95% (待标定)",
+       "zero_tolerance": "主要村屋漏栋"},
+      {"id": "F-K02", "name": "池塘", "critical": true,
+       "method": "岸线闭合范围与水位 inferred, 不与田块混淆; 水位依据单列"},
+      {"id": "F-K03", "name": "树群边界", "critical": true,
+       "method": "树冠与低植被分开, 冠下空隙保留; 乔木留主干"},
+      {"id": "F-K04", "name": "田块交界与道路", "critical": true,
+       "where_m_local": "东侧 x 36..80 田-村交界",
+       "method": "交界处道路连通, 田垄走向合理",
+       "zero_tolerance": "断路封道"},
+      {"id": "F-K05", "name": "田坎/高差", "critical": false,
+       "method": "有证据的断差保留不抹平; 证据不足单列待核"},
+      {"id": "F-K06", "name": "作物顶与裸土", "critical": false,
+       "method": "可见作物顶面单独记表面类型, 不作裸地真值"}
+    ],
+    "positives": ["红/灰瓦村屋", "池塘水面", "田垄", "树群", "村内道路"],
+    "confusable_negatives": ["瓦顶误硬地", "低作物误高树", "树影误水", "水塘误田块", "裸土误道路"]
+  },
+  "b_block": {
+    "status": "隔离结论待定; 若阻塞则本表登记后随阻塞说明归档",
+    "key_objects": [
+      {"id": "B-K01", "name": "楼栋不粘连", "critical": true},
+      {"id": "B-K02", "name": "道路可通行(不被误断)", "critical": true},
+      {"id": "B-K03", "name": "树车分离与停车排", "critical": true},
+      {"id": "B-K04", "name": "通道与架空层保留", "critical": true},
+      {"id": "B-K05", "name": "树影不误水面", "critical": false}
+    ],
+    "positives": ["屋顶与硬地", "停车排与空车位", "树列", "楼间通道"],
+    "confusable_negatives": ["树影误水", "整栋或整排漏掉", "路面被树影切断"]
+  }
+}

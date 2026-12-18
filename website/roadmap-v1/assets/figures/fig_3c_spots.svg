@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="514" viewBox="0 0 920 514" role="img"><title>固定验证点与屋面复核的配对结果</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#fff"/><text x="32" y="44" font-size="29" fill="#172e40" font-weight="700" text-anchor="start">同一位置的两幅验证照片，分类能否对上？</text>
+<text x="32" y="82" font-size="21" fill="#516879" font-weight="500" text-anchor="start">144 处中有 36 处无法判读。以下每行均为同一批 108 处。</text>
+<rect x="200" y="111" width="19" height="19" fill="#097863" rx="4"/>
+<text x="228" y="128" font-size="20" fill="#192d46" font-weight="500" text-anchor="start">两张都吻合</text>
+<rect x="425" y="111" width="19" height="19" fill="#d6902d" rx="4"/>
+<text x="453" y="128" font-size="20" fill="#192d46" font-weight="500" text-anchor="start">仅一张吻合</text>
+<rect x="650" y="111" width="19" height="19" fill="#b7c4d1" rx="4"/>
+<text x="678" y="128" font-size="20" fill="#192d46" font-weight="500" text-anchor="start">两张均未吻合</text>
+<text x="32" y="186" font-size="23" fill="#243e56" font-weight="600" text-anchor="start">原始投票</text>
+<rect x="196" y="149" width="402.962962962963" height="56" fill="#097863" rx="0"/>
+<text x="397.4814814814815" y="186" font-size="26" fill="#fff" font-weight="700" text-anchor="middle">64</text>
+<rect x="598.962962962963" y="149" width="25.185185185185187" height="56" fill="#d6902d" rx="0"/>
+<text x="611.5555555555557" y="186" font-size="17" fill="#112c41" font-weight="700" text-anchor="middle">4</text>
+<rect x="624.1481481481483" y="149" width="251.85185185185185" height="56" fill="#b7c4d1" rx="0"/>
+<text x="750.0740740740741" y="186" font-size="26" fill="#112c41" font-weight="700" text-anchor="middle">40</text>
+<text x="32" y="262" font-size="23" fill="#243e56" font-weight="600" text-anchor="start">屋面复核后</text>
+<rect x="196" y="225" width="478.51851851851853" height="56" fill="#097863" rx="0"/>
+<text x="435.25925925925924" y="262" font-size="26" fill="#fff" font-weight="700" text-anchor="middle">76</text>
+<rect x="674.5185185185185" y="225" width="18.88888888888889" height="56" fill="#d6902d" rx="0"/>
+<text x="683.9629629629629" y="262" font-size="17" fill="#112c41" font-weight="700" text-anchor="middle">3</text>
+<rect x="693.4074074074074" y="225" width="182.59259259259258" height="56" fill="#b7c4d1" rx="0"/>
+<text x="784.7037037037037" y="262" font-size="26" fill="#112c41" font-weight="700" text-anchor="middle">29</text>
+<path d="M32 313H888" stroke="#d3dfeb" stroke-width="1"/>
+<text x="32" y="354" font-size="23" fill="#203d54" font-weight="700" text-anchor="start">再看 216 条视线中结论改变的 25 条</text>
+<rect x="32" y="372" width="272" height="104" fill="#e8f5f2" rx="10"/>
+<text x="47" y="416" font-size="30" fill="#106659" font-weight="700" text-anchor="start">19 条</text>
+<text x="47" y="453" font-size="21" fill="#263f51" font-weight="500" text-anchor="start">屋顶由不符转为吻合</text>
+<rect x="322" y="372" width="272" height="104" fill="#e8f5f2" rx="10"/>
+<text x="337" y="416" font-size="30" fill="#106659" font-weight="700" text-anchor="start">4 条</text>
+<text x="337" y="453" font-size="21" fill="#263f51" font-weight="500" text-anchor="start">立面由不符转为吻合</text>
+<rect x="612" y="372" width="272" height="104" fill="#fff5e2" rx="10"/>
+<text x="627" y="416" font-size="30" fill="#916021" font-weight="700" text-anchor="start">2 条</text>
+<text x="627" y="453" font-size="21" fill="#263f51" font-weight="500" text-anchor="start">屋顶由不符转为未知</text>
+</svg>

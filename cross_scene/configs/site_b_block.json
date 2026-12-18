@@ -1,0 +1,35 @@
+{
+ "site_id": "b_block",
+ "photos_root": "~/data3/dji_data/溧水/倾斜摄影/小区",
+ "freeze_path": "runs/b_block/freeze/freeze_v1.json",
+ "isolation_report": "runs/t02_b_zone/report.json",
+ "collect_style": "estate_smart_oblique_strips",
+ "output_root": "runs/b_block",
+ "dense_host": "lab-5090",
+ "roles": {
+  "linux": [
+   "sparse_prep",
+   "semantics",
+   "terrain",
+   "assembly",
+   "delivery"
+  ],
+  "lab-5090": [
+   "undistort",
+   "patchmatch",
+   "fusion"
+  ]
+ },
+ "resolution": {
+  "feature_max_image_size": 1600,
+  "dense_max_image_size": 1600,
+  "terrain_grid_m": 0.5
+ },
+ "notes": "double isolation vs A-zone; frozen only if isolation passes",
+ "block_rect_xy_m_local": [
+  -310,
+  -90,
+  -110,
+  110
+ ]
+}

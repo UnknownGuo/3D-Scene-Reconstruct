@@ -1,0 +1,15 @@
+{
+  "seven_classes": ["building", "hard_ground", "woody_vegetation", "grass", "bare_soil", "water", "vehicle"],
+  "unclassified_label": "unjudged",
+  "geometry_sources": ["observed", "inferred", "placeholder", "unknown"],
+  "camera": {"model": "Zenmuse P1", "lens_mm": 35, "hfov_deg": 54.4, "vfov_deg": 37.8},
+  "error_grades": {
+    "S0": "必须解决: 数据串用、打开封存影像、跨坝错连、坝顶被淹、主水体大块漏建或误涂、主要楼栋漏建、断路封道、明显悬浮穿插、交付不可编辑或不可重开",
+    "S1": "阶段内必须处理或给出证据说明: 对象粘连、整排漏检、水位与岸线矛盾、树冠混入建筑、接地明显悬空",
+    "S2": "可延期: 仅影响外观细节, 需同视角对照证明不影响粗模验收"
+  },
+  "dense_tools": {
+    "linux_colmap": "~/data3/tools/colmap/bin/colmap",
+    "windows_colmap": "D:\\Applications\\COLMAP-3.12.6\\bin\\colmap.exe"
+  }
+}

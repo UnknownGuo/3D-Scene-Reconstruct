@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1170" viewBox="0 0 1380 1170" role="img"><title>外围 66 块的缺面率和有效面积</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#fff"/><text x="54" y="62" font-size="40" fill="#142c4c" font-weight="700" text-anchor="start">外围分块 · 哪里缺少表面</text>
+<text x="54" y="108" font-size="24" fill="#4c657c" font-weight="500" text-anchor="start">同为 100 m 方格，统计只取有效区内且不在核心区的部分。向上为局部 Y 正向。</text>
+<rect x="614" y="527" width="90" height="184" fill="#f0f2f7" rx="8"/>
+<text x="659" y="617" font-size="23" fill="#465e7a" font-weight="600" text-anchor="middle">核心</text>
+<text x="659" y="647" font-size="20" fill="#647993" font-weight="450" text-anchor="middle">另计</text>
+<rect x="238" y="997" width="90" height="90" fill="#a44135" rx="8"/>
+<rect x="243" y="1002" height="80" width="80" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="283" y="1034" font-size="23" fill="white" font-weight="700" text-anchor="middle">P01</text>
+<text x="283" y="1065" font-size="20" fill="white" font-weight="500" text-anchor="middle">100%</text>
+<rect x="332" y="997" width="90" height="90" fill="#e0edf2" rx="8"/>
+<rect x="337" y="1002" height="80" width="80" fill="none" stroke="#17334f" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="377" y="1034" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P02</text>
+<text x="377" y="1065" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="426" y="997" width="90" height="90" fill="#df8f4c" rx="8"/>
+<rect x="431" y="1002" height="80" width="80" fill="none" stroke="#17334f" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="471" y="1034" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P03</text>
+<text x="471" y="1065" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">32%</text>
+<rect x="520" y="997" width="90" height="90" fill="#df8f4c" rx="8"/>
+<text x="565" y="1034" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P04</text>
+<text x="565" y="1065" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">50%</text>
+<rect x="614" y="997" width="90" height="90" fill="#df8f4c" rx="8"/>
+<text x="659" y="1034" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P05</text>
+<text x="659" y="1065" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">43%</text>
+<rect x="708" y="997" width="90" height="90" fill="#a44135" rx="8"/>
+<rect x="713" y="1002" height="80" width="80" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="753" y="1034" font-size="23" fill="white" font-weight="700" text-anchor="middle">P06</text>
+<text x="753" y="1065" font-size="20" fill="white" font-weight="500" text-anchor="middle">100%</text>
+<rect x="50" y="903" width="90" height="90" fill="#e0edf2" rx="8"/>
+<rect x="55" y="908" height="80" width="80" fill="none" stroke="#17334f" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="95" y="940" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P07</text>
+<text x="95" y="971" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="144" y="903" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="189" y="940" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P08</text>
+<text x="189" y="971" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="238" y="903" width="90" height="90" fill="#93c9d0" rx="8"/>
+<text x="283" y="940" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P09</text>
+<text x="283" y="971" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">6%</text>
+<rect x="332" y="903" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="377" y="940" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P10</text>
+<text x="377" y="971" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="426" y="903" width="90" height="90" fill="#93c9d0" rx="8"/>
+<text x="471" y="940" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P11</text>
+<text x="471" y="971" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">&lt;1%</text>
+<rect x="520" y="903" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="565" y="940" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P12</text>
+<text x="565" y="971" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="614" y="903" width="90" height="90" fill="#93c9d0" rx="8"/>
+<text x="659" y="940" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P13</text>
+<text x="659" y="971" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">&lt;1%</text>
+<rect x="708" y="903" width="90" height="90" fill="#f2d397" rx="8"/>
+<text x="753" y="940" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P14</text>
+<text x="753" y="971" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">13%</text>
+<rect x="50" y="809" width="90" height="90" fill="#93c9d0" rx="8"/>
+<text x="95" y="846" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P15</text>
+<text x="95" y="877" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">7%</text>
+<rect x="144" y="809" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="189" y="846" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P16</text>
+<text x="189" y="877" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="238" y="809" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="283" y="846" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P17</text>
+<text x="283" y="877" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="332" y="809" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="377" y="846" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P18</text>
+<text x="377" y="877" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="426" y="809" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="471" y="846" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P19</text>
+<text x="471" y="877" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="520" y="809" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="565" y="846" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P20</text>
+<text x="565" y="877" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="614" y="809" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="659" y="846" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P21</text>
+<text x="659" y="877" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="708" y="809" width="90" height="90" fill="#93c9d0" rx="8"/>
+<text x="753" y="846" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P22</text>
+<text x="753" y="877" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">8%</text>
+<rect x="50" y="715" width="90" height="90" fill="#f2d397" rx="8"/>
+<text x="95" y="752" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P23</text>
+<text x="95" y="783" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">11%</text>
+<rect x="144" y="715" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="189" y="752" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P24</text>
+<text x="189" y="783" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="238" y="715" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="283" y="752" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P25</text>
+<text x="283" y="783" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="332" y="715" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="377" y="752" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P26</text>
+<text x="377" y="783" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="426" y="715" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="471" y="752" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P27</text>
+<text x="471" y="783" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="520" y="715" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="565" y="752" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P28</text>
+<text x="565" y="783" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="614" y="715" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="659" y="752" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P29</text>
+<text x="659" y="783" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="708" y="715" width="90" height="90" fill="#f2d397" rx="8"/>
+<text x="753" y="752" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P30</text>
+<text x="753" y="783" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">14%</text>
+<rect x="50" y="621" width="90" height="90" fill="#a44135" rx="8"/>
+<text x="95" y="658" font-size="23" fill="white" font-weight="700" text-anchor="middle">P31</text>
+<text x="95" y="689" font-size="20" fill="white" font-weight="500" text-anchor="middle">70%</text>
+<rect x="144" y="621" width="90" height="90" fill="#f2d397" rx="8"/>
+<text x="189" y="658" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P32</text>
+<text x="189" y="689" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">11%</text>
+<rect x="238" y="621" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="283" y="658" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P33</text>
+<text x="283" y="689" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="332" y="621" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="377" y="658" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P34</text>
+<text x="377" y="689" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="426" y="621" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="471" y="658" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P35</text>
+<text x="471" y="689" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="520" y="621" width="90" height="90" fill="#e0edf2" rx="8"/>
+<rect x="525" y="626" height="80" width="80" fill="none" stroke="#17334f" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="565" y="658" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P36</text>
+<text x="565" y="689" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="708" y="621" width="90" height="90" fill="#93c9d0" rx="8"/>
+<text x="753" y="658" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P37</text>
+<text x="753" y="689" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">9%</text>
+<rect x="50" y="527" width="90" height="90" fill="#a44135" rx="8"/>
+<text x="95" y="564" font-size="23" fill="white" font-weight="700" text-anchor="middle">P38</text>
+<text x="95" y="595" font-size="20" fill="white" font-weight="500" text-anchor="middle">69%</text>
+<rect x="144" y="527" width="90" height="90" fill="#93c9d0" rx="8"/>
+<text x="189" y="564" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P39</text>
+<text x="189" y="595" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">&lt;1%</text>
+<rect x="238" y="527" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="283" y="564" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P40</text>
+<text x="283" y="595" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="332" y="527" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="377" y="564" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P41</text>
+<text x="377" y="595" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="426" y="527" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="471" y="564" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P42</text>
+<text x="471" y="595" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="520" y="527" width="90" height="90" fill="#e0edf2" rx="8"/>
+<rect x="525" y="532" height="80" width="80" fill="none" stroke="#17334f" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="565" y="564" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P43</text>
+<text x="565" y="595" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="708" y="527" width="90" height="90" fill="#a44135" rx="8"/>
+<rect x="713" y="532" height="80" width="80" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="753" y="564" font-size="23" fill="white" font-weight="700" text-anchor="middle">P44</text>
+<text x="753" y="595" font-size="20" fill="white" font-weight="500" text-anchor="middle">53%</text>
+<rect x="50" y="433" width="90" height="90" fill="#a44135" rx="8"/>
+<rect x="55" y="438" height="80" width="80" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="95" y="470" font-size="23" fill="white" font-weight="700" text-anchor="middle">P45</text>
+<text x="95" y="501" font-size="20" fill="white" font-weight="500" text-anchor="middle">100%</text>
+<rect x="144" y="433" width="90" height="90" fill="#a44135" rx="8"/>
+<text x="189" y="470" font-size="23" fill="white" font-weight="700" text-anchor="middle">P46</text>
+<text x="189" y="501" font-size="20" fill="white" font-weight="500" text-anchor="middle">55%</text>
+<rect x="238" y="433" width="90" height="90" fill="#93c9d0" rx="8"/>
+<text x="283" y="470" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P47</text>
+<text x="283" y="501" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">&lt;1%</text>
+<rect x="332" y="433" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="377" y="470" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P48</text>
+<text x="377" y="501" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="426" y="433" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="471" y="470" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P49</text>
+<text x="471" y="501" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="520" y="433" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="565" y="470" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P50</text>
+<text x="565" y="501" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="614" y="433" width="90" height="90" fill="#f2d397" rx="8"/>
+<text x="659" y="470" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P51</text>
+<text x="659" y="501" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">18%</text>
+<rect x="708" y="433" width="90" height="90" fill="#a44135" rx="8"/>
+<rect x="713" y="438" height="80" width="80" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="753" y="470" font-size="23" fill="white" font-weight="700" text-anchor="middle">P52</text>
+<text x="753" y="501" font-size="20" fill="white" font-weight="500" text-anchor="middle">100%</text>
+<rect x="144" y="339" width="90" height="90" fill="#a44135" rx="8"/>
+<rect x="149" y="344" height="80" width="80" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="189" y="376" font-size="23" fill="white" font-weight="700" text-anchor="middle">P53</text>
+<text x="189" y="407" font-size="20" fill="white" font-weight="500" text-anchor="middle">100%</text>
+<rect x="238" y="339" width="90" height="90" fill="#df8f4c" rx="8"/>
+<text x="283" y="376" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P54</text>
+<text x="283" y="407" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">27%</text>
+<rect x="332" y="339" width="90" height="90" fill="#f2d397" rx="8"/>
+<text x="377" y="376" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P55</text>
+<text x="377" y="407" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">21%</text>
+<rect x="426" y="339" width="90" height="90" fill="#f2d397" rx="8"/>
+<text x="471" y="376" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P56</text>
+<text x="471" y="407" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">17%</text>
+<rect x="520" y="339" width="90" height="90" fill="#e0edf2" rx="8"/>
+<text x="565" y="376" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P57</text>
+<text x="565" y="407" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">0%</text>
+<rect x="614" y="339" width="90" height="90" fill="#f2d397" rx="8"/>
+<text x="659" y="376" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P58</text>
+<text x="659" y="407" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">10%</text>
+<rect x="238" y="245" width="90" height="90" fill="#a44135" rx="8"/>
+<text x="283" y="282" font-size="23" fill="white" font-weight="700" text-anchor="middle">P59</text>
+<text x="283" y="313" font-size="20" fill="white" font-weight="500" text-anchor="middle">68%</text>
+<rect x="332" y="245" width="90" height="90" fill="#a44135" rx="8"/>
+<text x="377" y="282" font-size="23" fill="white" font-weight="700" text-anchor="middle">P60</text>
+<text x="377" y="313" font-size="20" fill="white" font-weight="500" text-anchor="middle">95%</text>
+<rect x="426" y="245" width="90" height="90" fill="#f2d397" rx="8"/>
+<text x="471" y="282" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P61</text>
+<text x="471" y="313" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">19%</text>
+<rect x="520" y="245" width="90" height="90" fill="#93c9d0" rx="8"/>
+<text x="565" y="282" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P62</text>
+<text x="565" y="313" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">&lt;1%</text>
+<rect x="614" y="245" width="90" height="90" fill="#df8f4c" rx="8"/>
+<rect x="619" y="250" height="80" width="80" fill="none" stroke="#17334f" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="659" y="282" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P63</text>
+<text x="659" y="313" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">29%</text>
+<rect x="332" y="151" width="90" height="90" fill="#a44135" rx="8"/>
+<rect x="337" y="156" height="80" width="80" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="377" y="188" font-size="23" fill="white" font-weight="700" text-anchor="middle">P64</text>
+<text x="377" y="219" font-size="20" fill="white" font-weight="500" text-anchor="middle">100%</text>
+<rect x="426" y="151" width="90" height="90" fill="#df8f4c" rx="8"/>
+<text x="471" y="188" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P65</text>
+<text x="471" y="219" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">46%</text>
+<rect x="520" y="151" width="90" height="90" fill="#df8f4c" rx="8"/>
+<rect x="525" y="156" height="80" width="80" fill="none" stroke="#17334f" stroke-width="2" stroke-dasharray="6,5" rx="5"/>
+<text x="565" y="188" font-size="23" fill="#17334f" font-weight="700" text-anchor="middle">P66</text>
+<text x="565" y="219" font-size="20" fill="#17334f" font-weight="500" text-anchor="middle">38%</text>
+<text x="844" y="193" font-size="27" fill="#183956" font-weight="650" text-anchor="start">缺面面积 / 该块有效面积</text>
+<rect x="844" y="222" width="37" height="35" fill="#e0edf2" rx="7"/>
+<text x="900" y="249" font-size="24" fill="#192d46" font-weight="500" text-anchor="start">0%</text>
+<rect x="844" y="276" width="37" height="35" fill="#93c9d0" rx="7"/>
+<text x="900" y="303" font-size="24" fill="#192d46" font-weight="500" text-anchor="start">大于 0%，不足 10%</text>
+<rect x="844" y="330" width="37" height="35" fill="#f2d397" rx="7"/>
+<text x="900" y="357" font-size="24" fill="#192d46" font-weight="500" text-anchor="start">10% 至不足 25%</text>
+<rect x="844" y="384" width="37" height="35" fill="#df8f4c" rx="7"/>
+<text x="900" y="411" font-size="24" fill="#192d46" font-weight="500" text-anchor="start">25% 至不足 50%</text>
+<rect x="844" y="438" width="37" height="35" fill="#a44135" rx="7"/>
+<text x="900" y="465" font-size="24" fill="#192d46" font-weight="500" text-anchor="start">50% 及以上</text>
+<rect x="844" y="497" width="37" height="35" fill="white" stroke="#183956" stroke-width="2" stroke-dasharray="6,5" rx="6"/>
+<text x="900" y="523" font-size="24" fill="#192d46" font-weight="500" text-anchor="start">有效面积不足 2,500 m²</text>
+<path d="M844 578H1320" stroke="#c8d6e4" stroke-width="2"/>
+<text x="844" y="635" font-size="29" fill="#183956" font-weight="650" text-anchor="start">重点位置</text>
+<text x="844" y="704" font-size="25" fill="#184b66" font-weight="700" text-anchor="start">P60</text>
+<text x="920" y="704" font-size="23" fill="#192d46" font-weight="500" text-anchor="start">缺面 9,424.25 m²，占 94.87%</text>
+<text x="844" y="779" font-size="25" fill="#184b66" font-weight="700" text-anchor="start">P59</text>
+<text x="920" y="779" font-size="23" fill="#192d46" font-weight="500" text-anchor="start">4,771 m² 内实拍支持为零</text>
+<text x="844" y="854" font-size="25" fill="#184b66" font-weight="700" text-anchor="start">P61</text>
+<text x="920" y="854" font-size="23" fill="#192d46" font-weight="500" text-anchor="start">未判定 3,749.25 m²</text>
+<text x="844" y="929" font-size="25" fill="#184b66" font-weight="700" text-anchor="start">P44</text>
+<text x="920" y="929" font-size="23" fill="#192d46" font-weight="500" text-anchor="start">小块中缺面最多，1,042.75 m²</text>
+<text x="844" y="1025" font-size="24" fill="#923d33" font-weight="650" text-anchor="start">6 个小块全部缺面，共 1,968 m²。</text>
+<text x="54" y="1137" font-size="22" fill="#46637b" font-weight="450" text-anchor="start">编号按格网行列排列。数值取整显示，颜色按原始比例分级。图中的空位不计入外围。</text>
+</svg>

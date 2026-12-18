@@ -44,3 +44,6 @@ scratch/out/
 !reports/**/*.jpeg
 !reports/**/*.png
 !reports/**/*.log
+
+# Website build source figures (sanitized, allow-list registered in web_figures.json)
+!website/roadmap-v1/assets/figures/*.png

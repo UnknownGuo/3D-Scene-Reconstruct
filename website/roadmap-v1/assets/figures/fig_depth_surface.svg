@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两次拍摄交会、三维采样和建网示意" viewBox="0 0 620 258">
+<title>两次拍摄交会、三维采样和建网示意</title><rect width="620" height="258" fill="#f6f9fc" rx="14"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#15324a"><text x="24" y="38" font-size="22" fill="#15324a" text-anchor="start" font-weight="650">一个屋角怎样成为表面的一部分？</text>
+<path d="M205 64V234M412 64V234" stroke="#8294a8" stroke-width="1" stroke-linejoin="round" fill="none" stroke-dasharray="5 4"/>
+<path d="M44 87L116 158L169 87" stroke="#2765ae" stroke-width="2.5" stroke-linejoin="round" fill="none" />
+<path d="M38 183L116 158L166 175L166 200M116 158V199" stroke="#8294a8" stroke-width="2" stroke-linejoin="round" fill="none" />
+<rect x="32" y="72" width="24" height="16" rx="4" fill="#2765ae"/>
+<rect x="157" y="72" width="24" height="16" rx="4" fill="#2765ae"/>
+<circle cx="116" cy="158" r="6" fill="#07796e"/>
+<path d="M239 153l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="239" cy="153" r="4" fill="#2765ae"/>
+<path d="M260 147l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="260" cy="147" r="4" fill="#2765ae"/>
+<path d="M281 141l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="281" cy="141" r="4" fill="#2765ae"/>
+<path d="M302 135l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="302" cy="135" r="4" fill="#2765ae"/>
+<path d="M322 129l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="322" cy="129" r="4" fill="#2765ae"/>
+<path d="M342 138l9 -21" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="342" cy="138" r="4" fill="#2765ae"/>
+<path d="M362 147l9 -21" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="362" cy="147" r="4" fill="#2765ae"/>
+<path d="M381 156l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="381" cy="156" r="4" fill="#2765ae"/>
+<path d="M260 176l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="260" cy="176" r="4" fill="#2765ae"/>
+<path d="M281 169l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="281" cy="169" r="4" fill="#2765ae"/>
+<path d="M302 163l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="302" cy="163" r="4" fill="#2765ae"/>
+<path d="M322 157l-7 -23" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="322" cy="157" r="4" fill="#2765ae"/>
+<path d="M342 166l9 -21" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="342" cy="166" r="4" fill="#2765ae"/>
+<path d="M362 175l9 -21" stroke="#8294a8" stroke-width="1.8" stroke-linejoin="round" fill="none" />
+<circle cx="362" cy="175" r="4" fill="#2765ae"/>
+<path d="M444 148L526 123L584 149L584 186L526 160L444 185Z" stroke="#2765ae" stroke-width="2" stroke-linejoin="round" fill="#d6e8fa" />
+<path d="M444 148L526 160L526 123L584 186M526 160L584 149" stroke="#2765ae" stroke-width="1.5" stroke-linejoin="round" fill="none" />
+<text x="108" y="230" font-size="18" fill="#15324a" text-anchor="middle" font-weight="600">两个角度看同一点</text>
+<text x="308" y="230" font-size="18" fill="#15324a" text-anchor="middle" font-weight="600">采样点与朝向</text>
+<text x="515" y="230" font-size="18" fill="#15324a" text-anchor="middle" font-weight="600">拟合三角面</text>
+</g></svg>

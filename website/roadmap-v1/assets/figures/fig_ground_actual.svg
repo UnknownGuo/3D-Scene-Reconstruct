@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="627" viewBox="0 0 1010 627" role="img"><title>铺装候选的两项复查</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#fff"/><text x="36" y="50" font-size="34" fill="#162e49" font-weight="700" text-anchor="start">铺装候选 · 哪些证据支持改动？</text>
+<rect x="762" y="18" width="206" height="46" fill="#fff0e3" rx="23"/>
+<text x="865" y="49" font-size="24" fill="#994c19" font-weight="700" text-anchor="middle">保留原版</text>
+<text x="36" y="108" font-size="27" fill="#162e49" font-weight="650" text-anchor="start">01    双视角照片判读</text>
+<text x="965" y="108" font-size="22" fill="#526780" font-weight="500" text-anchor="end">新样点 146 处，其中 91 处会改色</text>
+<text x="36" y="167" font-size="24" fill="#162e49" font-weight="500" text-anchor="start">核心 · 27 处</text>
+<rect x="202" y="134" width="493" height="46" fill="#e5ebf1" rx="7"/>
+<rect x="202" y="134" width="255.62962962962962" height="46" fill="#127969" rx="7"/>
+<text x="965" y="166" font-size="24" fill="#162e49" font-weight="600" text-anchor="end">铺装 14　难辨 13</text>
+<text x="36" y="231" font-size="24" fill="#162e49" font-weight="500" text-anchor="start">外围 · 64 处</text>
+<rect x="202" y="198" width="493" height="46" fill="#e5ebf1" rx="7"/>
+<rect x="202" y="198" width="454.484375" height="46" fill="#127969" rx="7"/>
+<text x="965" y="230" font-size="24" fill="#162e49" font-weight="600" text-anchor="end">铺装 59　难辨 5</text>
+<text x="36" y="294" font-size="23" fill="#526780" font-weight="500" text-anchor="start">另有 55 处撤回了改动，其中 30 处照片仍可见铺装。</text>
+<rect x="36" y="321" width="929" height="2" fill="#dde6ee" rx="0"/>
+<text x="36" y="371" font-size="27" fill="#162e49" font-weight="650" text-anchor="start">02    与自动分割结果比对</text>
+<text x="965" y="371" font-size="22" fill="#526780" font-weight="500" text-anchor="end">136 张验证照 · 80,806 个有参考的变化采样点</text>
+<text x="36" y="430" font-size="24" fill="#162e49" font-weight="500" text-anchor="start">新增一致</text>
+<rect x="202" y="397" width="439.6236947791165" height="46" fill="#127969" rx="7"/>
+<text x="752" y="430" font-size="25" fill="#127969" font-weight="650" text-anchor="start">37,747</text>
+<text x="36" y="490" font-size="24" fill="#162e49" font-weight="500" text-anchor="start">失去一致</text>
+<rect x="202" y="457" width="493" height="46" fill="#b44b32" rx="7"/>
+<text x="752" y="490" font-size="25" fill="#b44b32" font-weight="650" text-anchor="start">42,330</text>
+<text x="36" y="552" font-size="24" fill="#162e49" font-weight="650" text-anchor="start">合计少了 4,583 个一致点，核心少 1,322 个，外围少 3,261 个。</text>
+<text x="36" y="595" font-size="22" fill="#526780" font-weight="500" text-anchor="start">照片按位置计数，自动比对按视图内采样点计数。两项结果均不能当作全区准确率。</text>
+</svg>

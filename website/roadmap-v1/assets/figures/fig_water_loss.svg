@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="992" height="650" viewBox="0 0 992 650" role="img"><title>10 张验证照片的水面与活动场地分歧</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#fff"/><text x="40" y="55" font-size="35" fill="#192d46" font-weight="700" text-anchor="start">哪些照片让一致率下降？</text>
+<text x="40" y="99" font-size="24" fill="#536782" font-weight="500" text-anchor="start">10 张验证照片中，有 2,760 次水面预测与铺装建议冲突。</text>
+<rect x="32" y="137" width="456" height="386" fill="#f1f6fd" rx="17"/>
+<text x="54" y="180" font-size="26" fill="#356fbd" font-weight="700" text-anchor="start">蓝色活动场地</text>
+<text x="462" y="180" font-size="25" fill="#356fbd" font-weight="700" text-anchor="end">1,805 次</text>
+<text x="54" y="231" font-size="22" fill="#607089" font-weight="500" text-anchor="start">01</text>
+<rect x="104" y="212" width="288" height="20" fill="#dfe9f8" rx="5"/>
+<rect x="104" y="212" width="55.74193548387097" height="20" fill="#356fbd" rx="5"/>
+<text x="462" y="231" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">120</text>
+<text x="54" y="278" font-size="22" fill="#607089" font-weight="500" text-anchor="start">02</text>
+<rect x="104" y="259" width="288" height="20" fill="#dfe9f8" rx="5"/>
+<rect x="104" y="259" width="183.48387096774192" height="20" fill="#356fbd" rx="5"/>
+<text x="462" y="278" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">395</text>
+<text x="54" y="325" font-size="22" fill="#607089" font-weight="500" text-anchor="start">03</text>
+<rect x="104" y="306" width="288" height="20" fill="#dfe9f8" rx="5"/>
+<rect x="104" y="306" width="170.94193548387096" height="20" fill="#356fbd" rx="5"/>
+<text x="462" y="325" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">368</text>
+<text x="54" y="372" font-size="22" fill="#607089" font-weight="500" text-anchor="start">04</text>
+<rect x="104" y="353" width="288" height="20" fill="#dfe9f8" rx="5"/>
+<rect x="104" y="353" width="68.7483870967742" height="20" fill="#356fbd" rx="5"/>
+<text x="462" y="372" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">148</text>
+<text x="54" y="419" font-size="22" fill="#607089" font-weight="500" text-anchor="start">05</text>
+<rect x="104" y="400" width="288" height="20" fill="#dfe9f8" rx="5"/>
+<rect x="104" y="400" width="283.81935483870967" height="20" fill="#356fbd" rx="5"/>
+<text x="462" y="419" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">611</text>
+<text x="54" y="466" font-size="22" fill="#607089" font-weight="500" text-anchor="start">06</text>
+<rect x="104" y="447" width="288" height="20" fill="#dfe9f8" rx="5"/>
+<rect x="104" y="447" width="75.71612903225807" height="20" fill="#356fbd" rx="5"/>
+<text x="462" y="466" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">163</text>
+<rect x="504" y="137" width="456" height="386" fill="#f0f8f5" rx="17"/>
+<text x="526" y="180" font-size="26" fill="#19836a" font-weight="700" text-anchor="start">绿色活动场地</text>
+<text x="934" y="180" font-size="25" fill="#19836a" font-weight="700" text-anchor="end">955 次</text>
+<text x="526" y="231" font-size="22" fill="#607089" font-weight="500" text-anchor="start">07</text>
+<rect x="576" y="212" width="288" height="20" fill="#d9ece5" rx="5"/>
+<rect x="576" y="212" width="185.34193548387097" height="20" fill="#19836a" rx="5"/>
+<text x="934" y="231" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">399</text>
+<text x="526" y="278" font-size="22" fill="#607089" font-weight="500" text-anchor="start">08</text>
+<rect x="576" y="259" width="288" height="20" fill="#d9ece5" rx="5"/>
+<rect x="576" y="259" width="106.3741935483871" height="20" fill="#19836a" rx="5"/>
+<text x="934" y="278" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">229</text>
+<text x="526" y="325" font-size="22" fill="#607089" font-weight="500" text-anchor="start">09</text>
+<rect x="576" y="306" width="288" height="20" fill="#d9ece5" rx="5"/>
+<rect x="576" y="306" width="69.6774193548387" height="20" fill="#19836a" rx="5"/>
+<text x="934" y="325" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">150</text>
+<text x="526" y="372" font-size="22" fill="#607089" font-weight="500" text-anchor="start">10</text>
+<rect x="576" y="353" width="288" height="20" fill="#d9ece5" rx="5"/>
+<rect x="576" y="353" width="82.21935483870968" height="20" fill="#19836a" rx="5"/>
+<text x="934" y="372" font-size="23" fill="#192d46" font-weight="600" text-anchor="end">177</text>
+<text x="40" y="574" font-size="25" fill="#192d46" font-weight="650" text-anchor="start">两片主场地占 2,749 次，周边零散区域占 11 次。</text>
+<text x="40" y="614" font-size="22" fill="#536782" font-weight="500" text-anchor="start">每条横线对应一张照片。同一三角面可以被多张照片看到。</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 246" role="img" aria-label="粗模流程，从几何到七类，分路核查后交付">
+  <defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6" fill="#6886a3"/></marker></defs>
+  <rect width="824" height="246" rx="16" fill="#f5f8fc"/>
+  <g fill="none" stroke="#6886a3" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M189 115h35"/><path d="M390 115H410V48H442"/><path d="M390 115h52"/><path d="M390 115H410V182H442"/>
+    <path d="M602 48H624V115H653"/><path d="M602 115H653"/><path d="M602 182H624V115H653"/>
+  </g>
+  <g stroke-width="1.5">
+    <rect x="22" y="74" width="167" height="82" rx="11" fill="#eff6ff" stroke="#2563eb"/>
+    <rect x="226" y="74" width="164" height="82" rx="11" fill="#eff6ff" stroke="#2563eb"/>
+    <g fill="#fff" stroke="#c1d0e1"><rect x="444" y="24" width="158" height="48" rx="9"/><rect x="444" y="91" width="158" height="48" rx="9"/><rect x="444" y="158" width="158" height="48" rx="9"/></g>
+    <rect x="655" y="74" width="146" height="82" rx="11" fill="#f0fdfa" stroke="#0d9488"/>
+  </g>
+  <g font-family="Arial, PingFang SC, sans-serif" fill="#143656" font-size="18" text-anchor="middle" font-weight="600">
+    <text x="105" y="106">3B · 重建几何</text><text x="308" y="106">3E · 七类投票</text>
+    <text x="523" y="54">3C · 留出复核</text><text x="523" y="121">3D · 三频试算</text><text x="523" y="188">L3 · 分区核查</text>
+    <text x="728" y="106">验收与交付</text>
+    <g font-weight="400" font-size="15" fill="#475569">
+      <text x="105" y="134">1,175 张训练照</text><text x="308" y="134">每个面保留证据</text><text x="728" y="134">标出缺面与未知</text>
+      <text x="412" y="232">D · 浏览文件可在网格封装后先行核验。M4 对象精修暂停。</text>
+    </g>
+  </g>
+</svg>

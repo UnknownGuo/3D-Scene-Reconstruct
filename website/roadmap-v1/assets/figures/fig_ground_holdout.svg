@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="630" viewBox="0 0 1010 630" role="img"><title>186 处新位置分成建议改判和保留原判两组，按照片所见统计</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#fff"/><text x="28" y="50" font-size="33" fill="#1b324b" font-weight="700" text-anchor="start">新位置复核，改判和保留分开看</text>
+<text x="28" y="98" font-size="22" fill="#52677c" font-weight="500" text-anchor="start">186 处来自 28 个留出空间块，照片先打乱，判读完成后再对照建议。</text>
+<rect x="31" y="132" width="24" height="22" fill="#117665" rx="5"/>
+<text x="66" y="152" font-size="21" fill="#52677c" font-weight="600" text-anchor="start">铺装</text>
+<rect x="207" y="132" width="24" height="22" fill="#a6622f" rx="5"/>
+<text x="242" y="152" font-size="21" fill="#52677c" font-weight="600" text-anchor="start">裸土</text>
+<rect x="383" y="132" width="24" height="22" fill="#426596" rx="5"/>
+<text x="418" y="152" font-size="21" fill="#52677c" font-weight="600" text-anchor="start">其他地物</text>
+<rect x="559" y="132" width="24" height="22" fill="#d5dce8" rx="5"/>
+<text x="594" y="152" font-size="21" fill="#52677c" font-weight="600" text-anchor="start">难辨</text>
+<text x="30" y="218" font-size="26" fill="#1b324b" font-weight="700" text-anchor="start">建议改为铺装　61 处</text>
+<rect x="32" y="238" width="756.688524590164" height="52" fill="#117665" rx="0"/>
+<text x="410.344262295082" y="273" font-size="24" fill="#fff" font-weight="600" text-anchor="middle">49</text>
+<rect x="788.688524590164" y="238" width="0" height="52" fill="#a6622f" rx="0"/>
+<rect x="788.688524590164" y="238" width="15.442622950819674" height="52" fill="#426596" rx="0"/>
+<rect x="804.1311475409836" y="238" width="169.8688524590164" height="52" fill="#d5dce8" rx="0"/>
+<text x="889.0655737704918" y="273" font-size="24" fill="#1b324b" font-weight="600" text-anchor="middle">11</text>
+<text x="31" y="327" font-size="22" fill="#52677c" font-weight="500" text-anchor="start">49 处支持改判，1 处可见乔灌木，11 处难辨。</text>
+<text x="30" y="391" font-size="26" fill="#1b324b" font-weight="700" text-anchor="start">保留裸土　125 处</text>
+<rect x="32" y="411" width="105.504" height="52" fill="#117665" rx="0"/>
+<text x="84.75200000000001" y="446" font-size="24" fill="#fff" font-weight="600" text-anchor="middle">14</text>
+<rect x="137.50400000000002" y="411" width="158.256" height="52" fill="#a6622f" rx="0"/>
+<text x="216.632" y="446" font-size="24" fill="#fff" font-weight="600" text-anchor="middle">21</text>
+<rect x="295.76" y="411" width="226.07999999999998" height="52" fill="#426596" rx="0"/>
+<text x="408.79999999999995" y="446" font-size="24" fill="#fff" font-weight="600" text-anchor="middle">30</text>
+<rect x="521.8399999999999" y="411" width="452.15999999999997" height="52" fill="#d5dce8" rx="0"/>
+<text x="747.9199999999998" y="446" font-size="24" fill="#1b324b" font-weight="600" text-anchor="middle">60</text>
+<text x="31" y="500" font-size="22" fill="#52677c" font-weight="500" text-anchor="start">21 处确认是裸土。仍漏了 14 处铺装，另有 30 处为其他地物。</text>
+<rect x="31" y="536" width="944" height="2" fill="#dbe3ed" rx="0"/>
+<text x="31" y="584" font-size="21" fill="#52677c" font-weight="500" text-anchor="start">两条色带各自按组内比例显示。抽查数按组设上限，不能外推到全 A。</text>
+</svg>

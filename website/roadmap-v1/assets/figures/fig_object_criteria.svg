@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 318" width="900" height="318" role="img" aria-labelledby="ttl desc">
+<title id="ttl">对象粗模的三种量法</title><desc id="desc">建筑平面要保留凹角与通道。车辆检查长宽和车头方向。树冠剖面量冠幅、厚度与下方空隙。</desc>
+<style>text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#1d3952;font-size:21px}text.h{font-size:24px;font-weight:600}.dim{stroke:#476580;stroke-width:2;fill:none}</style>
+<rect width="900" height="318" rx="17" fill="#f5f8fc"/>
+<path d="M300 24V294M600 24V294" stroke="#d1dfeb" stroke-width="2"/>
+<text class="h" x="150" y="43">建筑 · 俯视</text><text class="h" x="450" y="43">车辆 · 俯视</text><text class="h" x="750" y="43">树冠 · 侧视</text>
+<g fill="#ffd9ce" stroke="#ab483e" stroke-width="3" stroke-linejoin="round">
+<path d="M47 76H149V124H105V188H149V236H47Z"/><path d="M190 76H251V236H190Z"/></g>
+<path d="M169 252V67m-9 11 9-11 9 11" stroke="#087868" stroke-width="4" fill="none" stroke-linejoin="round" stroke-dasharray="9 4"/>
+<text x="150" y="290">保留凹角和通道</text>
+<g transform="translate(450 161) rotate(-22)"><rect x="-103" y="-44" width="206" height="88" rx="23" fill="#ffe7a4" stroke="#9c6718" stroke-width="3"/>
+<path d="M-67 -33L-46 -28V28L-67 33ZM26 -29L52 -35V35L26 29Z" fill="#946722"/>
+<path d="M-102 -57V-73M104 -57V-73M-102 -65H104M112 -44H129M112 44H129M121 -44V44" class="dim"/>
+<path d="M-25 0H90M79 -10L90 0 79 10" stroke="#1560a5" stroke-width="5" fill="none"/>
+<circle r="7" fill="#1560a5"/></g><text x="450" y="290">中心、长宽和朝向</text>
+<path d="M633 247H868" class="dim"/><path d="M741 246L740 142M740 210L707 171M741 188L772 156" stroke="#916640" stroke-width="9" fill="none"/>
+<path d="M647 151Q631 127 663 114Q659 85 700 89Q734 61 765 88Q798 81 807 116Q835 135 814 160Q809 183 772 175Q742 193 708 172Q657 183 647 151Z" fill="#94d2ad" stroke="#227155" stroke-width="3"/>
+<g stroke="#2a8358" stroke-width="5" stroke-linecap="round"><path d="M687 123h1m14 12h1m29-22h1m-6 35h1m26-14h1m11-24h1m22 25h1m-30 22h1m-74-8h1"/></g>
+<path d="M641 60V76M823 60V76M641 68H823M835 76H853M835 182H853M844 76V182M835 247H853M844 187V247" class="dim"/>
+<text x="750" y="290">冠幅、厚度和净空</text></svg>

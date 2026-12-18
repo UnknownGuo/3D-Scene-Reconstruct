@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="966" viewBox="0 0 1000 966" role="img"><title>高处平面筛查的四组真实投影与训练照片建议</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#fff"/><text x="32" y="50" font-size="33" fill="#192d46" font-weight="700" text-anchor="start">同样是高处平面，照片里看到了什么？</text>
+<rect x="36" y="82" width="23" height="23" fill="#dc5346" rx="5"/>
+<text x="73" y="102" font-size="23" fill="#51647c" font-weight="550" text-anchor="start">建筑建议</text>
+<rect x="255" y="82" width="23" height="23" fill="#e4af29" rx="5"/>
+<text x="292" y="102" font-size="23" fill="#51647c" font-weight="550" text-anchor="start">车辆建议</text>
+<rect x="475" y="82" width="23" height="23" fill="#283746" rx="5"/>
+<text x="512" y="102" font-size="23" fill="#51647c" font-weight="550" text-anchor="start">未形成共识</text>
+<circle cx="753" cy="93" r="8" stroke="#172f46" fill="#fff" stroke-width="3"/>
+<text x="775" y="102" font-size="23" fill="#51647c" font-weight="550" text-anchor="start">验证位置</text>
+<rect x="25" y="132" width="465" height="364" fill="#f2f5f9" rx="17"/>
+<text x="45" y="175" font-size="25" fill="#192d46" font-weight="700" text-anchor="start">U06  低屋面</text>
+<text x="467" y="175" font-size="23" fill="#51647c" font-weight="500" text-anchor="end">163.25 m²</text>
+<g transform="translate(161 230.2) scale(4.8)">
+<path shape-rendering="crispEdges" fill="#283746" d="M32 0h1v1H32ZM29 1h1v1H29ZM28 2h2v1H28ZM36 2h1v1H36ZM28 3h2v1H28ZM36 3h1v1H36ZM26 4h4v1H26ZM36 4h1v1H36ZM24 5h6v1H24ZM36 5h1v1H36ZM1 6h1v1H1ZM24 6h6v1H24ZM36 6h1v1H36ZM19 7h1v1H19ZM23 7h15v1H23ZM18 8h3v1H18ZM23 8h15v1H23ZM18 9h5v1H18ZM24 9h14v1H24ZM18 10h20v1H18ZM18 11h21v1H18ZM18 12h20v1H18ZM18 13h12v1H18ZM36 13h3v1H36ZM18 14h12v1H18ZM36 14h3v1H36ZM18 15h12v1H18ZM36 15h4v1H36ZM18 16h12v1H18ZM36 16h4v1H36ZM18 17h12v1H18ZM36 17h4v1H36ZM18 18h10v1H18ZM36 18h4v1H36ZM24 19h3v1H24ZM34 19h4v1H34ZM24 20h2v1H24ZM24 21h2v1H24ZM24 22h2v1H24ZM25 23h1v1H25Z"/>
+<path shape-rendering="crispEdges" fill="#dc5346" d="M30 1h3v1H30ZM30 2h6v1H30ZM20 3h1v1H20ZM30 3h6v1H30ZM17 4h2v1H17ZM20 4h3v1H20ZM30 4h6v1H30ZM12 5h6v1H12ZM20 5h4v1H20ZM30 5h6v1H30ZM9 6h7v1H9ZM20 6h4v1H20ZM30 6h6v1H30ZM1 7h13v1H1ZM0 8h14v1H0ZM0 9h12v1H0ZM0 10h11v1H0ZM12 10h6v1H12ZM1 11h17v1H1ZM2 12h16v1H2ZM2 13h16v1H2ZM30 13h6v1H30ZM2 14h16v1H2ZM30 14h6v1H30ZM2 15h16v1H2ZM30 15h6v1H30ZM3 16h15v1H3ZM30 16h6v1H30ZM3 17h15v1H3ZM30 17h6v1H30ZM3 18h15v1H3ZM33 18h3v1H33ZM3 19h21v1H3ZM4 20h20v1H4ZM4 21h20v1H4ZM4 22h20v1H4ZM4 23h18v1H4ZM4 24h13v1H4ZM5 25h11v1H5ZM5 26h7v1H5Z"/>
+</g>
+<circle cx="216.2" cy="319" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="192.2" cy="347.79999999999995" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="273.8" cy="314.2" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="187.4" cy="280.59999999999997" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="312.2" cy="271" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<text x="45" y="435" font-size="22" fill="#51647c" font-weight="500" text-anchor="start">照片里 5 处都是屋面</text>
+<text x="45" y="471" font-size="23" fill="#192d46" font-weight="650" text-anchor="start">建议建筑面积  101.25 m²</text>
+<rect x="510" y="132" width="465" height="364" fill="#f2f5f9" rx="17"/>
+<text x="530" y="175" font-size="25" fill="#192d46" font-weight="700" text-anchor="start">U08  低屋面</text>
+<text x="952" y="175" font-size="23" fill="#51647c" font-weight="500" text-anchor="end">147.75 m²</text>
+<g transform="translate(682 199) scale(4.8)">
+<path shape-rendering="crispEdges" fill="#283746" d="M12 0h4v1H12ZM17 5h1v1H17ZM17 6h1v1H17ZM17 7h2v1H17ZM4 8h1v1H4ZM17 8h2v1H17ZM1 9h4v1H1ZM17 9h2v1H17ZM0 10h5v1H0ZM17 10h2v1H17ZM1 11h4v1H1ZM17 11h3v1H17ZM1 12h4v1H1ZM17 12h3v1H17ZM3 19h8v1H3ZM17 19h2v1H17ZM21 19h1v1H21ZM4 20h7v1H4ZM17 20h5v1H17ZM4 21h7v1H4ZM17 21h5v1H17ZM4 22h7v1H4ZM17 22h5v1H17ZM4 23h7v1H4ZM17 23h6v1H17ZM4 24h7v1H4ZM17 24h6v1H17ZM4 25h19v1H4ZM5 26h19v1H5ZM5 27h19v1H5ZM5 28h19v1H5ZM5 29h19v1H5ZM5 30h20v1H5ZM6 31h19v1H6ZM6 32h19v1H6ZM6 33h18v1H6ZM7 34h17v1H7ZM7 35h16v1H7ZM7 36h14v1H7Z"/>
+<path shape-rendering="crispEdges" fill="#dc5346" d="M12 1h1v1H12ZM11 2h3v1H11ZM11 3h6v1H11ZM11 4h4v1H11ZM11 5h1v1H11ZM15 5h2v1H15ZM9 6h8v1H9ZM7 7h10v1H7ZM5 8h12v1H5ZM5 9h12v1H5ZM5 10h12v1H5ZM5 11h12v1H5ZM5 12h12v1H5ZM1 13h19v1H1ZM2 14h19v1H2ZM2 15h19v1H2ZM2 16h19v1H2ZM2 17h18v1H2ZM3 18h16v1H3ZM21 18h1v1H21ZM11 19h6v1H11ZM11 20h6v1H11ZM11 21h6v1H11ZM11 22h6v1H11ZM11 23h6v1H11ZM11 24h6v1H11Z"/>
+<path shape-rendering="crispEdges" fill="#e4af29" d="M7 37h11v1H7ZM8 38h6v1H8ZM15 38h1v1H15ZM9 39h1v1H9ZM15 39h1v1H15Z"/>
+</g>
+<circle cx="751.6" cy="335.79999999999995" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="713.2" cy="316.6" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="785.2" cy="359.79999999999995" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="713.2" cy="263.8" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="761.2" cy="273.4" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<text x="530" y="435" font-size="22" fill="#51647c" font-weight="500" text-anchor="start">5 处屋面，另有格子投给车</text>
+<text x="530" y="471" font-size="23" fill="#192d46" font-weight="650" text-anchor="start">建议建筑面积  60.5 m²</text>
+<rect x="25" y="515" width="465" height="364" fill="#f2f5f9" rx="17"/>
+<text x="45" y="558" font-size="25" fill="#192d46" font-weight="700" text-anchor="start">U14  入口顶盖</text>
+<text x="467" y="558" font-size="23" fill="#51647c" font-weight="500" text-anchor="end">109.75 m²</text>
+<g transform="translate(168.2 630) scale(4.8)">
+<path shape-rendering="crispEdges" fill="#283746" d="M31 1h1v1H31ZM31 2h3v1H31ZM18 3h1v1H18ZM31 3h4v1H31ZM14 4h5v1H14ZM31 4h4v1H31ZM13 5h6v1H13ZM31 5h5v1H31ZM13 6h6v1H13ZM31 6h5v1H31ZM4 7h27v1H4ZM1 8h30v1H1ZM1 9h30v1H1ZM4 10h27v1H4ZM4 11h27v1H4ZM4 12h27v1H4ZM4 13h27v1H4ZM5 14h23v1H5ZM1 15h24v1H1ZM0 16h20v1H0ZM3 17h12v1H3ZM3 18h9v1H3ZM3 19h3v1H3Z"/>
+<path shape-rendering="crispEdges" fill="#e4af29" d="M30 0h1v1H30ZM26 1h5v1H26ZM21 2h10v1H21ZM19 3h12v1H19ZM19 4h12v1H19ZM9 5h4v1H9ZM19 5h12v1H19ZM8 6h5v1H8ZM19 6h12v1H19ZM31 7h6v1H31ZM31 8h6v1H31ZM31 9h6v1H31ZM31 10h6v1H31ZM31 11h6v1H31ZM31 12h6v1H31ZM31 13h4v1H31Z"/>
+</g>
+<circle cx="271.4" cy="675.6" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="213.79999999999998" cy="704.4" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="314.6" cy="690" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="223.39999999999998" cy="666" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="309.79999999999995" cy="651.6" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<text x="45" y="818" font-size="22" fill="#51647c" font-weight="500" text-anchor="start">4 处顶盖，1 处边缘难辨</text>
+<text x="45" y="854" font-size="23" fill="#192d46" font-weight="650" text-anchor="start">建议建筑面积  0 m²</text>
+<rect x="510" y="515" width="465" height="364" fill="#f2f5f9" rx="17"/>
+<text x="530" y="558" font-size="25" fill="#192d46" font-weight="700" text-anchor="start">U18  透空框架</text>
+<text x="952" y="558" font-size="23" fill="#51647c" font-weight="500" text-anchor="end">62.25 m²</text>
+<g transform="translate(694 601.2) scale(4.8)">
+<path shape-rendering="crispEdges" fill="#283746" d="M5 17h6v1H5ZM4 18h5v1H4ZM10 18h1v1H10ZM8 19h1v1H8ZM10 19h1v1H10ZM3 20h1v1H3ZM8 20h3v1H8ZM17 20h1v1H17ZM0 21h4v1H0ZM8 21h3v1H8ZM17 21h1v1H17ZM1 22h3v1H1ZM9 22h2v1H9ZM17 22h2v1H17ZM17 23h3v1H17ZM17 24h1v1H17ZM17 28h1v1H17ZM17 29h1v1H17ZM17 30h3v1H17ZM18 31h1v1H18Z"/>
+<path shape-rendering="crispEdges" fill="#e4af29" d="M11 0h3v1H11ZM9 1h2v1H9ZM12 1h3v1H12ZM8 2h6v1H8ZM9 3h3v1H9ZM10 4h2v1H10ZM10 5h2v1H10ZM6 6h1v1H6ZM9 6h2v1H9ZM5 7h4v1H5ZM10 7h1v1H10ZM6 8h2v1H6ZM9 8h4v1H9ZM5 9h6v1H5ZM12 9h1v1H12ZM4 10h11v1H4ZM6 11h1v1H6ZM8 11h7v1H8ZM6 12h10v1H6ZM7 13h11v1H7ZM7 14h12v1H7ZM7 15h12v1H7ZM6 16h12v1H6ZM11 17h6v1H11ZM11 18h6v1H11ZM11 19h5v1H11ZM11 20h6v1H11ZM11 21h6v1H11ZM11 22h6v1H11ZM1 23h3v1H1ZM9 23h8v1H9ZM1 24h1v1H1ZM3 24h2v1H3ZM7 24h1v1H7ZM9 24h8v1H9ZM2 25h3v1H2ZM6 25h6v1H6ZM16 25h1v1H16ZM2 26h1v1H2ZM4 26h6v1H4ZM16 26h1v1H16ZM5 27h2v1H5ZM15 27h2v1H15ZM6 28h1v1H6ZM15 28h2v1H15ZM15 29h2v1H15ZM15 30h2v1H15Z"/>
+</g>
+<circle cx="749.2" cy="670.8000000000001" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<path d="M698 701.2l16 16m0 -16l-16 16" stroke="#172f46" stroke-width="4" />
+<circle cx="768.4" cy="709.2" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="739.6" cy="613.2" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<circle cx="778" cy="675.6" r="6.8" stroke="#172f46" stroke-width="2.5" fill="#fff"/>
+<text x="530" y="818" font-size="22" fill="#51647c" font-weight="500" text-anchor="start">4 处能看见路与车，1 处缺配对</text>
+<text x="530" y="854" font-size="23" fill="#192d46" font-weight="650" text-anchor="start">建议建筑面积  0 m²</text>
+<text x="32" y="933" font-size="21" fill="#51647c" font-weight="500" text-anchor="start">按 0.5 m 顶视格绘制，四处比例相同。叉号位置无合格照片配对。</text>
+</svg>

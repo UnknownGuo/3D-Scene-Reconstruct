@@ -1,0 +1,13 @@
+{
+  "site_id": "village_farm",
+  "photos_root": "~/data3/dji_data/溧水/倾斜摄影/村庄农田",
+  "freeze_path": "runs/village_farm/freeze/freeze_v1.json",
+  "block_rect_xy_m_local": [-190, 80, -270, -120],
+  "collect_style": "continuous_strip_5shot_cycle",
+  "output_root": "runs/village_farm",
+  "dense_host": "lab-5090",
+  "roles": {"linux": ["sparse_prep", "semantics", "terrain", "assembly", "delivery"],
+            "lab-5090": ["undistort", "patchmatch", "fusion"]},
+  "resolution": {"feature_max_edge": 1600, "dense_max_image_size": 1600, "terrain_grid_m": 0.5},
+  "notes": "trial photos 20261218 are inside block and forced to modeling"
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 266" role="img" aria-label="相机射线先遇到树冠，墙面被挡住">
+<rect width="680" height="266" fill="#f4f8fc" rx="12"/>
+<path d="M25 220H655" stroke="#9eabbe" stroke-width="3"/>
+<path d="M359 125V220" stroke="#866044" stroke-width="16"/>
+<path fill="#288c3c" d="M317 160a44 44 0 0 1-5-84 58 58 0 0 1 107 17 40 40 0 0 1-23 70Z"/>
+<path d="M525 42H642V219H525Z" fill="#dc3c3c"/>
+<path d="M546 68h73m-73 38h73m-73 38h73" stroke="white" stroke-opacity=".7" stroke-width="14"/>
+<path d="M84 53L288 90" stroke="#1552b4" stroke-width="4"/>
+<path d="M288 90L525 133" stroke="#334155" stroke-width="3" stroke-dasharray="8 6"/>
+<g fill="#153450" font-size="18" font-family="sans-serif" text-anchor="middle">
+<circle cx="84" cy="53" r="8"/><circle cx="288" cy="90" r="7" fill="#ffce47" stroke="#153450" stroke-width="2"/>
+<text x="84" y="34">相机</text><text x="184" y="59" fill="#1552b4">可见视线</text>
+<text x="202" y="122">首次相交</text><path d="M245 116L282 96" stroke="#153450"/>
+<text x="362" y="140" fill="white">树冠</text><text x="583" y="187" fill="white">墙面</text>
+<text x="471" y="99">被遮挡</text><text x="348" y="250">这张票投给树冠</text><text x="580" y="250">墙面不得票</text></g></svg>

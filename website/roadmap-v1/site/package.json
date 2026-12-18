@@ -1,0 +1,9 @@
+{
+  "name": "lishui-3d-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 ../build_atlas.py",
+    "deploy": "python3 ../build_atlas.py --deploy"
+  }
+}

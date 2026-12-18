@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="396 组车辆候选中 371 组可见，另外 25 组的原因" viewBox="0 0 620 217">
+<title>396 组车辆候选中 371 组可见，另外 25 组的原因</title><rect width="620" height="217" fill="#f6f9fc" rx="14"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#15324a"><text x="24" y="38" font-size="22" fill="#15324a" text-anchor="start" font-weight="650">396 组车辆候选 · 从正上方能看见哪些？</text>
+<rect x="24" y="59" width="572" height="24" rx="3" fill="#8294a8"/>
+<rect x="24" y="59" width="535.8888888888889" height="24" rx="3" fill="#07796e"/>
+<text x="24" y="112" font-size="18" fill="#07796e" text-anchor="start" font-weight="500">有效区内可见 371 组</text>
+<text x="596" y="112" font-size="18" fill="#526981" text-anchor="end" font-weight="500">无法定位 25 组</text>
+<path d="M24 130H596" stroke="#d7e1ed" stroke-width="1" stroke-linejoin="round" fill="none" />
+<text x="113" y="163" font-size="21" fill="#2765ae" text-anchor="middle" font-weight="600">21 组</text>
+<text x="310" y="163" font-size="21" fill="#2765ae" text-anchor="middle" font-weight="600">2 组</text>
+<text x="504" y="163" font-size="21" fill="#2765ae" text-anchor="middle" font-weight="600">2 组</text>
+<text x="113" y="191" font-size="17" fill="#526981" text-anchor="middle" font-weight="600">有物体遮挡</text>
+<text x="310" y="191" font-size="17" fill="#526981" text-anchor="middle" font-weight="600">只在范围外</text>
+<text x="504" y="191" font-size="17" fill="#526981" text-anchor="middle" font-weight="600">格心没有碰到</text>
+</g></svg>

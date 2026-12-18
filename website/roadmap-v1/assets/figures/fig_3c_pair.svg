@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" role="img"><title>三维改判后，与二维参考一致的采样点如何变化</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#fff"/><text x="36" y="58" font-size="36" fill="#132d49" font-weight="700" text-anchor="start">哪些改动拉低了与二维参考的一致率？</text>
+<text x="36" y="100" font-size="24" fill="#56687e" font-weight="500" text-anchor="start">按改判来源拆分  /  相对原票的净变化，单位为百分点</text>
+<rect x="24" y="196" width="952" height="56" fill="#f3f6fa" rx="6"/>
+<text x="38" y="232" font-size="25" fill="#192d46" font-weight="500" text-anchor="start">高处地面退回未知</text>
+<text x="38" y="288" font-size="25" fill="#192d46" font-weight="500" text-anchor="start">改判为屋顶</text>
+<rect x="24" y="308" width="952" height="56" fill="#f3f6fa" rx="6"/>
+<text x="38" y="344" font-size="25" fill="#192d46" font-weight="500" text-anchor="start">邻域支持乔灌木</text>
+<text x="38" y="400" font-size="25" fill="#192d46" font-weight="500" text-anchor="start">外观支持乔灌木</text>
+<rect x="24" y="420" width="952" height="56" fill="#f3f6fa" rx="6"/>
+<text x="38" y="456" font-size="25" fill="#192d46" font-weight="500" text-anchor="start">屋顶退回未知</text>
+<text x="38" y="512" font-size="25" fill="#192d46" font-weight="500" text-anchor="start">邻域支持建筑</text>
+<text x="452" y="159" font-size="24" fill="#233a59" font-weight="650" text-anchor="middle">L1  ·  2,710,985 点</text>
+<rect x="532" y="189" width="1.6" height="344" fill="#7f8e9e" rx="0"/>
+<rect x="336.6977021267178" y="214" width="195.3022978732822" height="20" fill="#b65c36" rx="2"/>
+<text x="546" y="232" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−1.915</text>
+<rect x="404.17384087333573" y="270" width="127.8261591266643" height="20" fill="#b65c36" rx="2"/>
+<text x="546" y="288" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−1.253</text>
+<rect x="465.37417949564457" y="326" width="66.62582050435542" height="20" fill="#b65c36" rx="2"/>
+<text x="546" y="344" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−0.653</text>
+<rect x="507.46493248763824" y="382" width="24.535067512361746" height="20" fill="#b65c36" rx="2"/>
+<text x="546" y="400" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−0.241</text>
+<rect x="510.4523337458525" y="438" width="21.54766625414748" height="20" fill="#b65c36" rx="2"/>
+<text x="546" y="456" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−0.211</text>
+<rect x="532" y="494" width="0.3198099583730637" height="20" fill="#168473" rx="2"/>
+<text x="546" y="512" font-size="23" fill="#168473" font-weight="600" text-anchor="start">+0.003</text>
+<text x="535" y="585" font-size="30" fill="#172e4a" font-weight="700" text-anchor="end">−4.27</text>
+<text x="790" y="159" font-size="24" fill="#233a59" font-weight="650" text-anchor="middle">L2  ·  1,540,238 点</text>
+<rect x="870" y="189" width="1.6" height="344" fill="#7f8e9e" rx="0"/>
+<rect x="710.778762762638" y="214" width="159.221237237362" height="20" fill="#b65c36" rx="2"/>
+<text x="884" y="232" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−1.561</text>
+<rect x="870" y="270" width="0.5099211939972913" height="20" fill="#168473" rx="2"/>
+<text x="884" y="288" font-size="23" fill="#168473" font-weight="600" text-anchor="start">+0.005</text>
+<rect x="851.4176770083584" y="326" width="18.58232299164155" height="20" fill="#b65c36" rx="2"/>
+<text x="884" y="344" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−0.182</text>
+<rect x="860.4174549647522" y="382" width="9.582545035247799" height="20" fill="#b65c36" rx="2"/>
+<text x="884" y="400" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−0.094</text>
+<rect x="869.0198917310182" y="438" width="0.9801082689818068" height="20" fill="#b65c36" rx="2"/>
+<text x="884" y="456" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−0.010</text>
+<rect x="865.1325704209349" y="494" width="4.867429579065053" height="20" fill="#b65c36" rx="2"/>
+<text x="884" y="512" font-size="23" fill="#b65c36" font-weight="600" text-anchor="start">−0.048</text>
+<text x="873" y="585" font-size="30" fill="#172e4a" font-weight="700" text-anchor="end">−1.89</text>
+<rect x="28" y="540" width="942" height="1.5" fill="#bdc8d5" rx="0"/>
+<text x="38" y="585" font-size="27" fill="#142e4b" font-weight="700" text-anchor="start">合计</text>
+<text x="38" y="636" font-size="23" fill="#4c5e72" font-weight="500" text-anchor="start">棕色为降低，青色为提高。两组使用相同比例尺，按各自总采样点数计算。</text>
+</svg>

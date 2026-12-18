@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 284" role="img" aria-labelledby="title desc">
+<title id="title">每区 200 处，能看清多少处</title>
+<desc id="desc">核心可辨认84处、难辨认54处、未配对58处、无网格4处。外围可辨认38处、难辨认46处、未配对101处、无网格15处。</desc>
+<rect width="810" height="284" rx="14" fill="#f4f8fc"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#143656">
+<text x="28" y="39" font-size="23" font-weight="650">每区随机抽取 200 处</text>
+<text x="782" y="37" text-anchor="end" fill="#4f6680" font-size="17">单位　处</text>
+<text x="28" y="107" font-size="22" font-weight="600">核心</text>
+<rect x="106" y="77" width="273" height="44" fill="#087b72" stroke="white" stroke-width="1.5"/>
+<text x="242.5" y="107" fill="#fff" font-weight="600" font-size="22" text-anchor="middle">84</text>
+<rect x="379" y="77" width="175.5" height="44" fill="#e6bb6a" stroke="white" stroke-width="1.5"/>
+<text x="466.75" y="107" fill="#45371e" font-weight="600" font-size="22" text-anchor="middle">54</text>
+<rect x="554.5" y="77" width="188.5" height="44" fill="#adc5dc" stroke="white" stroke-width="1.5"/>
+<text x="648.75" y="107" fill="#193850" font-weight="600" font-size="22" text-anchor="middle">58</text>
+<rect x="743" y="77" width="13" height="44" fill="#66758b" stroke="white" stroke-width="1.5"/>
+<text x="767" y="107" fill="#425675" font-weight="600" font-size="22" text-anchor="middle">4</text>
+<text x="28" y="180" font-size="22" font-weight="600">外围</text>
+<rect x="106" y="150" width="123.5" height="44" fill="#087b72" stroke="white" stroke-width="1.5"/>
+<text x="167.75" y="180" fill="#fff" font-weight="600" font-size="22" text-anchor="middle">38</text>
+<rect x="229.5" y="150" width="149.5" height="44" fill="#e6bb6a" stroke="white" stroke-width="1.5"/>
+<text x="304.25" y="180" fill="#45371e" font-weight="600" font-size="22" text-anchor="middle">46</text>
+<rect x="379" y="150" width="328.25" height="44" fill="#adc5dc" stroke="white" stroke-width="1.5"/>
+<text x="543.125" y="180" fill="#193850" font-weight="600" font-size="22" text-anchor="middle">101</text>
+<rect x="707.25" y="150" width="48.75" height="44" fill="#66758b" stroke="white" stroke-width="1.5"/>
+<text x="731.625" y="180" fill="#fff" font-weight="600" font-size="22" text-anchor="middle">15</text>
+<rect x="109" y="233" width="21" height="17" rx="3" fill="#087b72"/><text x="140" y="249" font-size="19">可辨认</text>
+<rect x="279" y="233" width="21" height="17" rx="3" fill="#e6bb6a"/><text x="310" y="249" font-size="19">难辨认</text>
+<rect x="449" y="233" width="21" height="17" rx="3" fill="#adc5dc"/><text x="480" y="249" font-size="19">未配对</text>
+<rect x="619" y="233" width="21" height="17" rx="3" fill="#66758b"/><text x="650" y="249" font-size="19">无网格</text>
+</g>
+</svg>
