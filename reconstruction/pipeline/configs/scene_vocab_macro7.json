@@ -1,0 +1,158 @@
+{
+  "vocab_metadata": {
+    "version": "macro7-v1",
+    "status": "frozen",
+    "date": "2026-12-13",
+    "author": "stage-1 audit repair",
+    "source": "docs/chatgpt的逐步修复计划/3D-Scene-Construct 审计整改方案.md",
+    "principles": "第一阶段 7 类整栋/地表语义；0 保留 unknown；ID 固定，顺序固定；建筑包含屋顶和立面。",
+    "id_policy": "class_id 1..7 固定；0 = unknown；不得重排或复用。rgb 与 enabled 属于同一份类别定义。",
+    "changelog": [
+      "从历史 20 类中归并为 7 类生产词表；旧 20 类仅保留历史回归。",
+      "building 表示整栋（屋顶+立面），不再拆分 rooftop/facade。",
+      "water 仅在配置中启用；无水体场景可裁剪，但不得改变其余 ID。"
+    ]
+  },
+  "classes": [
+    {
+      "class_id": 1,
+      "label": "building",
+      "role": "surface",
+      "em_material": "itu_concrete",
+      "default_em_material": "itu_concrete",
+      "is_composite": false,
+      "need_instance_split": true,
+      "prompt": "residential building . apartment house . commercial building",
+      "threshold": 0.45,
+      "area_cap": 0.95,
+      "priority": 30,
+      "note": "整栋建筑，包含屋顶、立面和墙脚；不把屋顶拆成独立类。",
+      "rgb": [
+        220,
+        60,
+        60
+      ],
+      "enabled": true
+    },
+    {
+      "class_id": 2,
+      "label": "hard_ground",
+      "role": "surface",
+      "em_material": "itu_medium_dry_ground",
+      "default_em_material": "itu_medium_dry_ground",
+      "is_composite": false,
+      "need_instance_split": false,
+      "prompt": "asphalt road . paved road . concrete pavement . public plaza",
+      "threshold": 0.3,
+      "area_cap": 0.95,
+      "priority": 10,
+      "note": "道路、广场、人行道等硬质地面。",
+      "rgb": [
+        120,
+        120,
+        125
+      ],
+      "enabled": true
+    },
+    {
+      "class_id": 3,
+      "label": "woody_vegetation",
+      "role": "surface",
+      "em_material": "itu_wood",
+      "default_em_material": "itu_wood",
+      "is_composite": false,
+      "need_instance_split": false,
+      "prompt": "tree canopy . individual tree . shrub hedge",
+      "threshold": 0.4,
+      "area_cap": 0.95,
+      "priority": 20,
+      "note": "乔木和灌木；不包含低矮草本草坪。",
+      "rgb": [
+        40,
+        140,
+        60
+      ],
+      "enabled": true
+    },
+    {
+      "class_id": 4,
+      "label": "grass",
+      "role": "surface",
+      "em_material": "itu_medium_dry_ground",
+      "default_em_material": "itu_medium_dry_ground",
+      "is_composite": false,
+      "need_instance_split": false,
+      "prompt": "grass lawn . grassland area . turf lawn",
+      "threshold": 0.3,
+      "area_cap": 0.95,
+      "priority": 10,
+      "note": "草坪和低矮草本植被。",
+      "rgb": [
+        110,
+        200,
+        110
+      ],
+      "enabled": true
+    },
+    {
+      "class_id": 5,
+      "label": "bare_soil",
+      "role": "surface",
+      "em_material": "itu_very_dry_ground",
+      "default_em_material": "itu_very_dry_ground",
+      "is_composite": false,
+      "need_instance_split": false,
+      "prompt": "bare soil . exposed earth . dirt ground",
+      "threshold": 0.3,
+      "area_cap": 0.95,
+      "priority": 10,
+      "note": "裸土、未覆盖地表。",
+      "rgb": [
+        150,
+        120,
+        80
+      ],
+      "enabled": true
+    },
+    {
+      "class_id": 6,
+      "label": "water",
+      "role": "surface",
+      "em_material": "itu_water",
+      "default_em_material": "itu_water",
+      "is_composite": false,
+      "need_instance_split": false,
+      "prompt": "water pond . pond surface . water surface",
+      "threshold": 0.4,
+      "area_cap": 0.95,
+      "priority": 10,
+      "note": "水塘、水面；无水体场景可裁剪，但 ID 6 不得改作他用。",
+      "rgb": [
+        60,
+        110,
+        200
+      ],
+      "enabled": true
+    },
+    {
+      "class_id": 7,
+      "label": "vehicle",
+      "role": "repeatable",
+      "em_material": "itu_metal",
+      "default_em_material": "itu_metal",
+      "is_composite": false,
+      "need_instance_split": true,
+      "prompt": "passenger car . motor vehicle . passenger automobile",
+      "threshold": 0.35,
+      "area_cap": 0.3,
+      "priority": 50,
+      "note": "车辆；第一阶段只做整类，不细分车型。",
+      "rgb": [
+        250,
+        210,
+        60
+      ],
+      "enabled": true
+    }
+  ]
+}

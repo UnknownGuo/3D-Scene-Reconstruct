@@ -1,0 +1,89 @@
+from ingest import *
+import pycolmap as pc
+from plyfile import PlyData
+import shutil
+def quality(d):
+    return {k:stats(a) for k,a in zip(['x','y','z','xy','xyz'],[*(np.abs(d).T),np.linalg.norm(d[:,:2],axis=1),np.linalg.norm(d,axis=1)])}
+def read_cam(p):
+    with Image.open(p) as im:
+        ex=im.getexif(); sub=ex.get_ifd(34665)
+        return [str(ex.get(271,'')),str(ex.get(272,'')),num(sub.get(41989)),num(sub.get(37386)),im.width,im.height]
+def estimate(a,b):
+    require(len(a)>=4 and np.linalg.svd(a-a.mean(0),compute_uv=False)[1]>1e-6,'degenerate camera arc')
+    take=np.ones(len(a),bool)
+    for _ in range(4):
+        tr=pc.estimate_sim3d(a[take],b[take]);require(tr is not None and tr.scale>0,'metric fit failed')
+        err=np.linalg.norm(a@tr.matrix()[:,:3].T+tr.translation-b,axis=1)
+        new=err<max(.12,np.median(err)*3,np.percentile(err,65)*1.8)
+        if new.sum()<max(len(a)*.7,4) or np.array_equal(take,new):break
+        take=new
+    return tr,take
+def align(root):
+    src,seq=verified(root);model=load(root/'models.json')
+    require(model['source']==src['digest'],'bad model binding')
+    out=root/'metric';out.mkdir(exist_ok=True)
+    m=pc.Reconstruction(root/'sparse'/str(model['index']))
+    reg={m.images[j].name:m.images[j] for j in m.reg_image_ids()}
+    cams=[];gps=[];names=[]
+    for q in seq:
+        if q['name'] in reg and 'x' in q:
+            cams.append(reg[q['name']].projection_center());gps.append([q['x'],q['y'],q['z']]);names.append(q['name'])
+    a=np.array(cams);b=np.array(gps);require(len(a)>=6,'need at least six registered camera positions')
+    hold=np.arange(len(a))%4==0
+    tr,inl=estimate(a[~hold],b[~hold]);err=a@tr.matrix()[:,:3].T+tr.translation-b
+    span=np.linalg.norm(np.ptp(b[:,:2],0));require(span>1 and np.median(np.linalg.norm(err[hold],axis=1))<.2*span,'camera references inconsistent, metric unavailable')
+    m.transform(tr);m.write_text(out)
+    roll=quality(err[hold]);obs=[read_cam(root/'photos'/q['name']) for q in seq]
+    table=[dict(profile=json.loads(n),n=count) for n,count in Counter(map(json.dumps,obs)).items()]
+    rec=dict(source=src['digest'],model_sha=sha(root/'models.json'),projection=src['origin'],scale=tr.scale,transform=tr.matrix(),total=len(a),registered=len(reg),withheld=int(hold.sum()),fitted=int(inl.sum()),residuals=roll,fit_residuals=quality(err[~hold]),delta=[dict(frame=n,err_m=v,excluded_from_fit=bool(h)) for n,v,h in zip(names,err,hold)],cameras=table,hashes={q.name:sha(q) for q in sorted(out.iterdir()) if q.is_file()})
+    save(root/'alignment.json',rec);log('alignment',rec['projection']['source'],roll['xyz'],table)
+    return reg
+def checkmap(p,w,h,k):
+    with p.open('rb') as f:g=f.read(96).split(b'&',3)
+    require(len(g)==4 and tuple(map(int,g[:3]))==(w,h,k),'unexpected dimensions '+str(p))
+    offset=96-len(g[3]);require(p.stat().st_size==offset+w*h*k*4,'short depth map')
+    a=np.memmap(p,offset=offset,dtype='<f4',mode='r')
+    require(np.isfinite(a).all(),'non-finite data')
+    return int((a>0).sum()) if k==1 else None
+def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
+    dim=int(maxdim);require(480<=dim<=4096,'resolution')
+    d=root/'mvs';rec=root/'metric'
+    if not (root/'alignment.json').exists():align(root)
+    al=load(root/'alignment.json');src,seq=verified(root)
+    require(src['digest']==al['source'] and al['model_sha']==sha(root/'models.json') and all(sha(rec/q)==h for q,h in al['hashes'].items()),'alignment mismatch')
+    sparse=pc.Reconstruction(rec)
+    names=sorted(sparse.images[i].name for i in sparse.reg_image_ids())
+    require(set(names)<={t['name'] for t in seq},'not a model frame')
+    spec=dict(algorithm='photometric-geometric',source=src['digest'],alignment=sha(root/'alignment.json'),binary=sha(COL),dim=dim,numsrc=numsrc,iterations=steps,samples=samples,images=names)
+    flag=root/'dense_plan.json'
+    if flag.is_file():require(load(flag)==spec,'choose a fresh directory to change dense inputs')
+    else:save(flag,spec)
+    if not (root/'undistorted.json').exists():
+        r=safe_run([COL,'image_undistorter','--image_path',root/'photos','--input_path',rec,'--output_path',d,'--max_image_size',dim,'--num_patch_match_src_images',numsrc],root/'undistort.log',env())
+        require(sorted(p.name for p in (d/'images').iterdir())==names,'undistorted subset')
+        save(root/'undistorted.json',dict(metadata=r,images={n:sha(d/'images'/n) for n in names}))
+    else:require(all(sha(d/'images'/n)==a for n,a in load(root/'undistorted.json')['images'].items()),'changed image')
+    if not (root/'depth.json').exists():
+        with gpu():
+            q=safe_run([COL,'patch_match_stereo','--workspace_path',d,'--PatchMatchStereo.gpu_index',0,'--PatchMatchStereo.geom_consistency',1,'--PatchMatchStereo.cache_size',4,'--PatchMatchStereo.num_iterations',steps,'--PatchMatchStereo.num_samples',samples],root/'mvs.log',env())
+        checks=[];dp=d/'stereo/depth_maps';npth=d/'stereo/normal_maps'
+        for path in [dp,npth]:require(set(p.name for p in path.glob('*.geometric.bin'))=={n+'.geometric.bin' for n in names},'missing or alien depth/normal')
+        for n in names:
+            f=dp/(n+'.geometric.bin');g=npth/f.name
+            with Image.open(d/'images'/n) as im:w,h=im.size
+            pos=checkmap(f,w,h,1);checkmap(g,w,h,3)
+            checks.append(dict(name=n,pixels=w*h,positive=pos,z_sha=sha(f),n_sha=sha(g),size=[w,h]))
+        save(root/'depth.json',dict(frames=checks,execution=q,valid_fraction=sum(i['positive'] for i in checks)/sum(i['pixels'] for i in checks)))
+    if not (root/'fusion.json').exists():
+        dst=d/'fused.ply';tmp=d/'output.part.ply'
+        q=safe_run([COL,'stereo_fusion','--workspace_path',d,'--input_type','geometric','--output_path',tmp,'--StereoFusion.num_threads',6,'--StereoFusion.use_cache',int(len(names)>200),'--StereoFusion.cache_size',6],root/'fusion.log',env())
+        a=PlyData.read(tmp)['vertex']
+        require(a.count>0 and all(np.isfinite(a[k]).all() for k in ['x','y','z','nx','ny','nz']),'invalid fusion')
+        tmp.replace(dst);vis=Path(str(tmp)+'.vis')
+        if vis.exists():vis.replace(str(dst)+'.vis')
+        save(root/'fusion.json',dict(params=sha(flag),points=a.count,cloud=sha(dst),execution=q))
+    require(sha(d/'fused.ply')==load(root/'fusion.json')['cloud'],'changed fused cloud')
+    log('done',root,load(root/'fusion.json')['points'])
+if __name__=='__main__':
+    task=sys.argv[1];root=path_for(task,sys.argv[2] if len(sys.argv)>2 else 'first')
+    with exclusive(root,'dense'):run(root)

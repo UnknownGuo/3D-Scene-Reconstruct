@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公开航测 · 三地粗模</title>
+<style>
+:root{--ink:#183936;--hint:#526867;--line:#cedbd6;--sea:#00675e;--paper:#f7f8f4;--orange:#b95d26}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+main{max-width:1430px;margin:auto;padding:30px clamp(16px,4vw,54px)}
+small,.fine,figcaption,footer{color:var(--hint);font-size:13px}
+header,.bar,.switch,.tools,.legend,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{justify-content:space-between;margin-bottom:13px}
+h1{margin:3px 0;font-size:clamp(24px,3.8vw,40px);letter-spacing:-.04em;line-height:1.4}
+h2{font-size:clamp(22px,2vw,31px);line-height:1.33;margin:4px 0}
+a{color:var(--sea);text-underline-offset:4px}button,a.button{font:inherit;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 13px;text-decoration:none;line-height:1.5;text-align:center}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c86833;outline-offset:3px}
+nav{gap:18px;border-bottom:1px solid var(--line);margin:0 0 24px}
+nav button{border:0;border-radius:0;border-bottom:3px solid transparent;padding:12px 4px;font-weight:600;color:#50625f}
+nav button[aria-pressed=true]{color:var(--sea);border-color:var(--sea)}
+button:hover,.button:hover{color:var(--sea);background:#e5ede9}
+.switch{gap:4px}
+.switch button{padding:5px 10px;font-size:14px;border:1px solid transparent}
+.switch button[aria-pressed=true]{background:#d9e9e3;color:#004e49;border:1px solid #bad3cb;font-weight:600}
+.frame{display:grid;grid-template-columns:minmax(0,1.97fr) minmax(305px,1fr);gap:clamp(20px,2.5vw,42px)}
+figure,aside{min-width:0;margin:0}
+.bar{justify-content:space-between;margin-bottom:11px}
+.bar a{font-size:14px}
+#view{background:#eff3f6;aspect-ratio:40/27;border:1px solid #dce5e3;display:block;overflow:hidden;border-radius:8px}
+#view img{height:100%;width:100%;object-fit:contain;display:block}
+.legend{gap:5px 17px;margin:11px 0 6px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{height:10px;width:10px;border-radius:2px}
+aside{padding:4px 0}
+.eyebrow{color:var(--sea);font-size:13px;font-weight:650;letter-spacing:.1em}
+#comment{font-size:15px;line-height:1.85;margin:13px 0 17px;color:#344f4d}
+.tools{margin:15px 0 18px;gap:8px}
+a.button{font-size:14px;padding:10px 14px;font-weight:550}
+a.primary{background:var(--sea);border-color:var(--sea);color:white}
+a.primary:hover{background:#00554e}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:12px 0;border-block:1px solid var(--line)}
+.numbers b{font-weight:600;line-height:1.35;font-size:26px;display:block;font-variant-numeric:tabular-nums}
+.numbers span{font-size:13px;color:var(--hint)}
+dl{margin:13px 0}
+dl div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}
+dt{color:var(--hint)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+details{border-top:1px solid var(--line);margin-top:18px;padding:15px 0 5px}
+summary{cursor:pointer;font-weight:600}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px}
+.explain p{font-size:14px;margin:.6em 0}
+footer{margin:16px 0 0;padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+code{overflow-wrap:anywhere;white-space:normal;font-size:12px}
+#status{border-left:3px solid var(--orange);padding-left:11px;margin-bottom:0}
+@media(max-width:850px){main{padding-top:16px}.frame,.explain{grid-template-columns:1fr}.explain{gap:0}nav{gap:10px;margin-bottom:14px}nav button{font-size:14px;padding:8px 2px}.switch button{font-size:13px;padding:5px 8px}.bar a{font-size:13px}.frame{gap:13px}.tools{margin-top:11px}h2{font-size:23px}}
+</style>
+</head>
+<body><main>
+<header><h1>公开航测 · 三地粗模</h1><small>本地查看　/　米制坐标　/　可编辑 Blender 文件</small></header>
+<nav id="tabs" aria-label="选择场地"></nav>
+<section class="frame">
+<figure>
+<div class="bar"><div class="switch" id="modes" aria-label="查看角度"></div><a id="photo" target="_blank" rel="noopener">查看大图 ↗</a></div>
+<a id="view"><img id="display" alt=""></a>
+<div class="legend" id="key"></div>
+<figcaption id="caption"></figcaption>
+</figure>
+<aside>
+<div class="eyebrow" id="station"></div><h2 id="title"></h2>
+<div class="tools"><a id="mesh" class="button primary" download>打开 Blender 文件</a><a id="spin" class="button">旋转查看 ↗</a></div>
+<div id="counts" class="numbers"></div>
+<p id="comment"></p>
+<dl id="facts"></dl>
+<p class="fine" id="status"></p>
+</aside>
+</section>
+<details><summary>查看数据范围和检查记录</summary>
+<div class="explain">
+<div><dl id="under"></dl><p class="fine">注册比例只统计用于重建的照片。留出的照片没有参与重建，本页没有把它们计入通过结果。相机位置偏差按没有参与尺度拟合的相机中心计算，只检查与随片坐标的一致性。</p></div>
+<div><dl id="checks"></dl><p class="fine">补面占比按地形高程有效的半米格计算，包括建筑下的遮挡区。车轮高差按支撑检查点统计。网格断差包含陡坡和真实台阶，不能直接换算为错误数。现场精度、单栋边界和车辆数没有独立真值。</p></div>
+</div>
+<p class="fine" id="review" hidden></p><p class="fine" id="file"></p></details>
+<footer><div>在 Blender 中用「01 完整浏览」看已确认存在的对象，用「02 工程编辑」隐藏部分补面，用「03 证据核查」查看待核候选。浏览版可以点选、旋转和切换地形来源。</div>
+<div id="credit"></div></footer>
+</main>
+<script>
+'use strict';
+const C=__DATA__;
+const get=k=>document.getElementById(k),el=t=>document.createElement(t);
+const fmt=(v,n=0)=>Number(v).toLocaleString('zh-CN',{minimumFractionDigits:n,maximumFractionDigits:n});
+const pc=v=>fmt(100*v,1)+'%',put=(k,t)=>get(k).textContent=t;
+const views={scene:'斜俯视',overhead:'俯视',support:'点云参照',map:'地表来源',ui:'Blender'};
+const natural=[['d83d39','建筑'],['f8d137','车辆'],['268242','树木'],['6bc76b','植被'],['7b7b80','硬地'],['96784f','裸土'],['3c70cb','水面'],['111111','未判材质']];
+const sources=[['a94237','建筑范围'],['24857f','裸露地表观测'],['74ad5b','植被表层'],['dfac44','推算'],['d2886c','浏览补面'],['3175bb','水面'],['a680c3','临时水面']];
+function list(id,data) {
+ const parent=get(id);parent.replaceChildren();
+ for (const [k,v] of data){const box=el('div'),term=el('dt'),val=el('dd');term.textContent=k;val.textContent=v;box.append(term,val);parent.append(box)}
+}
+function addButton(id,key,name,fn){const b=el('button');b.textContent=name;b.dataset.key=key;b.onclick=fn;get(id).append(b)}
+function mark(id,key){for(const b of get(id).children)b.setAttribute('aria-pressed',String(b.dataset.key===key))}
+let current=C[0], mode='scene';
+function picture(k){
+ mode=k;mark('modes',k);get('photo').href=current.files[k];get('view').href=current.files.view;
+ get('display').alt=current.name+' · '+views[k];get('display').src=current.files[k];
+ get('key').replaceChildren();
+ for(const [hex,title]of (k==='support'?[['eff3f6','格内无点']]:k==='map'?sources:natural)){const t=el('span'),i=el('i');i.style.backgroundColor='#'+hex;t.append(i,title);get('key').append(t)}
+ put('caption',k==='support'?'上北下南，每格取点云颜色均值。每格边长约 '+fmt(100*current.cover.step,1)+' 厘米，显示 '+fmt(current.cover.points)+' 个点。边缘另有 '+fmt(current.cover.excluded)+' 个点在此图之外。与模型俯视图的裁剪范围略有不同。':k==='map'?'上北下南，底图以半米网格统计。建筑范围覆盖其下方的地表来源，空白处在模型范围之外。':k==='ui'?'Blender 实际复开截图。切换到工程编辑或证据核查可检查不同来源。':'模型颜色表示类别。深浅随表面朝向变化。点图进入三维浏览。')
+}
+function change(x,remember){
+ current=x;mark('tabs',x.key);picture(mode);
+ if(remember){try{history.replaceState(null,'','#'+x.key)}catch(e){}}
+ put('station','场景 '+String(C.indexOf(x)+1).padStart(2,'0')+'　/　'+x.ref);
+ put('title',x.name);put('comment',x.caption);
+ get('mesh').href=x.files.blend;get('spin').href=x.files.view;
+ put('mesh','Blender 粗模　'+fmt(x.bytes/1048576,1)+' MiB');
+ get('counts').replaceChildren();
+ for(const [label,id] of [['建筑体块','building'],['树木与树群','tree'],['车辆','vehicle']]){
+   const wrap=el('div'),n=el('b'),t=el('span');n.textContent=fmt(x.objects[id]||0);t.textContent=label;wrap.append(n,t);get('counts').append(wrap)
+ }
+ list('facts',[['原片尺寸',x.resolution],['已注册 / 建模照片',fmt(x.located)+' / '+fmt(x.train)],['融合点云',fmt(x.points)+' 点'],['地表覆盖',fmt(x.area/10000,2)+' 公顷'],['浏览补面占比',pc(x.fill)]]);
+ put('status','默认显示已确认存在的对象。另有 '+fmt(x.pending)+' 个候选只在证据核查中显示。树冠或植被表层下的地面高度仍有不确定性。');
+ list('under',[['原始照片 / 留出',fmt(x.total)+' / '+fmt(x.held)],['未注册的建模照片',fmt(x.train-x.located)],['相机位置偏差中位数',fmt(x.residual.p50,2)+' m'],['相机位置偏差 P90',fmt(x.residual.p90,2)+' m'],['每个点的支持照片数中位数',fmt(x.observations.median)+' 张'],['完整浏览三角面数',fmt(x.faces)]]);
+ list('checks',[['建筑周边缺少直接地面参照',fmt(x.no_ground)+' 个'],['车轮支撑高差超 20 cm',fmt(x.wheel20)+' 点'],['缺少支撑参照',fmt(x.missing_contacts)+' 点'],['地形相邻高差超 1 m',fmt(x.steps)+' 处'],['未判材质',fmt(x.cells)+' 格'],['水面格数（含临时水面）',fmt(x.water)+' 格'],['其中临时水面',fmt(x.provisional)+' 格']]);
+ get('review').hidden=!x.review;
+ if(x.review){
+  const d=x.review;
+  put('review','本轮对照　水域附近未决的半米格从 '+fmt(d.old_disputed)+' 个降至 '+fmt(d.new_disputed)+' 个。新增的 '+fmt(d.added)+' 个临时水面格均有至少 '+fmt(d.min_angles)+' 个方位的照片支持，其中 '+fmt(d.former_ground)+' 格原先按地面处理。另有 '+fmt(d.shifted)+' 格临时水面沿用相邻水面的标高，'+fmt(d.returned_bed)+' 格撤回误判并恢复坡面。原有的 '+fmt(d.direct_preserved)+' 格直接路面参照全部保留。水面与岸线尚无测量真值。');
+ }else put('review','');
+ const code=el('code');code.textContent=x.digest;get('file').replaceChildren('批次 '+x.batch+'　·　Blender 文件 SHA-256　',code);
+ const link=el('a');link.href=x.url;link.rel='noopener';link.target='_blank';link.textContent='数据集';
+ const license=el('a');license.href='https://creativecommons.org/licenses/by/4.0/';license.rel='noopener';license.target='_blank';license.textContent=x.license;
+ get('credit').replaceChildren(link,'　·　'+x.credit+'　·　',license,'　·　航片经三维重建、分类和渲染。');
+}
+for(const x of C)addButton('tabs',x.key,x.name,()=>change(x,true));
+for(const [k,t]of Object.entries(views))addButton('modes',k,t,()=>picture(k));
+function choose(){change(C.find(v=>v.key===location.hash.substring(1))||C[0],false)}
+choose();window.addEventListener('hashchange',choose)
+</script></body></html>

@@ -1,0 +1,121 @@
+"""Re-observe only supported water groups at their proposed level. No held-out or unregistered photos."""
+from observation import Scene, arrays, persist, masks, project
+from coreio import *
+from scipy import ndimage as nd
+
+
+def footprint(plane,water):
+    vis,occ,seen,depth,positive,conflict,sam,ade=plane['v'].astype('i').transpose(2,0,1)
+    candidate=(positive*2>=seen)&(positive>=4)&(6*conflict<=seen)&(sam>=3)&((ade>=2)|(sam*3>=seen*2))&(occ<=seen)&plane['e']
+    old=water['w']>0
+    groups,_=nd.label(candidate|old,np.ones((3,3)))
+    ids=np.unique(groups[old])
+    out=np.zeros_like(groups)
+    levels=np.full(groups.shape,np.nan,'f4')
+    records=[]
+    for j in ids:
+        here=groups==j
+        stable=here&(water['w']==2)
+        prior=here&old
+        values=np.unique(water['level'][stable])
+        require(np.isfinite(water['level'][prior]).all(),'water without a level')
+        if len(values)>1 or np.ptp(water['level'][prior])>.65 or prior.sum()<24:continue
+        level=values[0] if len(values) else np.median(water['level'][prior])
+        code=len(records)+1
+        out[here]=code
+        levels[here]=level
+        records.append(dict(id=code,support=int(here.sum()),seed=int(prior.sum()),stable=int(stable.sum()),
+                            initial=[int(k)for k in np.unique(water['body'][prior])],level=float(level)))
+    return out,levels,records
+
+
+def classify(m,B,observation,z):
+    # Keep the occlusion test shared with the original near-ground pass. A foreground vote
+    # does not count as a positive, even when either model also labels the pixel as water.
+    usable=(observation<=0)|((z-observation)<=1.15)
+    det=(m&32)>0
+    seg=B[:,5]>=140
+    clash=(B[:,0]>175)|(B[:,6]>170)|(B[:,2]>210)|((m&69)>0)
+    positive=(det|seg)&~clash
+    dry=(((m&2)>0)|(B[:,1]>140))&~positive
+    return usable,np.column_stack([positive,det&~clash,seg&~clash,clash,dry])
+
+
+def projected(scene, footprint, height):
+    h,w=footprint.shape
+    ids=np.flatnonzero(footprint)
+    y,x=np.divmod(ids,w)
+    points=np.c_[scene.o+.25+.5*np.column_stack([x,y]),height.flat[ids]]
+    counters=np.zeros((len(ids),9),'i4')
+    pos=np.zeros((len(ids),8),'u2')
+    sectors=np.zeros_like(pos)
+    logbook=[]
+    if len(ids):
+        require(len(scene.names)<65535 and np.isfinite(points).all(),'unsupported projection dimensions')
+        depths={r['name']:r['z_sha'] for r in load(scene.root/'depth.json')['frames']}
+        require(set(depths)==set(scene.fs),'wrong cameras')
+        for name,f in scene.fs.items():
+            R,t,C,K,W,H=f
+            pix,z,ok=project(points,f)
+            vec=C-points
+            horizontal=vec[:,0]**2+vec[:,1]**2
+            ok&=vec[:,2]>.0
+            ok&=(vec[:,2]**2>=.43**2*(horizontal+vec[:,2]**2))
+            if not ok.any():continue
+            ix=np.flatnonzero(ok)
+            counters[ix,0]+=1
+            packet=scene.mask_dir/(Path(name).stem+'.npz')
+            require(name in scene.allowed and sha(packet)==scene.hashes[name],'unknown or unbound image')
+            require(sha(scene.depth/(name+'.geometric.bin'))==depths[name],'depth changed')
+            det,aux=scene.packet(name)
+            x,y=pix[ix].astype('i').T
+            sample=masks((H,W),det,False)[y,x]
+            B=aux[:,y*aux.shape[1]//H,x*aux.shape[2]//W].T
+            observed=scene.read_depth(name)[y,x]
+            keep,attributes=classify(sample,B,observed,z[ix])
+            valid=ix[keep];attrs=attributes[keep]
+            counters[valid,1]+=1
+            counters[valid,2:7]+=attrs.astype('i4')
+            # Two additional channels retain observed depth near the surface and severe foreground density.
+            counters[valid,7]+=((observed[keep]>0)&(abs(observed[keep]-z[valid])<.55)).astype('i4')
+            counters[ix[~keep],8]+=1
+            # Avoid counting tiny translations directly overhead as multiple view directions.
+            usable=horizontal[valid]>=.08**2*vec[valid,2]**2
+            ii=valid[usable]
+            q=(np.floor((np.arctan2(vec[ii,1],vec[ii,0])+np.pi)*4/np.pi).astype('i'))%8
+            sectors[ii,q]+=1
+            k=attrs[usable,0]
+            pos[ii[k],q[k]]+=1
+            logbook.append([name,len(ix),len(valid),int(attrs[:,0].sum())])
+            if len(logbook)%60==0:log('reprojected',len(logbook),'registered views')
+    require((counters[:,0]==counters[:,1]+counters[:,8]).all() and (pos<=sectors).all(),'vote accounting')
+    return dict(indices=ids,count=counters,azimuth=sectors,yes=pos),logbook
+
+
+def bind(root):
+    names=['source.json','semantic.json','depth.json','undistorted.json','dense_plan.json','geometry/extent.json',
+           'map/plane.npz','map/water.npz','map/water.json']
+    return {n:sha(root/n)for n in names}
+
+
+def collect(site,batch,tag):
+    path_for(site,tag)
+    root=path_for(site,batch)
+    dest=X/'checks'/site/tag
+    require(not dest.exists() and dest.resolve()==dest,'new check path required')
+    with exclusive(dest,'observe-water'):
+        manifest=bind(root)
+        water=arrays(root/'map/water.npz')
+        groups,z,refs=footprint(arrays(root/'map/plane.npz'),water)
+        log('groups',refs)
+        reads,frames=projected(Scene(root,check=False),groups,z)
+        require(bind(root)==manifest,'changed inputs')
+        output=dest/'observation.npz'
+        persist(output,**reads,groups=groups,level=z)
+        save(dest/'record.json',dict(time=stamp(),site=site,run=batch,binding=manifest,groups=refs,views=frames,
+             data=sha(output),driver=sha(__file__),contract=sha(X/'SURFACE_REVIEW.md')))
+        log('groups',len(refs),'view count',len(frames),'projected cells',len(reads['indices']))
+
+
+if __name__=='__main__':
+    collect(*sys.argv[1:])

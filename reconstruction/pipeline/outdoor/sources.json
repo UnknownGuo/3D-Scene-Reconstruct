@@ -1,0 +1,29 @@
+{
+  "industrial": [
+    "AIDroneMap/aidm-industrial-rtk",
+    "67f0d457291261f7d88684a7703728788e860d3e",
+    "aidm-industrial-rtk-v1.zip",
+    2556335968,
+    "84af31ffc2f4e493510b978fcdd9134cdb700bb01e3571fef3b8d60fadf09f72",
+    503,
+    "AIDroneMap, provided by ITALDRONI"
+  ],
+  "vineyard": [
+    "AIDroneMap/aidm-vineyard-small",
+    "246d3358c9405c800573c5b2703f2f14a11310d8",
+    "aidm-vineyard-small-v1.zip",
+    888735308,
+    "db6feb86d55ab580782bf85193cc3e0393fe3f16aa36ec7b15f3d11a6456752f",
+    73,
+    "AIDroneMap, provided by ITALDRONI"
+  ],
+  "plymouth": [
+    "Matt1up/plymouth-mn-residential-survey-photogrammetry",
+    "8d8ae21df5f346d35e9ae67e4d810cd8c9146f9e",
+    "zip/plymouth-mn-residential-survey-images.zip",
+    16229373816,
+    "20143d2f80d3444a5b1e2758b7d2110721651d2a32bb996bc7197c3715458c40",
+    1421,
+    "Thirteen Mission Waypoint Drone Survey | Plymouth, Minnesota, USA — Matthew Guertin, 2026. CC BY 4.0. https://github.com/Matt1Up/plymouth-mn-residential-survey-photogrammetry-dataset"
+  ]
+}

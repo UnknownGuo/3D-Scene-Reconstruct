@@ -1,5 +1,9 @@
 # 3D-Scene-Construct（丽水小区 City V2）
 
+## 当前室外粗模流程
+
+从 [reconstruction/README.md](reconstruction/README.md) 开始，包含航片输入检查、相机与稠密几何、语义投票、地形与水面、建筑和植被装配、可编辑 Blender 导出，以及单栋建筑的本地精修工具。只需粗模时请指定 `--through coarse`。安装、外部资产清单和不依赖实景数据的测试命令见该说明。下方保留早期实验记录。
+
 按 `v2.md` + `v2补丁.md` 实施的观测驱动 3D 场景重建工程。唯一源码仓库（Mac 严禁存放代码）。
 
 - 阶段大产物目录：`/home/guo/data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/`（`sfm_branch/`、`stage1_sem/`）

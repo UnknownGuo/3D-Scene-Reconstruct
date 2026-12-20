@@ -1,0 +1,7 @@
+{
+  "scope": "development-only, registered modeling input; compare against immutable v5-01. Never open the spare, holdout or A imagery.",
+  "notes": "Separate interventions for stereo alignment, terrain interpolation, settlement, water, structures, display. Keep all previous failures. Same rules and reference windows across scenes.",
+  "stereo": {"spacing_m":0.16, "radius":4,"range_m":4.0, "step_m":0.125,"max_views":6,"min_angle_deg":4,"max_angle_deg":55,"max_abs_resid_m":0.3,"minimum_ncc":0.74,"min_prominence":0.08,"min_pairs":2},
+  "road": {"limit_p90_m":0.30,"min_support":0.8,"min_coverage":0.8,"min_windows":5,"spans_m":[2.5,4.5,9.5,19.5],"keep_original_windows":true,"check_all_valid_windows":true,"independent_ring_warning_m":0.20,"contact_m":0.15},
+  "gates": "Do not promote test evidence to true accuracy. No enlargement of measured area from rendering or car shifts. Preserve original E and full ROI denominators. Never extend unsupported exterior or an unverified class."
+}

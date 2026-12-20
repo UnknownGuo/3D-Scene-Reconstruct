@@ -1,0 +1,37 @@
+{
+  "version": "rc5-diagnostic-1",
+  "formal": false,
+  "independent_photos": "sealed",
+  "reference": "t03_criteria_v1.json + addendum_v1 + P4A",
+  "scope": "development. No official pass without independent inventories, reserved windows and calibration",
+  "grid_m": 0.5,
+  "gate_abs_m": [
+    3,
+    0.6
+  ],
+  "min_frames": 2,
+  "ade_p": 140,
+  "dev_window_cells": [
+    9,
+    19,
+    39
+  ],
+  "window_min_fraction": 0.8,
+  "flat_p90_warn_m": 0.3,
+  "body_vote_fraction": 0.3,
+  "vehicle_contact_m": 0.15,
+  "coverage_min": 0.8,
+  "zero_denominator": "pending",
+  "max_faces": [
+    20000,
+    1500000
+  ],
+  "bytes": 80000000,
+  "comparison": {
+    "require_exact_inputs": true,
+    "cross_device": "exploratory only, report without pass",
+    "same_data_terrain": "bit exact"
+  },
+  "trial_design": "fixed and extra separate. 2x2 building (original vs extended, .3/.45), tree word, tree .3/.4, cap 5 on/off, zoom on/off, B0 water/car separately. Development axes only. Do not treat missing object inventory as true negative.",
+  "formal_locked": false
+}

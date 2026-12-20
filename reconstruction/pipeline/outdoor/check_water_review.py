@@ -1,0 +1,58 @@
+"""Independently check a reopened coarse scene and its supporting observations."""
+from coreio import *
+from observation import arrays
+from scipy import ndimage as nd
+
+def inspect(site,parent,child):
+    r=path_for(site,parent);q=path_for(site,child)
+    base=r/'assembly';out=q/'assembly'
+    proof=load(q/'surface.json')
+    require(proof['parent']==parent and proof['parent_sha']==sha(base/'Scene.blend'),'parent changed')
+    require(proof['code']==sha(X/'water_review.py') and proof['evidence']==sha(out/'water_evidence.npz'),'revision changed')
+    for k in ['inventory.json','solids.npz','domain.json','grid.npz','plane.npz','semantic_votes.npz','evidence.json',
+              'vehicle_audit.json','buildings.json','built.npy','trees.json','vehicles.json','facades.json']:
+        require(sha(base/k)==sha(out/k),'unrelated change '+k)
+    old,new=(arrays(k/'land.npz') for k in [base,out])
+    oldm,newm=(arrays(k/'materials.npz') for k in [base,out])
+    d=arrays(out/'water_evidence.npz')
+    a,b,c=d['add'],d['retire'],d['adjust']
+    require(np.array_equal((new['w']>0)&(old['w']==0),a),'unexpected water gain')
+    require(np.array_equal((new['w']==0)&(old['w']>0),b),'unexpected water loss')
+    require(np.all(new['w'][a]==4) and np.all(old['w'][b]==4),'stable level changed')
+    require(np.all(old['w'][c]==4) and np.all(new['w'][c]==4),'adjustment provenance')
+    stable=old['w']==2
+    require(np.array_equal(new['w']==2,stable) and np.array_equal(new['level'][stable],old['level'][stable]),'protected water changed')
+    ext=~(a|b|c)
+    for k in ['level','cls','src','w','a','h','ambig']:
+        require(np.array_equal(new[k][ext],old[k][ext],equal_nan=True),'unrelated grid change '+k)
+    road=oldm['direct']
+    require(np.array_equal(road,newm['direct']) and not np.any((a|b|c)&road),'changed road support')
+    obs=np.isin(new['src'],[1,3]);displaced=np.isin(old['src'],[1,3])&~obs
+    require(np.array_equal(displaced,d['prior_anchor']) and np.all(a[displaced]),'unaccounted anchor')
+    require(np.array_equal(new['h'][obs],old['h'][obs]) and not ((new['w']>0)&(new['src']>0)).any(),'ground drift or duplicate surface')
+    require(np.all(new['src'][b]==4) and np.isfinite(new['h'][b]).all() and np.all(new['level'][a]==d['plane'][a]),'wrong provisional surface')
+    require(np.all(d['observations'][a]>=8) and np.all(5*d['wet'][a]>=3*d['observations'][a]) and
+            np.all(d['directions'][a]>=3) and np.all(d['auxiliary'][a]>=3) and np.all(d['detector'][a]>=3),'unsupported extension')
+    require(not np.any(np.load(out/'built.npy') & a),'new overlap with building')
+    o,z=(load(k/'qa.json')for k in [base,out])
+    require(not z['errors'] and z['sha']==sha(out/'Scene.blend'),'binary mismatch')
+    for k in ['summary','contact','missing','tree_base_open_or_gt40']:
+        require(z[k]==o[k],'reopened object drift '+k)
+    life,after=(load(k/'diagnostics/health.json')for k in [r,q])
+    require(after['sha']==z['sha'] and after['visible']==life['visible'],'visibility')
+    for k in ('wheel_gt20cm','missing_contacts','tree_gt40cm','unresolved_water','no_nearby_anchor'):
+        require(after[k]<=life[k],'regression '+k)
+    def open_interior(x):
+        used=(x['w']>0)|(x['src']>0)
+        missing=nd.binary_fill_holes(used)&~used
+        labels,n=nd.label(missing)
+        return dict(unresolved=int(x['ambig'].sum()),internal=int(missing.sum()),largest=int(max(np.bincount(labels.ravel())[1:],default=0)))
+    gaps=list(map(open_interior,[old,new]))
+    require(gaps[1]['internal']<=gaps[0]['internal'],'new interior hole')
+    report=dict(when=stamp(),site=site,parent=parent,child=child,sha=z['sha'],visible=after['visible'],holes=gaps,
+                stable_water=int(stable.sum()),provisional=int((new['w']==4).sum()),road_protected=int(road.sum()),
+                same_solids=True,identical_contacts=True,retained_ground=int(obs.sum()),removed_anchors=int(displaced.sum()),
+                areas_m2=dict(new_water=.25*a.sum(),bed=.25*b.sum()),source=sha(q/'surface.json'),checker=sha(__file__))
+    save(q/'diagnostics/water_checked.json',report)
+    log('water and terrain',gaps,'objects',after['visible'],'sha',z['sha'])
+if __name__=='__main__':inspect(*sys.argv[1:])

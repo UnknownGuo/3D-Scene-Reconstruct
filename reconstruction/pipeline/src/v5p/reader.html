@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V5 第一轮修订 · 三地浏览与核查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#152e35;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1200px,94%);margin:auto;padding:22px 0 65px}nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}nav{justify-content:space-between;border-bottom:1px solid #bdccc6;padding-bottom:14px;font-size:14px}a{color:#07605d;text-underline-offset:4px}button,.action{cursor:pointer;border:1px solid #abc1b9;font:inherit;font-size:14px;color:#17434a;border-radius:7px;padding:8px 14px;background:transparent;text-decoration:none}button[aria-pressed=true],.action{background:#135651;color:white;border-color:#135651}button:hover{box-shadow:0 0 0 2px #619b92}h1{font-size:clamp(26px,3vw,39px);line-height:1.28;letter-spacing:-.04em;margin:26px 0 8px}h2{font-size:23px;margin:26px 0 10px}p{margin:8px 0 14px}small,.muted,figcaption{font-size:14px;color:#4d6266}.tag{letter-spacing:.07em;font-weight:700;color:#126861}figure{margin:0}img{width:100%;display:block;border-radius:7px}figcaption{margin:7px 0}#hero{background:#e9eeec;max-height:75vh;object-fit:contain}.stats,.pair{display:grid;gap:12px}.stats{grid-template-columns:repeat(4,1fr);margin:14px 0}.stats div{padding:10px 0;border-top:2px solid #bcd5ca}.stats b{display:block;font-size:24px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{justify-content:space-between;margin:14px 0 9px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;text-align:right}th,td{border-bottom:1px solid #cdd9d5;padding:9px 10px}th:first-child,td:first-child{text-align:left}summary{font-size:17px;cursor:pointer;color:#125e58;font-weight:600}details{padding:15px 0;border-top:1px solid #cdd9d5}#cameras button{padding:5px 12px}#gallery{margin:10px 0 22px}#gallery img{aspect-ratio:1.51;object-fit:contain;background:#e0e5e4}#gallery a,#big{cursor:zoom-in}#note{max-width:960px}.inset{padding:12px 18px;border-left:4px solid #bb823d;background:#f6eddb}footer{margin-top:16px}#compare{margin-top:26px}.cases{display:grid;grid-template-columns:1fr 1fr 3fr;gap:15px;align-items:start}.cases img{max-height:210px;object-fit:contain;background:#e7ece9}
+@media(max-width:750px){.stats{grid-template-columns:repeat(2,1fr)}.pair{grid-template-columns:1fr}.cases{grid-template-columns:1fr 1fr}.cases figure:last-child{grid-column:1/-1}button,.action{padding:7px 10px}.row{gap:6px}h2{font-size:20px}}
+</style><main>
+<nav><span class="tag">三维重建　/　V5 第一轮修订　·　2026.12.19</span><span><a href="../../../00_三维重建报告.html">报告首页</a>　<a href="../index.html">首版记录</a></span></nav>
+<h1>三地可编辑粗模</h1>
+<p class="muted">B 区为主样板，村庄农田与水库用同一版程序回归。这里展示开发结果，未做正式验收。含私有建模影像，仅供本地核查。</p>
+<div class="row bar"><div id="sites" class="row"></div><a class="action" id="model">打开 Blender 文件</a></div>
+<div id="stats" class="stats"></div>
+<div id="modes" class="row"></div>
+<figure style="margin-top:11px"><a id="big" target="_blank"><img id="hero" alt="对应样块视图"></a><figcaption id="caption"></figcaption></figure>
+<p id="note"></p>
+<div class="row" id="links"></div>
+<section id="compare"><h2>同一机位看变化</h2><p class="muted">23 个开发机位沿用原相机和固定范围。每张图可单击放大。使用真实建模帧，未使用备用照片。</p><div id="cameras" class="row"></div>
+<div class="row bar"><div id="compareBtn" class="row"></div><small id="frameStat"></small></div><div id="gallery" class="pair"></div></section>
+<details open><summary>三地对照</summary><div class="scroll"><table><thead><tr><th>样块</th><th>建筑体 / 冠元 / 车</th><th>全样块覆盖<br>开 / 关占位</th><th>固定观测域覆盖<br>开 / 关占位</th><th>同机位背景空缺<br>RC5 / 本版 / 关占位</th><th>默认视口空缺<br>本版 / 关占位</th></tr></thead><tbody id="all"></tbody></table></div>
+<p class="muted">全样块按 0.5 米网格计。三地分母固定为 193,600、162,000、132,000 格。原观测域保持 170,007、117,679、103,722 格。背景空缺按固定观测域投影的总像素计算。关占位保留可见植被和属性待核对象，与隐藏待核对象的工程编辑视图不同。</p></details>
+<details><summary>交付边界与检查结果</summary>
+<p>三份文件均采用局部米制坐标，保留场景原点、变换和对象证据索引。完整浏览显示已确认存在的对象，尺寸、车型或接地待核的对象也可见。工程编辑隐藏补面及待核层，证据核查额外显示存在存疑的候选。视口通过 Blender 工作区与局部集合切换，三种模式共用同一套网格。估算外形可编辑，真实尺度仍缺独立地面基准。</p>
+<p>B 区 6 个事前登记的主体位置分别落在 6 个独立体量上，8 个道路检查点均未被建筑占用。建筑体量含裁切边缘，树群可按树群编号查找。六个塔楼用分层立面点修正，留出高度带只用于开发诊断。黑色表示地类未判。2,696 个实测格仍属这一类。</p>
+<p>B 区 352 个轮位对导出适配面的最大高差为 12.85 厘米，其中 339 个轮位落在浏览补面上。周边 3 至 8 米路面有 84 辆可比，原口径 10 辆高差超过 20 厘米，只用有直接地类依据的路面时为 11 辆。另 4 辆缺参照。29 辆取得至少两个相机的深度一致性支持。车型与接地都保留待核标记，合格率未作正式认定。短车使用按轮廓缩放的体量模板。</p>
+<p>保留 2.5、4.5、9.5、19.5 米原有遮挡窗口与新增的分区窗口。硬地推算未通过全部准入条件，本版三地陆地新增补面均留在浏览层。B 区两个水面检查点只覆盖一个。农田三个池塘检查点均命中，其中两个仍用临时水面。水库坝顶检查带 5,400 格无水，建筑和车辆均未检出，不能据此确认现场没有。旧版结果与失败窗口保留。</p>
+<p>Linux Blender 5.2.2 已切换实际工作区，检查角点、轮位、对象来源、网格与重开。Mac Blender 5.2.0 后台完成逐类抽选、移动、另存和重开，出现较新版本文件兼容提示。19 项 V5、22 项 RC5 和 9 项修订检查均通过。未执行正式双机空目录复跑或正式留出验收，备用组与 A 区封存照保持封存。</p>
+<div class="cases"><figure><img src="media/false.webp" loading="lazy" alt="绿化带旁白色条带"><figcaption>B 区白色条带误判为车辆，已退出默认显示。</figcaption></figure><figure><img src="media/car.webp" loading="lazy" alt="农田白车"><figcaption>农田白车由多机位确认。原有 5 个可疑车体转至证据层。</figcaption></figure><figure><a href="media/R3.webp"><img loading="lazy" src="media/R3.webp" alt="农田 R3 的四个机位"></a><figcaption>农田道路检查点 R3 位于屋檐边，保留冲突记录。旁边的银色车与建筑足迹重叠，未完成装配。</figcaption></figure></div>
+</details>
+<footer class="muted">地表与实体独立分层。视口颜色沿用 A 区标准，原始航片与核查页均未公开。 <a href="../index.html">查看修订前的同批开发记录</a></footer></main>
+<script>
+const data=__DATA__,names=['B 区','村庄农田','水库'],models=['B区_V5_改进.blend','村庄农田_V5_改进.blend','水库_V5_改进.blend'],notes=['6 个主体检查点全部命中。14 个建筑体量含 6 个裁切体，西侧水岸与边缘仍有空缺。车辆和树冠可单独选中。','10 个建筑检查点全部命中，31 个屋面按高程拟合为双坡顶。69 个体量包含附属屋面，不能等同于独立住宅数。池塘检查点命中 3 处。','坝顶检查带 5,400 格没有被水面覆盖。13 个树冠分属 3 组。水库裁切范围内没有装配建筑和车辆，岸边缺口保留。']
+const labels=['完整浏览','工程编辑','证据核查','俯视','抽点图','首版视口'],keys=['ui0','ui1','ui2','top','sample','prior'],caps=['实际默认视口。红楼、黄车、深绿树、浅绿植被、灰地、棕土、蓝水、黑色未判。','实际工作区。关闭浏览补面和待核对象后可查看可靠性较高的部分。','深青表示观测或确认，黄为推算，绿为表层植被，蓝为推算水面，粉为占位，橙为属性待核，紫为存在存疑。','正上方观察建筑、道路及水岸位置。','白字 B 为登记点，青色 R 为道路，P 为水面。蓝色为推算水面，粉色为临时水面。红圈指示严格路面核查异常。','修订前的 V5 视口，视向可能不同。下方可对照固定机位。']
+let site=0,mode=0,frame=0,which=0
+const el=id=>document.getElementById(id),pct=n=>(100*n).toFixed(2)+'%',src=k=>'media/'+data[site].id+'-'+k+'.webp'
+function bar(id,items,chosen,handle){let x=el(id);x.replaceChildren();items.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===chosen);b.onclick=()=>handle(i);x.append(b)})}
+function hero(){let r=data[site];bar('modes',labels,mode,i=>{mode=i;hero()});el('hero').src=el('big').href=src(keys[mode]);el('hero').alt=names[site]+' '+labels[mode];el('caption').textContent=caps[mode]+(mode<3?' 当前可见 '+r.visible[mode]+' 个对象，含地表分块。':'')}
+function compare(){let r=data[site],f=r.frames[frame];bar('cameras',r.frames.map(v=>'机位 '+v.view),frame,i=>{frame=i;compare()});bar('compareBtn',['原片与模型','原版与修订','补面开关'],which,i=>{which=i;compare()});let list=[[['photo','实拍'],['cloud','点云'],['v5','修订模型'],['off','关占位']],[['old','RC5'],['paint','RC5 仅换色'],['v5','修订模型'],['off','关占位']],[['v5','开启补面'],['off','关闭补面']]][which];el('gallery').innerHTML=list.map(([k,n])=>'<figure><a target="_blank" href="'+src(f.view+'-'+k)+'"><img src="'+src(f.view+'-'+k)+'" alt="'+n+'"></a><figcaption>'+n+'</figcaption></figure>').join('');el('frameStat').textContent='背景空缺　'+pct(f.old/f.pixels)+' → '+pct(f.v5/f.pixels)}
+function show(){let r=data[site];bar('sites',names,site,i=>{site=i;frame=0;show()});el('model').textContent=names[site]+' Blender　'+r.mb+' MB';el('model').href=models[site];el('stats').innerHTML=[...r.counts,pct(r.m.all/r.m.n)].map((v,i)=>'<div><small>'+['建筑体量','树冠单元','车辆','全样块浏览覆盖'][i]+'</small><b>'+v+'</b></div>').join('');el('note').textContent=notes[site];el('links').innerHTML=[['model','模型全景'],['clear','关占位'],['original','RC5 全景'],['paint','RC5 仅换色']].map(([k,l])=>'<a href="'+src(k)+'" target="_blank">'+l+'</a>').join('　');hero();compare()}
+el('all').innerHTML=data.map(({m,counts,viewport:v},i)=>'<tr><th><a href="'+models[i]+'">'+names[i]+'</a></th>'+[counts.join(' / '),pct(m.all/m.n)+' / '+pct(m.close/m.n),pct(m.all_e/m.e)+' / '+pct(m.close_e/m.e),[m.old,m.v5,m.off].map(pct).join(' / '),[v.v5,v.off].map(pct).join(' / ')].map(k=>'<td>'+k+'</td>').join('')+'</tr>').join('');show()
+</script></html>

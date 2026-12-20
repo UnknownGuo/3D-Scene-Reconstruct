@@ -1,0 +1,7 @@
+{
+ "purpose":"development diagnostic, not ground truth. Fixed grid retained, new windows outside old centres.",
+ "sizes":[5,9,19,39],"reference_fraction":0.8,"prediction_fraction":0.8,"road_p90_m":0.30,
+ "dev_validate_min_each":5,"scope":"new, non-overlapping short windows for compact pavement gaps only",
+ "stencil_m":4.25,"max_fit_rmse_m":0.13,"max_slope":0.21,"angular_gap_deg":168,"min_points":12,"max_gap_radius_m":1.25,
+ "exclusions":"water, evident height discontinuities, insufficient opposing support, unknown boundary"
+}

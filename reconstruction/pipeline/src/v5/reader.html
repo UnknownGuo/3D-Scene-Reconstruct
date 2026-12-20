@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V5 第一轮 · 三地粗模核查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#182f34;font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1160px,93%);margin:auto;padding:24px 0 70px}a{color:#006865;text-underline-offset:4px}nav,.flex,.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav{justify-content:space-between;padding:0 0 18px;border-bottom:1px solid #c1d0cb;font-size:14px}nav strong,.label{color:#12635c;font-size:13px;letter-spacing:.1em;font-weight:bold}nav span{color:#874619}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(29px,4vw,48px);line-height:1.22;letter-spacing:-.025em;margin:10px 0 20px}h2{font-size:clamp(21px,2.5vw,28px);line-height:1.4}h3{font-size:17px}small,figcaption,.muted{font-size:14px;color:#54686b}section{margin-top:32px;padding-top:29px;border-top:1px solid #c7d3d0}.hero{display:grid;grid-template-columns:1fr 1.7fr;gap:4%;align-items:center;margin-top:14px}.hero>*{min-width:0}.hero p{max-width:42em}figure{margin:0;min-width:0}img{display:block;width:100%;border-radius:10px}figure a{display:block;cursor:zoom-in}figcaption{padding:7px 0}button,.go{background:transparent;border:1px solid #abbfb9;border-radius:7px;color:#1d4444;padding:7px 13px;font:inherit;line-height:1.5;text-decoration:none;cursor:pointer;display:inline-block;font-size:15px}button:hover{border-color:#117878}button[aria-pressed=true],.go{background:#075c55;color:white;border-color:#075c55}button:focus-visible,a:focus-visible{outline:3px solid #e49942;outline-offset:3px}.buttons{margin:12px 0 16px}#sites{margin:24px 0 18px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#d8e0dd;border:1px solid #d8e0dd;overflow:hidden;border-radius:10px;margin:16px 0}.metrics div{padding:16px 20px;background:white}b{font-weight:620}.metrics b{display:block;font-size:clamp(22px,3vw,32px);line-height:1.45;letter-spacing:-.03em}.note{padding:15px 18px;border-left:4px solid #bd6726;background:#fff0df;color:#613512;margin:17px 0}.pair,.split,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.split{grid-template-columns:1.35fr 1fr;gap:26px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:#fff;border:1px solid #dae1df;border-radius:9px;padding:18px}.pair img,.three img{aspect-ratio:1.3;object-fit:contain;background:#ebf0f2}#quad img{aspect-ratio:auto;background:#1b242e}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:15px}td,th{padding:10px 7px;text-align:right;border-bottom:1px solid #cedad7;white-space:nowrap}th{color:#14665e}td:first-child,th:first-child{text-align:left}summary{cursor:pointer;color:#006865;font-weight:600}details{margin-top:14px}details[open] summary{margin-bottom:14px}.line{height:10px;display:flex;margin:9px 0;background:#dde2df}.line i{display:block}code{overflow-wrap:anywhere;font-size:12px}footer{margin-top:24px;padding-top:16px;border-top:1px solid #cedad7;color:#536768;font-size:14px}.flex{justify-content:space-between}#frames{margin:12px 0}#frames button{min-width:46px}#mode img{max-height:650px;object-fit:contain;background:#e5eaee}.split figure img{max-height:620px;object-fit:contain;background:#162528}
+@media(max-width:800px){.hero,.split,.three{grid-template-columns:100%;gap:12px}.metrics{grid-template-columns:1fr 1fr}.metrics div{padding:11px}.three figure img{aspect-ratio:auto}.hero{margin-top:18px}.pair{gap:7px}body{font-size:15px}table{font-size:14px}.buttons{gap:5px}button,.go{font-size:14px;padding:6px 9px}.label{letter-spacing:0}.card{padding:12px}}@media(max-width:520px){.pair{grid-template-columns:1fr}#frames button{min-width:36px}figcaption{font-size:13px}}
+</style>
+<main>
+<nav><strong>三维重建　/　V5 · 01</strong><span>私有开发样板　·　未通过正式验收</span></nav>
+<div id="sites" class="buttons"></div>
+<div id="body"></div>
+<section><h2>验收还差什么</h2>
+<div class="three">
+<div class="card"><h3>01　地面和水边界</h3>优先补查 B 区西侧、停车带和楼根。农田核对塘岸和路口，水库核对坝顶与弱纹理边界。保留原分母，在独立支撑不足处继续标为占位。</div>
+<div class="card"><h3>02　对象与可编辑性</h3>补全楼栋参考清单，核实连栋、架空通道、树冠与车行道冲突。核对车辆轮位、车型、朝向及成排高差。分别统计存在性和属性，保留疑似对象。</div>
+<div class="card"><h3>03　独立复核</h3>按原规格核查语义精度、独立几何与场景抽检。通过开发准入再做空目录全链冻结复跑及正式验收。备用组与 A 区封存照继续封存。</div>
+</div>
+<details><summary>本轮计算范围与验证条件</summary>
+<p>使用三地已注册的 360 张建模帧，复用既有稠密几何、辅助语义和水位候选。90 帧复用已有检测候选，270 帧重新检测。统一完成取消数量截断的掩膜分割和深度门控投票。保留 RC5 未通过的判定。这里的独立文件核查与开发抽检都不能给出外部地理精度、对象精确率或召回率。</p>
+<p>通过 V5 新增测试 19 项、RC5 回归测试 22 项。固定掩膜与观测域，从投票到网格输入在临时目录独立重算，三地各 13 项文件内容一致。仅调整展示的对照分别核对 95、63、13 件旧网格的顶点、拓扑和世界变换。<a href="B区_RC5_仅展示调整.blend">B 区仅调展示对照文件</a></p>
+<p>从 A 区复用规则化轮廓、分割与平滑算法及七类配色。模型内保留局部米制坐标和到航测局部系的偏移，高程沿用随片参考。未将 A 区模型或封存照片用于打样。三地按同一版本回归，未逐个中间迭代同步验证。尚未建立与 A 区视觉质量相当的独立判据。</p>
+<p>Linux Blender 5.2.2 实际切换三个工作区，按导出网格复查面数、地表绕序、水陆占格、引用和实例移动。Mac Blender 5.2.0 在后台测试打开、移动各可用类别的代表对象、另存副本与重开。Mac 会提示文件由较新版本写入，完整兼容性仍需核查。编辑请保留原件。</p></details>
+</section>
+<footer>2026 年 12 月 19 日　·　仅供本人核查，含建模侧影像，请勿公开。所有对照图均可点击查看原尺寸。</footer></main>
+<script>
+const data=__SITES__, names=['B 区','村庄农田','水库'], dimensions=['220 × 220 m','270 × 150 m','150 × 220 m'],base=[37.3,23.1,68.7],files=['B区_V5_第一轮.blend','村庄农田_V5_回归.blend','水库_V5_回归.blend'];
+const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(1)+'%',num=x=>x.toLocaleString('en-US'),table=(names,rows)=>'<div class="scroll"><table><thead><tr>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+function tabs(id,names,start,fn){let el=$(id);el.innerHTML='';let all=names.map((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{all.forEach((q,k)=>q.setAttribute('aria-pressed',k===i));fn(i)};el.append(b);return b});all[start].click()}
+function site(i){
+const d=data[i],{s,c,q,n,g,j,u,win,frames,extra}=d, fig=(key,cap)=>'<figure><a href="media/'+s+'-'+key+'.webp" target="_blank" rel="noopener"><img src="media/'+s+'-'+key+'.webp" alt="'+cap+'"></a><figcaption>'+cap+'</figcaption></figure>';
+const info=['主楼、行道树和停车带已经能一起看。西边仍有缺口，停车带大多依赖补齐地面。','可看村屋群、田块和塘岸。关掉占位后，局部空缺甚至大于旧版。','重点检查水面与坝体的交界，以及岸边植被。水位和岸线都需要独立复核。'][i];
+const note=['6 处主要楼位分别落在 6 个建筑体内。8 个道路点均未落进建筑，其中 1 个被分为植被。两处西侧水域复核点都没有水面覆盖。蓝色水域仅供浏览。','10 处楼位命中 7 处。B4 距最近轮廓约 6.36 m，B6 只命中候选，B7 距轮廓约 0.03 m。R3 落在建筑 B034 边缘，需核查是否侵路。3 处池塘点只覆盖 P3。','坝坡复核带共 5,400 格，临时水面从 35 格减到 0 格。库内弱纹理处仍有缺口。未恢复建筑和车辆，范围内 5 个车掩膜中仅 2 个通过形状筛选，均因立体支撑不足被排除。'][i];
+const metric=(v,t)=>'<div><b>'+v+'</b><small>'+t+'</small></div>';
+const k=j.check.errors.p50_p90_max, m=q.abs_wheel;
+$('body').innerHTML=`
+<div class="hero"><div><div class="label">${i?'回归检查':'首轮主样板'}　/　${dimensions[i]}</div>
+<h1>${names[i]}<br>可编辑粗模</h1><p>${info}</p>
+<p><a class="go" href="${files[i]}">打开 ${names[i]} Blender ↗</a></p>
+<small>默认显示算法判定存在的全部对象。属性待核的对象也可选中移动。存在性存疑的候选只在证据核查中显示。</small></div>
+${fig('model','V5 完整浏览 · 正交投影，实际 Blender 截图见下方')}</div>
+<div class="metrics">${metric(n[0],'建筑体 · 含 '+extra.clipped+' 个裁切体')+metric(n[1],'树冠单元 · 不等于株数')+metric(n[2],'车辆 · '+q.ready[2]+' 辆进入工程层')+metric(pct(c.close/c.n),'关占位后的全样块覆盖')}</div>
+<div class="note">${note}</div>
+<h2>同一镜头，分别看显示与几何</h2>
+<div class="pair">${fig('original','RC5 全帧旧几何 · 类别示意色')+fig('paint','仅调整配色 · 保持 RC5 几何')+fig('model','V5 · 开启地面与水面占位')+fig('clear','V5 · 只关闭占位，保留相同对象')}</div>
+<p class="muted">灰白背景表示无几何，黑色为未判类别。红色为建筑，黄色为车，深绿为树，浅绿为低植被，灰色为硬地，棕色为裸地，蓝色为水。颜色只表示类别。第一幅中的粉色表示旧版占位。</p>
+<section><h2>一个文件，三个工作区</h2><div id="modes" class="buttons"></div><div id="mode"></div><p class="muted">使用 Blender 顶部工作区的局部集合开关，共用场景与对象。打开时需载入文件界面。工程编辑额外隐藏属性待核对象，与上方只关占位的对照不同。网格数含地形和水面分块。</p></section>
+<section><h2>地表覆盖与空缺</h2>
+${table(['计量范围','固定分母','RC5 全帧','V5 完整','V5 关占位'],[['全样块覆盖',num(c.n)+' 格',base[i]+'%',pct(c.all/c.n),pct(c.close/c.n)],['观测域 E 覆盖',num(c.e)+' 格','—',pct(c.all_e/c.e),pct(c.close_e/c.e)],['开发机位空缺 ↓',frames.length+' 个',pct(c.old),pct(c.v5),pct(c.off)],['默认视口空缺 ↓',num(win.pixels)+' 像素',pct(win.old),pct(win.v5),pct(win.off)]])}
+<div class="line"><i style="background:#16766b;width:${pct(c.close/c.n)}"></i><i style="background:#cd5593;width:${pct(c.ph/c.n)}"></i></div>
+<p>全样块共 ${num(c.n)} 格。绿色为关占位后保留的 ${num(c.close)} 格，粉色为浏览占位 ${num(c.ph)} 格，灰色为未覆盖的 ${num(c.n-c.all)} 格。</p>
+<p class="muted">每格 0.5 × 0.5 m。保留地表含观测地面 ${num(c.terrain_observed)} 格、短距推算 ${num(c.inferred)} 格、可见植被 ${num(c.visible_veg)} 格和推算水面 ${num(c.water-c.water_ph)} 格。占位含地面 ${num(c.land_ph)} 格、水面 ${num(c.water_ph)} 格。覆盖不代表精度。</p>
+<details><summary>核算方法与回测</summary><p>观测域 E 在建模前按相机、深度、近邻支撑和既有水面候选固定并填内部孔洞。E 用于比较，不保证域内处处可见。背景空缺在 E 投影到中位参考高程 ${c.reference_z.toFixed(2)} m 的像素内统计，按像素合计。建筑遮挡也会降低空缺。默认视口使用读回的 V5 正交投影矩阵。RC5 覆盖沿用历史全帧分母，几何空缺按相同镜头重算。</p>
+<p>4.5、9.5、19.5 m 固定窗共有 ${j.fixed.eligible}/90 个可判。2.5 m 开发短窗在标定组有 ${j.cal.eligible}/${j.cal.total} 个可判，检查组有 ${j.check.eligible}/${j.check.total} 个可判，检查组最大窗内 P90 为 ${k?k[2].toFixed(5)+' m':'无可用数据'}。每组至少 5 个可判窗且各窗 P90 ≤ 0.30 m，当前${j.short_gate?'仅允许合条件的短距硬地推算':'没有放行地面推算'}。使用同一批建模数据，窗口内原始高程被遮挡，不能替代独立验证。</p>
+<p>${d.ev} 张已注册帧在相同检测候选下，有截断和无截断的主语义三点地面格分别为 ${num(d.uncap[0])} 与 ${num(d.uncap[1])}。新地表还用到了近地几何与多视角深度，无法将收益全部归给取消截断。</p></details>
+<section><h2>逐帧核查</h2><p>可选本场地全部 ${frames.length} 个开发机位。编号沿用原核查记录，点击图像可放大。</p>
+<div class="buttons" id="frames"></div><div id="quad" class="pair"></div><p id="frameStat" class="muted"></p></section>
+<section><h2>查回原位置</h2><details><summary>查看 V5 正上方全景</summary>${fig('top','正上方投影，北向上。可用于检查并排车辆、楼间通道和岸线。')}</details><br><div class="split">${fig('sample','建模侧彩色网格，北向上。黑底缺测。橘红线为默认建筑体，紫线为疑似建筑，黄点为车，红圈标出与周边硬地高差超过 20 cm 的车辆。蓝色为推算水面，粉色为临时水面。')}
+<div><p>${note}</p><p class="muted">${i===2?'浅青线为复核带。':'B 为前置标记的楼位，R 为道路点，P 为水域复核点。标号为抽检顺序，与 Blender 对象号分开。'}参考点只用于开发定位，尚无完整真值清单。</p>
+<h3>对象分层</h3>${table(['类别','完整浏览','工程编辑','另有疑似'],['building','tree','vehicle'].map((t,k)=>[['建筑体','冠元','车辆'][k],n[k],q.ready[k],q.summary[t+'_candidate']||0]))}
+<p class="muted">树冠跨度上界 ${extra.tree_span_upper.toFixed(2)} m，按来源斑块编号组织。部分楼体只保留主要体量，树干和车型为近似表达。共享车辆网格允许单车移动，改形前需将网格设为单用户。</p></div></div>
+${i===2?'<details open><summary>水面修正前后</summary><div class="pair">'+fig('before','修正前 · 坝坡有 35 格临时水面，库内有条形缺口')+fig('model','修正后 · 坡面保护与临时补齐')+'</div><p>先排除 804 格有实测支撑且水证据不足的高岸坡，再在同一水体围合、无实测地物支撑并有多帧水证据的孔内加回 1,961 格临时水面，随后剔除 32 格只有单帧投票的补边。最终 15,371 格临时水面均至少有两帧支持。推算水面维持 66,444 格。固定机位空缺从修正前的 0.36% 变为 0.39%，默认视口空缺从 3.20% 降至 2.14%。浅青复核带是南端起 27–36 m 的固定抽样带，不能证明整个坝顶零误水。</p>'+fig('hole','空洞中心对应的 13 张建模图局部。黑边为原帧以外的画面，反光水面仅能支持浏览补齐。')+'</details>':''}
+<h3>车辆接地与支撑</h3><p>车掩膜共 ${d.cars[0]} 个，进入范围 ${d.cars[1]} 个，轮廓筛后 ${d.cars[2]} 个，多视角聚合与筛选后保留 ${d.cars[3]} 个实体或候选。</p>
+<p>${m.length?'导出后逐轮检查 '+g.n*4+' 个轮位，缺少支撑 '+q.missing+' 个，绝对高差中位数、P90 和最大值为 '+m.map(x=>x.toFixed(3)).join(' / ')+' m。'+(g.sources[4]||0)+' 个轮位落在补齐面，'+(g.sources[3]||0)+' 个落在可见植被。':'当前无可用于轮位检查的默认车辆，不能据此判断现场无车。'}</p>
+<p>${g.n?'用周边 3–8 m 实测硬地扣除车体倾角后，'+g.ring_abs_gt20+' 辆中位高差超过 0.20 m，另有 '+g.no_ring+' 辆缺周边支撑。仅 '+g.two_views+' 辆在至少两个视角各有两个轮位与深度差不超过 0.20 m。':''}补齐面会按可用周边路面作有限调整，车辆可做小幅刚体校正。导出接地只说明模型几何关系，多视图深度仍可能受遮挡。</p>
+<details><summary>文件核对</summary><p>Blender 网格共 ${q.objects} 件。逐件检查面数上限 16,000。树基缺底面或高差超过 0.40 m 共 ${q.tree_base_open_or_gt40} 处。移动、保存和重开抽测对象为 ${Object.values(q.moved).join('、')||'无可用对象'}。</p><code>SHA-256　${q.sha}</code></details></section>`;
+tabs('modes',['01 完整浏览','02 工程编辑','03 证据核查'],0,k=>{$('mode').innerHTML=fig('ui'+k,'Linux Blender 实际界面 · '+u[k]+' 件可见网格。'+['存在已确认的对象默认全显，支持逐件移动。','隐藏补齐面、临时水面与两类待核对象。','青绿为观测和确认，黄为推算，绿为植被，蓝为水，粉为占位，橙为属性待核，紫为存在待核。'][k])});
+tabs('frames',frames.map(f=>String(f.view).padStart(2,'0')),i===0?frames.findIndex(f=>f.view===22):Math.floor(frames.length/2),k=>{let t=frames[k],f=t.view+'-';$('quad').innerHTML=fig(f+'photo','建模原片 · 缩略图')+fig(f+'cloud','既有稠密点云')+fig(f+'v5','V5 完整浏览')+fig(f+'off','V5 只关占位')+fig(f+'old','RC5 旧几何')+fig(f+'paint','RC5 仅改色');$('frameStat').textContent='机位 '+t.view+' 的参考区共 '+num(t.pixels)+' 像素。'+(t.pixels?'空缺率从旧版 '+pct(t.old/t.pixels)+' 变为完整浏览 '+pct(t.v5/t.pixels)+'，关占位 '+pct(t.off/t.pixels)+'。':'无有效投影，未计入比率。')});
+}
+tabs('sites',names,0,site);
+</script></html>

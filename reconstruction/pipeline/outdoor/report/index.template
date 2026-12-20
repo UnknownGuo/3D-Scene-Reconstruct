@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陌生场景实测 · 航测粗模与建筑精修</title>
+<style>
+:root{--fg:#162e39;--muted:#556c76;--sub:#72818a;--teal:#086c69;--rule:#d7e1e2;--paper:#fff;--wash:#f0f5f5;--red:#a34036;--navy:#183844;font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--fg);background:#fbfcfc;font-size:16px}
+*{box-sizing:border-box}body{margin:0;line-height:1.72}header,main,footer{width:min(1280px,93vw);margin:auto}
+header{padding:26px 0 12px}a{color:var(--teal);text-underline-offset:.25em;text-decoration-thickness:1px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(25px,3.5vw,44px);line-height:1.3;margin:21px 0 10px;letter-spacing:-.04em}h2{font-size:clamp(22px,2.1vw,28px);margin:0 0 10px;line-height:1.4}h3{font-size:18px;margin:16px 0 8px}p{max-width:79em;margin:7px 0 12px}strong{font-weight:670}.dim,p.note,figcaption{font-size:14px;color:var(--muted)}figcaption{margin:8px 0 12px;line-height:1.6}.top,.bar,.actions,.switch,.tags{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.top{justify-content:space-between;color:var(--muted);font-size:14px;letter-spacing:.05em}.k{color:var(--teal);font:650 13px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.055em;text-transform:uppercase}.top span{letter-spacing:0}.mast{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr);align-items:center;gap:3%;padding-bottom:10px}.stamp{border:1px solid #d8e2df;color:#155751;background:#eef5f1;padding:12px 16px;border-radius:8px;font-size:14px}.stamp strong{display:block;margin-bottom:3px}.reading{max-width:950px}.bar{justify-content:space-between;padding:8px 0}.switch{gap:4px}.sticky{position:sticky;top:0;z-index:8;border-bottom:1px solid var(--rule);background:#fbfcfcf7;backdrop-filter:blur(12px);padding:9px 0}
+button,a.button{appearance:none;display:inline-block;cursor:pointer;vertical-align:middle;font:inherit;font-size:15px;border:1px solid #c9d7d8;border-radius:6px;padding:8px 16px;background:var(--paper);color:var(--fg);text-decoration:none}
+button:hover,a.button:hover{background:#e7f2f1;border-color:var(--teal)}button.on,a.primary{background:var(--teal);color:white;border-color:var(--teal)}a.primary:hover{background:#085452}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #de9e45;outline-offset:2px}section{padding:28px 0;border-bottom:1px solid var(--rule);scroll-margin-top:100px}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:25px;align-items:start}.half{display:grid;grid-template-columns:1fr 1fr;gap:22px}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;padding:15px 0 24px}.facts div{border-left:3px solid #8db8b8;padding:0 12px}.facts strong{font-variant-numeric:tabular-nums;display:block;font-size:clamp(19px,2.5vw,29px);letter-spacing:-.02em;line-height:1.4}
+.facts span{display:block;font-size:14px;color:var(--muted)}.pic,.compare{background:#eff3f6;border:1px solid var(--rule);border-radius:8px;position:relative;overflow:hidden}.pic img,.compare img{display:block;width:100%;height:auto;object-fit:contain}.pic>a{display:block}.hero img{aspect-ratio:1.48}.compare{isolation:isolate;touch-action:pan-y;--fraction:44%}.compare .initial{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--fraction)) 0 0)}.compare .blade{position:absolute;inset-block:0;left:var(--fraction);width:2px;background:var(--teal);pointer-events:none}.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.compare:focus-within{outline:3px solid #de9e45}.badge{display:inline-block;background:#183844e8;color:#fff;border-radius:4px;font-size:12px;position:absolute;left:10px;top:10px;padding:5px 9px;pointer-events:none}.right{left:auto;right:10px;background:#086c69ed}.blade:after{content:"↔";position:absolute;left:0;top:50%;transform:translate(-50%,-50%);border-radius:40px;width:33px;text-align:center;line-height:33px;color:white;background:var(--teal);box-shadow:0 0 0 2px #fff}.legend{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13px}.legend i{display:inline-block;width:12px;height:12px;background:var(--c);border-radius:2px;margin-right:5px;vertical-align:-1px}.brief{padding:14px 17px;background:var(--wash);border-radius:7px;line-height:1.65;font-size:15px}.brief p:last-child{margin-bottom:0}.brief strong{color:var(--teal)}.alert{color:var(--red)}.actions{margin:12px 0}.tablebox{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px;margin:5px 0 12px;background:white}td,th{vertical-align:top;text-align:left;padding:9px 13px;border-bottom:1px solid var(--rule)}th{background:#edf3f4;font-weight:610;color:#294958;white-space:nowrap}tr:last-child td{border-bottom:1px solid #bacccd}td:first-child{font-weight:570}tr.selected td{background:#f0f8f6}.n{white-space:nowrap}.data td{white-space:nowrap}
+details{border-top:1px solid var(--rule);padding:8px 0;margin-top:10px}summary{cursor:pointer;color:var(--teal);font-weight:630;padding:3px 0 6px}
+.grid .switch button{font-size:13px;padding:5px 10px}.plan{list-style:none;margin:16px 0 15px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.plan li{padding:14px;border:1px solid var(--rule);border-top:3px solid var(--teal);border-radius:5px;background:white}.plan li strong{display:block;margin-bottom:7px;font-size:16px}.plan li span{display:block;font-size:14px;color:var(--muted)}
+footer{padding:23px 0 60px}.bodycopy{max-width:1000px}footer p{font-size:14px;color:var(--muted)}code,pre{font:13px/1.75 ui-monospace,Menlo,monospace;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}pre{background:#142f3c;color:#edf7f8;border-radius:5px;padding:15px 18px}
+@media(max-width:870px){.grid,.half,.mast{grid-template-columns:1fr;gap:14px}.facts{grid-template-columns:1fr 1fr}.plan{grid-template-columns:1fr 1fr}.sticky{position:static}.bar{gap:7px}td,th{padding:7px 8px}.grid main{min-width:0}.grid>*{min-width:0}.sticky .switch{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}.sticky button{padding:8px 4px}.top,.bar{font-size:13px}.bar>a{display:none}section{padding:20px 0}.hero img{aspect-ratio:auto}.stamp{margin:0}button,a.button{font-size:14px}}
+@media(max-width:490px){.plan{grid-template-columns:1fr}.facts span{font-size:12px}.facts{gap:13px 3px}.facts div{padding-left:8px}.switch button{flex:1 0 auto}.legend{gap:4px 9px}}
+@media print{.sticky,button{display:none}body{background:white;color:#101a23}.grid,.half{display:block}section,figure,table{break-inside:avoid}details>*{display:block!important}header,main,footer{width:100%}}
+#steps{margin:10px 0 22px}#traceBody .pic img{max-height:545px}#traceBody h3{margin:8px 0 16px}#traceBody .tool{border:1px solid var(--rule);border-radius:5px;padding:5px 11px;font-size:14px}#traceBody .picked{color:#fff;background:var(--teal)}#traceBody .brief{margin:16px 0}#traceBody button:disabled{opacity:.4;cursor:default}#traceBody{align-items:start}
+</style></head>
+<body><header>
+<div class="top"><a href="../../00_三维重建报告.html">三维重建报告　/　产品实证</a><span>本地实验记录　·　未公开发布</span></div>
+<div class="mast"><div><h1>换一架无人机，换一片场地</h1><p>从航拍原片生成可编辑的户外粗模，再让本地视觉模型挑一栋建筑，测量屋顶、调整墙体、投影原片，并用相同视角检查改动。</p></div>
+<div class="stamp"><strong>__HEAD__</strong>__SUMMARY__</div></div>
+</header>
+<main>
+<nav class="bar sticky"><div class="switch" id="sites" aria-label="切换场景"></div><div class="switch"><a href="#detail">看精修</a>　<a href="#results">三地数据</a>　<a href="#protocol">如何复跑</a></div></nav>
+<div id="scene"></div>
+<section id="results">
+<div class="k">03　/　对照结果</div><h2>从建图到留出核查</h2>
+<p class="reading">原版 V5 装配入口只接受旧场地名，三次均在入口退出，退出码为 2。下面第一组数据来自新的通用入口。拍摄分组按相机、焦距和尺寸建立，投影按去畸变后的实际内参计算。首次装配与后续的坡地、水面修订分别列出。</p>
+<div id="overview"></div>
+<h3>同一批 69 张建模照，改变输入尺寸</h3>
+<p>三种派生输入采用相同的 4∶3 居中裁切与 JPEG 重新编码。所有版本都从各自尺寸的照片重新提取特征并解算。比较同名相机的中心和朝向，原图解仅作内部基准。</p>
+<div id="stress"></div><div id="stable"></div>
+<p class="note" id="mixnote"></p>
+<h3>如何理解精度</h3>
+<p>所有场景只用公开的原始航片。未使用发布方的相机姿态、点云或人工模型。每四台已注册相机中有一台不参加坐标拟合。另有整张照片在建图、分割、贴图和精修期间隔离，模型锁定后才用它们定位和查看投影。</p>
+<p class="note">随片 RTK 或普通 GNSS 的位置偏差只衡量内部一致性。没有独立地面控制点，没有逐物体真值清单。相邻航拍照仍可共视，当前结果不能证明任意室外场景都已达到 A 区水平。</p>
+</section>
+<section id="protocol"><div class="k">04　/　复现与边界</div><h2>精修 Agent 怎样工作</h2>
+<ol class="plan"><li><strong>01　找主体</strong><span>先从已注册视角中查找能看到同一栋楼的照片。图像不足时放弃该候选。</span></li>
+<li><strong>02　选屋面</strong><span>视觉模型提议屋面。程序对比平面、双坡、四坡、复合折面，把折线投回照片再复判。</span></li>
+<li><strong>03　改几何</strong><span>用立面点估算墙体退距和出檐。同一机位重绘，指标或视觉检查不通过就回退。</span></li>
+<li><strong>04　贴原片</strong><span>只有视角和深度支持的区域可以投影原片。多视角都有边缘依据时才划分平面窗区。</span></li>
+<li><strong>05　保存重开</strong><span>保留同位置粗模、可编辑面与纹理。移动、另存并重新读取，核对位置、拓扑、贴图和来源。</span></li></ol>
+<p class="bodycopy">参考 <a href="https://research.nvidia.com/labs/lpr/gator/">NVIDIA GATOR 的观察与编辑思路</a>，这里从原始航片自行解算相机、稠密点云与对象粗模，再将一个对象交给精修工具。由本地 <a href="https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct">Qwen3-VL-4B-Instruct</a> 选择允许的操作，几何和纹理由本项目的 Python 工具生成。此处没有使用 GATOR 的模型权重或源码。所有图像处理和模型推理均在本地 Linux 完成。</p>
+<details><summary>运行入口和文件位置</summary>
+<p>在本地 Linux 上进入已有环境，输入另一个有经纬度和高程的重叠航片目录即可复跑。示例中的路径和场地名可自行替换。</p>
+<pre>cd reconstruction/pipeline/outdoor
+bash run_outdoor.sh --id new_survey --images /path/to/photos --batch run01 --through refined</pre>
+<p>只需检查输入可用 <code>--through inspect</code>。预览粗模用 <code>--through coarse</code>。指定一栋可追加 <code>--building B001</code>。只读留出复核用 <code>--through audit</code>，该选项先锁定资产，再打开核查照片。大型任务应在 tmux 中运行。</p>
+<p>原始压缩包及航片的默认目录为 <code>reconstruction/public_uav/</code>，工程源码在 <code>reconstruction/pipeline/outdoor/</code>。每个场景的 <code>jobs/场地/批次/</code> 里分别有 <code>assembly</code>、<code>agent</code> 和 <code>evaluation</code>。<code>agent/trace.json</code> 保存工具选择与回退，<code>agent/steps</code> 保留实际输入视图。另见 <a href="建筑精修框架.md">建筑精修框架</a>、<a href="使用说明.md">使用说明</a>、<a href="核查口径.md">核查口径</a> 和 <a href="分辨率对照口径.md">分辨率对照口径</a>。</p>
+</details>
+<details><summary>适用范围与已知风险</summary><p>当前入口适用于有位置和高程的 JPEG 航片，要求重叠充分、主体静止，有足够分散的已定位相机。无有效比例、拍摄中心退化为直线、图像旋转标记未经处理、跨越过大区域或网格超过内存保护范围时会提示分块或补充约束。</p><p>窄水面与强阴影容易混淆。大树遮挡、附楼粘连、坡地和稀疏点云可能影响建筑边界、墙脚与车辆接地。局部墙体可共用已测退距，未知墙面保持中性。共面窗区只有边界，未恢复窗洞深度。照片颜色、光照和遮挡跟随原片。不得直接用于测绘验收。</p></details>
+</section>
+</main>
+<footer><h3>数据来源与署名</h3><div id="credits"></div><p>原片与派生的重建、裁切和对照图分别遵循各数据集的 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 条款。场景、网格、贴图和展示图为本项目加工结果，原作者未对本项目结论背书。本页只供本地阅读。</p></footer>
+<script>
+const D=__RECORDS__;
+__BEHAVIOR__
+</script></body></html>
