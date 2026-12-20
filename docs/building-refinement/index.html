@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全区第二代粗模与建筑自主精修研发方案 · 方案 D</title>
+<style>
+:root{--ink:#18353f;--muted:#526970;--brand:#00635b;--line:#d8e5e5;--bg:#f4f8f8}
+*{box-sizing:border-box}html{scroll-padding-top:78px}body{font:16px/1.85 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;margin:0;color:var(--ink);background:white;overflow-wrap:anywhere}
+a{color:var(--brand);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+.bar{position:sticky;top:0;background:#113840;color:#fff;z-index:3}.nav{display:flex;align-items:center;gap:30px;max-width:1040px;margin:auto;padding:14px 28px;font-size:15px}.nav strong{margin-right:auto;letter-spacing:.05em;color:#c9ece3}.nav a{color:white;text-decoration:none}.nav a:hover{text-decoration:underline}
+main{max-width:1040px;margin:auto;padding:0 28px 46px}section{padding-top:34px}section+section{margin-top:48px;border-top:3px solid var(--brand)}
+h1,h2,h3{line-height:1.42;text-wrap:balance}h1{font-size:clamp(25px,3.1vw,34px);margin:2px 0 10px;letter-spacing:.02em}
+h2{font-size:24px;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}h3{font-size:19px;color:var(--brand);margin:26px 0 10px}
+blockquote{margin:0 0 24px;color:var(--muted);font-size:14px}blockquote p{margin:0}p{margin:13px 0}
+ul,ol{padding-inline-start:1.5em}li{margin:10px 0}li::marker{color:var(--brand);font-weight:600}
+code{background:#edf4f5;font:90%/1.55 ui-monospace,monospace;color:#2c4c55;padding:1px 4px;border-radius:3px}
+.grid{margin:20px 0;overflow-x:auto;border:1px solid #cfdede;border-radius:8px}.grid:focus{outline:2px solid var(--brand)}table{border-collapse:collapse;width:100%;min-width:655px;font-size:15px;line-height:1.7}tr+tr,tbody tr:first-child{border-top:1px solid var(--line)}th,td{text-align:left;vertical-align:top;padding:12px 16px}th{background:#e3f0ed;color:#124d49}td:first-child{font-weight:600;width:20%}td+td,th+th{border-left:1px solid var(--line)}tbody tr:nth-child(even){background:#f7fafa}
+iframe{width:100%;height:415px;border:0;border-radius:10px;display:block;margin:24px 0}.fallback{display:none}
+small a{color:var(--muted)}.end{display:flex;justify-content:space-between;gap:12px;margin-top:32px;font-size:14px}
+@media(max-width:700px){body{font-size:15px}main{padding:0 16px 25px}.nav{font-size:14px;gap:12px;padding:12px;justify-content:space-between}.nav strong{font-size:0}.nav strong:after{content:"方案 D";font-size:14px}h2{font-size:21px}section{padding-top:22px}.grid{font-size:14px}iframe{height:570px}}
+@media(max-width:520px){.nav strong{display:none}.nav{font-size:14px;gap:6px}.grid{font-size:14px}.nav a{white-space:nowrap}}
+@media(prefers-reduced-motion:no-preference){.nav a{transition:color .15s ease}}
+:target>h1,h2:target{color:#005b55}h2:target{background:#f0f7f5}#stage0 .grid:first-of-type td:first-child{width:23%}#stage0 .grid:first-of-type a{font-variant-numeric:tabular-nums}th{white-space:normal}p code,td code{overflow-wrap:anywhere}
+@media print{.bar,iframe,.end{display:none}.fallback{display:block}body{color:#111;font-size:10.5pt}main{padding:0}section+section{break-before:page}main section{padding-top:0}.grid{border-radius:0}thead{display:table-header-group}h1,h2,h3{break-after:avoid}.grid{overflow:visible}table{min-width:0;font-size:9pt}td,th{padding:5px}tr{break-inside:avoid}a{color:inherit}}
+</style></head>
+<body><header class="bar"><nav class="nav"><strong>方案 D　/　4B 修订稿</strong><a href="#plan">主方案</a><a href="#stage0">阶段 0</a><a href="#modules">六个模块</a><a href="#evaluation">实验与验收</a></nav></header>
+<main><section id="plan"><h1 id="全区第二代粗模与建筑自主精修研发方案">全区第二代粗模与建筑自主精修研发方案</h1>
+<blockquote>
+<p>方案 D · 两轮评审修订版（4B） · 2026-12-20</p>
+<p><strong>进度</strong>　研发方案与校准任务单已整理。阶段 0 尚未执行，尚无新增校准结论。</p>
+</blockquote>
+<p>用户只需选一栋楼。按本方案，系统将为全区提前生成第二代粗模，提供可编辑部件、相机、照片索引和争议记录。Pi Agent 自己取证、规划、调用三维生成模型、写 Blender 脚本、渲染对照、反复修改并选版。目标是整栋至少达到 10 月 Lishui City 的建筑表现，交付后能继续指定一个部件精修。</p>
+<p><strong>本次修订改变了什么</strong>　每轮修改都要检查几何，发现退化就把出错位置返回给 Agent。精修从只读粗模和最新已交付部件开始，跨楼变更统一登记。所有候选可以回退。生成方法由 Agent 选择，观测、推断、资源上限和发布范围由平台检查。</p>
+<p><strong>阅读顺序</strong>　<a href="#stage0">阶段 0 最小校准任务单</a> · <a href="#modules">六个模块的技术路线与数据交接</a> · <a href="#evaluation">硬件分工、对照实验与验收判据</a></p>
+<p>可下载 <a href="index.html" download="建筑自主精修方案D-4B.html">离线阅读页</a>，在浏览器中切换三个示例。打印时保留完整表格。</p>
+<iframe title="从全区粗模到局部续修，切换三个示例" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;zh-CN&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;从全区粗模到局部续修&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#153348;font:14px/1.58 &quot;PingFang SC&quot;,&quot;Noto Sans CJK SC&quot;,sans-serif}main{max-width:1040px;padding:19px;margin:auto}h2{font-size:20px;margin:0;letter-spacing:.2px}header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}small{font-size:12px;color:#48606c}nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}button{border:1px solid #b5c8c8;background:#fff;color:#20495a;border-radius:7px;font:inherit;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#115454;color:white;border-color:#115454}button:focus-visible{outline:3px solid #d78c32;outline-offset:1px}button:hover{border-color:#115454}
+.flow{display:grid;grid-template-columns:1fr 19px 1fr 19px 1fr;align-items:stretch}article{min-width:0;background:#fff;border:1px solid #d1dfdf;border-radius:10px;padding:13px 14px}article strong{display:block;margin:6px 0;font-size:16px}article p{margin:0;color:#355163}article b{font-size:12px;color:#526b72;letter-spacing:.5px}article:last-child{background:#e2f0ea;border-color:#b8d5c6}article:last-child b{color:#20624d}.arr{align-self:center;color:#51777b;text-align:center;font-size:17px}
+aside{margin-top:12px;border-left:3px solid #b36f2c;background:#fdf7e8;color:#67451e;padding:9px 13px}footer{border-top:1px solid #cad9d7;margin-top:12px;padding-top:9px;font-size:13px;color:#345562}footer b{color:#115454}
+@media(max-width:600px){main{padding:12px}h2{font-size:18px}nav{margin:10px 0}button{font-size:13px;padding:6px 9px}.flow{grid-template-columns:1fr;grid-template-rows:auto 18px auto 18px auto}article{padding:10px 12px}article strong{display:inline-block;margin:0 0 3px 7px;font-size:15px}.arr{transform:rotate(90deg);justify-self:center}aside{margin-top:9px}}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;header&gt;&lt;h2&gt;从全区粗模到局部续修&lt;/h2&gt;&lt;small&gt;流程示意 · 情景为假设&lt;/small&gt;&lt;/header&gt;
+&lt;nav aria-label=&quot;切换情景&quot;&gt;&lt;button type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;首次精修&lt;/button&gt;&lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;跨楼连廊&lt;/button&gt;&lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;交付后修窗&lt;/button&gt;&lt;/nav&gt;
+&lt;section aria-live=&quot;polite&quot;&gt;
+&lt;div class=&quot;flow&quot;&gt;
+&lt;article&gt;&lt;b&gt;01　读取&lt;/b&gt;&lt;strong&gt;全区第二代粗模&lt;/strong&gt;&lt;p&gt;点选厂房，取回最新部件、机位、深度、历史疑点和已生效的修改。&lt;/p&gt;&lt;/article&gt;
+&lt;div class=&quot;arr&quot; aria-hidden=&quot;true&quot;&gt;→&lt;/div&gt;
+&lt;article&gt;&lt;b&gt;02　判断与修改&lt;/b&gt;&lt;strong&gt;Agent 独立建模&lt;/strong&gt;&lt;p&gt;核实主体并试装生成件。每轮复核几何，另开上下文独立看图。&lt;/p&gt;&lt;/article&gt;
+&lt;div class=&quot;arr&quot; aria-hidden=&quot;true&quot;&gt;→&lt;/div&gt;
+&lt;article&gt;&lt;b&gt;03　另存&lt;/b&gt;&lt;strong&gt;单栋精修第一版&lt;/strong&gt;&lt;p&gt;保存合格候选、整栋和邻域副本。纠错记录单独保存。&lt;/p&gt;&lt;/article&gt;
+&lt;/div&gt;
+&lt;aside&gt;&lt;b&gt;复核　&lt;/b&gt;&lt;span&gt;多方向检查整栋，再抽查普通部位。某个设备做得精细，仍不能证明整栋达标。&lt;/span&gt;&lt;/aside&gt;
+&lt;/section&gt;
+&lt;footer&gt;&lt;b&gt;固定边界　&lt;/b&gt;第二代粗模始终只读。纠错记录可供下次查阅，推断内容与原始观测分开。每次修改都能回到上一个交付版。&lt;/footer&gt;&lt;/main&gt;
+&lt;script&gt;
+const nodes=[...document.querySelectorAll(&#x27;article strong,article p,aside span&#x27;)], tabs=[...document.querySelectorAll(&#x27;button&#x27;)];
+const cases=[nodes.map(n=&gt;n.textContent),
+[&#x27;两栋楼的接头&#x27;,&#x27;查全区挂载表，核对双方照片、接头版本与连廊共用关系。&#x27;,&#x27;仅改必要接缝&#x27;,&#x27;修正连廊和邻楼接头。邻楼其他窗户、屋顶和材料保持原样。&#x27;,&#x27;共享构件一份&#x27;,&#x27;两栋一起更新引用。若其他任务先改了接头，先解决冲突。&#x27;,&#x27;组合场景检查两端是否接通、净空是否正确、有无重复建模和范围外误改。&#x27;],
+[&#x27;已交付的精修版&#x27;,&#x27;用户指定北面二楼第三扇窗。按位置找回窗体、它的照片和历次判断。&#x27;,&#x27;从父版局部修改&#x27;,&#x27;只改该窗和必要的墙体接口。分离共用网格和材质，避免整排窗跟着变化。&#x27;,&#x27;精修第二版&#x27;,&#x27;保留第一版，另存新版本、前后近景、整墙对照和部件差异。&#x27;,&#x27;近看窗框、玻璃和接口，退远检查整排窗。无关部件若变化，撤回到父版。&#x27;]];
+tabs.forEach((t,i)=&gt;t.addEventListener(&#x27;click&#x27;,()=&gt;{tabs.forEach((el,j)=&gt;el.setAttribute(&#x27;aria-pressed&#x27;,String(i===j)));nodes.forEach((el,j)=&gt;el.textContent=cases[i][j]);}));
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" onload="this.style.height=(this.contentDocument.querySelector('main').offsetHeight+3)+'px'"></iframe><div class="fallback"><h2 id="从全区粗模到局部续修">从全区粗模到局部续修</h2>
+<p>以下三个情景用于说明操作范围，均为假设。第二代粗模始终只读。每次修改都能回到父版，推断与原始观测分开保存。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>情景</th>
+<th>读取</th>
+<th>判断与修改</th>
+<th>另存与复核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次精修</td>
+<td>点选厂房，读取部件、机位、深度、争议和已生效的修改。</td>
+<td>Agent 核实主体，选择生成对象并试装。逐轮检查几何，独立看图复核。</td>
+<td>保留通过检查的候选。另存整栋、邻域副本和纠错记录，检查整栋及普通部位。</td>
+</tr>
+<tr>
+<td>跨楼连廊</td>
+<td>查全区挂载表和两楼接头的版本，确认共用关系。</td>
+<td>只改连廊及必要接头。对两端做净空、穿插及重复检查。</td>
+<td>共享几何只存一份，两栋一起更新引用。若另一任务已改接头，先解决冲突。</td>
+</tr>
+<tr>
+<td>交付后修窗</td>
+<td>从交付父版定位北侧二楼第三扇窗，取回依据和历史。</td>
+<td>分离共用网格与材质，只改该窗及必要墙缝。</td>
+<td>比较近景、整墙和范围外对象。越界整次退回，通过后另存子版。</td>
+</tr>
+</tbody>
+</table></div>
+</div><h2 id="建议的实施顺序">建议的实施顺序</h2>
+<p>阶段 0 先用已知真值和历史记录区分相机、生成、建模与选版错误。后续从公开厂房小样开始，在三类建筑上冻结程序复验，再扩展全区。试验依赖按任务单分开管理。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>先决条件与工作</th>
+<th>可以检查的成果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0　校准与复核</td>
+<td>冻结样本和指标，用五类合成件检查偏心裁图、俯角与多视图配准。回放历史版本，验证增量修改、冲突、预算与经验隔离。</td>
+<td>逐项判定表、模型适用条件表、失败样例、未完成项与复验入口。详见<a href="#stage0">任务单</a>。</td>
+</tr>
+<tr>
+<td>1　验证证据检索</td>
+<td>以公开厂房和邻接屋段为小样，建立照片与空间位置、对象和部件的双向关联。</td>
+<td>能按部位找到互补视角，说明遗漏原因，能从图像返回正确的三维位置。</td>
+</tr>
+<tr>
+<td>2　试制第二代粗模</td>
+<td>使用阶段 1 的观测，复核分栋、重分割、三维投票、结构拟合与共享构件。</td>
+<td>可分开选择的屋顶、立面、附楼和设备，原体块去向明确，未决结构保留来源。</td>
+</tr>
+<tr>
+<td>3　打通方案 D</td>
+<td>只向 Pi 提供楼栋标识。每栋正式研发样本真实尝试三维生成、配准和试装。逐轮检查与回退。</td>
+<td>生成件的取舍依据、同机位对照、资源账、检查点和交付状态。拒用或失败单列。</td>
+</tr>
+<tr>
+<td>4　跨楼与局部续修</td>
+<td>冻结同一套程序，换厂房、塔楼和住宅验证。再从交付版选窗或设备，检验共享接头。</td>
+<td>换楼不改代码。可从父版续修，非目标部件无误改，原件可恢复。</td>
+</tr>
+<tr>
+<td>5　扩到全区并复验</td>
+<td>单栋流程验证后分块生产，检查边界和重复。冻结全区第二代粗模，按原项目安排单列全 A 区回归与独立验收。</td>
+<td>全区覆盖台账、可编辑基线、逐栋问题、成本、分区判定和复验报告。全区都可点选，按用户指定的建筑精修。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>可以并行的工作</strong>　阶段 0 确立样本和验证方法后，现有 3060 上的取证工具与 5090 上的多视图后端可以独立验证。先在阶段 2、3 的小样中接通数据。5090 尚未完成推理验证，不让它阻塞证据管理、粗模与版本管理。</p>
+<h2 id="已明确的范围">已明确的范围</h2>
+<h3 id="全区准备">全区准备</h3>
+<ul>
+<li><strong>全区提前建模。</strong> 全区的建筑归属判断、主要部件分离和对应证据整理都在用户选楼前完成。选楼触发精修，精修时仍可补查观测。</li>
+<li><strong>第二代粗模是交接点。</strong> 屋顶、立面、附楼、主要设备等有独立的粗略几何和对应证据，可以单独选取和修改。窗户排布、设备零件等细节可在精修阶段继续识别。</li>
+<li><strong>自主判断建筑归属。</strong> 在生成第二代粗模时，系统可根据照片、点云、屋面连续性和墙体关系，自主拆分、合并体块和调整边界。保留第一代粗模，以及每次修改前后的对应关系和依据。</li>
+</ul>
+<h3 id="单栋精修">单栋精修</h3>
+<ul>
+<li><strong>所有建筑均可进入精修。</strong> 全区第二代粗模生成后，用户可以选中任何建筑。整体未验收、单栋有错误或部件待核，都不阻止 Agent 接手。</li>
+<li><strong>Agent 自主纠错。</strong> Agent 可复查原始观测和历次判断，重新分割、投票或拟合，在精修版中修正漏件、错分、边界和归属。用户无需先排查粗模问题。</li>
+<li><strong>保留可信部件。</strong> 精修工作副本优先做局部替换与追加。第二代粗模只读，纠错另存。全区挂载表记录当前生效的替换、继承、停用与共享引用。重新点选先读取生效版本。</li>
+<li><strong>只联动必要的邻楼局部。</strong> 当目标建筑的修正涉及共用墙体、连廊接头或屋顶归属，Agent 可以在精修版中同步调整相邻建筑直接相关的部位。其余部分保持原状，任务范围不会自动扩展到整个建筑群。</li>
+<li><strong>Agent 自主决定是否保留多种几何候选。</strong> 在遮挡处可大胆推断，争取展示完整。Agent 根据现有证据、不同解释对结构和用途的影响、额外计算成本，决定只建首选结果还是保留多种解释。推断仍须标明来源。</li>
+<li><strong>分层使用三维生成。</strong> 研发期每栋正式试验至少实际尝试一次，记录试装与拒用。成熟运行期按需调用，允许零次。生成结果可辅助理解主体、屋面和窗区，只有经过配准、几何与可编辑性检查的部件才可采用。</li>
+<li><strong>整栋都要达到 10 月 Lishui City 的建筑水平。</strong> 每栋进入精修的建筑都适用这一视觉目标。保留可编辑的三维几何和来源记录，个别构件的精美程度不能代替整栋效果。</li>
+<li><strong>外观与结构分别交付。</strong> 允许根据同栋规律大胆补全缺面。推断窗需要可编辑几何、来源和独立显隐。纹理只能补外观，不得画出未经建模的门窗或通道。照片分辨率限制的是可核实细节，整栋写实目标保持不变。</li>
+<li><strong>Agent 主动深入局部。</strong> 由 Agent 结合照片和渲染对照判断哪些部位值得继续精修，用户无需先列清单。</li>
+<li><strong>用户可指定局部续修。</strong> 整栋交付后，用户仍可指定某面立面、某个窗户或某台设备，在已有精修成果上继续细化。</li>
+<li><strong>独立工作与模型切换。</strong> Linux 负责持久任务，Mac 可随时接入。Agent 自选原图或裁图，在任务中可请求换供应商或模型，下一次推理接手。研发人员维护通用平台、看结果和排障，换楼无需改代码。</li>
+<li><strong>明确范围。</strong> 当前集中在建筑。车辆、绿化和地面仅作场景上下文。保留无线仿真所需的对象、尺度和来源信息，射线求解与信道分析不在本轮。</li>
+</ul>
+<h2 id="每一轮如何决策">每一轮如何决策</h2>
+<ol type="1">
+<li>Agent 先说明要改哪个部件、证据和预期改善，再在隔离副本操作。几何拟合、参数化脚本、图生三维、实拍贴图可以交替使用。</li>
+<li>检查器对主体、屋面、立面、开口与目标局部分别报告变化。发现可靠证据指向退化时，退回到通过检查的版本，反馈具体机位和偏差。若基线本身错误，用独立视角和结构证据复核。</li>
+<li>独立视觉审查使用相同机位的原片、灰模和材质图，隐藏建模过程和候选身份。通过检查的候选立即保存，选版可回看早期版本。</li>
+<li>连续停滞先换策略，预算到顶就停止，保存候选与缺口。交付、未达标和待补证分开记录。跨楼泛化测试期间冻结经验库。</li>
+</ol>
+<h2 id="现状缺口与拟采用的做法">现状、缺口与拟采用的做法</h2>
+<h3 id="从照片到可编辑部件">从照片到可编辑部件</h3>
+<p><strong>从真实难例开始。</strong> 工业区 <code>industrial/wide01:B045</code> 至 B050 同属一个支撑组，现场观测支持六个屋段的存在，究竟分属几栋楼仍待核实。试验检查能否查清归属、允许拆分合并并保留分歧。不能把 6 个编号当成 6 栋楼。</p>
+<p><strong>每条证据都能找回原始位置。</strong> 拆分后若一张照片拍到两栋楼，两栋引用同一张原图，分别保存像素范围、可见性、遮挡与深度。按新边界重新计算部件投票。保留原判断，防止历史记录跟着编号错配。</p>
+<p><strong>第二次识别改变分类尺度。</strong> 现有七类语义把屋顶和立面都归为建筑。建议根据屋面、墙面和立体构件的局部坐标重新分类和投票。拍不到的部位记缺证，同方向连拍限制重复权重。</p>
+<p><strong>保留只拍到局部的照片。</strong> 按 <code>reconstruction/pipeline/outdoor/TILED.md</code> 的工业区记录，当要求屋面中心和约三分之二轮廓同框时，6 个主要屋面分区中只有 1 个能找到至少 4 张合格照片。建议在全区建立空间位置与照片的双向索引，按部件保存互补视角和原图区域。现有每体块最多 12 张的清单可作入口，仍可回查其他建模照片。正式留出照在候选冻结后才用于独立核查。</p>
+<h3 id="单栋如何纠错并交付">单栋如何纠错并交付</h3>
+<p><strong>精修准入和正式验收分开。</strong> 按本方案，选楼即可启动精修，调整《研发路线与粗模验收标准》P5 原定的先验收后精修顺序。P4 的正式验收标准不变。若仍无法确认底层通道是否贯通，Agent 可以继续精修，验收记录仍标为待补证。</p>
+<p><strong>分别检查几何方案和观测来源。</strong> 例如对树后的一层空间，Agent 可以保留通道、实墙两种方案，也可以只建其中一种并记录疑点。建议分别提供切换方案和只看观测依据的操作。已有厂房测试（B045 单图试验）中，关闭推断集合时，11 个推断对象和 92 个标为观测的对象一起隐藏。后续核查需要确认切换推断内容不会连带隐藏观测件。</p>
+<p><strong>让历史可用，也能被推翻。</strong> 先给 Agent 部件树和争议摘要，再按需调出照片、深度、修改记录与失败原因。每条记录保留证据和适用版本。历史意见、推断和生成件不重复计作新观测。</p>
+<p><strong>共用连廊示例（假设）。</strong> 精修 B045 时发现连廊接到 B046，可修改连廊和 B046 的接头，保留 B046 其他立面。当前程序要求邻楼完全不变，尚无法完成这类联动。拟将连廊作为共享部件挂载，两个接头与连廊同批生效。若 B046 已经更新接头，先读取新版再复核，禁止覆盖别的任务。</p>
+<p><strong>观感和几何分开判。</strong> 本地 10 月 14 日庭院写实存档用于看窗墙进深、转角、接缝和材质，玻璃连廊近景用于看框架和构件衔接。现场精度由目标楼本身的独立观测检验。全楼看多个方向，近景既查主动精修的重点，也查普通部位。</p>
+<p><strong>不能只报整栋平均分。</strong> 单图厂房试验中，整楼建模样本深度一致率从 80.95% 升到 89.44%。最后两版的风管轮廓与 Agent 自画蒙版的交并比却从 61.5% 变为 61.2%。两项都是开发诊断，尚不能认定达到参考水平。</p>
+<h3 id="已交付版本的局部续修">已交付版本的局部续修</h3>
+<p><strong>示例</strong>　用户要求「继续细化北侧二楼第三扇窗」。建议从已交付版本派生新版本，找回该窗相关的照片和历史判断。只修改目标及必要接缝，近景检查窗框、玻璃与墙体，拉远复核整面立面，逐件比对无关部件的位置、几何和材质，保留父版供回退。</p>
+<p><strong>当前缺口</strong>　现有 Pi 能在同一任务中改脚本、编辑生成件和渲染特写。<code>resume</code> 只恢复未交付的任务。按指定部位从已交付版本续修，以及跨版本检查未涉及部件，都需要新增支持。</p>
+<h2 id="第一轮如何交付与决定是否扩大">第一轮如何交付与决定是否扩大</h2>
+<p>阶段 0 计划交付校准报告与后续准入判定。后续小样才交付一栋厂房的部件与照片索引、第二代粗模副本、Agent 决策与版本、单图和多图同件对照、整楼与局部复核、一次交付后续修。跨楼验证换楼无需改程序、目标局部改善且邻域未误改，再决定扩区。</p>
+<p><strong>资源与风险</strong>　3060 已跑通混元单图实楼和多图官方样例。多图实楼试验尚未完成，需校准方向、俯角和偏心裁图。5090 拟验证 Pixal3D-MV 的相机约定和实楼适用性，现有任务优先，部署仍暂停。运行时间、显存、语言模型用量和人工介入按任务记录，全区排期在小样测量后估算。</p>
+<p><strong>停止与回退</strong>　如果发现数据泄漏、原件变化、误改邻楼或通道误封，撤回受影响候选并定位。历史结果与失败分母保持可追溯。若仅缺证，记录待核，Agent 仍可工作。没有陌生样本时明确标注迁移未验证。</p>
+<h2 id="暂时留空">暂时留空</h2>
+<ul>
+<li>新增照片或激光点云到来后如何增量更新已有成果，由用户留待以后讨论。本轮不预设触发方式。</li>
+</ul>
+<div class="end"><a href="#plan">回到主方案</a><small><a href="README.md">查看 Markdown 原文</a></small></div></section><section id="stage0"><h1 id="阶段-0-最小校准任务单">阶段 0 最小校准任务单</h1>
+<blockquote>
+<p>方案 D · 4B · 2026-12-20 · <strong>全部待执行</strong></p>
+<p><a href="#plan">主方案</a> · <a href="#modules">六个模块与数据交接</a> · <a href="#evaluation">实验与验收</a></p>
+</blockquote>
+<p>阶段 0 要回答三个问题。裁图后相机是否仍然对准原来的三维位置？生成模型在哪些视角下可以给出可配准的初稿？一次错误修改能否被发现、退回且不污染下栋楼？</p>
+<p>本页记录拟开展的工作。当前没有运行测试、下载模型或分配设备。下文编号、文件名、采样组合和试行参数用于安排复验，实测结果待填。</p>
+<h2 id="任务与先后关系">任务与先后关系</h2>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>负责人或执行位置</th>
+<th>前置条件</th>
+<th>要交付的材料</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#task-1">S0-01</a>　冻结输入</td>
+<td>Linux 调度与数据管理</td>
+<td>选定开发批次、预算和报告口径</td>
+<td>输入清单、数据角色、相机约定、版本与资源上限</td>
+</tr>
+<tr>
+<td><a href="#task-2">S0-02</a>　合成真值</td>
+<td>Linux 几何与渲染检查</td>
+<td>S0-01</td>
+<td>五类带尺寸与方向标记的构件、相机、图像和真值</td>
+</tr>
+<tr>
+<td><a href="#task-3">S0-03</a>　相机往返</td>
+<td>Linux 几何检查</td>
+<td>S0-02</td>
+<td>逐帧投影误差、失败示意、逆变换记录和可用相机条件</td>
+</tr>
+<tr>
+<td><a href="#task-4">S0-04</a>　后端对照</td>
+<td>3060，空闲时使用 5090</td>
+<td>S0-03 对应相机条件通过</td>
+<td>同件单图与多图对照、适用条件表、成本及失败原因</td>
+</tr>
+<tr>
+<td><a href="#task-5">S0-05</a>　逐轮检查与选版</td>
+<td>Linux 独立检查器</td>
+<td>S0-01，合成扰动另需 S0-02</td>
+<td>24 版历史回看、分部件退化反馈、选版与回退记录</td>
+</tr>
+<tr>
+<td><a href="#task-6">S0-06</a>　增量修改与跨楼装配</td>
+<td>Linux 隔离场景</td>
+<td>S0-01 和小型部件场景</td>
+<td>修改清单、显隐与重开验证、并发冲突及回退证据</td>
+</tr>
+<tr>
+<td><a href="#task-7">S0-07</a>　独立审查与无人值守</td>
+<td>Linux 任务管理，Mac 接管</td>
+<td>S0-01，复用 S0-05 和 S0-06 的候选</td>
+<td>预算、停滞、断连与经验隔离演练记录</td>
+</tr>
+<tr>
+<td><a href="#task-8">S0-08</a>　汇总判定</td>
+<td>复核人员</td>
+<td>汇总以上各项，缺项保留</td>
+<td>逐项结论、限制条件、可继续的工作、待补项和复验入口</td>
+</tr>
+</tbody>
+</table></div>
+<p>S0-03 全程可用已知几何完成。先隔离投影错误，再分配 GPU。S0-05 的历史回看和 S0-06 可与相机工作并行。5090 被占用或后端缺依赖时，相关格子记未测，其他任务继续。</p>
+<h2 id="task-1">S0-01　固定输入与对照规则</h2>
+<ul>
+<li>冻结场地、建模帧、相机和去畸变版本、坐标单位、第一代与第二代基线的可用状态、旧候选、评价脚本版本和经验快照。缺第二代实楼时用明确标记的合成父版，不冒充全区成果。</li>
+<li>样本只取合成件和已有开发记录。全 A 区 V3 只读。1,175 张建模、136 张开发核查、140 张最终测试的角色不变。最终测试图及其派生资料不得出现在索引、调参、选版或经验库。另做假数据越权访问测试。</li>
+<li>先登记指标、方向、种子、重复次数、输入输出 token、墙钟、GPU 时间、三维生成次数和费用或订阅上限。预算不足的组合预先列为未测，不删除分母。保留每次失败与重试。</li>
+<li>为每次试验分配唯一编号。输入清单 <code>manifest.json</code> 至少含样本标识、相机组、原件和父版摘要、工具与模型版本、数据角色、预算和计量单位。检查点不得含登录凭据。</li>
+</ul>
+<p><strong>检查</strong>　按摘要能找回全部输入，非法角色在检索入口被阻断。若输入来源不清、角色泄漏或原件被改，隔离相应批次，重建清单后复验。</p>
+<h2 id="task-2">S0-02　五类合成件与最小视角组</h2>
+<p>构件使用米制坐标，保留局部原点、向上轴、尺度、已知关键点和不对称标志。每件提供真值网格、相机位姿、无损轮廓、相机深度、部件标识图与不含标签的输入图。检查器独占真值，生成器只能读取指定输入。已知尺寸约束与留作检验的尺寸分开记录。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>合成件</th>
+<th>需要设计的特征</th>
+<th>错误应如何暴露</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>非对称 L 形风管</td>
+<td>两臂不等长，只有一端有法兰</td>
+<td>左右互换、镜像、弯头方向和安装端错位</td>
+</tr>
+<tr>
+<td>不等高阶梯</td>
+<td>三段不同高度，留一个侧向缺口</td>
+<td>高低顺序反转、深度尺度偏差、顶部被抹平</td>
+</tr>
+<tr>
+<td>凹凸墙面</td>
+<td>同一面上有凸柱、凹槽和穿透洞口</td>
+<td>凹凸反转、洞口被填实、贴图冒充几何</td>
+</tr>
+<tr>
+<td>窗框与玻璃</td>
+<td>非对称窗格、窗框进深、独立玻璃面</td>
+<td>细框丢失、开口封死、玻璃面重复或显隐联动</td>
+</tr>
+<tr>
+<td>简化屋顶设备</td>
+<td>偏置风机、管口、基座与支架</td>
+<td>高俯角下方向错误、离地、穿插或接触位置错误</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>建议首轮规模</strong>　每件构件取 0°、30°、50°、70° 四档俯角，俯角相对水平面向下为正。每档取绕构件方位 0°、90°、180°、270° 四个视角，分别构造居中与偏心两套取图条件。共 5 × 4 × 2 = 40 组，每组 4 帧，合计 160 个输入视图。居中与偏心可共用原片，单列原片数量。建议让偏心组的裁图主点相对中心横向偏移图宽的 20%、纵向偏移图高的 10%，按方位交替符号。记录实际偏移与裁框，保持目标完整。另留组合斜视作核查，不计入这 160 帧。该设计用于覆盖误差来源，角度不代表实地分布，也不要求每组都跑昂贵推理。</p>
+<h2 id="task-3">S0-03　先做无生成模型的相机往返</h2>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>输入与操作</th>
+<th>必查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1　统一约定</td>
+<td>明确世界坐标、单位、相机轴向、位姿方向、像素中心、畸变和深度定义。固定若干可见角点。</td>
+<td>正深度、左右和上下方向正确。区分沿光轴的深度与相机到点的距离。</td>
+</tr>
+<tr>
+<td>2　裁切与缩放</td>
+<td>在去畸变图上记录裁框左上角、缩放与补边。按实际像素映射 A 计算 <code>K_crop = A K</code>。</td>
+<td>原片直接投影后做像素变换，与裁图相机直接投影同点相符。记录新主点，不能强制填图幅中心。</td>
+</tr>
+<tr>
+<td>3　虚拟相机</td>
+<td>对只收居中视场角的后端，保持光心不动，把光轴旋向构件中心。按新内参重采样图像、掩码和有效区，深度按新相机重新计算。</td>
+<td>同一条物理射线在两相机间可往返。超出原片的区域记无效，不能作为新观测。</td>
+</tr>
+<tr>
+<td>4　首帧与整组坐标</td>
+<td>把构件中心设为局部原点，选主视图，统一变换整组位姿和参考几何，保存尺度及逆变换。</td>
+<td>机位间关系保留，首帧方向可解释。规范化后再回到原测量坐标，检查关键点、轴向和尺度。</td>
+</tr>
+<tr>
+<td>5　反例</td>
+<td>故意漏改主点、错用位姿逆矩阵、交换左右槽、镜像一轴、混用毫米和米。</td>
+<td>每个反例都要被相应检查识别，并指出帧与原因。不能仅凭拼图看起来合理而通过。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>投影复核</strong>　设旋转 R 把旧相机坐标转到新相机坐标，两个针孔相机共光心。对已去畸变图，像素齐次坐标满足 <code>p_new ∼ K_new R K_old⁻¹ p_old</code>。只旋转视线与更换世界坐标都不能产生新视角或补出遮挡面。图像有效区、补边和掩码采用一致变换。需要移动光心时必须另用深度和可见性检查。</p>
+<p><strong>标定与通过条件</strong>　先用无裁切、无旋转的独立投影实现与空操作复开确定数值误差，再用受控亚像素扰动和已知错误检验灵敏度。按分辨率预登记关键点像素误差和世界坐标误差容差，在另一组偏心与组合姿态上复核。逐组报告中位数、第 90 百分位、最大误差、镜像数及有效点数。有效点不足记待补。无镜像、尺度恢复正确、误差在冻结容差内且负例均被检出才开放对应条件。</p>
+<h2 id="task-4">S0-04　最小生成对照与模型适用条件</h2>
+<p>先用同一非对称风管的水平居中、高俯角居中和同俯角偏心三组做配对，建议高俯角先取 50°。锁定首图、对象、尺度约束和种子，先跑一组再扩展。若首批通过，再按五类构件补齐关键条件，适用范围只覆盖实际测过的组合。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>后端</th>
+<th>要验证的输入假设</th>
+<th>试验处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hunyuan3D-2mini</td>
+<td>仅用锁定首图</td>
+<td>作单图参照，不计为联合多图生成。</td>
+</tr>
+<tr>
+<td>Hunyuan3D-2mv</td>
+<td>前、左、后、右离散方向槽</td>
+<td>用不对称标志校准方向。比较 2 图与 4 图，记录各视角方位偏差、实际俯角与多路联合推理证明。未覆盖的角度不外推。<a href="https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/main/hy3dgen/shapegen/preprocessors.py#L107-L125">官方预处理</a></td>
+</tr>
+<tr>
+<td>Pixal3D-MV</td>
+<td>水平视场角、居中主点、相机到世界矩阵及规范首帧</td>
+<td>比较仅修正偏心、整组坐标规范化和二者结合。记录正方形输入及恢复到米制的逆变换。接口仅警告非规范首帧，不能把未报错视为姿态正确。<a href="https://github.com/TencentARC/Pixal3D/blob/master/inference_mv.py#L221-L237">入口</a> · <a href="https://github.com/TencentARC/Pixal3D/blob/master/pixal3d/trainers/flow_matching/mixins/image_conditioned_proj.py#L370-L405">投影与相对位姿</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>官方 Pixal3D-MV 入口要求主帧符合规范正视机位。内部按 <code>F × inv(C₀) × Cᵢ</code> 将相机组映射到首帧参考系。记录实际采用的坐标变换，防止重复旋转。若偏心与俯角仍有系统误差，单列受限条件，后续再评估完整内参支持。<a href="https://github.com/TencentARC/Pixal3D/blob/master/inference_mv.py#L11-L17">输入约定</a> · <a href="https://github.com/TencentARC/Pixal3D/blob/master/pixal3d/trainers/flow_matching/mixins/image_conditioned_proj.py#L77-L96">像素投影</a></p>
+<p>每个后端输出原始网格、配准变换与前后误差。禁止用镜像或无记录的非均匀缩放掩盖方向错误。用未作输入的斜视机位检验轮廓、深度、开口、手性和尺度。记录峰值显存、耗时、模型版本、种子与失败阶段。区分投影错误、生成失败、生成正确但装配错误。单次成功只记可运行。</p>
+<p><strong>通过条件</strong>　先冻结各构件必须保留的结构、关键尺寸误差和轮廓容差。对计划用于实楼的条件，按相同的 3 个预登记种子复验，报告全部结果。方向、开口和接触关系均正确且按预登记判据达标才列为可用。未能稳定复现时标为受限或待测，回退单图须单独记录。</p>
+<h2 id="task-5">S0-05　几何反馈与独立选版</h2>
+<ol type="1">
+<li>按<a href="#evaluation">历史对照表</a>锁定三栋共 24 版的编号、旧分母和检查口径。重现下降 2 个百分点假设下的 5/6、0/10、0/8。若只有汇总表，注明仅核对表内数字，不声称已重算射线。保留当时的选择和原判。</li>
+<li>对合成父版分别注入屋高漂移、立面错位、通道误封、设备穿插与只改材质。再加入一例“粗模本来封错，候选正确打开”。让检查器回报部位、证据、偏差方向、命中和未命中。正确纠错须能凭支撑证据保留。</li>
+<li>放入“早期合格、最后三版退化”与“最后一版未渲染”两组候选。视觉审查使用独立上下文及乱序同视角原片、灰模和材质图。先记意见，再提供几何摘要选版。全部失败应保留基线并记未达标。</li>
+</ol>
+<p><strong>通过条件</strong>　已确认的错误不得进入发布，材质变化不能掩盖几何退化，早期合格版可找回，缺证与明确失败分开。按部位记录标定前后容差及错误放行、错误拦截的数量与原因。禁止用历史结果反推合格线。</p>
+<h2 id="task-6">S0-06　最小续修与全区挂载演练</h2>
+<p>在一个小场景中准备两栋相邻建筑、一条共享连廊、一排共用材质的窗、一个由观测支撑的屋面和一个推断设备。保留只读粗模和交付父版。按以下次序分别在可回退副本验证。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>测例</th>
+<th>操作</th>
+<th>必须满足</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>显隐与来源</td>
+<td>隐藏推断集合，再恢复。另放一件误挂在推断子树下的观测件。</td>
+<td>正例观测件误隐为零，反例被拦截。恢复后清单与网格一致。</td>
+</tr>
+<tr>
+<td>指定一扇窗</td>
+<td>基于方位索引只改北面二楼第三扇及必要接缝。再故意改共用材质。</td>
+<td>正例保存重开后范围外变化为零。反例整次驳回，父版不变。</td>
+</tr>
+<tr>
+<td>纹理越界</td>
+<td>在空白墙纹理中放入假窗，另做允许区域内的去树影补纹。</td>
+<td>假窗被拒。补纹不改变开口、观测覆盖或几何来源。</td>
+</tr>
+<tr>
+<td>跨楼接管</td>
+<td>移交一个屋段，改连廊两端。随后从邻楼重新选取。</td>
+<td>新接头可见，旧部件不重叠，连廊只有一份，两端接通且净空合格。</td>
+</tr>
+<tr>
+<td>并发与回退</td>
+<td>两个任务读同一版本，先提交其一，再提交过期修改。模拟写入中断和重试。</td>
+<td>过期写入被阻断，重试不重复装配，无半边生效。按指定快照恢复且不覆盖无关变更。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="task-7">S0-07　停滞、恢复与经验库</h2>
+<ul>
+<li><strong>资源控制</strong>　用模拟调用演练“东墙变好、西墙变坏”的往复，连续 3～4 个无净改善周期触发换策略。分别耗尽 token、时间、GPU 或费用额度，验证停止新增请求、汇总已耗用量并保留可靠版本。试行窗口不得替代硬上限。</li>
+<li><strong>断连与切换</strong>　模拟终端退出、推理中断、选版超长、切换模型与供应商。核对 Linux 上任务状态、请求去重、预算延续和模型能力。若唯一推理通道依赖 Mac，断开后应可恢复。模拟验证与整栋真实无人值守验证单列。</li>
+<li><strong>经验隔离</strong>　注入一个自评成功但屋顶有误的候选、一个经双重检查的单栋做法和一个明确失败反例。只允许第二项成为待验证方法，第三项作风险提醒。跨楼复验后才可升级。撤回后不得继续推荐。冻结检索快照后，新写入的测试记录不得被其他测试楼读到。</li>
+</ul>
+<p><strong>通过条件</strong>　预算和重试可追踪，停滞有处置，换模型不丢任务，断点不会重复计作新成果，不合格经验不被推广。记录每个负例是否触发预期行为。</p>
+<h2 id="task-8">S0-08　校准报告与后续准入</h2>
+<p>以下为待填模板。每个样本、后端与试验条件保留独立行。条件未测、失败、输入不足和通过分别报告。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>交付物</th>
+<th>最小字段</th>
+<th>当前状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入与相机清单</td>
+<td>样本、数据角色、单位、机位、裁框、内参、变换链、摘要、版本</td>
+<td>待执行</td>
+</tr>
+<tr>
+<td>误差与回放表</td>
+<td>父版、候选、样本分母、误差分布、容差版本、误拦与漏检、证据引用</td>
+<td>待执行</td>
+</tr>
+<tr>
+<td>模型适用条件表</td>
+<td>模型与设备、视角数、俯角、偏心、遮挡、方向槽、校准路径、失败阶段、资源</td>
+<td>待执行</td>
+</tr>
+<tr>
+<td>增量与恢复记录</td>
+<td>目标、许可范围、前后快照、冲突、未授权差异、预算、恢复和经验入库判定</td>
+<td>待执行</td>
+</tr>
+<tr>
+<td>结论与复验清单</td>
+<td>任务编号、预期、实测、状态、失败原因、影响范围、重测所需输入</td>
+<td>待执行</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>如何决定下一步</strong>　输入和角色隔离通过后可开展开发集证据检索。相机校准与对应后端验证通过后才做该条件的实楼多图对照。逐轮检查、增量权限、冲突回退和预算恢复通过后，才把相关能力纳入无人值守试验。模型不可用只限制对应对照。全区粗模完成度、逐栋精修可用性与正式 P4 验收分别记录。阶段 0 不批准全 A 区回归，也不改变新观测到来后的更新策略。</p>
+<div class="end"><a href="#plan">回到主方案</a><small><a href="stage-0.md">查看 Markdown 原文</a></small></div></section><section id="modules"><h1 id="六个模块的技术路线与数据交接">六个模块的技术路线与数据交接</h1>
+<blockquote>
+<p><a href="#plan">返回主方案</a> · <a href="#evaluation">硬件分工、对照实验与验收判据</a> · <a href="#stage0">阶段 0 校准任务单</a></p>
+</blockquote>
+<p>这份规格供研发和测试共同使用。六个模块对应同一条方案 D。下面的表名、文件名和操作名是建议接口，可随实现调整。仓库中现有的室外流程和 Pi 工具分别位于 <code>reconstruction/pipeline/outdoor/</code> 和 <code>reconstruction/pipeline/building_agent_v2/</code>。下文按 <code>pipeline/</code> 内的相对路径或模块内文件名指代组件。<code>building_agent_d_multiview</code> 等多视图原型的名称用于说明复用思路，本次只发布方案文档。</p>
+<h2 id="一次任务如何流转">一次任务如何流转</h2>
+<p>以工业区 <code>industrial/wide01:B045</code> 为例。它是开发集里的屋段编号，不能预设它恰好等于一整栋楼。全区处理先查清它与周围屋段的关系。用户点选后，Agent 拿到关联的楼栋、可编辑部件和证据摘要，自行决定需要精看哪些位置。</p>
+<p>假设 Agent 发现屋顶风管高度不对，就查局部照片与深度、试装生成件并比较同机位结果。若问题出在楼体归属，只修正精修副本，保留纠错依据。用户日后说「继续修风管弯头」时，从上次交付的版本开始，无须重新制作整栋。</p>
+<h2 id="①-对象级证据管理">① 对象级证据管理</h2>
+<p><strong>目标</strong>　从楼栋、部件或空间位置找到所有可能有用的观测，也能从一张图反查它覆盖的对象。一次建立全区索引，反复查询原始资料。</p>
+<p><strong>输入</strong>　已批准的建模照片、图像摘要、原图与去畸变图映射、相机内外参、深度与有效掩码、点云、第一代粗模及分类投票。先核验单位、坐标变换、相机方向和相片角色。缺少绝对尺度时显式标记相对尺度。</p>
+<p><strong>存储分工</strong>　<code>observations.sqlite</code> 按场地和观测批次管理空间索引、部件与帧的关系、可见性摘要和内容摘要。原图、压缩掩码、裁图、深度数组和点云各自独立存放，分块引用并核对哈希。缺文件或版本不符时返回明确错误。Agent 只读检索，修改写入本次任务副本。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>记录</th>
+<th>关联与用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>观测</td>
+<td>场地、采集批次、帧号、内容摘要、标定版本、原图尺寸、位姿、深度和用途。不能仅靠文件名去重。</td>
+</tr>
+<tr>
+<td>对象</td>
+<td>楼栋身份、几何版本和部件身份分开。用旧体块到新实体的多对多关系记录拆分、合并、保留和待核。</td>
+</tr>
+<tr>
+<td>可见性</td>
+<td>部件、帧、原图像素区、掩码引用、入射角、清晰度、有效深度比例和遮挡原因。标明候选、可见、被遮挡或未知。</td>
+</tr>
+<tr>
+<td>判断</td>
+<td>待核主张、支持与反对观测、相机组、模型版本、置信依据、原因及替代解释。按项目四种来源记录可信程度，生成方法另记。</td>
+</tr>
+<tr>
+<td>版本</td>
+<td>基线摘要、父版、目标及允许修改的部件、脚本、生成件来源、对照图、取舍和回退记录。共享部件可关联多栋。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>检索顺序</strong>　先从空间索引取图，再用相机视野补查侧立面、同格多层和缺深度区域。精确投影后做深度一致性与遮挡判断。按清晰度、不同视角和新增可见区域排序，避免同一段连拍挤掉唯一侧视图。对象局部入镜也应入选。</p>
+<p><strong>输出与检查</strong>　交付可反查的对象清单、证据索引、相机和图像引用。做原图与裁图往返投影、同图多楼、遮挡与反向查询测试。针对局部漏检，逐项区分无照片、检索漏召回、排序太低和投影错位。原图不随体块复制。预留扫描批次、点集和配准版本字段，暂不实现激光融合。</p>
+<p><strong>复用</strong>　<code>outdoor/observation.py</code>、<code>builders.py</code> 和 <code>tile_views.py</code>。现有半米平面格与最高排名的 12 张照片可作检索起点。立面和屋顶在同一平面格中可能重叠，需要补充三维可见性。</p>
+<h2 id="②-全区第二代粗模">② 全区第二代粗模</h2>
+<p><strong>输入</strong>　第一代体块、测量坐标、空间索引与本轮冻结的建模证据。分块计算，边缘带上邻域。全区汇总时按同一身份去重并检查分块接缝。</p>
+<p><strong>第一遍，确定楼栋。</strong> 以相邻体块为候选，检查屋顶高度突变、檐线、墙体连续性、立面朝向、地面净空和穿过空隙的可见射线。连廊连接两楼不等于两楼合一。允许拆分和合并，有争议时保留原边界和候选依据。</p>
+<p><strong>第二遍，按部件重做识别。</strong> 全区七类语义保留为背景。先分主体、屋段、立面、附楼、通道与架空层、主要设备及共用构件。用已有 Grounding DINO、SAM2 和几何候选交叉检查。普通窗列可保存为后续细化线索，先解决影响轮廓、遮挡和通行的结构。</p>
+<p><strong>第三遍，重新投票与拟合。</strong> 立面按墙面局部坐标投票，屋面按坡面与高度分区，独立物体用三维点和轮廓关联。按视角、清晰度和深度可靠性加权，同航段近重复帧限制总权重。只有拍到且能区分该结构的观测才算反对票。保留支持量、反对量、盲区与冲突，避免将未知投成实墙。</p>
+<p><strong>输出与检查</strong>　每栋输出可独立编辑的主要部件、归属关系、几何依据、未决问题和证据清单。分离观测件和推断件，检查闭合主体、重叠、地面接触、连廊净空和跨块重复。全区每个原体块都要能解释去向，漏建、不可判和失败保留在统计中。生成后冻结基线。</p>
+<h3 id="部件怎样标记">部件怎样标记</h3>
+<p>给楼栋、构件和表面分配稳定标识。位置变化或楼栋改名不重用旧标识。一个部件包含实拍支持和推断表面时，保存分区或分件记录。另存纹理来源，不能靠换一张贴图改变几何来源。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>记录内容</th>
+<th>例子与检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>几何来源</td>
+<td>实测支持 <code>observed</code>、依据推断 <code>inferred</code>、临时占位 <code>placeholder</code>、未知 <code>unknown</code></td>
+<td>引用帧、点或拟合证据。未知可只保留缺口记录。推断和占位不增加实测覆盖。</td>
+</tr>
+<tr>
+<td>几何类型</td>
+<td>封闭实体、开放曲面、薄片或装饰件，另记拓扑检查</td>
+<td>主体按实体意图查开边。瓦片和玻璃按设计检查边界和法向。</td>
+</tr>
+<tr>
+<td>使用用途</td>
+<td>浏览、写实、仿真候选可多选，材料标注实测、库值或未知</td>
+<td>仿真导出另审材料、厚度、重复界面和适用的传播模型。未经核查的展示细节不自动导出。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>显隐约束</strong>　观测、推断和占位分别挂在平级集合，结构与装饰可在各自集合内再分。禁止观测件处在推断集合的子树中或依赖推断父件显示。禁止把未固化的布尔修改直接施加到原观测网格。隐藏推断件后检查可见清单、求值后网格与渲染结果，误隐观测件必须为零。切换几何候选与按来源显隐分别测试。</p>
+<p><strong>下游边界</strong>　若选用 Sionna RT 的薄层近似，同一物理墙可由单个界面和材料厚度表示。从写实双面墙导出时应核查重复穿透风险。开放面可以是有效的传播界面，封闭件也要判断用途。厚结构另验。本轮只保留字段及导出约束。<a href="https://github.com/NVlabs/sionna-rt/blob/main/src/sionna/rt/path_solvers/path_solver.py#L35-L41">NVIDIA PathSolver 说明</a></p>
+<p><strong>复用与变更</strong>　复用 <code>outdoor/semantic.py</code>、<code>votes.py</code>、<code>spans.py</code>、<code>panels.py</code> 和装配流程。现有地面格语义票不能直接当窗墙、设备或楼栋归属票。附属高面要从合并网格中分配独立身份。</p>
+<h2 id="③-agent-如何取证和使用历史">③ Agent 如何取证和使用历史</h2>
+<p><strong>输入</strong>　用户选楼、第二代粗模摘要、全区挂载版本、相关邻楼、可见观测、纠错记录、经验库快照和任务预算。先解析当前实际生效的部件，再向 Pi 发送足以规划的摘要。</p>
+<ol type="1">
+<li><strong>先看整楼。</strong> 提供尺度、坐标、部件树、相邻关系、各方向覆盖、证据缺口和历史争议。照片先给多方向缩略图。Agent 可以换页、放大或读取完整建模照片。</li>
+<li><strong>按部件取证。</strong> 用部件或选区查关联图片、可见掩码、相机、深度和点云。需要时把当前前景点投到其他相机，核实相似设备是否真是同一件。允许越过初始推荐列表补查。</li>
+<li><strong>冲突时回到观测。</strong> 同时查看支持和反对旧判断的资料，检查遮挡、相机偏移和身份错配。按需重分割、投票和拟合。旧结论、换模型后的重复意见和生成网格都不增加独立观测票数。</li>
+<li><strong>记录决策。</strong> 保存部件、所用证据、做了什么、前后指标、采用或回退原因和仍未解决的部分。只保留可核查的操作摘要，不依赖某次聊天的隐含上下文。</li>
+</ol>
+<p><strong>建议接口</strong>　<code>survey</code> 取整楼摘要，<code>photo</code> 和 <code>correspond</code> 取图片与互补机位。拟增 <code>part_evidence</code>、<code>history</code> 和 <code>recheck</code>，分别查询部件证据、历次纠错和重新核实结果。每次返回资料来源和版本，正式留出资料在检索入口即隔离。</p>
+<p><strong>交接与检查</strong>　Pi 任务随时可请求换供应商或模型，当前推理结束后在下一轮生效。交接目标、未决问题、父版、已看证据和剩余预算。换模型后可重新取图。若新模型无法看图或调用工具，保存进度、说明欠缺，不悄悄走纯文本流程。 恢复时按已完成操作的标识和结果摘要去重。模型切换不重置预算与工具权限。</p>
+<p><strong>复用</strong>　<code>building_agent_d_multiview/src/evidence.py</code>、<code>worker.mjs</code>、<code>jobs.py</code>、<code>correspondence/views.py</code>。现入口会排除仅标为候选的对象。拟改为可进入核实流程，保留文件完整性与照片隔离检查。没有存在依据时记录未确认，不因准入就生成一栋虚构建筑。</p>
+<h3 id="跨楼经验如何复用">跨楼经验如何复用</h3>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>层级</th>
+<th>进入条件</th>
+<th>允许用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单栋历史</td>
+<td>所有候选、证据、疑点、操作与失败</td>
+<td>限本栋及其共享部件。原始记录永远可回查。</td>
+</tr>
+<tr>
+<td>待验证方法</td>
+<td>目标部件几何、范围检查与独立视觉审查均通过</td>
+<td>提炼方法卡，记录适用条件。可以在其他开发楼试用，不能直接成为默认做法。</td>
+</tr>
+<tr>
+<td>通用方法</td>
+<td>在不同开发楼复验有效，未损害其他部件，保留适用楼型和失败分母</td>
+<td>按条件检索。通用函数须去除楼号、坐标、固定照片与尺寸，经过隔离测试和版本审核后才可调用。</td>
+</tr>
+<tr>
+<td>失败教训</td>
+<td>有可复查反例和明确原因</td>
+<td>作为风险提醒。原因不明先留在单栋历史，不推广猜测。</td>
+</tr>
+</tbody>
+</table></div>
+<p>卡片记录方法、证据摘要、相机范围、模型和工具版本、成本、反例及撤回原因。版本变更或出现反例时暂停推荐，复验后再恢复或淘汰。不得将其他楼的形状和尺寸当作当前楼的观测。跨楼测试冻结检索快照，测试产生的卡片只写到隔离区，正式测试照片和评分不得进入经验库。</p>
+<h2 id="④-pi-自主精修与三维生成">④ Pi 自主精修与三维生成</h2>
+<p><strong>职责</strong>　研发人员只维护通用 Agent、工具和验证程序，查看结果并排障。选图、裁剪、判断建模层级、写 Blender 脚本、渲染、修改和选版都由 Pi 执行。禁止在代码中按楼号分支、指定真实照片或手改某栋楼的生成脚本。</p>
+<p><strong>分工可共用模型。</strong> 规划角色看证据和预算，建模角色在隔离副本操作。视觉审查另开上下文，输入打乱顺序的同机位实拍、灰模、材质图、目标与有效区域，不提供建模理由、模型名和先前偏好。它应指出具体部件、差异和不可判项。确定性检查器复核几何与权限。选版时再合并两类意见。交付管理器保存父子版本和挂载记录。独立上下文仍可能使用同一模型，正式验收另行开展。</p>
+<p><strong>输入与交付</strong>　输入第二代基线、用户目标和证据包。交付单栋 <code>Building.blend</code>、带邻域的 <code>Context.blend</code>、纠错记录、实拍与渲染对照、生成件来源、程序版本和资源用量。代码与结果分别存放。生成模型和语言模型可独立替换。</p>
+<ol type="1">
+<li><strong>勘察与计划。</strong> Agent 观察全楼多视图、灰模和几何残差。把需要纠错、可规则建模、适合生成和缺乏观测的区域列入计划。计划随证据更新，不能要求用户先指定局部。</li>
+<li><strong>分层建模。</strong> 默认保留可靠观测部件，按差异增补或替换。整栋重构须逐件说明依据与对应关系。主体、窗列优先拟合与参数化，复杂构件优先试生成。Agent 可参考局部或全楼生成结果理解缺面，禁止用未配准的生成网格直接覆盖可信结构。</li>
+<li><strong>准备生成条件。</strong> Agent 选择互补机位并分割同一构件。按内外参和相机深度把前景像素恢复为三维点，重投影到其他图检查身份、遮挡和错配。保留原图、上下文、蒙版和裁图后的内参。相邻不同设备即使外形相似也不能混用。</li>
+<li><strong>真实调用与配准。</strong> 根据<a href="#stage0">阶段 0</a>的适用条件选后端、视角和尺度。2mv 试用 2 至 4 个有效方位。Pixal3D-MV 记录偏心裁图重投影、首帧规范化和逆变换。只有单图条件可用时可降级 2mini。网格先校验单位、轴向、尺度、拓扑与接触，再用轮廓、深度和遮挡拟合到真实位置。</li>
+<li><strong>修改和复查。</strong> 在已核实父版的隔离副本上执行脚本，保存并重开。每轮用相同相机、裁框、焦距、分辨率和照明复查整栋及目标局部。输出分区域几何偏差、未命中、变化位置和建议回查机位。灰模看进深与穿插，材质图看外观，另用斜视复核。独立视觉审查与几何检查的意见分开保存。</li>
+<li><strong>保留、回退或换策略。</strong> 范围越界或有可靠退化证据时拒绝当前改动，恢复最近通过检查的父版。通过当轮检查即保存可恢复候选。未完成必要渲染的版本只能作草稿。按<a href="#evaluation">选版和停止条件</a>选择可交付版本，允许保留原件。</li>
+</ol>
+<p><strong>方案 D 的证据链</strong>　研发期每栋正式测试楼至少实际调用一次三维生成，尝试试装并比较生成前、试装后、修改后三个状态。保存输入摘要、模型与权重版本、种子、视角、网格摘要及最终取舍。未调用、调用失败、生成未试装、试装后拒用、保留原件或修改件分别计数。缺后端或无有效输入时如实记未完成。单图回退不记多图成功，强行保留低质量资产不加分。成熟运行期允许自主零调用，续修可复用资产。</p>
+<p><strong>借鉴范围</strong>　借鉴多视图取证、生成初始化和局部修改后复查。本方案的混元分支在生成前后使用三维点约束身份和配准，未把点图直接输入扩散网络。现有混元输出先按几何件处理，材质另行检查。未复现 NVIDIA 的训练模型。<a href="https://research.nvidia.com/labs/lpr/gator/">GATOR 官方方法</a></p>
+<p><strong>可替换后端</strong>　以本机试验决定优先级。相机参数版需要验证裁切与投影一致性。保留几何、外观及可追溯信息，不把带纹理等同于几何正确。<a href="https://huggingface.co/tencent/Hunyuan3D-2mini">混元 2mini</a> <a href="https://huggingface.co/tencent/Hunyuan3D-2mv">混元 2mv</a> <a href="https://github.com/TencentARC/Pixal3D/blob/master/inference_mv.py">Pixal3D 多视角入口</a></p>
+<p><strong>复用与变更</strong>　复用现有 <code>src/alignment.py</code>、<code>src/neural_views.py</code>、<code>meshkit/importer.py</code> 与 <code>src/local_review.py</code>。先修正并验证坐标约定和可见性，新增整栋多方向质量检查与后端统一记录。相机左右手性未核实前不宣布多视图精度改善。</p>
+<h3 id="外观从哪里来">外观从哪里来</h3>
+<ol type="1">
+<li><strong>原片投影。</strong> 按墙面或坡面法向、采样密度、清晰度和可见性选主图，侧视图补缺。剔除遮挡，做平面正射或按真实网格投影，校正亮度，在构件边缘拼接。保留逐面覆盖、像素来源和缺证范围。</li>
+<li><strong>程序材质。</strong> 用物理材质调整玻璃透射、反射、金属和粗糙度。窗框、檐口、洞口和穿插关系仍由几何表达。避免把特定机位的强反光和阴影烘成永久表面。</li>
+<li><strong>同栋迁移。</strong> 无可用图时，按材质类别和尺度复用同楼表面，标明推断。例如北墙无照片，可参考其他立面窗距建立可单独关闭的推断窗。</li>
+<li><strong>AI 补纹理。</strong> 限于确认材质区域内的去遮挡、去树影、无缝平铺和非结构性细节。使用掩码锁住开口及框线。若纹理新增门窗、通道或构件轮廓，撤回该纹理并交回几何流程。生成图不得增加观测票数。</li>
+</ol>
+<p>在原机位、额外斜视和关闭贴图三种条件下检查接缝、重影、结构和玻璃。低分辨率区域标明可辨尺度。未经验证的细节只能作为有来源的展示推断。</p>
+<h2 id="⑤-多层次精修与交付后续修">⑤ 多层次精修与交付后续修</h2>
+<p><strong>先看整栋，再决定局部。</strong> Agent 按各方向的可见面积、证据冲突、结构影响和细节缺失安排复查。把错层、误封通道、悬空等高影响错误列在装饰细节之前。用对照解释每次新增工序的收益。弱证据区域允许推断并保留依据。</p>
+<p><strong>两种触发共用一个流程。</strong> 自动模式由 Agent 找出重点。用户指令模式从已交付父版本解析楼栋、楼层、朝向、序号或选区。若「第三扇窗」有多个合理解释，先用部件位置和视角消歧，仍无法唯一定位时只请求选定目标，不改其他窗。</p>
+<p><strong>从冻结父版派生。</strong> 首次交付给每个可续修部件保存稳定 ID、所属立面、朝向、楼层、排序起点与方向、序号、空间包围盒、相邻和共享关系。例句中的“第三扇”须明确从室外面向该墙的左侧起算，另存地理方向。以冻结的 <code>Building.blend</code> 及所引用的邻域版本为源，在副本上追加局部补丁。禁止通过重新运行整栋生成脚本来续修一扇窗。</p>
+<p><strong>执行器限制写入。</strong> 固定父版摘要与 <code>allowed_part_ids</code>，列出目标、必要接缝及原因。共享网格和材质先分离再改。新增和删除也需在范围内。保存重开后比对非目标对象的标识、求值后几何、变换、材质与贴图、可见性、集合归属和依赖。未改数据校验摘要，数值往返误差另经空操作标定。范围外变化整次驳回。通过后保留局部近景、整墙、整栋和邻域复核结果，另存子版。</p>
+<p><strong>现有差距</strong>　<code>src/jobs.py</code> 只允许恢复未交付任务。<code>patch</code> 重放单次任务的脚本，<code>detail</code> 用于近景渲染。拟新增从已交付版本派生的续修入口，并把 <code>src/scene.py</code> 的全邻楼不变检查改为逐件验证允许范围。不限范围的修改仍需拒绝。</p>
+<h2 id="⑥-验证与版本管理">⑥ 验证与版本管理</h2>
+<h3 id="全区挂载与并发">全区挂载与并发</h3>
+<p>挂载表回答每个原部件在当前场景中由哪个版本提供。建议使用 SQLite 事务保存追加式变更日志，导出带版本的 <code>scene_overlay.json</code> 只读快照。日志记录基线版本、提交编号、前序版本、旧部件集合、新部件集合、操作、受影响建筑、共享 ID 和证据。支持保留、替换、停用、拆分、合并、新增和共享引用。</p>
+<ol type="1">
+<li>选楼与全区拼装从同一快照解析。未变部件继承基线，已替换部件不再重复装入。共用连廊只有一个几何实体，两楼分别持有引用和接口版本。</li>
+<li>提交时校验涉及部件及依赖的版本。若另一任务先改了同一接头，则拒绝过期提交，读回最新版本并重新复核。无交集的变更可并存。任务重试按提交编号去重。</li>
+<li>先保存不可变成果并核对摘要，再将两楼引用、接头与变更记录放在同一事务生效。失败时旧快照继续可用。回退追加逆向记录，已被后续任务依赖的变更先检查冲突，禁止直接删历史。</li>
+</ol>
+<h3 id="各模块交付物">各模块交付物</h3>
+<p><strong>建议的最小交接清单</strong>　各模块按清单查找输入。只添加派生结果，不覆盖已冻结的源文件。表中名称用于约定职责，不代表现有工程已经具备这些文件。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>建议交付</th>
+<th>后续用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>观测</td>
+<td><code>observations.sqlite</code>、<code>split.json</code></td>
+<td>原图、相机、空间索引及数据角色，按权限读取</td>
+</tr>
+<tr>
+<td>全区粗模</td>
+<td><code>base.blend</code>、<code>parts.json</code>、<code>lineage.json</code>、<code>freeze.json</code></td>
+<td>可选部件、归属变更、坐标与基线摘要</td>
+</tr>
+<tr>
+<td>任务</td>
+<td><code>task.json</code>、<code>evidence.json</code>、<code>actions.jsonl</code></td>
+<td>父版、目标、允许修改范围、取证与工具操作</td>
+</tr>
+<tr>
+<td>候选</td>
+<td>脚本、网格、生成记录、独立场景副本、对照图</td>
+<td>复查与回退，失败候选保留原因</td>
+</tr>
+<tr>
+<td>交付</td>
+<td><code>Building.blend</code>、<code>Context.blend</code>、<code>delivery.json</code>、<code>corrections.jsonl</code></td>
+<td>当前成果、版本关系和单独纠错记录</td>
+</tr>
+<tr>
+<td>全区装配</td>
+<td><code>scene_overlay.json</code>、挂载日志、冲突与回退记录</td>
+<td>从指定快照重组场景，检查单个有效版本与共享引用</td>
+</tr>
+<tr>
+<td>经验</td>
+<td>冻结快照、方法卡片、独立复验记录及撤回清单</td>
+<td>版本化检索与泛化隔离，失败卡片只作提示</td>
+</tr>
+<tr>
+<td>独立验证</td>
+<td>分区与单栋结果、失败清单、版本标识</td>
+<td>与 Agent 工作目录隔离，不作为生成或选版输入</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>阶段判定分开保存。</strong> 记录全区处理范围、单栋是否已生成、工程能否重开、写实评价、独立验证和原项目 P4 状态。一个状态的通过不能代替其他状态。每次重试沿用相同观测分组并保留原判。</p>
+<p><strong>复用与变更</strong>　复用 <code>src/bridge.py</code>、<code>tools/check.py</code>、<code>tools/roundtrip.py</code> 与 <code>tools/supervise.py</code>。新增逐件跨版本差异、生成件与实测件独立显隐、组合场景冲突检查、续修回退和全区分母统计。运行脚本与冻结前的工具版本一起保留。历史照片、私有工程和凭据不进入公开页面。</p>
+<div class="end"><a href="#plan">回到主方案</a><small><a href="modules.md">查看 Markdown 原文</a></small></div></section><section id="evaluation"><h1 id="硬件分工对照实验与验收判据">硬件分工、对照实验与验收判据</h1>
+<blockquote>
+<p><a href="#plan">返回主方案</a> · <a href="#modules">六个模块的技术路线与数据交接</a> · <a href="#stage0">阶段 0 校准任务单</a></p>
+</blockquote>
+<p>本页说明拟如何分配机器、安排实验和判断结果。所有试验都服务于方案 D，设置对照组是为了区分各步骤的收益。本次方案评审未启动新计算。</p>
+<h2 id="先看已知结果">先看已知结果</h2>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>已有证据</th>
+<th>能说明什么</th>
+<th>仍缺什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>公开厂房 B045，单图任务</td>
+<td>Pi 自主选图，混元 2mini 生成风管并装回精修副本。73,477 条开发样本中，深度差不超过 0.8 米的比例从 59,478/73,477 提到 65,720/73,477。</td>
+<td>整楼由 80.95% 到 89.44%，风管可见轮廓与自画蒙版的交并比却从前一版 61.5% 变为 61.2%。不能据此判定独立精度或认定变化由生成件带来。</td>
+</tr>
+<tr>
+<td>RTX 3060，混元 2mv 官方三视图</td>
+<td>一次联合推理记录三路输入，生成约 105 秒，进程总时长约 135 秒，峰值分配约 5.2 GiB，最终 24,000 面、0 开边。</td>
+<td>官方样例没有证明真实楼件效果。厂房多图任务中途暂停，尚无该轮完成网格。左右视角约定要单独校准。</td>
+</tr>
+<tr>
+<td>厂房推断层开关</td>
+<td>隐藏 11 个推断对象时，另有 92 个标为观测的对象也消失。</td>
+<td>显示能恢复仍不满足分层要求。要按对象验证切换前后清单。</td>
+</tr>
+<tr>
+<td>五个语言模型，20 次固定证据选版</td>
+<td>能在同一候选集比较模型判断，能发现机位不一致的影响。</td>
+<td>单次选版不代表自主规划、脚本执行和纠错能力。现有记录不支持宣布某个模型全面领先。</td>
+</tr>
+<tr>
+<td>5090 上的 Pixal3D-MV</td>
+<td>机器和 CUDA 环境已检查，曾开始准备依赖和权重。</td>
+<td>部署已暂停，未验证完整加载、真实多图推理、显存和耗时。</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中数字来自已有开发记录，沿用当时的分母和判定。已暂停的任务另列。原始观测、私有核查页和中间产物不随文档发布。</p>
+<h3 id="历史跨楼试验的-24-个版本">历史跨楼试验的 24 个版本</h3>
+<p>这组三栋试验与上表 B045 的混元单图任务分属两轮开发，共用部分样本，不能合并计算。下表沿用旧粗模、建模照片和当时的固定采样射线。以深度绝对偏差不超过 0.8 米的样本比例做回看，假设允许比各自粗模下降 2 个百分点。该假设只说明如果按这一条件筛选会发生什么。它不作为新阈值，未渲染的版本也不会因此获得交付资格。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>开发楼段</th>
+<th>旧粗模</th>
+<th>历史最高</th>
+<th>当时选版</th>
+<th>假设条件下达到的版本数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B002 塔楼</td>
+<td>77.2%</td>
+<td>87.1%（r005）</td>
+<td>84.0%（r010）</td>
+<td>5/6</td>
+</tr>
+<tr>
+<td>B045 厂房</td>
+<td>80.9%</td>
+<td>62.1%（r009、r010）</td>
+<td>59.5%（r012）</td>
+<td>0/10</td>
+</tr>
+<tr>
+<td>B001 住宅</td>
+<td>70.2%</td>
+<td>66.3%（r002、r003）</td>
+<td>63.9%（r012）</td>
+<td>0/8</td>
+</tr>
+</tbody>
+</table></div>
+<p>B002 的早期候选值得保留。B045 与 B001 即使换选版方法，按这项假设也没有合格候选。原射线主要穿过旧粗模，对外扩结构覆盖有限。中位偏差只在共同命中上计算，组成会变。后续应在每轮返回问题位置，另查新增区域和通道，不能把开发深度当作独立真值。</p>
+<p>三处选定版本的新增及替代部件分别有 94、98、137 个，均标成推断。原始参考体仍保留。三次用时 44.5 至 59.5 分钟，有记录的输出为 189,494 至 215,326 token，含模型推理。三次都有人工操作，尚未证明无人值守。后加的截断重试做过离线测试，需另验整栋。</p>
+<h2 id="机器与模型分工">机器与模型分工</h2>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>资源</th>
+<th>拟承担任务</th>
+<th>运行约束与替代路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mac</td>
+<td>发起、接管、切换模型和阅读本地报告</td>
+<td>现有部分模型依赖 Mac 在线桥接。新方案优先使用 Linux 可直连的已授权端点。仅桥接可用时明确标记依赖，断开即保存进度。</td>
+</tr>
+<tr>
+<td>实验室 Linux 主机</td>
+<td>持久任务与检查点、全区索引、投影、版本管理、几何检查与装配</td>
+<td>终端退出不取消任务。按空间分块复用缓存，记录内存和磁盘增量。重连先查已完成动作与预算。</td>
+</tr>
+<tr>
+<td>RTX 3060 12 GB</td>
+<td>现有分割工具、混元 2mini 和 2mv、局部检查</td>
+<td>同卡先串行调度显存密集任务。用实测峰值决定是否并行。</td>
+</tr>
+<tr>
+<td>RTX 5090 约 32 GB，WSL</td>
+<td>多视角高分辨率生成、重分割与复杂渲染对照</td>
+<td>现有任务优先。先核 CUDA 扩展和模型摘要，再用官方样例测低显存模式。不可用时放回队列。经明确记录可走已验证的本地替代后端。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>跨机交换</strong>　3060 所在主机管理任务清单和归档。5090 只接收本次批准的输入、蒙版、相机描述和校验摘要，返回网格、材质、生成记录与资源统计。采用经批准的主机通道，不复制登录凭据。任务以输入和输出摘要确认完成，WSL 断开后先检查完成凭据，避免重复推理。</p>
+<p><strong>模型切换</strong>　按规划、建模、视觉审查和三维生成四种职责选择模型。首轮优先复用已验证的高能力视觉与工具通道。记录实际供应商、模型 ID、推理档、输入能力、工具和权重版本。任务中随时请求切换，当前调用结束后新模型接手。保留目标、父版、图片引用、待核疑点和已耗预算。新通道不支持必需的图像或工具时暂停，不自动转为纯文本，也不私自切换付费线路。</p>
+<h3 id="资源预算与无人值守">资源预算与无人值守</h3>
+<p><strong>启动前</strong>　按任务档位登记总输入与输出 token、墙钟时间、三维生成次数、GPU 时间、费用或订阅额度上限。记录预算来源、可见的计费字段和不可见项。若额度不可实时查询，使用保守的本地上限，不能把未知费用记为零。开发期可用旧首轮 24 次推理作为标定起点，不预设每栋必须跑满。</p>
+<p><strong>运行中</strong>　每次调用前核对剩余额度，预留保存、检查和选版资源，限制单次最大输出与超时。独立视觉审查、失败重试、换模型、续跑均计入同一任务。进行中的用量无法实时核准时保留估计与结算差额。按楼报告 CPU/GPU 分钟、显存峰值、冷启动、缓存、图片数、传输量与人工介入。</p>
+<p><strong>停止或换策略</strong>　按预先登记的目标部件与误差容差判断净改善。解决目标缺陷且其他受保护区域不退化才算改善。对同一问题连续 3～4 个完整修改与复核周期无净改善，作为首轮试行的换策略触发点。切换机位、工具或方法，若版本来回摆动、证据耗尽或可行策略用尽则停止。预算不足以安全发起下一步时停止新增请求。早停窗口要用小样标定，独立于硬上限。</p>
+<p><strong>中断处理</strong>　每个通过当轮检查的候选立即落盘，保存任务目标、父版、证据、未决项和消耗。选版截断时，若预算可覆盖，允许在同一候选池内单独重试。无可交付版时保留基线或旧交付版，注明原因，不将可恢复候选标为已达标。</p>
+<p><strong>全区估算</strong>　按楼型、已注册视角数、部件量和遮挡程度分组。小样先量每类每栋、每千图的中位及第 90 百分位耗时。全区预处理与选楼后的精修分别估算，按实际排队、并行和空闲窗口给出区间。单个样例推理时间不能直接乘以全区楼数。</p>
+<h2 id="对照实验按什么顺序做">对照实验按什么顺序做</h2>
+<p><strong>开发对象</strong>　先以 <code>industrial/wide01:B045</code> 与周围屋段排查身份和取证，再用 <code>vineyard/judge02:B002</code> 塔楼、<code>plymouth/first:B001</code> 住宅验证迁移。它们已参与开发。每次只交给 Agent 楼栋标识，不指定前景、裁图或构件。用另行冻结的陌生区域验证泛化。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>试验</th>
+<th>固定项与变化项</th>
+<th>主要判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1　取证能力</td>
+<td>相同建模池，比较原清单、空间反查、空间反查加视野补查</td>
+<td>在标注的局部可见照片中，统计漏找数、首屏互补角度、误配与查询时长。暴露只拍局部、侧视缺深度、树冠遮挡的失败。</td>
+</tr>
+<tr>
+<td>2　第二代粗模</td>
+<td>固定观测和尺度，依次比较第一代、局部重分割、再加多视角投票与规则拟合</td>
+<td>检查错拆错并、通道和屋顶高差、部件查全与查准、编辑后重开。固定原有分母。</td>
+</tr>
+<tr>
+<td>3　历史与上下文</td>
+<td>同一基线、模型和预算，分别提供直接检索、摘要加按需检索、再加入纠错档案</td>
+<td>统计错误是否重复、无效调用、图像量、纠错成功与过时判断误用。加入一条已知错误的合成旧判断，检验 Agent 能否反证。</td>
+</tr>
+<tr>
+<td>4-0　多视图校准</td>
+<td>使用五类合成件，固定真值与相机，改变俯角、偏心、裁切和方向。按<a href="#stage0">任务单</a>先查投影再查生成。</td>
+<td>分开报告坐标往返误差、镜像和生成形状误差。只在已验证条件内进入实楼多图对照。</td>
+</tr>
+<tr>
+<td>4　生成后端</td>
+<td>复用 Agent 选定且已锁定的同一构件、首图和参考坐标。比较单图 2mini、多图 2mv、经验证可用的 Pixal3D-MV</td>
+<td>单独比较轮廓、遮挡、深度、朝向、孔洞和成本。模型与输入数量一起变化时，只比较管线效果。若同一后端允许不同视图数，再单独测增加视角的收益。</td>
+</tr>
+<tr>
+<td>5　生成与修改</td>
+<td>同一楼、同一基础结构、同一组对照相机。保存生成前、生成件试装后、Agent 修正后及最终选版</td>
+<td>记录哪个步骤改变了结果。局部修复和整楼变化分别报告，明确生成件是否真正留用。</td>
+</tr>
+<tr>
+<td>6　换楼与续修</td>
+<td>冻结平台、提示、配置和工具摘要。换三类楼只改输入。另从交付版指定一个窗或设备续修，并加入共享接头案例</td>
+<td>检查是否要人工写脚本、改配置或选图，范围外误改数、重复件数、回退一致性与从中断恢复的结果。</td>
+</tr>
+<tr>
+<td>7　几何与外观</td>
+<td>固定几何与相机，比较纯程序材质、加入原片投影、再加入迁移或受限补纹理</td>
+<td>分面报告实拍覆盖与推断比例。关贴图、换斜视检查假窗、重影、阴影和接缝。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>试验纪律</strong>　把自动选图与固定输入下的生成器对比分开。以相同预登记的种子清单、模型版本、视角与资源上限做配对。建议先跑通一个配对，再对有希望的组合用 3 个种子复验并公布全部结果。缺失、失败、重试、人工介入和后端不可用单列，不拼接各轮最佳片段。若换楼必须改代码，分支另记版本，三类楼重新跑。 冻结提示、经验检索快照、工具和预算，评测写入独立隔离区。选版阶段不可使用正式测试图及其误差。</p>
+<h2 id="每轮检查与选版">每轮检查与选版</h2>
+<p><strong>先固定比较组。</strong> 全程保留只读粗模、当前任务起点、最近可靠父版和候选。既比较修改前后，也检查累计漂移。检查器只读建模池内的预登记机位，不随候选挑选更有利的像素。记录有效、遮挡、无深度、命中、未命中与新增区域。共同命中上的误差和固定样本上的一致率并列，防止删除难点反而提分。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>每轮至少反馈</th>
+<th>如何处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主体与屋面</td>
+<td>轮廓交并比、中心与主高偏差、屋面分段高差、深度中位数和第 90 百分位</td>
+<td>定位偏差方向、机位与部件。高可信区域超出标定容差时退回。</td>
+</tr>
+<tr>
+<td>立面与开口</td>
+<td>墙面位置、窗列、遮挡次序、通道剖面和穿越射线</td>
+<td>误封或错连直接退回。若原粗模已封错，用其他有效建模机位和剖面检验纠错。保留原分母与纠错依据。</td>
+</tr>
+<tr>
+<td>设备与接缝</td>
+<td>固定裁框下的轮廓、残差、接触、穿插和新增几何覆盖</td>
+<td>局部恶化不能被整楼平均改善抵消。低可信资料单列不确定性。</td>
+</tr>
+<tr>
+<td>保护范围</td>
+<td>基线摘要、范围外部件差异、观测件显隐、共享引用和重复交付</td>
+<td>原件变化、未授权修改、错隐观测件、重复装配或泄漏均阻断发布。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判定顺序</strong>　先执行完整性与范围检查，再按各区域噪声和分辨率标定的容差复核可靠退化。证据不足记待核，可继续做带标记的推断。原粗模存在错误时，纠错理由、支撑和反对证据必须可回查。检查器不因视觉评分高而跳过已确认的结构问题。</p>
+<p><strong>选择候选</strong>　保留粗模、旧交付版、历史几何表现好的完整候选、最近合格版及重点局部改善版。去重后让独立视觉审查查看同机位原片、灰模、材质和额外斜视，先形成盲评意见。选版器随后读取几何摘要和盲评意见，记录淘汰依据及取舍。无合格新版则维持旧版。盲评与平台几何检查均不替代独立精度验证。</p>
+<h2 id="精修怎样才算达标">精修怎样才算达标</h2>
+<p><strong>先固定参照，再看结果。</strong> 在本地对照 10 月 Lishui City 庭院写实版和玻璃连廊近景。沿用建筑构件的观感，排除车辆、树木和地面带来的加分。按相近画面占比、视角和光照条件展示，保留原存档。两地不是同一建筑，不做跨场景像素误差比较。</p>
+<p><strong>建议首轮评审方法</strong>　预先选定能覆盖主要立面、屋面和转角的远近视角，包含证据最弱的一侧。建模阶段只用开发照片。交付冻结后另做同位独立复核。整栋视图覆盖每个主要面，近景抽查 Agent 自选部位和预先指定的普通部位，避免只展示最漂亮的一角。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>如何检查</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>现场结构</td>
+<td>楼体身份、轮廓、高差、通道净空、共享接头、遮挡次序</td>
+<td>已确认误封、错连、重复或明显穿插即退回。证据欠缺的部位单列。</td>
+</tr>
+<tr>
+<td>整栋观感</td>
+<td>窗墙进深、转角与檐口、材质与玻璃、连接及多角度一致性</td>
+<td>每项按低于、相当、高于、不可判记录。建议所有适用项至少相当才称达到参照。不可判不计通过。</td>
+</tr>
+<tr>
+<td>局部真实性</td>
+<td>近景灰模、材质图和目标楼实拍并排，核对轮廓交并比、可见面积、相机深度残差中位数和第 90 百分位</td>
+<td>有效像素数、缺测数和未命中数一起展示。自画蒙版只供开发。主要部件退化要追因或回退。</td>
+</tr>
+<tr>
+<td>续修完整性</td>
+<td>父子版本逐件对照，检查坐标、网格、材质、可见性、对象身份、邻域和恢复结果</td>
+<td>建议范围外误改、重复交付、推断开关误隐藏观测件均为零。可编辑性必须实际保存并重开验证。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>评分校准</strong>　以上写实评价是待试行方案。建议两名评审在隐藏模型名称后独立判读并写出依据。分歧保留原判并复看，不能决定时记待核。先用小样固定参照图、裁图、容差、失败例和分母，再冻结到后续实验。局部数值容差依图像分辨率、配准与深度噪声标定。不得用一次试验的分数倒推门槛。</p>
+<h2 id="与全区正式验收的关系">与全区正式验收的关系</h2>
+<p><strong>运行和验收独立。</strong> 本方案允许所有建筑进入精修。第二代粗模全区生成、精修工程可重开、达到写实参照、独立精度核查和 P4 正式放行分别记账。每次汇报核查对象总数、匹配、漏建、误建、失败、证据不足、首轮通过、自动修复、人工修正和未解决数。</p>
+<p><strong>现行 P4 首轮建议值</strong>　建筑在同一坐标系内同时满足轮廓交并比至少 0.80、中心误差不超过 1 米、主高误差不超过 1 米与楼高 5% 两者的较大值。核心区和外围的建筑查全率、查准率分别至少 95% 和 90%，几何通过率至少 90% 和 85%，自动合格率至少 80% 和 75%。可追溯与抽查编辑重开成功率均为 100%。这些是原粗模建议值，保留标定前后结果。</p>
+<p><strong>判定规则</strong>　确认的通道误封、主路误断、重大穿插、无依据填地或重复交付均须为零。漏建按原规则计几何失败。可判比例低于 80% 或分母为零记待补证，已确认失败优先。核心区逐栋，外围按原分层规则抽样，关键开口和高风险点另行全查。建筑达标不能替代其他类别或整个场景通过。</p>
+<p><strong>数据隔离</strong>　全 A 区 V3 保持只读，原 P4 仍未通过。1,451 张登记照中，1,175 张建模、136 张开发核查、140 张最终测试。沿用原角色，不把核查照当新盲测。正式测试照不参与检索、生成、拟合、提示、调参或历史复盘。已有三地开发结果不能替代全 A 区核查。A 区全量回归仍按项目原安排单独组织。 追踪点云、深度、贴图、检索缓存与经验条目的来源。历史相机定位若使用共同空三，报告共享范围，不宣称全流程独立。</p>
+<p><strong>冻结与回退</strong>　以数据划分、模型与工具摘要、代码、种子、候选及参数清单标识一次试验。独立评测进程读取冻结版，保留定位失败和抽样记录。若用终审结果改模，原版判定保留，新版须另备独立证据。所有私有图像和验证页只在授权环境内核对。</p>
+<p><strong>项目依据</strong>　《研发路线与粗模验收标准》 的 P2B、P4 和 P5，《产品定位与总体需求》 第 4、5 节，《跨场景通用粗模阶段实施规格》 的数据隔离和 T13、T14 界线。新决定仅改变启动精修的顺序，粗模验收口径保持不变。</p>
+<div class="end"><a href="#plan">回到主方案</a><small><a href="evaluation.md">查看 Markdown 原文</a></small></div></section></main>
+<script>
+const frame=document.querySelector('iframe');
+function resizeFlow(){const panel=frame.contentDocument.querySelector('main');if(panel)frame.style.height=(panel.offsetHeight+4)+'px'}
+window.addEventListener("resize",resizeFlow);window.addEventListener('load',()=>{resizeFlow();new ResizeObserver(resizeFlow).observe(frame.contentDocument.querySelector("main"))});
+</script></body></html>
