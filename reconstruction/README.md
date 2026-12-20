@@ -2,6 +2,8 @@
 
 新场景从 [run_outdoor.sh](pipeline/outdoor/run_outdoor.sh) 进入。它读取有位置、高程且相互重叠的 JPEG 航片，生成局部米制场景。地面、水面、建筑、树木和车辆分开组织，默认显示确认存在的对象。可疑候选保留在单独视图。算法仍可能漏掉小目标、错误合并相邻屋面或在弱纹理区域留下空洞。
 
+已有相机、已分类网格和配准点云时，可使用[整区装配程序](coarse/README.md)。该目录同时保存 A 区第二版与第三版的几何、浏览和复开算法。
+
 ## 从干净检出验证代码
 
 以下命令从仓库根目录执行。开发环境为 Linux x86-64、Python 3.12、Blender 5.2.2。需要 Bash、C 编译器、GNU coreutils、Xvfb、xauth、mcookie 和支持 GLX 的软件渲染环境。无显示器也可生成界面模板。请保留 Python 断言，勿用 `python -O`。

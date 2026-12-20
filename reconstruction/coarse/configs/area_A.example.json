@@ -1,0 +1,23 @@
+{
+  "id": "A",
+  "tile_m": 100,
+  "class_names": [
+    "unknown",
+    "building",
+    "hard_ground",
+    "woody_vegetation",
+    "grass",
+    "bare_soil",
+    "water",
+    "vehicle"
+  ],
+  "root": "../private/upstream",
+  "cloud": "../private/surface.ply",
+  "coverage": "../private/coverage",
+  "csv": "../private/scene.csv",
+  "split": "../private/frames.csv",
+  "dense": "../private/dense",
+  "cameras": "../private/cameras",
+  "photos": "../private/photos",
+  "library": "../private/vehicles"
+}

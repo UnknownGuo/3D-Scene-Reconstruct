@@ -1,0 +1,1 @@
+Development supplement. Independent membrane estimates assigned display-only status. Require no valid output for a steep synthetic step, one-sided opening or mask barrier, exact plane recovery on a disk, P90 <= 0.30 m per class across the same masked patches, signed unknowns preserved. Keep first method and safety checks. Do not use validation results as geometry inputs.

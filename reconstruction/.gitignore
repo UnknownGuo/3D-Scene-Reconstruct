@@ -106,3 +106,7 @@ captures/
 /coarse/**/web/
 /coarse/**/figures/
 /coarse/**/report/
+!/coarse/v3/checks/
+/coarse/v3/checks/*
+!/coarse/v3/checks/plan.md
+!/coarse/v3/checks/extension.md
