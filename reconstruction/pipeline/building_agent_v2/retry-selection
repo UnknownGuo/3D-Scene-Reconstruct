@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Opt-in, one-shot replay of an exhausted selection. No other stop reasons.
+The frozen worker and selector inputs, including the failed response, are retained."""
+import sys,os,subprocess,shlex,datetime,fcntl
+from pathlib import Path
+root=Path(__file__).resolve().parent;os.chdir(root);os.umask(0o077)
+py=Path(os.environ.get('RECON_PYTHON',sys.executable))
+if sys.prefix==sys.base_prefix:
+    os.execv(str(py),[str(py),'-B',str(root/'retry-selection'),*sys.argv[1:]])
+sys.path.insert(0,str(root/'tools'))
+from supervise import directory,signature,event,require,read,sha,write,verify,bridge,history,eligible
+def preflight(d):
+    c=d/'closing'
+    require(not (d/'delivery.json').exists() and not (d/'pause').exists() and not (d/'selection-retry').exists(),'paused, delivered, or retry already used')
+    require(read(d/'state.json')['state']=='stopped' and read(d/'state.json')['last']=='selection','not stopped in selection')
+    bad=read(c/'choice.json')
+    require(bad['stop']=='length' and not bad['ok'] and bad['rev'] is None,'not a truncated selection')
+    require(read(d/'signature.json')==bridge.signature() and read(c/'supervisor.json')==signature(),'frozen files changed')
+    require(read(c/'model.json')==read(d/'request.json'),'selection model changed')
+    packet=read(c/'input.json')
+    require(packet['target']==read(d/'job.json')['target'],'wrong target')
+    rows=eligible(history(d))
+    opts=[row['rev'] for row in packet['candidates']]
+    require(opts==[r['rev'] for r in rows[-3:]],'candidate mismatch')
+    for r in opts:bridge.model(d,r)
+    return opts
+
+def worker(d):
+    c=d/'closing';dest=d/'selection-retry'
+    with (d/'worker.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        opts=preflight(d);dest.mkdir()
+        for name in ('state.json','events.jsonl','actions.jsonl','job.json','request.json'):
+            (dest/('before-'+name)).write_bytes((d/name).read_bytes())
+        state=read(d/'state.json')
+        def save(**values):
+            state.update(updated=datetime.datetime.now(datetime.timezone.utc).isoformat(),**values)
+            write(d/'state.json',state)
+        pref=read(c/'model.json')
+        write(dest/'model.json',pref)
+        hashes={str(p.relative_to(root)):sha(p) for p in (root/'retry-selection',root/'tools/retry_decision.mjs',c/'input.json',c/'choice.json')}
+        for v in read(c/'input.json')['candidates']:
+            for label,f in v['pictures']:
+                p=(d/f).resolve()
+                require(p.is_relative_to(d) and p.suffix in ('.png','.jpg'),'invalid input path')
+                hashes[str(p.relative_to(root))]=sha(p)
+        write(dest/'hashes.json',hashes)
+        event(d,'selection-retry',prior=state['tokensOut'],limit=49152,**pref)
+        save(calls=state['calls']+1,state='inferring',last='selection-retry',error='')
+        env=dict(os.environ)
+        env.update(OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1')
+        try:
+            with (dest/'log').open('w') as f:
+                subprocess.run(['node',str(root/'tools/retry_decision.mjs')],env=env,cwd=d,timeout=1710,stdout=f,stderr=f,check=True)
+            q=read(dest/'choice.json')
+            event(d,'selection-response',call=state['calls'],usage=q['usage'],stop=q['stop'],rev=q['rev'])
+            save(state='tool',tokensOut=state['tokensOut']+(q['usage']['output'] or 0))
+            if (d/'pause').exists():save(state='paused');return
+            require(q['ok'] and q['stop']=='toolUse','no valid selection')
+            require(all(sha(root/k)==v for k,v in hashes.items()),'sources changed')
+            if q['rev']=='base':
+                save(state='budget',last='keep-base',reason='model retained original');return
+            require(q['rev'] in opts,'unknown choice')
+            result=bridge.main(d,dict(action='finish',rev=q['rev'],note=q['note']))
+            require(result.get('ok') and (d/'delivery.json').exists(),'assembly failed')
+            save(state='done',rev=q['rev'],last='finish',reason='manual selection retry after length limit')
+        except Exception:
+            save(state='stopped',error='Selection retry stopped. See selection-retry/log.')
+            raise
+    verify(d)
+
+if __name__=='__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--run':
+        worker(directory(sys.argv[2]))
+    else:
+        require(len(sys.argv)==2,'usage: ./retry-selection JOB')
+        d=directory(sys.argv[1]);preflight(d)
+        cmd=shlex.join(['./retry-selection','--run',d.name])+' >> '+shlex.quote(str(d/'retry.log'))+' 2>&1'
+        subprocess.run(['tmux','new-session','-d','-s','selection_'+d.name,'-c',str(root),cmd],check=True)
+        print(d.name)

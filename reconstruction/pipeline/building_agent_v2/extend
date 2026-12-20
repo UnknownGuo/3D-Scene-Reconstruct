@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Explicit single additional cycle, snapshot the run that reached its first cap."""
+import sys,os,fcntl,time,json,subprocess,re
+from pathlib import Path
+base=Path(__file__).resolve().parent
+os.chdir(base);os.umask(0o077)
+if len(sys.argv)!=2 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,62}',sys.argv[1]):
+    sys.exit('usage: ./extend JOB')
+name=sys.argv[1];d=base/'runs'/name
+if d.resolve()!=d or not d.is_dir():sys.exit('unknown job')
+def read(f):return json.loads((d/f).read_text())
+with (d/'worker.lock').open('a') as lock:
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    s=read('state.json');cfg=read('job.json')
+    if s['state']!='budget' or (d/'delivery.json').exists() or (d/'pause').exists():sys.exit('requires an unfinished job at its limit')
+    if cfg['outputLimit']!=110000 or (d/'cycle-one').exists():sys.exit('already extended or different budget')
+    sig=subprocess.check_output(['./agent','hash'],text=True).strip()
+    if sig!=read('signature.json')['sha256']:sys.exit('signature mismatch')
+    snap=d/'cycle-one'
+    snap.mkdir()
+    for n in ['job.json','state.json','request.json','actions.jsonl','events.jsonl','signature.json','session.json']:
+        if (d/n).is_file():(snap/n).write_bytes((d/n).read_bytes())
+    cfg['outputLimit']=180000
+    (d/'job.new').write_text(json.dumps(cfg,ensure_ascii=False,indent=2))
+    (d/'job.new').replace(d/'job.json')
+    with (d/'events.jsonl').open('a') as f:print(json.dumps(dict(what='explicit extension',when=time.time(),prior=110000,limit=180000,signature=sig)),file=f)
+subprocess.run(['./agent','resume',name],check=True)

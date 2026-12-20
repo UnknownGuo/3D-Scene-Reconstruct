@@ -110,3 +110,18 @@ captures/
 /coarse/v3/checks/*
 !/coarse/v3/checks/plan.md
 !/coarse/v3/checks/extension.md
+# Local Pi state, worker traces, synthetic scenes, and private image checks.
+/pipeline/building_agent_v2/.pi/
+/pipeline/building_agent_v2/checks/
+/pipeline/building_agent_v2/diagnostics/
+/pipeline/building_agent_v2/login
+/pipeline/building_agent_v2/report/
+/pipeline/building_agent_v2/tests/test_*/
+/pipeline/building_agent_v2/tests/fixtures_evidence/
+/pipeline/building_agent_v2/tests/fixtures_render/
+/pipeline/building_agent_v2/tests/fixtures_scene/*
+!/pipeline/building_agent_v2/tests/fixtures_scene/probe_edit.py
+/pipeline/building_agent_v2/*.jsonl
+.npmrc
+auth.json
+credentials.json
