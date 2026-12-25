@@ -1,0 +1,2 @@
+# Optional reader for frozen PINHOLE reconstructions. Install after geometry.txt.
+pycolmap==4.2.1

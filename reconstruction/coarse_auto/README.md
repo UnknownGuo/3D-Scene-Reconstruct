@@ -47,6 +47,24 @@ source ./env.sh
 - 自动处理离群点、断差两侧、局部车位、坡面车轮接地与封闭车体、坡屋顶、临街墙线和墙脚。保留疑似对象的独立图层。对比两次同代码复跑可执行 `"$PY" tests/repro.py /path/run1/out /path/run2/out /private/repro.json`。
 - 浏览视图与电磁视图分开。按 `source` 阅读 `observed`、`inferred`、`placeholder` 和 `unknown`。原观测三角面才可标作观测，重建面和对象代理属于推断。对未确定区域保留缺口标注。
 
+## 复用现有室外粗模缓存
+
+[室外流程](../pipeline/outdoor/run_outdoor.sh) 已生成 `assembly/Scene.blend` 时，可选用 [tools/outdoor.py](tools/outdoor.py) 转换这一批任务的数值缓存。先按上文设置环境变量，安装可选的相机解析依赖。在 `UPSTREAM` 下保留原任务目录，选择一个新的私有中转目录。
+
+```bash
+"$PY" -m pip install -r requirements/outdoor.txt
+"$PY" tests/test_outdoor.py
+"$PY" tools/outdoor.py "$UPSTREAM" outdoor/jobs/area_01/run_01 \
+  pilots/imported/area_01 --id area_01 --templates assets/vehicles
+./start.sh --jobs 1 --lock "$UPSTREAM/pilots/imported/area_01/outdoor.lock.json"
+```
+
+- 每个任务需要 `source.json`、`alignment.json`、`dense_plan.json`、`depth.json`、`undistorted.json`、`semantic.json`，以及原有的 `masks/`、`mvs/sparse/`、`mvs/stereo/depth_maps/`、`geometry/extent.json`、`geometry/legacy_masks/votes.npz` 和完整 `assembly/`。只接受米制、0.5 米格距、去畸变后的 PINHOLE 相机。没有缓存时先运行室外流程。
+- 分组先于文件读取。已配准帧须全部属于 `role=model`。脚本核对相机、掩膜和几何深度的帧名与摘要，不访问照片，不重新计算相机位姿或深度。上游范围、对象清单、模板选择和原生网格沿用已有结果。
+- 按原索引重新投票。投影点与深度相差不超过 0.60 米时，每帧每类别最多计一次。至少两票且唯一领先才能给点赋类。车辆须具备清单中的机位关联，投影中心落入唯一实例，拒绝多车共用同一轮廓。没有匹配的视角不补造掩膜。
+- 中转目录的 `provenance.json` 保存来源摘要与计数。`outdoor.lock.json` 可直接复跑。若有多个任务，合并各自 `recipe.json` 的 `scenes` 列表，使用同一个模板目录，再执行上面的 `tools/freeze.py` 和 `start.sh`。输出仍依赖原始数值缓存。请将中转目录、清单、图片和产物留在私有存储。
+- 通过转换和网格检查只说明接口可用。请分开查看 `native_qa.json` 中的轮地净距、去占位面后的支撑、墙脚与地表接缝及对象相交记录。建模机位上的检查不能用作独立验收。
+
 ## 读取电磁导出
 
 复制整个 `rt/`，保留相对路径。在 Sionna 环境中执行以下代码。
