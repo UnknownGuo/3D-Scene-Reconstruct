@@ -4,6 +4,8 @@
 
 从 [reconstruction/README.md](reconstruction/README.md) 开始，包含航片输入检查、相机与稠密几何、语义投票、地形与水面、建筑和植被装配、可编辑 Blender 导出，以及单栋建筑的本地精修工具。只需粗模时请指定 `--through coarse`。安装、外部资产清单和不依赖实景数据的测试命令见该说明。下方保留早期实验记录。
 
+已有冻结上游时，使用[自动粗模与 Sionna RT 导出](reconstruction/coarse_auto/README.md)从空目录批量生成可编辑场景、网格与来源标注。
+
 [全区第二代粗模与建筑自主精修研发方案](docs/building-refinement/README.md)（方案 D，4B 修订版）包含六个模块的分工、逐轮几何检查与跨楼续修规则。可从[阶段 0 最小校准任务单](docs/building-refinement/stage-0.md)开始阅读。阶段 0 尚未执行。
 
 按 `v2.md` + `v2补丁.md` 实施的观测驱动 3D 场景重建工程。唯一源码仓库（Mac 严禁存放代码）。

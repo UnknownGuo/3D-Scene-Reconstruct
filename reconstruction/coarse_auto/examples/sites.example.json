@@ -1,0 +1,16 @@
+{
+  "templates": "assets/vehicles",
+  "scenes": [
+    {
+      "id": "area_01",
+      "title": "Example block",
+      "config": "areas/area_01/site.json",
+      "split": "areas/area_01/split.json",
+      "assembly": "areas/area_01/assembly",
+      "geometry": "areas/area_01/geometry.json",
+      "cloud": "areas/area_01/cloud.npz",
+      "masks": "areas/area_01/seg",
+      "depth": "areas/area_01/depth_maps"
+    }
+  ]
+}

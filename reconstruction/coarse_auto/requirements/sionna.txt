@@ -1,0 +1,5 @@
+# Separate CPU environment. A matching system LLVM is required.
+sionna-rt==2.2.0
+mitsuba==3.9.1
+drjit==1.5.0
+numpy==2.5.5

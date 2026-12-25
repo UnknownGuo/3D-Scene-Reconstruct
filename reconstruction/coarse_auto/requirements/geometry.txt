@@ -1,0 +1,10 @@
+# Tested with Linux CPython 3.12.3 and g++ 13.3.0. Blender is separate.
+numpy==2.5.5
+scipy==1.18.1
+shapely==2.2.0
+trimesh==5.2.0
+plyfile==1.1.5
+opencv-python-headless==5.0.0.93
+networkx==3.7
+rtree==1.4.1
+packaging==26.4
