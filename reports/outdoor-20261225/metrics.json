@@ -1,0 +1,403 @@
+{
+  "run_date": "2026-12-25",
+  "pipeline_commit": "6cd5289b7ec0fe98a68013e5ca0dcadb89b6d5a1",
+  "baseline": "previous outdoor assembly per scene",
+  "independent_acceptance": false,
+  "locked_files": 3792,
+  "batch_seconds": 1409.4,
+  "scenes": {
+    "industrial": {
+      "input": {
+        "registered": 473,
+        "model_partition": 473,
+        "excluded_from_model": 30,
+        "points": 13571921,
+        "car_contours": 83
+      },
+      "inventory_status": {
+        "review": 22,
+        "candidate": 7
+      },
+      "primary_objects": {
+        "building": 10,
+        "tree": 5,
+        "vehicle": 7
+      },
+      "primary_total": 22,
+      "import_spot_check": {
+        "checked_cloud": 12000,
+        "same": 12000
+      },
+      "rt": {
+        "objects": 36,
+        "vertices": 147781,
+        "triangles": 275678,
+        "closed_cars": 7,
+        "loaded_mesh_buffers_exact": true,
+        "checked_against_native": true,
+        "solver_calls": 0,
+        "sources": {
+          "inferred": 35,
+          "observed": 1
+        },
+        "role_counts": {
+          "ground": 2,
+          "riser": 1,
+          "roof": 10,
+          "tree": 5,
+          "vehicle": 7,
+          "visible_veg": 1,
+          "wall": 10
+        },
+        "unknown_domain_flag_cells": 853
+      },
+      "roof": {
+        "legacy_cells": 54948,
+        "legacy_with_returns": 53183,
+        "comparable": 53183,
+        "missing_from_legacy_support": 0,
+        "changed_over_cm": 14416,
+        "before": {
+          "median_m": 0.34938621520996094,
+          "p90_m": 1.3508140563964843,
+          "mean_m": 0.6403664350509644
+        },
+        "after": {
+          "median_m": 0.11781883239746094,
+          "p90_m": 1.0374614715576176,
+          "mean_m": 0.3991301953792572
+        }
+      },
+      "vehicles": {
+        "old": {
+          "display": {
+            "vehicles": 7,
+            "all_four": 7,
+            "wheels_missing": 0,
+            "over_6cm_complete": 4,
+            "over_6cm_any_measurable": 4,
+            "max_gap_complete_cm": 11.36408
+          },
+          "without_placeholder": {
+            "vehicles": 7,
+            "all_four": 0,
+            "wheels_missing": 21,
+            "over_6cm_complete": 0,
+            "over_6cm_any_measurable": 1,
+            "max_gap_complete_cm": null
+          }
+        },
+        "new": {
+          "display": {
+            "vehicles": 7,
+            "all_four": 7,
+            "wheels_missing": 0,
+            "over_6cm_complete": 0,
+            "over_6cm_any_measurable": 0,
+            "max_gap_complete_cm": 2.6014
+          },
+          "without_placeholder": {
+            "vehicles": 7,
+            "all_four": 4,
+            "wheels_missing": 5,
+            "over_6cm_complete": 0,
+            "over_6cm_any_measurable": 1,
+            "max_gap_complete_cm": 5.2526
+          }
+        }
+      },
+      "walls": {
+        "closed_perimeters_display": 6,
+        "joined_length_m": 1327.6037,
+        "joined_to_placeholder_m": 1309.2349,
+        "closed_display_intersect_rt_ground": 4,
+        "legacy": {
+          "building_pairs": 0,
+          "building_ground": 10
+        },
+        "display": {
+          "building_pairs": 0,
+          "building_ground": 0
+        },
+        "rt": {
+          "building_pairs": 0,
+          "building_ground": 6
+        }
+      },
+      "replay_compared": {
+        "arrays": 900,
+        "json": 25,
+        "ply_xml": 37
+      }
+    },
+    "vineyard": {
+      "input": {
+        "registered": 69,
+        "model_partition": 69,
+        "excluded_from_model": 4,
+        "points": 2318393,
+        "car_contours": 24
+      },
+      "inventory_status": {
+        "review": 8,
+        "candidate": 2
+      },
+      "primary_objects": {
+        "building": 1,
+        "tree": 6,
+        "vehicle": 1
+      },
+      "primary_total": 8,
+      "import_spot_check": {
+        "checked_cloud": 12000,
+        "same": 12000
+      },
+      "rt": {
+        "objects": 11,
+        "vertices": 45075,
+        "triangles": 82742,
+        "closed_cars": 1,
+        "loaded_mesh_buffers_exact": true,
+        "checked_against_native": true,
+        "solver_calls": 0,
+        "sources": {
+          "inferred": 10,
+          "observed": 1
+        },
+        "role_counts": {
+          "ground": 1,
+          "roof": 1,
+          "tree": 6,
+          "vehicle": 1,
+          "visible_veg": 1,
+          "wall": 1
+        },
+        "unknown_domain_flag_cells": 224
+      },
+      "roof": {
+        "legacy_cells": 99,
+        "legacy_with_returns": 99,
+        "comparable": 99,
+        "missing_from_legacy_support": 0,
+        "changed_over_cm": 98,
+        "before": {
+          "median_m": 0.3684120178222656,
+          "p90_m": 0.6148830413818359,
+          "mean_m": 0.3881509602069855
+        },
+        "after": {
+          "median_m": 0.09285640716552734,
+          "p90_m": 0.19388599395751957,
+          "mean_m": 0.16359750926494598
+        }
+      },
+      "vehicles": {
+        "old": {
+          "display": {
+            "vehicles": 1,
+            "all_four": 1,
+            "wheels_missing": 0,
+            "over_6cm_complete": 0,
+            "over_6cm_any_measurable": 0,
+            "max_gap_complete_cm": 0.13919
+          },
+          "without_placeholder": {
+            "vehicles": 1,
+            "all_four": 0,
+            "wheels_missing": 3,
+            "over_6cm_complete": 0,
+            "over_6cm_any_measurable": 1,
+            "max_gap_complete_cm": null
+          }
+        },
+        "new": {
+          "display": {
+            "vehicles": 1,
+            "all_four": 1,
+            "wheels_missing": 0,
+            "over_6cm_complete": 1,
+            "over_6cm_any_measurable": 1,
+            "max_gap_complete_cm": 7.55673
+          },
+          "without_placeholder": {
+            "vehicles": 1,
+            "all_four": 0,
+            "wheels_missing": 3,
+            "over_6cm_complete": 0,
+            "over_6cm_any_measurable": 1,
+            "max_gap_complete_cm": null
+          }
+        }
+      },
+      "walls": {
+        "closed_perimeters_display": 1,
+        "joined_length_m": 20.04,
+        "joined_to_placeholder_m": 20.04,
+        "closed_display_intersect_rt_ground": 0,
+        "legacy": {
+          "building_pairs": 0,
+          "building_ground": 1
+        },
+        "display": {
+          "building_pairs": 0,
+          "building_ground": 0
+        },
+        "rt": {
+          "building_pairs": 0,
+          "building_ground": 0
+        }
+      },
+      "replay_compared": {
+        "arrays": 407,
+        "json": 25,
+        "ply_xml": 12
+      }
+    },
+    "plymouth": {
+      "input": {
+        "registered": 1327,
+        "model_partition": 1337,
+        "excluded_from_model": 84,
+        "points": 28856257,
+        "car_contours": 1993
+      },
+      "inventory_status": {
+        "main": 51,
+        "review": 761,
+        "candidate": 29
+      },
+      "primary_objects": {
+        "building": 87,
+        "tree": 649,
+        "vehicle": 76
+      },
+      "primary_total": 812,
+      "import_spot_check": {
+        "checked_cloud": 12000,
+        "same": 12000
+      },
+      "rt": {
+        "objects": 904,
+        "vertices": 544748,
+        "triangles": 973130,
+        "closed_cars": 76,
+        "loaded_mesh_buffers_exact": true,
+        "checked_against_native": true,
+        "solver_calls": 0,
+        "sources": {
+          "inferred": 903,
+          "observed": 1
+        },
+        "role_counts": {
+          "ground": 2,
+          "riser": 1,
+          "roof": 87,
+          "tree": 649,
+          "vehicle": 76,
+          "visible_veg": 1,
+          "wall": 87,
+          "water": 1
+        },
+        "unknown_domain_flag_cells": 4714
+      },
+      "roof": {
+        "legacy_cells": 96034,
+        "legacy_with_returns": 95837,
+        "comparable": 95837,
+        "missing_from_legacy_support": 0,
+        "changed_over_cm": 256,
+        "before": {
+          "median_m": 0.1548938751220703,
+          "p90_m": 1.6647268295288102,
+          "mean_m": 0.5281763672828674
+        },
+        "after": {
+          "median_m": 0.15378379821777344,
+          "p90_m": 1.662777328491211,
+          "mean_m": 0.5267002582550049
+        }
+      },
+      "vehicles": {
+        "old": {
+          "display": {
+            "vehicles": 76,
+            "all_four": 76,
+            "wheels_missing": 0,
+            "over_6cm_complete": 30,
+            "over_6cm_any_measurable": 30,
+            "max_gap_complete_cm": 11.22773
+          },
+          "without_placeholder": {
+            "vehicles": 76,
+            "all_four": 3,
+            "wheels_missing": 233,
+            "over_6cm_complete": 2,
+            "over_6cm_any_measurable": 20,
+            "max_gap_complete_cm": 34.2219
+          }
+        },
+        "new": {
+          "display": {
+            "vehicles": 76,
+            "all_four": 76,
+            "wheels_missing": 0,
+            "over_6cm_complete": 7,
+            "over_6cm_any_measurable": 7,
+            "max_gap_complete_cm": 65.11186
+          },
+          "without_placeholder": {
+            "vehicles": 76,
+            "all_four": 46,
+            "wheels_missing": 58,
+            "over_6cm_complete": 1,
+            "over_6cm_any_measurable": 9,
+            "max_gap_complete_cm": 8.78119
+          }
+        }
+      },
+      "walls": {
+        "closed_perimeters_display": 57,
+        "joined_length_m": 4899.5042,
+        "joined_to_placeholder_m": 4693.8873,
+        "closed_display_intersect_rt_ground": 38,
+        "legacy": {
+          "building_pairs": 9,
+          "building_ground": 86
+        },
+        "display": {
+          "building_pairs": 7,
+          "building_ground": 27
+        },
+        "rt": {
+          "building_pairs": 5,
+          "building_ground": 62
+        }
+      },
+      "replay_compared": {
+        "arrays": 13742,
+        "json": 25,
+        "ply_xml": 905
+      }
+    }
+  },
+  "upstream_only": {
+    "mygla": {
+      "registered": 27,
+      "images": 29,
+      "exhaustive_fused_points": 316477,
+      "sequential_fused_points": 310744,
+      "metric_alignment": false,
+      "coarse_run": false,
+      "rt_export": false
+    },
+    "boruszyn": {
+      "registered": 46,
+      "images": 46,
+      "exhaustive_fused_points": 1506379,
+      "sequential_fused_points": 1473017,
+      "metric_alignment": false,
+      "coarse_run": false,
+      "rt_export": false
+    }
+  }
+}
