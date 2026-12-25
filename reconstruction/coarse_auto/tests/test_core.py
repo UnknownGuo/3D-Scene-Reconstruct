@@ -34,7 +34,7 @@ from geomcheck import verify
 from joints import checks, roof_heights, upward_faces, volume
 from payload import visible
 from prepare import ordergap
-from scene import file
+from scene import depth, file
 from seat import projection
 from street import canopy_candidate
 from support import local, plane_group
@@ -47,6 +47,17 @@ def tearDownModule():
 
 
 class InputPolicy(unittest.TestCase):
+    def test_small_depth_payload_and_truncation(self):
+        path = root / "small.bin"
+        z = np.arange(12, dtype="<f4").reshape(3, 4)
+        payload = b"4&3&1&" + z.tobytes()
+        path.write_bytes(payload)
+        np.testing.assert_array_equal(depth(path), z)
+        for invalid in [payload[:-1], payload + b"!", b"invalid"]:
+            path.write_bytes(invalid)
+            with self.assertRaises(ValueError):
+                depth(path)
+
     @classmethod
     def setUpClass(cls):
         p = root / "up"

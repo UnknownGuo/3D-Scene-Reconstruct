@@ -227,7 +227,9 @@ def depth(p):
         check(len(h) == 4, "short header")
         w, j, c = map(int, h[:3])
         check(w > 0 and j > 0 and c == 1, "depth shape")
-        f.seek(128 - len(h[3]))
+        start = f.tell() - len(h[3])
+        check(f.seek(0, 2) == start + 4 * w * j, "depth payload length")
+        f.seek(start)
         return np.fromfile(f, "<f4").reshape(j, w)
 
 
