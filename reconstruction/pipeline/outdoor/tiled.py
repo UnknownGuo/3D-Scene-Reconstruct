@@ -1,5 +1,6 @@
 """A multi-image observation tool for the existing agent. The ordinary roof path stays available."""
 from agent_loop import *
+from scene_pipeline.revisions import package_hashes
 from tile_views import TileEvidence,find_tiles,overview_row,split_role,cells
 import adaptive,evidence_tools,bake as atlas,panels
 
@@ -92,7 +93,9 @@ def run_tiles(root,subject=None):
              bake=clone(atlas,texture_cameras=texture_pool).bake,search=clone(panels,texture_cameras=texture_pool).search,deliver=release)
     return package.session(root,subject)
 def stamp_files():
-    return {n:sha(X/n) for n in ['tiled.py','adaptive.py','tile_views.py','TILED.md','competition.py','agent_loop.py','RETRY.md','architect.py','bake.py','panels.py','roof_tools.py','evidence_tools.py','wall_tools.py','spans.py','plateaus.py','structure_pass.py']}
+    files = {n:sha(X/n) for n in ['tiled.py','adaptive.py','tile_views.py','TILED.md','competition.py','agent_loop.py','RETRY.md','architect.py','bake.py','panels.py','roof_tools.py','evidence_tools.py','wall_tools.py','spans.py','plateaus.py','structure_pass.py']}
+    files.update(package_hashes(X, sha))
+    return files
 if __name__=='__main__':
     import argparse
     ap=argparse.ArgumentParser()
