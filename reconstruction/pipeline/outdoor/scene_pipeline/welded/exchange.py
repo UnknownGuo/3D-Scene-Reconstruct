@@ -51,9 +51,14 @@ def normalize(x, allowed, n):
         if x not in allowed:
             raise ValueError(x)
         return np.full(n, allowed.index(x), np.uint8)
-    a = np.asarray(x).astype(str)
+    a = np.asarray(x)
     if a.shape != (n,):
         raise ValueError((a.shape, n))
+    if a.dtype.kind in "iu":
+        if a.size and (a.min() < 0 or a.max() >= len(allowed)):
+            raise ValueError("face code outside shared dictionary")
+        return a.astype(np.uint8, copy=False)
+    a = a.astype(str)
     names, inds = np.unique(a, return_inverse=True)
     return np.array([allowed.index(m) for m in names], np.uint8)[inds.reshape(-1)]
 
