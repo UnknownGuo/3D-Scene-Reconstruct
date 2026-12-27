@@ -1,0 +1,21 @@
+"""Rejoin source/target scene hashes, exact camera settings and display-only water proofs for the private readout."""
+from core import *
+import hashlib,math
+
+def bind(src):
+    b=dict(script=sha(__file__),views={},proof={},overlays={},context={});meta={}
+    for s in sites:
+        p=Path('assembled_d5',s);u=Path('../integrated',s);f=Path('cert5',s+'.json');cert=load(f);z=load(p/'cold.json');r=load(p/'rt_check.json');q=load(p/'proof.json');cur=next(x for x in src['scenes']if x['id']==s)
+        req(cert['hold'] and not cert['errors'] and cert['hold']==cur['holds'],'hold drift '+s);req(len(cert['hashes'])==21 and all(sha(p/k)==v for k,v in cert['hashes'].items()),'stale checks '+s);req(r['status']=='pass' and r['version']=='2.2.0' and not r['merge_shapes'] and r['all_positions_bitwise'] and r['all_indices_bitwise'] and all(sha(p/'rt'/k)==v for k,v in r['file_sha256'].items()),'rt '+s)
+        req(z['version']=='5.2.2 LTS' and z['active_terrain_unique']and z['terrain_bitwise'] and z['land_faces']==cur['faces'][2] and z['motion_roundtrip']and z['copy_labels_verified']and z['max_unchanged_drift']==0,'display '+s);req(not any(z[k] for k in ['missing','split_errors','first_open_log_errors','cold_errors','provenance_cache_mismatch']),'readback '+s);req(z['log_sha']==sha(p/'blender-open.log')and z['sha']==q['sha']['blend']==cert['hashes']['model.blend']==cur['hash'],'model '+s)
+        b['proof'][s]=dict(cold=sha(p/'cold.json'),rt=sha(p/'rt_check.json'),seal=sha(p/'proof.json'),binding=sha(f),edited=z['motion_roundtrip'],one_terrain=z['active_terrain_unique'],same_indices=r['all_indices_bitwise'],same_positions=r['all_positions_bitwise'],pending=cert['hold'],nfiles=len(cert['hashes']),log=z['log_sha']);meta[s]=dict(old=sha(u/'model.blend'),d5=cur['hash'],old_rt=sha(u/'rt/manifest.json'),rt=sha(p/'rt/manifest.json'))
+        for v in load(p/'display.json')['extras']:
+            if v['kind']!='water_tone':continue
+            e=v['evidence'];req(e['display_only'] and v['rt_omit'] and e['decision']=='pending_exact_model'and not e['semantic_promoted'] and e['confirmed_semantic']is None and e['semantic_answer']is None and e['min_votes']>=3 and e['depth_two']==e['cells'] and e['support_area_fraction']>=1-1.e-6 and e['area_m2']>0 and e['display_offset_m']==.003,'unsupported water label');req(v['mesh_sha']==sha(v['mesh']),'water mesh');zv=np.load(v['mesh'])['v'][:,2].astype('f8');err=float(np.max(abs(zv-e['water_z']-.003)));req(err<1.e-5,'water height');name=s+'/'+v['id'];req(name not in b['overlays'],'water duplicate');b['overlays'][name]=dict(mesh=v['mesh_sha'],err=err,cells=e['cells'],support=e['support_area_fraction'],area=e['area_m2'],semantic=False,display=True)
+    req(len(b['overlays'])==4 and sum(z['cells']for z in b['overlays'].values())==180,'water population');
+    for c in src['cards']:
+        s=c['site'];name=c['id'];d=Path('private',c['src']);reg=d/'registry.json';a=next(v for v in load(reg) if v['key']==name);req(a['role']==c['role']=='modeling'and a['frame_name']==c['frame_name'] and a['site']==s,'view identity');pose=hashlib.sha256(json.dumps({k:a[k]for k in ['C','K','R','size']},sort_keys=True).encode()).hexdigest();req(pose==c['pose_hash']==a['pose_hash'] and a['photo_sha']==c['sha']['photo']==sha(d/'photo'/(name+'.png')),'frame changed');items=[];sign=[]
+        for side,model,rt in [('before','old','old_rt'),('after','d5','rt')]:
+            f=d/side/(name+'.json');t=load(f);req(t['pose_hash']==pose and t['site']==s and t['key']==name and t['registry_sha']==sha(reg) and t['sha256']==sha(f.with_suffix('.png'))==c['sha'][side],side+' image '+name);req(t['model_sha']==meta[s][model] and t['rt_sha']==meta[s][rt],side+' sources '+name);req(t['script']==sha('review/optix5.py') and t['backend']=='OPTIX'and t['engine']=='CYCLES'and t['samples']==64 and t['denoise']is False and t['max_KRT_px']<.05,'settings '+name);items.append({k:v for k,v in t.items() if k not in ['rt_sha','sha256','model_sha']});sign.append(sha(f))
+        req(items[0]==items[1],'different cameras or lighting settings '+name);req(name not in b['views'],'duplicate view');b['views'][name]=dict(**meta[s],views=sign,pose=pose,same=True,photo=a['photo_sha'],registry=sha(reg),sensor_width=a['native_width'],renderer=items[0]['script'])
+    req(len(b['views'])==25,'unbound cards');return b

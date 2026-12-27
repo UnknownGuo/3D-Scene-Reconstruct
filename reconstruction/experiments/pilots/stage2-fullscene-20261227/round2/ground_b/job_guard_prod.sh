@@ -1,0 +1,2 @@
+#!/bin/bash
+set -uo pipefail; umask 077; log="$HOME/logs/s2g2_guard_prod"; test ! -e "$log.log" && test ! -f "$log.exit" || exit 3; (set -euo pipefail; B=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P); G="$B/round2/ground"; source "$B/../product12-20261226-Oc24T5Uq/env.sh"; export MPLCONFIGDIR="$G/mpl" TMPDIR="$G/tmp" XDG_CACHE_HOME="$G/cache"; cd "$B"; cd "$G"; ulimit -v 12582912; bash run.sh "$G/guarded") 2>&1 | tee -a "$log.log"; rc=${PIPESTATUS[0]}; printf "%s\n" "$rc" >"$log.exit"; exit "$rc"

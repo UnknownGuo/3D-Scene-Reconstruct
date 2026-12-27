@@ -1,0 +1,12 @@
+from core import *
+import unittest,base64,hashlib,re
+class Deliver(unittest.TestCase):
+ def test_final(self):
+  f=Path('book5/inspect7/index.html');self.assertTrue(f.is_file(),'no final evidence package');s=f.read_text();self.assertNotIn('@@',s);self.assertIn('HOLD',s);self.assertIn('同开关',s);self.assertIn('首交面',s);self.assertFalse(any(k in s for k in ['http://','https://','fetch(','/home/','/Users/','api_key=','Bearer ']));data=json.loads(s.split('<script id="packet" type="application/json">')[1].split('</script>')[0]);self.assertFalse(data['accept']or data['transfer']);self.assertEqual(len(data['cards']),25);self.assertEqual(sum(len(v['ledger'])for v in data['scenes']),258);sup=data['contrast7'];self.assertEqual(set(sup['sites']),set(sites));self.assertEqual(sum(t['n']for t in sup['sites'].values()),939);self.assertEqual(sup['builder'],sha('review/inspect7.py'));self.assertEqual(sup['source'],sha('book5/final6/index.html'));self.assertEqual(sup['controller'],sha('review/control7.py'));self.assertEqual(len(sup['views']),3);self.assertEqual(len(sup['water']),7);self.assertEqual(sum(x['rescanned']for x in sup['water']),29);self.assertEqual(sum(x['repaired_cells']for x in sup['water']),57);self.assertEqual(len(sup['tests']),2);self.assertEqual(set(v['seed']for v in sup['tests']),{42,73});self.assertEqual(len(sup['events']),939);self.assertEqual(sum(x['n']for x in sup['views'].values()),3072000)
+  for row in sup['tests']:
+   for mode in ['split','joined']:
+    it=row[mode];self.assertEqual(it['parent'],it['shared']+it['lost']);self.assertEqual(it['active'],it['shared']+it['new']);self.assertEqual(sum(q[str(row['seed'])][mode]['lost']for q in sup['events']),it['lost']);self.assertEqual(sum(t[str(row['seed'])][mode]['lost']for t in sup['sites'].values()),it['lost'])
+  for record in data['scenes']:
+   site=record['id'];pt=Path('control7',site);self.assertEqual(sup['sites'][site]['receipt'],sha(pt/'cold.json'));self.assertEqual({i['name']for i in record['rows']},{v['name']for v in sup['events']if v['site']==site});self.assertEqual(record['hash'],sha(Path('assembled_d5',site,'model.blend')))
+  pics=re.findall('src="data:image/png;base64,([a-zA-Z0-9+/=]+)"',s);self.assertEqual(len(pics),6);expect={v['digest']for v in data['x6']['cuts']}|{v['overlay']for v in sup['views'].values()};self.assertEqual({hashlib.sha256(base64.b64decode(q,validate=True)).hexdigest()for q in pics},expect)
+if __name__=='__main__':unittest.main()
