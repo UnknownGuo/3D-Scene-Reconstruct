@@ -1,0 +1,85 @@
+"""Build independent baseline and active assemblies from one map snapshot."""
+
+from collections import Counter
+import shutil
+
+from coreio import load, log, save, sha
+from scene_pipeline.contracts import MAP_INPUTS
+from .ground import lower_under_roofs
+from .placement import assign_materials, envelopes, reseat_vehicles
+
+
+OBJECT_TABLES = ("buildings", "trees", "vehicles")
+
+
+def _snapshot(scene):
+    base, out = scene.root / "base", scene.root / "assembly"
+    for folder in (base, out):
+        folder.mkdir(exist_ok=True)
+        for name in MAP_INPUTS:
+            shutil.copyfile(scene.out / name, folder / name)
+    return base, out
+
+
+def _statuses(folder):
+    return {
+        name: Counter(row["status"] for row in load(folder / (name + ".json")))
+        for name in OBJECT_TABLES
+    }
+
+
+def _baseline(scene, base, operators, floor_test):
+    operators.terrain.run(scene.key)
+    floor_test(scene, base)
+    operators.ob.run(scene.key)
+    operators.cars.run(scene.key)
+    counts = _statuses(base)
+    save(
+        base / "baseline.json",
+        dict(
+            counts=counts,
+            terrain=load(base / "land.json"),
+            weights=sha(scene.root / "semantic.json"),
+        ),
+    )
+    log("V5 operators", counts)
+    return counts
+
+
+def _revise_grade(out, store):
+    grid = store.arrays(out / "grid.npz")
+    plane, changes = lower_under_roofs(grid, store.arrays(out / "plane.npz"))
+    store.persist(out / "plane.npz", **plane)
+    domain = load(out / "domain.json")
+    domain.update(plane=sha(out / "plane.npz"), roof_guard=changes)
+    save(out / "domain.json", domain)
+    return grid, plane, changes
+
+
+def assemble(scene, *, scope, store, floor_test, fill, seat, materials):
+    """Scope is selected per directory so terrain variants can leave base untouched."""
+    base, out = _snapshot(scene)
+    original = _baseline(scene, base, scope(scene, base), floor_test)
+    grid, plane, changes = _revise_grade(out, store)
+
+    operators = scope(scene, out)
+    operators.terrain.run(scene.key)
+    land = floor_test(scene, out)
+    added = fill(land, plane)
+    store.persist(out / "land.npz", **land)
+    floor_test(scene, out)
+
+    built = envelopes(scene.key, out, grid, operators, seat)
+    assign_materials(scene, out, land, grid, materials)
+    floor_test(scene, out)
+    reseat_vehicles(scene.key, out, land, built, operators.transport)
+
+    active = _statuses(out)
+    save(
+        out / "pre_mesh.json",
+        dict(
+            baseline=original, active=active, adjusted_ground_regions=changes, added_display=added
+        ),
+    )
+    log("before solids", active)
+    return out
