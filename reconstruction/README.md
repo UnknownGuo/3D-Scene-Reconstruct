@@ -10,7 +10,7 @@
 
 ## LoD1 与 LoD2.2
 
-[主线结构与运行说明](pipeline/outdoor/ARCHITECTURE.md) 按输入区分航片粗模和冻结对象双端装配，列出模块职责、回执约定、逐栋回退规则与合成复验命令。已有对象交换件时可直接使用 [assemble_release.py](pipeline/outdoor/assemble_release.py)。
+[主线结构与运行说明](pipeline/outdoor/ARCHITECTURE.md) 提供航片到整景双端交付的命令。`--through lod22` 先完成 LoD1 结构修订，再按栋生成并审查候选，最后从同一份网格生成 `model.blend` 和默认焊接 `rt/`。未晋级建筑沿用 LoD1 原件。已有冻结对象交换件时可直接使用 [assemble_release.py](pipeline/outdoor/assemble_release.py)。
 
 ## 从干净检出验证代码
 
@@ -20,7 +20,7 @@
 cd reconstruction
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r coarse/requirements.txt
+python -m pip install -r pipeline/outdoor/requirements-lod22.txt
 # Blender 不在 PATH 时设置 RECON_BLENDER，Xvfb 同理设置 RECON_XVFB
 bash prepare.sh
 bash check.sh
@@ -44,9 +44,15 @@ bash pipeline/outdoor/run_outdoor.sh --id my_site --batch inspect01 \
 bash check_assets.sh
 bash pipeline/outdoor/run_outdoor.sh --id my_site --batch r01 \
   --images "$PHOTOS" --through coarse
+
+# 整景交付也可以直接从航片起跑。相同输入、资产与代码下复用已通过核查的粗模。
+# RT_PYTHON 指向另一个装有 sionna-rt 2.2.x 的 Python，RUN 是与照片及 jobs 分开的私有目录。
+bash pipeline/outdoor/run_outdoor.sh --id my_site --batch r01 \
+  --images "$PHOTOS" --through lod22 --rt-python "${RT_PYTHON:?}" \
+  --lod22-work "${RUN:?}/private" --dest "$RUN/delivery"
 ```
 
-可停在 `inspect`、`sparse`、`geometry` 或 `coarse`。只做粗模时请显式写 `--through coarse`。原研究入口默认继续到 `refined`，会调用本地单栋建筑工具。`audit` 会进一步锁定并检查该批次的核查帧，应先确定照片的使用授权与分组。既有保留组和备用组不得作为新场景输入。
+可停在 `inspect`、`sparse`、`geometry` 或 `coarse`。只做粗模时请显式写 `--through coarse`。整景交付请显式写 `--through lod22`，此时场景名仅支持英文字母、数字与下划线，不能指定单栋。原研究入口默认继续到 `refined`，会调用本地单栋建筑工具。`audit` 会进一步锁定并检查该批次的核查帧，应先确定照片的使用授权与分组。既有保留组和备用组不得作为新场景输入。
 
 相同输入与代码可以复用通过校验的阶段记录。更换照片、资产、模板、程序或影响结果的参数时，请用新的 `--batch`。初次检查后才补齐车辆资产或更改环境时请换批次。场景名用字母或数字开头，只使用字母、数字、下划线和连字符，并为派生批次留出长度。
 
