@@ -7,9 +7,7 @@ def one(path,shape,c):
     if not size:raise ValueError('zero bytes')
     w,h=shape
     with path.open('rb')as f:
-        header=f.read(96).split(b'&',3)
-        require(len(header)==4 and tuple(map(int,header[:3]))==(w,h,c),'dimensions')
-        start=96-len(header[3])
+        start = map_payload_offset(f, w, h, c)
         require(start+w*h*c*4==size,'length')
         try:hole=os.lseek(f.fileno(),0,os.SEEK_HOLE)
         except OSError:hole=size

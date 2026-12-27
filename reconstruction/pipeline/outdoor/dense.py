@@ -39,9 +39,9 @@ def align(root):
     save(root/'alignment.json',rec);log('alignment',rec['projection']['source'],roll['xyz'],table)
     return reg
 def checkmap(p,w,h,k):
-    with p.open('rb') as f:g=f.read(96).split(b'&',3)
-    require(len(g)==4 and tuple(map(int,g[:3]))==(w,h,k),'unexpected dimensions '+str(p))
-    offset=96-len(g[3]);require(p.stat().st_size==offset+w*h*k*4,'short depth map')
+    with p.open('rb') as f:
+        offset = map_payload_offset(f, w, h, k)
+    require(p.stat().st_size==offset+w*h*k*4,'short depth map')
     a=np.memmap(p,offset=offset,dtype='<f4',mode='r')
     require(np.isfinite(a).all(),'non-finite data')
     return int((a>0).sum()) if k==1 else None

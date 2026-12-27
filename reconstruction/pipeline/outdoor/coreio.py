@@ -47,6 +47,16 @@ def frame_index(rows, expected, label):
     return result
 
 
+def map_payload_offset(stream, width, height, channels):
+    """Return the byte position following COLMAP's three ASCII dimension fields."""
+    prefix = stream.read(96)
+    fields = prefix.split(b'&', 3)
+    expected = (width, height, channels)
+    require(len(fields) == 4 and min(expected) > 0 and tuple(map(int, fields[:3])) == expected,
+            'unexpected dimensions ' + str(stream.name))
+    return len(prefix) - len(fields[3])
+
+
 def stamp():return time.strftime('%Y-%m-%dT%H:%M:%S%z')
 def fingerprint(obj):return hashlib.sha256(json.dumps(obj,sort_keys=True,default=conv).encode()).hexdigest()
 def log(*args):print(stamp(),*args,flush=True)
