@@ -108,7 +108,8 @@ def _walk_tiff(t: bytes) -> dict:
 
 
 def parse_one(p: Path, root: Path) -> dict:
-    buf = p.open("rb").read(HEADER)
+    with p.open("rb") as stream:
+        buf = stream.read(HEADER)
     x = _xmp_all(buf)
     e = _exif(buf)
     rec = {
