@@ -29,15 +29,16 @@ class Scene:
         self.mask_dir=self.root/'masks';self.semantic=None;self.hashes={}
         if semantic:
             self.semantic=load(self.root/'semantic.json')
-            self.hashes={i['name']:i['sha256'] for i in self.semantic['frames']}
+            indexed = frame_index(self.semantic['frames'], self.names, 'semantic.json')
+            self.hashes = {name: row['sha256'] for name, row in indexed.items()}
             require(self.names==sorted(self.hashes) and self.semantic['source']==fingerprint(load(self.mask_dir/'binding.json')),'semantic cache mismatch')
         if check:
             rec=load(self.root/'fusion.json')
             require(rec['cloud']==sha(self.cloud) and rec['params']==sha(self.root/'dense_plan.json'),'fusion mismatch')
             plan=load(self.root/'dense_plan.json')
             require(plan['images']==self.names and plan['source']==self.source['digest'] and plan['alignment']==sha(self.root/'alignment.json'),'plan mismatch')
-            for row in load(self.root/'depth.json')['frames']:
-                n=row['name'];require(n in self.fs,'foreign frame')
+            depths = frame_index(load(self.root/'depth.json')['frames'], self.fs, 'depth.json')
+            for n, row in depths.items():
                 require(sha(self.pictures/n)==self.approved[n] and sha(self.depth/(n+'.geometric.bin'))==row['z_sha'],'geometry changed '+n)
                 require(row['size']==list(self.fs[n][-2:]),'geometry dimensions')
                 if semantic:require(sha(self.mask_dir/(Path(n).stem+'.npz'))==self.hashes[n],'different mask '+n)

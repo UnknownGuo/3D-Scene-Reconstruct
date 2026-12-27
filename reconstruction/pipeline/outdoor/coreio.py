@@ -30,6 +30,23 @@ def outputs_match(root, recorded, expected):
                for name, digest in recorded.items())
 
 
+def frame_index(rows, expected, label):
+    """Index a complete, one-to-one frame ledger without discarding duplicate rows."""
+    require(isinstance(rows, list), 'invalid frame list in ' + label)
+    names = set(expected)
+    require(len(names) == len(expected), 'duplicate camera in ' + label)
+    result = {}
+    for row in rows:
+        require(isinstance(row, dict) and isinstance(row.get('name'), str),
+                'invalid frame entry in ' + label)
+        name = row['name']
+        require(name in names, 'foreign frame in ' + label)
+        require(name not in result, 'duplicate frame in ' + label)
+        result[name] = row
+    require(result.keys() == names, 'missing frame in ' + label)
+    return result
+
+
 def stamp():return time.strftime('%Y-%m-%dT%H:%M:%S%z')
 def fingerprint(obj):return hashlib.sha256(json.dumps(obj,sort_keys=True,default=conv).encode()).hexdigest()
 def log(*args):print(stamp(),*args,flush=True)

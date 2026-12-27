@@ -62,7 +62,10 @@ def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
         r=safe_run([COL,'image_undistorter','--image_path',root/'photos','--input_path',rec,'--output_path',d,'--max_image_size',dim,'--num_patch_match_src_images',numsrc],root/'undistort.log',env())
         require(sorted(p.name for p in (d/'images').iterdir())==names,'undistorted subset')
         save(root/'undistorted.json',dict(metadata=r,images={n:sha(d/'images'/n) for n in names}))
-    else:require(all(sha(d/'images'/n)==a for n,a in load(root/'undistorted.json')['images'].items()),'changed image')
+    else:
+        require(sorted(p.name for p in (d/'images').iterdir()) == names and
+                outputs_match(d/'images', load(root/'undistorted.json')['images'], names),
+                'changed image')
     if not (root/'depth.json').exists():
         with gpu():
             q=safe_run([COL,'patch_match_stereo','--workspace_path',d,'--PatchMatchStereo.gpu_index',0,'--PatchMatchStereo.geom_consistency',1,'--PatchMatchStereo.cache_size',4,'--PatchMatchStereo.num_iterations',steps,'--PatchMatchStereo.num_samples',samples],root/'mvs.log',env())
@@ -74,6 +77,13 @@ def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
             pos=checkmap(f,w,h,1);checkmap(g,w,h,3)
             checks.append(dict(name=n,pixels=w*h,positive=pos,z_sha=sha(f),n_sha=sha(g),size=[w,h]))
         save(root/'depth.json',dict(frames=checks,execution=q,valid_fraction=sum(i['positive'] for i in checks)/sum(i['pixels'] for i in checks)))
+    else:
+        rows = frame_index(load(root/'depth.json')['frames'], names, 'depth.json')
+        for folder, key in [('depth_maps', 'z_sha'), ('normal_maps', 'n_sha')]:
+            maps = d / 'stereo' / folder
+            hashes = {name + '.geometric.bin': row[key] for name, row in rows.items()}
+            require(outputs_match(maps, hashes, {p.name for p in maps.glob('*.geometric.bin')}),
+                    'missing, alien or changed ' + folder)
     if not (root/'fusion.json').exists():
         dst=d/'fused.ply';tmp=d/'output.part.ply'
         q=safe_run([COL,'stereo_fusion','--workspace_path',d,'--input_type','geometric','--output_path',tmp,'--StereoFusion.num_threads',6,'--StereoFusion.use_cache',int(len(names)>200),'--StereoFusion.cache_size',6],root/'fusion.log',env())
@@ -82,8 +92,10 @@ def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
         tmp.replace(dst);vis=Path(str(tmp)+'.vis')
         if vis.exists():vis.replace(str(dst)+'.vis')
         save(root/'fusion.json',dict(params=sha(flag),points=a.count,cloud=sha(dst),execution=q))
-    require(sha(d/'fused.ply')==load(root/'fusion.json')['cloud'],'changed fused cloud')
-    log('done',root,load(root/'fusion.json')['points'])
+    fusion = load(root/'fusion.json')
+    require(fusion.get('params') == sha(flag), 'changed fusion plan')
+    require(sha(d/'fused.ply') == fusion['cloud'], 'changed fused cloud')
+    log('done', root, fusion['points'])
 if __name__=='__main__':
     task=sys.argv[1];root=path_for(task,sys.argv[2] if len(sys.argv)>2 else 'first')
     with exclusive(root,'dense'):run(root)

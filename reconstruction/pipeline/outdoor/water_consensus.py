@@ -52,8 +52,8 @@ def projected(scene, footprint, height):
     logbook=[]
     if len(ids):
         require(len(scene.names)<65535 and np.isfinite(points).all(),'unsupported projection dimensions')
-        depths={r['name']:r['z_sha'] for r in load(scene.root/'depth.json')['frames']}
-        require(set(depths)==set(scene.fs),'wrong cameras')
+        rows = frame_index(load(scene.root/'depth.json')['frames'], scene.fs, 'depth.json')
+        depths = {name: row['z_sha'] for name, row in rows.items()}
         for name,f in scene.fs.items():
             R,t,C,K,W,H=f
             pix,z,ok=project(points,f)
