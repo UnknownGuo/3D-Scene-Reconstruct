@@ -1,0 +1,3 @@
+-r ../../coarse/requirements.txt
+libigl==2.6.3
+manifold3d==4.0.0
