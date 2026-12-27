@@ -9,23 +9,34 @@ All rejections are recorded as failures.jsonl entries and exit non-zero.
 Sealed A-zone test photos are never opened by this entry; only their paths
 are consulted (from frames.csv metadata).
 """
-import argparse, csv, hashlib, json, os, sys, time
-from pathlib import Path
+import argparse, csv, hashlib, json, os, stat, sys, time
+from pathlib import Path, PureWindowsPath
 
 PIPE = Path(__file__).resolve().parent.parent
 FRAMES = Path.home() / "data2/colmap_dense/m1/frames.csv"
 GATE = Path.home() / "data3/mea_0910_data/丽水/3_场景重构/小区_city_v2/sfm_branch/gate1"
 
 
-def sha256(p: Path) -> str:
+def stream_sha256(f) -> str:
     h = hashlib.sha256()
-    with open(p, "rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
+    for b in iter(lambda: f.read(1 << 20), b""):
+        h.update(b)
     return h.hexdigest()
 
 
+def sha256(p: Path) -> str:
+    with open(p, "rb") as f:
+        return stream_sha256(f)
+
+
+def check_name(value: str, field: str):
+    if (not value or value in (".", "..") or "/" in value or "\\" in value
+            or "\x00" in value or PureWindowsPath(value).drive):
+        raise SystemExit(f"invalid {field}: expected one path component")
+
+
 def load_config(site: str) -> dict:
+    check_name(site, "site")
     cfgp = PIPE / f"configs/site_{site}.json"
     if not cfgp.exists():
         raise SystemExit(f"unknown site config: {cfgp}")
@@ -53,6 +64,20 @@ def code_sha() -> str:
     return h.hexdigest()[:16]
 
 
+def open_photo(root: Path, path: Path):
+    """Open a validated relative path without following links, even in parent directories."""
+    directory = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for part in path.parts[:-1]:
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        return os.fdopen(fd, "rb")
+    finally:
+        os.close(directory)
+
+
 def validate(site: str, full_digest: bool = True) -> list:
     cfg = load_config(site)
     fails = []
@@ -66,31 +91,65 @@ def validate(site: str, full_digest: bool = True) -> list:
     shared = a_shared_paths() if site == "b_block" else set()
     by_group = {}
     by_cycle = {}
-    for p in frz["photos"]:
-        by_group.setdefault(p["group"], []).append(p)
+    # Complete metadata checks first. An excluded row may follow a modeling alias.
+    modeling = {"modeling", "modeling_dev_check"}
+    def photo_key(name):
+        return os.path.normpath(root / name.replace("\\", "/"))
+
+    sealed = {photo_key(name) for name in sealed}
+    shared = {photo_key(name) for name in shared}
+    excluded = set()
+    candidates = []
+    for index, p in enumerate(frz["photos"]):
+        group = p["group"]
+        by_group.setdefault(group, []).append(p)
         cyc = (p["batch"] if "batch" in p else p["cycle"].split("#")[0], p["cycle"])
-        by_cycle.setdefault(cyc, set()).add(p["group"])
+        by_cycle.setdefault(cyc, set()).add(group)
         rp = p["rel_path"]
-        if rp in sealed:
+        name = photo_key(rp)
+        if name in sealed:
             fails.append({"check": "sealed_excluded", "photo": rp})
-        if rp in shared:
+        if name in shared:
             fails.append({"check": "ab_intersection_excluded", "photo": rp})
-        f = root / rp
-        if not f.exists():
-            fails.append({"check": "file_exists", "photo": rp})
-            continue
-        if full_digest or (frz["photos"].index(p) % 20 == 0):
-            if p.get("sha256") and sha256(f) != p["sha256"]:
-                fails.append({"check": "digest", "photo": rp})
-        if p.get("group") in ("holdout", "backup"):
+        if group not in modeling:
+            excluded.add(name)
+            if group not in ("holdout", "backup"):
+                fails.append({"check": "unknown_group", "photo": rp})
             if p.get("dev_check"):
                 fails.append({"check": "dev_check_in_holdout", "photo": rp})
             if p.get("dev_seen_thumb"):
                 fails.append({"check": "dev_seen_in_holdout", "photo": rp})
             if p.get("trial"):
                 fails.append({"check": "trial_in_holdout", "photo": rp})
-        elif p.get("sha256") and f.stat().st_size < 1024:
-            fails.append({"check": "size", "photo": rp})
+        path = Path(rp)
+        if (not path.parts or path.is_absolute() or ".." in path.parts
+                or "\\" in rp or "\x00" in rp or PureWindowsPath(rp).drive):
+            fails.append({"check": "photo_path", "photo": rp})
+        elif group in modeling and name not in sealed and name not in shared:
+            candidates.append((index, p, cyc, path))
+    for index, p, cyc, path in candidates:
+        rp = p["rel_path"]
+        if photo_key(rp) in excluded:
+            fails.append({"check": "excluded_overlap", "photo": rp})
+            continue
+        if len(by_cycle[cyc]) > 1:
+            continue  # rejected below, do not inspect any member of a mixed cycle
+        try:
+            with open_photo(root, path) as photo:
+                info = os.fstat(photo.fileno())
+                if not stat.S_ISREG(info.st_mode):
+                    fails.append({"check": "photo_path", "photo": rp})
+                    continue
+                if p.get("sha256"):
+                    if full_digest or index % 20 == 0:
+                        if stream_sha256(photo) != p["sha256"]:
+                            fails.append({"check": "digest", "photo": rp})
+                    if info.st_size < 1024:
+                        fails.append({"check": "size", "photo": rp})
+        except FileNotFoundError:
+            fails.append({"check": "file_exists", "photo": rp})
+        except OSError as exc:
+            fails.append({"check": "photo_path", "photo": rp, "errno": exc.errno})
     for cyc, groups in by_cycle.items():
         if len(groups) > 1:
             fails.append({"check": "cycle_integrity", "cycle": str(cyc), "groups": sorted(groups)})
@@ -105,6 +164,7 @@ def validate(site: str, full_digest: bool = True) -> list:
 
 
 def prepare(site: str, run_id: str) -> dict:
+    check_name(run_id, "run ID")
     cfg = load_config(site)
     fpath = PIPE / cfg["freeze_path"] if cfg.get("freeze_path") else None
     fsha = sha256(fpath) if fpath and fpath.exists() else None
