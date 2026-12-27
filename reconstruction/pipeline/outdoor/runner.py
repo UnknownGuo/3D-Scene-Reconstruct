@@ -3,6 +3,14 @@ from coreio import *
 from builders import clone
 from lock_scene import mutable,verify
 import integrated,product
+
+STRUCTURE_OUTPUTS = (
+    'structure.json', 'source.json', 'assembly/Scene.blend', 'assembly/Scene.ui.json',
+    'assembly/qa.json', 'assembly/land.npz', 'assembly/render.npz', 'assembly/solids.npz',
+    'assembly/inventory.json', 'diagnostics/health.json',
+)
+
+
 def revision():
     code=integrated.revision()
     names=['run_outdoor.sh','runner.py','plateaus.py','spans.py','structure_pass.py','structure.sh','BROAD.md','TILED.md','tile_views.py','adaptive.py','tiled.py','scene_view.py','report/scene.js','report/scene.template']
@@ -29,7 +37,7 @@ def verify_round(root):
     m=load(root/'instance.json')
     require(m['revision']==revision(),'new source revision, start a separate batch')
     receipt=load(root/'timeline/structure.json')
-    require(all(sha(root/n)==h for n,h in receipt['sha'].items()),'scene changed')
+    require(outputs_match(root, receipt['sha']),'scene changed')
     run=load(root/'structure.json')
     src=load(root/'source.json')
     require(src['key']==m['site'] and src['root']==m['images'] and fingerprint(src['files'])==src['digest']==run['source'],'image mismatch')
@@ -93,7 +101,7 @@ def main():
                 subprocess.run(['bash',X/'outdoor.sh','--id',a.id,'--images',raw,'--pilot-batch',trial,'--batch',grade.name,'--through',phase],check=True,env=env())
                 if not coarse:return
                 product.step(root,'structure',['bash',X/'structure.sh',a.id,grade.name,root.name],
-                    ['structure.json','source.json','assembly/Scene.blend','assembly/Scene.ui.json','assembly/qa.json','assembly/land.npz','assembly/render.npz','assembly/solids.npz','assembly/inventory.json','diagnostics/health.json'])
+                    STRUCTURE_OUTPUTS)
             independent_diagnostics(root,grade)
             verify_round(root)
             product.step(root,'browse',[V,X/'scene_view.py',a.id,root.name],['Browse.html'])

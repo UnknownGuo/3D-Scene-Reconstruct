@@ -7,6 +7,13 @@ def dependency():
     parts+=sorted(p for k in ['v5','v5p','rc5'] for p in (P/'src'/k).glob('*.py'))
     parts+=[P/'src/dji_meta.py',P/'src/t07_semantics.py',P/'configs/scene_vocab_macro7.json',P/'assets/vehicles/library.json',P/'releases/v5-01/viewport.blend']
     return {str(f.relative_to(P)):sha(f) for f in parts}
+
+def stage_outputs(root, name, targets):
+    if name == 'edit' and load(root / 'agent/result.json')['status'] != 'abstain':
+        return [*targets, 'agent/Building.blend', 'agent/decision.json', 'agent/asset-check.json']
+    return targets
+
+
 def pipeline(root,key,batch,images,goal,subject):
     if (root/'freeze.json').exists():
         verify(root);source=load(root/'source.json')
@@ -47,7 +54,7 @@ def pipeline(root,key,batch,images,goal,subject):
         inp=fingerprint(dict(upstream=prior,command=cmd))
         if file.exists():
             data=load(file)
-            require(data['inputs']==inp and all(sha(root/f)==h for f,h in data['outputs'].items()),'changed '+name+' results')
+            require(data['inputs']==inp and outputs_match(root, data['outputs']),'changed '+name+' results')
             if name=='index':
                 from ingest import verified
                 manifest,_=verified(root)
@@ -55,8 +62,7 @@ def pipeline(root,key,batch,images,goal,subject):
             log('reused',name)
         else:
             execution=safe_run(cmd,receipts/(name+'.log'),env(),X)
-            if name=='edit' and load(root/'agent/result.json')['status']!='abstain':
-                targets+=['agent/Building.blend','agent/decision.json','agent/asset-check.json']
+            targets = stage_outputs(root, name, targets)
             data=dict(inputs=inp,outputs={f:sha(root/f) for f in targets},step=execution)
             save(file,data)
         prior=fingerprint(data)

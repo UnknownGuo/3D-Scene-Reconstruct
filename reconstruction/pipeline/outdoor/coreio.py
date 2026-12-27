@@ -22,6 +22,11 @@ def save(p,d):
     tmp.write_text(json.dumps(d,indent=1,allow_nan=False,ensure_ascii=False,default=conv));tmp.replace(p)
 def sha(p):
     with open(p,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def outputs_match(root, recorded):
+    """Compare a stage receipt against files in the current run."""
+    return all(sha(root / name) == digest for name, digest in recorded.items())
+
+
 def stamp():return time.strftime('%Y-%m-%dT%H:%M:%S%z')
 def fingerprint(obj):return hashlib.sha256(json.dumps(obj,sort_keys=True,default=conv).encode()).hexdigest()
 def log(*args):print(stamp(),*args,flush=True)
