@@ -1,14 +1,16 @@
 """Assemble a standalone file from arrays and native workspaces, without executable handlers."""
-import sys,hashlib
+import sys,hashlib,json
+import numpy as np
 from pathlib import Path
 OUTDOOR=Path(__file__).resolve().parent
-sys.path.insert(0,str(OUTDOOR.parent/'src/v5p'))
-from style import *
-from triangulate import stable_faces
-from mathutils import Matrix
+
 def digest(f):return hashlib.sha256(f.read_bytes()).hexdigest()
 def read(f):return json.loads(f.read_text())
 def pack(s,batch):
+ sys.path.insert(0,str(OUTDOOR.parent/'src/v5p'))
+ from style import bpy,P,C,G,mat,evidence,write
+ from triangulate import stable_faces
+ from mathutils import Matrix
  out=OUTDOOR/'jobs'/s/batch/'assembly';lib=P/'assets/vehicles'
  bpy.ops.wm.open_mainfile(filepath=str(P/'releases/v5-01/viewport.blend'),load_ui=True)
  for ob in list(C.scene.objects):bpy.data.objects.remove(ob,do_unlink=True)
@@ -88,4 +90,4 @@ def pack(s,batch):
  C.view_layer.update()
  write(out/'Scene.blend')
  print(s,'saved',len(scene.objects),flush=True)
-pack(*sys.argv[sys.argv.index('--')+1:])
+if __name__=='__main__':pack(*sys.argv[sys.argv.index('--')+1:])
