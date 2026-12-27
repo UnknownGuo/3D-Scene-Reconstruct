@@ -8,6 +8,7 @@ from lock_scene import mutable
 import water_consensus
 from scipy import ndimage as nd
 from collections import Counter
+import math
 import shutil
 
 def link_gate(s,mask,level):
@@ -191,11 +192,41 @@ def plan(root,tag):
     return delta,items,ref,(a,w,p,g,mat),raw
 
 
+def check_body_ledger(water, records, total, stage):
+    """Check JSON records against the grid without allocating up to the largest ID."""
+    body, level, wet = water['body'], water['level'], water['w'] > 0
+    require(body.shape == level.shape == wet.shape and body.dtype.kind in 'iu',
+            stage + ' water grid shape or ID type')
+    require((body >= 0).all() and np.array_equal(body > 0, wet),
+            stage + ' water ID mask')
+    require(type(total) is int and total == int(wet.sum()), stage + ' water total')
+    by_id = {}
+    for record in records:
+        key, cells, z = record['id'], record['cells'], record['level']
+        require(type(key) is int and key > 0 and key not in by_id,
+                stage + ' invalid or duplicate water ID ' + str(key))
+        require(type(cells) is int and cells > 0 and type(z) in (int, float)
+                and math.isfinite(z), stage + ' invalid water record ' + str(key))
+        by_id[key] = record
+    ids, inverse, counts = np.unique(body[wet], return_inverse=True, return_counts=True)
+    keys = ids.tolist()
+    require(set(keys) == set(by_id), stage + ' water ID mismatch')
+    for key, count in zip(keys, counts.tolist()):
+        require(by_id[key]['cells'] == count, stage + ' water cell count ' + str(key))
+    heights = np.array([by_id[key]['level'] for key in keys], dtype=float)
+    z = level[wet]
+    require(np.isfinite(z).all() and np.allclose(z, heights[inverse.ravel()]),
+            stage + ' mixed water levels')
+
+
 def run(root,dest,tag):
     require(not dest.exists(),'new output directory required')
     mutable(dest)
     changes,items,ref,parts,raw=plan(root,tag)
     base=root/'assembly'
+    a,w,p,g,mat=parts
+    old=load(base/'water.json')
+    check_body_ledger(w,old['bodies'],old['cells'],'parent')
     primary=changes['add'];bed=changes['retire']
     if not (primary|bed|changes['adjust']).any():
         log('no eligible changes, retained',root.name);return
@@ -208,10 +239,8 @@ def run(root,dest,tag):
             if src.is_file():
                 shutil.copyfile(src,out/n)
                 require(sha(out/n)==sha(src),'failed to copy '+n)
-        a,w,p,g,mat=parts
         aft,water,covered=update(a,w,mat,p,g,arrays(out/'semantic_votes.npz'),changes)
         changed=primary|changes['adjust']
-        old=load(base/'water.json')
         records=[]
         for record in old['bodies']:
             m=(w['body']==record['id'])&~(changed|bed)
@@ -228,6 +257,7 @@ def run(root,dest,tag):
         for t in records:
             z0=water['level'][water['body']==t['id']]
             require(len(z0)==t['cells'] and np.allclose(z0,t['level']),'mixed water levels')
+        check_body_ledger(water,records,int((aft['w']>0).sum()),'child')
         persist(out/'land.npz',**aft);persist(out/'materials.npz',**covered);persist(out/'water.npz',**water)
         persist(out/'water_evidence.npz',**changes)
         stats0=dict(parent=root.name,parent_sha=sha(base/'Scene.blend'),record=ref,
