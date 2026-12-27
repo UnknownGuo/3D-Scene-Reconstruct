@@ -141,6 +141,10 @@ def check(job, directory, args, case):
     smoke = directory / "smoke.json"
     subprocess.run([args.rt_python, "-I", SOURCE / "smoke.py", output / "rt", smoke], check=True)
     require(load(smoke)["passed"], "welded load")
+    if args.paths:
+        subprocess.run(
+            [args.rt_python, "-I", X / "check_lod22_paths.py", output / "rt", case], check=True
+        )
     print(
         case,
         "objects",
@@ -160,6 +164,9 @@ def check(job, directory, args, case):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rt-python", required=True)
+    parser.add_argument(
+        "--paths", action="store_true", help="also check synthetic LoS and corner diffraction"
+    )
     parser.add_argument("--blender", default=os.environ.get("RECON_BLENDER", "blender"))
     args = parser.parse_args()
     (X / "jobs").mkdir(exist_ok=True)
