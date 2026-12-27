@@ -8,6 +8,10 @@
 
 已有 V5 配准装配、逐帧掩膜和深度时，见[自动粗模与 Sionna RT 导出](coarse_auto/README.md)。独立合成回归可在该目录安装几何依赖后执行 `python tests/test_core.py`。
 
+## LoD1 与 LoD2.2
+
+[主线结构与运行说明](pipeline/outdoor/ARCHITECTURE.md) 按输入区分航片粗模和冻结对象双端装配，列出模块职责、回执约定、逐栋回退规则与合成复验命令。已有对象交换件时可直接使用 [assemble_release.py](pipeline/outdoor/assemble_release.py)。
+
 ## 从干净检出验证代码
 
 以下命令从仓库根目录执行。开发环境为 Linux x86-64、Python 3.12、Blender 5.2.2。需要 Bash、C 编译器、GNU coreutils、Xvfb、xauth、mcookie 和支持 GLX 的软件渲染环境。无显示器也可生成界面模板。请保留 Python 断言，勿用 `python -O`。
