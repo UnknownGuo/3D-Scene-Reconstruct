@@ -11,7 +11,33 @@ from collections import Counter
 import math
 import shutil
 
+def check_vote_packet(shape, mask):
+    """Validate count and index contracts of water_consensus.projected before casting."""
+    ids, counts = mask['indices'], mask['count']
+    az, pos = mask['azimuth'], mask['yes']
+    require(ids.ndim == 1 and ids.dtype.kind in 'iu', 'invalid water indices')
+    require(np.all(ids >= 0) and np.all(ids < math.prod(shape)), 'water index out of range')
+    # The projector uses flatnonzero. Avoid sorting again for its normal ordered output.
+    require(np.all(ids[1:] > ids[:-1]) or np.unique(ids).size == ids.size,
+            'duplicate water index')
+    require(counts.shape == (ids.size, 9) and az.ndim == 2 and az.shape == pos.shape
+            and az.shape[0] == ids.size and az.shape[1] > 0, 'water vote dimensions')
+    for field in (counts, az, pos):
+        # One observation per camera. The producer limits the camera count to fit uint16.
+        require(field.dtype.kind in 'iu' and np.all(field >= 0)
+                and np.all(field <= np.iinfo(np.uint16).max), 'invalid water vote count')
+    _, n, wet, detector, segmenter, conflict, dry, near, _ = counts.astype('i').T
+    require(np.all((detector <= wet) & (segmenter <= wet) & (wet <= detector + segmenter)),
+            'inconsistent water vote union')
+    require(np.all((wet + conflict <= n) & (wet + dry <= n) & (near <= n)),
+            'inconsistent water evidence')
+    # Overhead views may have no azimuth bin.
+    require(np.all(pos <= az) and np.all(pos.sum(axis=1) <= wet)
+            and np.all(az.sum(axis=1) <= n), 'inconsistent directional votes')
+
+
 def link_gate(s,mask,level):
+    check_vote_packet(s, mask)
     # Columns in the source index are total rays, usable, positive, SAM, ADE,
     # conflict, dry support, level support and occluded.
     v,n,yes,det,seg,bad,dry,close,occ=mask['count'].astype('i').T
