@@ -1,0 +1,8 @@
+{
+  "B032": {
+    "confidence": "test_hypothesis",
+    "roof": "roof_metal",
+    "wall": "brick",
+    "evidence": "Synthetic material contrast to test the switch. Not a survey finding."
+  }
+}

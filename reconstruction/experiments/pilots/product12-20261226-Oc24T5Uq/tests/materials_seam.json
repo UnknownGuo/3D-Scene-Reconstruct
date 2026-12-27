@@ -1,0 +1,8 @@
+{
+  "B060": {
+    "confidence": "test_hypothesis",
+    "roof": "roof_metal",
+    "wall": "brick",
+    "evidence": "Synthetic contrast for solver verification only. Not a survey finding."
+  }
+}

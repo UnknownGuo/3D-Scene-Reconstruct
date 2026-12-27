@@ -1,0 +1,8 @@
+{
+  "B045": {
+    "confidence": "test_hypothesis",
+    "roof": "roof_metal",
+    "wall": "brick",
+    "evidence": "Test only. No metal or brick measurement inferred."
+  }
+}

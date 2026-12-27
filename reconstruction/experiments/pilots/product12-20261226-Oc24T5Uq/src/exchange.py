@@ -1,0 +1,45 @@
+"""Safe cross-builder, sensor-independent triangle product. Positions in scene XYZ m; no pickle."""
+from pathlib import Path
+import numpy as np
+import json,re,os
+EV=('observed','inferred','placeholder','unknown')
+MAT='concrete brick roof_metal tile asphalt plastic water metal rubber soil_dry soil_wet grass crop canopy wood shrub stone'.split()
+KINDS='terrain building canopy trunk shrub bridge pier vehicle other'.split()
+def default(x):
+    if isinstance(x,np.ndarray):return x.tolist()
+    if isinstance(x,np.generic):return x.item()
+    if isinstance(x,Path):return str(x)
+    raise TypeError(type(x))
+def _s(x):return json.dumps(x,allow_nan=False,ensure_ascii=False,default=default,separators=(',',':'))
+def normalize(x,allowed,n):
+    if isinstance(x,str):
+        if x not in allowed:raise ValueError(x)
+        return np.full(n,allowed.index(x),np.uint8)
+    a=np.asarray(x).astype(str)
+    if a.shape!=(n,):raise ValueError((a.shape,n))
+    names,inds=np.unique(a,return_inverse=True)
+    return np.array([allowed.index(m)for m in names],np.uint8)[inds.reshape(-1)]
+def put(root,site,oid,kind,v,f,mat,evidence,groups=0,meta=None,transform=None,prototype=None):
+    if not re.fullmatch('[a-zA-Z][a-zA-Z0-9_]{0,47}',oid)or not re.fullmatch('[a-zA-Z0-9_]+',site) or kind not in KINDS:raise ValueError((site,oid,kind))
+    v=np.asarray(v,dtype='<f8');f=np.asarray(f)
+    if v.ndim!=2 or f.ndim!=2 or v.shape[1]!=3 or f.shape[1]!=3 or not len(f)or not np.isfinite(v).all():raise ValueError('invalid vertex/face array for '+oid)
+    if f.dtype.kind not in 'iu'or f.min()<0 or f.max()>=len(v):raise ValueError('invalid indices for '+oid)
+    n=len(f);m=normalize(mat,MAT,n);e=normalize(evidence,EV,n)
+    g=np.broadcast_to(np.asarray(groups,dtype='<i4'),(n,))
+    t=np.eye(4)if transform is None else np.asarray(transform,dtype='<f8')
+    if t.shape!=(4,4)or not np.isfinite(t).all()or not np.allclose(t[3],[0,0,0,1])or abs(np.linalg.det(t[:3,:3]))<1.e-10:raise ValueError('bad transform')
+    head=dict(oid=oid,site=site,kind=kind,meta=meta or {},prototype=prototype,materials=MAT,evidence=EV)
+    d=Path(root)/site;d.mkdir(parents=True,exist_ok=True)
+    p=d/(oid+'.npz');tmp=d/('.'+oid+str(os.getpid())+'.tmp')
+    with tmp.open('wb') as w:np.savez(w,header=_s(head),v=v,f=np.asarray(f,dtype='<i4'),mat=m,evidence=e,groups=g,transform=t)
+    tmp.replace(p);return p
+def read(path,coded=False):
+    with np.load(path,allow_pickle=False)as z:
+        data=json.loads(str(z['header']))
+        for k in ('v','f','groups','transform'):data[k]=z[k]
+        names=data.pop('materials');ev=data.pop('evidence')
+        if coded:
+            if tuple(names)!=tuple(MAT)or tuple(ev)!=EV:raise ValueError('different coding dictionary')
+            data.update(mat=z['mat'],evidence=z['evidence'])
+        else:data.update(mat=np.asarray(names)[z['mat']],evidence=np.asarray(ev)[z['evidence']])
+        return data

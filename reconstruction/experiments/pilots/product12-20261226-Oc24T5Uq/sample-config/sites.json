@@ -1,0 +1,49 @@
+{
+  "b_block": {
+    "title": "丽水 B 区",
+    "adapter": "flight_local",
+    "source": "estate",
+    "source_view": "b_block_m44",
+    "utm_zone": 50,
+    "audit_group": "B"
+  },
+  "village_farm": {
+    "title": "丽水村庄与农田",
+    "adapter": "flight_local",
+    "source": "village_farm",
+    "source_view": "village_farm_m44",
+    "crossing_source": "pond_bridge_trial"
+  },
+  "reservoir": {
+    "title": "丽水水库",
+    "adapter": "flight_local",
+    "source": "reservoir",
+    "source_view": "reservoir_m44"
+  },
+  "a_full": {
+    "title": "丽水全 A 区",
+    "adapter": "area_model",
+    "source": "A",
+    "source_view": "a_full",
+    "utm_zone": 50,
+    "audit_group": "A"
+  },
+  "plymouth": {
+    "title": "美国 Plymouth 住宅区",
+    "adapter": "public_project",
+    "source": "plymouth",
+    "source_view": "plymouth"
+  },
+  "industrial": {
+    "title": "意大利工业区",
+    "adapter": "public_project",
+    "source": "industrial",
+    "source_view": "industrial"
+  },
+  "vineyard": {
+    "title": "意大利葡萄园",
+    "adapter": "public_project",
+    "source": "vineyard",
+    "source_view": "vineyard"
+  }
+}
