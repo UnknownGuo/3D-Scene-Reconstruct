@@ -32,7 +32,11 @@ class Rays:
         return self.ii[j[ok]],x,y,z[ok],cos[ok]
 def breakdown(labels,A):
     return (labels[:,None]&(1<<np.arange(7)))>0,A>140
+def check_vote_capacity(q):
+    # Each registered frame can add at most one vote per cell and channel.
+    require(len(q.fs) <= np.iinfo(np.uint16).max, 'exceeded uint16 vote capacity')
 def fuse(q):
+    check_vote_capacity(q)
     d=arrays(q.work/'cloud.npz')
     p={k:d.pop(k) for k in ['z','good','grade']}
     size=q.size; shape=q.shape
@@ -88,12 +92,14 @@ def fuse(q):
         ground=p['grade'].ravel()[i];u=i[good];height=ground[good]+offset[good]*(f[2][2]-ground[good])/z0[good]
         order=np.argsort(u);gheights.append((u[order].astype('i'),height[order].astype('f')))
         if j%125==0:log('ground projection',j)
-    require(gheights,'no near-ground rays')
+    require(any(len(indices) for indices, _ in gheights),'no near-ground rays')
     _,_,zl=pile(q,gheights,[.5],'ground')
     rgb=ground_rgb.reshape(*shape,3);aux0=clip8(px/np.maximum(1,votes[:,2:3])).reshape(*shape,7)
     votes=votes.reshape(*shape,8);vv,occ,seen,N,wet,conflict,sam,ade=votes.transpose(2,0,1)
     dist=nd.distance_transform_edt(~p['good'])*.5
-    e=keep(((vv>=2)&(dist<=6))|d['e']|((seen>=2)&(wet>=2)&(wet*2>=seen)),40)
+    # Keep the persisted uint16 contract, widening only the majority comparison.
+    majority=np.multiply(wet,2,dtype=np.uint32)>=seen
+    e=keep(((vv>=2)&(dist<=6))|d['e']|((seen>=2)&(wet>=2)&majority),40)
     e=nd.binary_fill_holes(e)
     p.update(v=votes,rgb=rgb,aux=aux0,zl=zl[0],dist=dist,e=e)
     persist(q.out/'plane.npz',**p)
@@ -116,7 +122,9 @@ def water(q,p):
         base_z=np.percentile(z[edge],18) if edge.any() else np.median(z[inside])
         targets=inside&(np.abs(z-base_z)<1.0)
         h=float(np.median(z[targets])) if targets.sum()>=12 else float(base_z)
-        if not np.isfinite(h):continue
+        if not np.isfinite(h):
+            rejected.append(dict(cells=a.sum(),reason='non-finite level'))
+            continue
         can=a&~(good&((z>h+.47)|(z<h-1.2)))
         can=keep(can,24)
         if not can.any():rejected.append(dict(cells=a.sum(),reason='inconsistent level'));continue
@@ -135,6 +143,7 @@ def water(q,p):
     save(q.out/'water.json',dict(bodies=records,rejected=rejected,cells=int((code>0).sum())))
     log('water',len(records),'surfaces',int((code>0).sum()),'cells')
 def materials(q,a,d):
+    check_vote_capacity(q)
     rays=Rays(q,a['h'],a['src']>0)
     counts=np.zeros((q.size,14),'u2');colors=np.zeros((q.size,3),'f');weights=np.zeros(q.size,'f')
     for j,(n,f) in enumerate(q.fs.items()):
