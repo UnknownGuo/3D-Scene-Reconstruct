@@ -2,6 +2,8 @@
 
 ## 当前室外粗模流程
 
+[七景整景开发结果与逐站射频记录](reports/scene-reconstruction/README.md) · [实验源码与离线检查](reconstruction/experiments/README.md)。第三轮为开发对照，尚未通过整体验收。
+
 从 [reconstruction/README.md](reconstruction/README.md) 开始，包含航片输入检查、相机与稠密几何、语义投票、地形与水面、建筑和植被装配、可编辑 Blender 导出，以及单栋建筑的本地精修工具。只需粗模时请指定 `--through coarse`。安装、外部资产清单和不依赖实景数据的测试命令见该说明。下方保留早期实验记录。
 
 已有冻结上游时，使用[自动粗模与 Sionna RT 导出](reconstruction/coarse_auto/README.md)从空目录批量生成可编辑场景、网格与来源标注。
