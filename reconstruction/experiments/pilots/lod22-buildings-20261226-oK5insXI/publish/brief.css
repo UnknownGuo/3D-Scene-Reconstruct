@@ -1,0 +1,47 @@
+@page{size:A4;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:white;color:#152f41;margin:0;font:13px/1.62 "Noto Sans CJK SC","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+.sheet{width:210mm;height:296.8mm;break-after:page;position:relative;padding:12.5mm 14mm 14mm;display:flex;flex-direction:column}
+.sheet:last-child{break-after:auto}header,.pagefoot,.capline{display:flex;justify-content:space-between;align-items:center}
+header{padding-bottom:11px;margin-bottom:18px;border-bottom:1px solid #9aafb8;letter-spacing:.12em;font-weight:660;font-size:11px;line-height:1.3;color:#3c5a6c}header b{color:#007671}
+.pagefoot{position:absolute;bottom:9mm;left:14mm;right:14mm;border-top:1px solid #c6d2d6;padding-top:7px;font-size:10.5px;color:#476378;letter-spacing:.04em}
+.pagefoot b{font-size:12px;color:#046d6d}
+h1{font-size:30px;font-weight:700;letter-spacing:-.03em;margin:0 0 9px;line-height:1.32}h2{font-size:18px;margin:18px 0 8px;line-height:1.45}h3{font-size:15px}
+p{margin:0;line-height:1.66}p+p{margin-top:7px}
+.lead{color:#355262;font-size:14px;line-height:1.7}.note,figcaption{font-size:11.4px;color:#536e7b;line-height:1.55}
+.kicker{font-size:11.5px;margin-bottom:4px;font-weight:700;color:#00736b}
+td,th{font-size:11.8px;line-height:1.42;padding:6.3px 7.4px}
+.twrap{margin:10px 0 8px;overflow:visible;border-radius:0;border:0;border-bottom:1px solid #c3d4d8}
+th{background:#e6eff1;color:#274c5b}
+tfoot{background:#eff7f5}.callout{margin-top:13px;margin-bottom:0;padding:11px 15px;border-radius:0;border-left-width:3px;line-height:1.65;background:#e9f5f2}
+.badge,.badge.main{font-size:10.5px;padding:2px 5px}
+.pics{display:grid;gap:9px;margin:11px 0 7px;align-items:start}.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pics figure{text-align:left}.pics img{width:100%;height:var(--h);display:block;object-fit:contain;background:#edf1f2}
+.pics .bare img,.bare{background:#fff}.pics figcaption{color:#3a5b68;font-size:11px;font-weight:550;margin-top:4px}
+.figwide{display:block;max-width:100%;width:100%;object-fit:contain;margin:8px auto 6px}
+.decktop{display:grid;grid-template-columns:1.1fr .98fr;align-items:center;gap:4px;margin-top:6px}.decktop img{width:100%;height:194px;object-fit:contain}
+.decktop h1{font-size:32px;line-height:1.37}.decktop p{font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#365464;margin:18px 0 12px;border:1px solid #143446}
+.stats>div{background:#123345;padding:12px 18px;color:#fff}.stats label{font-size:12px;color:#c9dadf;display:block}.stats strong{font-size:25px;line-height:1.25;display:block;margin-top:4px;color:#fff}.stats>div:nth-child(2) strong{color:#82e1cc}.stats>div:nth-child(3) strong{color:#ffcb83}
+.keybox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}.keybox div{padding:12px 14px;background:#f1f6f6}.keybox b{display:block;color:var(--main);margin-bottom:5px}
+.keys{font-size:12px;color:#516b78;margin:9px 0;display:flex;gap:24px}.keys i{display:inline-block;background:var(--color);width:10px;height:10px;margin-right:5px;border-radius:2px}
+.capline{margin-top:16px;border-top:1px solid #9cb7bd;padding-top:10px}.capline h3{font-size:16px}.capline strong{font-size:12px;color:#096767}
+.pilotbox .pics{margin:8px 0 5px}.pilotbox p{font-size:12px;line-height:1.56}
+.p5 .twrap td,.p5 .twrap th{font-size:12px}.p2 .twrap td,.p2 .twrap th{padding:6px 7px}.p3 .figwide{margin-block:10px}
+.p6 li{margin:6px 0}code{font-size:12px}
+#b045-compare{width:1060px;max-width:none;background:white;padding:26px 30px}
+#b045-compare .pics{gap:14px;margin:13px 0}
+#b045-compare h2{font-size:25px;margin:4px 0 3px}
+#b045-compare .kicker{font-size:15px}
+#b045-compare figcaption,#b045-compare p{font-size:16px}
+#b045-compare .note{font-size:14px}
+.p1 .decktop img{height:156px}.p1 .stats{margin-top:11px}.p1 .stats>div{padding:9px 15px}.p1 td,.p1 th{padding:5px 6px}.p1 .twrap{margin:8px 0 6px}.p1 h2{margin-top:13px}
+.p2 .callout{margin-top:11px;padding:9px 11px}.p2 h2{margin-top:13px}
+.p3 td,.p3 th{padding-block:5.35px}
+.p3 .figwide{margin-block:6px}
+.p3 .keys{margin:5px 0}
+.p3 h2{margin-top:12px}
+.p5 td,.p5 th{padding-block:5.1px}
+.p5 h2{margin-top:12px}
+.p5 .callout{padding-block:9px;margin-top:9px}
+.p5 .pics{margin-top:8px}
+.p6 h2{margin-top:14px}.p6 .callout{padding-block:8px;margin-top:10px}.p6 .keybox div{padding:10px 13px}

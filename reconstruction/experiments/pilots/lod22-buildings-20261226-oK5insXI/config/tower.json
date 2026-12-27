@@ -1,0 +1,9 @@
+{
+ "coarse": "pilots/coarse-outdoor-20261225-gEaSY6sO/release/vineyard",
+ "target": "B002",
+ "frames": "outdoor/jobs/vineyard/first",
+ "reference": "outdoor/jobs/vineyard/lo02/agent",
+ "job_lock": "ea83d336eae350b7982e2690fb5e25f9d75503eb41b5a2252f0efeb68fa1f4a9",
+ "selection": "legacy_ranked",
+ "views_sha": "c3a4b5e84295c6b6fa160123f645d0dc1a2eed0d0b40cfc1a3f6efb21515aa29"
+}
