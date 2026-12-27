@@ -35,7 +35,7 @@ def snapshot_objects(objects):
     return records
 
 
-def world_mesh(ob, palette):
+def world_mesh(ob, palette, *, instance=None):
     mesh = ob.data
     vertices = np.empty((len(mesh.vertices), 3), "f")
     mesh.vertices.foreach_get("co", vertices.ravel())
@@ -48,8 +48,33 @@ def world_mesh(ob, palette):
     mesh.polygons.foreach_get("material_index", colors)
     materials = np.array([palette[int(m.name[:2])] for m in mesh.materials], dtype="u1")
     matrix = np.array(ob.matrix_world)
+    if instance is not None:
+        # Coordinate equality alone cannot recover distinct vertices on touching parts.
+        instance[ob.name + "_f"] = triangles
+        instance[ob.name + "_matrix"] = matrix
     world = vertices @ matrix[:3, :3].T + matrix[:3, 3]
     return matrix, world, world[triangles], materials[colors[polygons]]
+
+
+def vehicle_parts(asset, expected, triangles):
+    """Read semantic parts from the very same template as the saved mesh."""
+    if digest(asset) != expected:
+        raise ValueError("vehicle template changed")
+    with np.load(asset) as data:
+        if "names" not in data:
+            return None
+        names = data["names"].astype(str)
+        if names.shape != (len(data["v"]),):
+            raise ValueError("vehicle template vertex labels")
+    # Model-specific body panel names have one common physical material.
+    wheels = sorted(n for n in set(names) if n.startswith("wheel"))
+    part = np.zeros(len(names), "i")
+    for i, name in enumerate(wheels, 1):
+        part[names == name] = i
+    face_labels = part[triangles]
+    if not np.all(face_labels == face_labels[:, :1]):
+        raise ValueError("mixed vehicle components")
+    return face_labels[:, 0]
 
 
 def inspect_geometry(style, path, inventory, allowed):
@@ -60,6 +85,7 @@ def inspect_geometry(style, path, inventory, allowed):
     targets, failures = {}, []
     triangles, layers, colors, indices, keys = [], [], [], [], []
     palette = np.array(style.pal)
+    instances = {}
     for ob in scene.objects:
         key, kind, status = ob.name, ob["cls"], ob["source"]
         layer = style.G.index(ob.users_collection[0].name)
@@ -68,7 +94,14 @@ def inspect_geometry(style, path, inventory, allowed):
         stats[kind] += count
         if count > 16000:
             failures.append([key, "face limit"])
-        matrix, vertices, faces, rgb = world_mesh(ob, palette)
+        capture = instances if kind == "vehicle" and layer != 10 else None
+        matrix, vertices, faces, rgb = world_mesh(ob, palette, instance=capture)
+        if capture is not None:
+            row = inventory[key]
+            asset = style.P / "assets/vehicles" / (row["mesh"] + ".npz")
+            parts = vehicle_parts(asset, row["asset"], capture[key + "_f"])
+            if parts is not None:
+                capture[key + "_parts"] = parts
         normals = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
         if not np.isfinite(vertices).all() or (np.linalg.norm(normals, axis=1) < 1.0e-9).any():
             failures.append([key, "geometry"])
@@ -98,6 +131,7 @@ def inspect_geometry(style, path, inventory, allowed):
         rgb=np.concatenate(colors),
         index=np.concatenate(indices),
         id=np.asarray(keys),
+        **instances,
     )
     cast = ground_sampler(surface.ground, surface.surface["src"].shape)
     return cast, targets, stats, views, failures
