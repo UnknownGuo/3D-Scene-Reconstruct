@@ -1,0 +1,190 @@
+{
+  "building_dev": {
+    "objects": 185,
+    "buildings": 180,
+    "main": 2,
+    "options": 72,
+    "options_only": 70,
+    "preserved": 108,
+    "roles": {
+      "building": 180,
+      "suspect": 4,
+      "canopy": 1
+    },
+    "independent_acceptance": false,
+    "promoted": false,
+    "verified": true
+  },
+  "detail_dev": {
+    "n": 171,
+    "added": 66,
+    "scored": 63,
+    "bins": {
+      "empty": 105,
+      "up": 51,
+      "down": 10,
+      "na": 3,
+      "same": 2
+    },
+    "kinds": {
+      "hvac": 68,
+      "vent": 16,
+      "window": 115,
+      "duct": 2,
+      "solar_thermal": 15,
+      "door": 10,
+      "chimney": 8,
+      "pv_array": 2
+    },
+    "groups": 236,
+    "parts": 4419,
+    "fit": 1096,
+    "prior": 3323,
+    "median_pp": 14.211
+  },
+  "early_product": {
+    "delivery_checked": [
+      "reservoir",
+      "a_full"
+    ],
+    "topology": true,
+    "vehicles": {
+      "target_max_m": 0.057,
+      "whole_tire_max_m": 0.047,
+      "penetration_min_m": 0.004,
+      "supports": 2308,
+      "at_target": 2308,
+      "warnings": 0,
+      "blocked": 0,
+      "fallbacks": 0,
+      "crown_clearance_m": {
+        "min": 2.12,
+        "max": 2.886
+      },
+      "tilt": "pitch/roll capped at construction; all supports inside the 6 cm target tier so no fallback path was exercised"
+    },
+    "stage1_gate": true,
+    "debts": [
+      "slope-grouped ground statistics",
+      "frozen-version full seven-scene regression from raw imagery",
+      "clean-directory migration rerun on an approved non-tuning scene",
+      "one-to-one IoU matching statistics",
+      "measured pitch/roll tier statistics"
+    ]
+  },
+  "refinement4": {
+    "verified": {
+      "scene": 5,
+      "groups": 1405,
+      "parts": 29786,
+      "buildings": 180,
+      "contacts": 1773,
+      "holes": 144,
+      "review": 842,
+      "pixels": 2413178,
+      "angles": 4672,
+      "unit_photos": 4175
+    },
+    "formal": false,
+    "status": {
+      "candidate": 112,
+      "host_only": 68
+    }
+  },
+  "ablation6": {
+    "shared_five": {
+      "G0": {
+        "tp": 23,
+        "fp": 5,
+        "fn": 6,
+        "strict_tp": 17,
+        "seats_checked": 25,
+        "seats_flagged": 12,
+        "verified_cut_matches": 8,
+        "f1": 0.8070175438596491
+      },
+      "G1": {
+        "tp": 21,
+        "fp": 4,
+        "fn": 8,
+        "strict_tp": 16,
+        "seats_checked": 23,
+        "seats_flagged": 0,
+        "verified_cut_matches": 3,
+        "f1": 0.7777777777777778
+      },
+      "G2": {
+        "tp": 14,
+        "fp": 4,
+        "fn": 15,
+        "strict_tp": 11,
+        "seats_checked": 5,
+        "seats_flagged": 0,
+        "verified_cut_matches": 9,
+        "f1": 0.5957446808510638
+      },
+      "G3": {
+        "tp": 23,
+        "fp": 2,
+        "fn": 6,
+        "strict_tp": 14,
+        "seats_checked": 25,
+        "seats_flagged": 0,
+        "verified_cut_matches": 9,
+        "f1": 0.8518518518518519
+      }
+    },
+    "all_six_g2_g3": {
+      "G2": {
+        "tp": 20,
+        "fp": 4,
+        "fn": 20,
+        "strict_tp": 16,
+        "seats_checked": 5,
+        "seats_flagged": 0,
+        "verified_cut_matches": 15,
+        "f1": 0.625
+      },
+      "G3": {
+        "tp": 29,
+        "fp": 2,
+        "fn": 11,
+        "strict_tp": 19,
+        "seats_checked": 25,
+        "seats_flagged": 0,
+        "verified_cut_matches": 15,
+        "f1": 0.8169014084507042
+      }
+    },
+    "target_count": 40,
+    "visual_regions": 9
+  },
+  "geometry_audit_dev": {
+    "status": {
+      "measured": 82,
+      "no_supported_change": 90,
+      "mesh_failed": 1,
+      "separate_family": 7
+    },
+    "gates": {
+      "R2_supplementary": 19,
+      "R3_structure": 70,
+      "R5_not_sole_proxy": 81,
+      "R7_regions": 82,
+      "no_new_geometry": 98,
+      "R2_errors": 50,
+      "R4_depth": 40,
+      "R6_geometry": 4
+    },
+    "changed01": 0,
+    "changed02": 0,
+    "inspect11": 18,
+    "diagnostic12": 45,
+    "protected": {
+      "without": 23,
+      "with": 15
+    },
+    "eligibility": "development only",
+    "independent_acceptance": false
+  }
+}

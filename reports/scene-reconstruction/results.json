@@ -1,0 +1,183 @@
+{
+  "edition": "native11",
+  "status": "HOLD",
+  "accepted": 0,
+  "transfer": "NOT_TESTED",
+  "totals": {
+    "initial_faces": 9592367,
+    "r1_faces": 6878131,
+    "r1_natural": 1218,
+    "r1_nondefault": 19,
+    "d5_natural": 1467,
+    "d5_nondefault": 46,
+    "d5_faces": 4370117,
+    "r3_faces": 4370117,
+    "turns_d5": 8432,
+    "turns_r3": 7408,
+    "moved_vertices": 500082,
+    "cars": 577,
+    "supports": 2308,
+    "wall_samples": 257102,
+    "wall_gap_gt5cm": 7869,
+    "buildings": 258,
+    "r3_nondefault": 50,
+    "same_role_single_triangles": 24,
+    "different_colour_islands": 0,
+    "trees": 2190,
+    "r3_crowns": 2042,
+    "changed_crowns": 575,
+    "old_shape": 148,
+    "lamps": 205,
+    "aligned": 106,
+    "clear_rays": 524,
+    "display_objects": 8378,
+    "rt_objects": 8459,
+    "rt_faces": 7659130,
+    "rf_fixed": 939,
+    "rf_added": 42
+  },
+  "rf": {
+    "fixed": {
+      "n": 939,
+      "once_or_more": 48,
+      "both": 38
+    },
+    "added": {
+      "n": 42,
+      "once_or_more": 3,
+      "both": 2
+    },
+    "combined": {
+      "n": 981,
+      "once_or_more": 51,
+      "both": 40
+    }
+  },
+  "seeds": {
+    "fixed": {
+      "42": [
+        397,
+        371,
+        44,
+        18
+      ],
+      "73": [
+        398,
+        375,
+        42,
+        19
+      ]
+    },
+    "added": {
+      "42": [
+        14,
+        12,
+        2,
+        0
+      ],
+      "73": [
+        15,
+        12,
+        3,
+        0
+      ]
+    }
+  },
+  "background_rays": {
+    "rays": 19685050,
+    "early_before": 252068,
+    "early_after": 245782,
+    "new_early": 0,
+    "cleared": 6286,
+    "dual_before": 54392,
+    "dual_after": 52979,
+    "new_dual": 415,
+    "dual_cleared": 1828,
+    "new_early_in_dual": 0,
+    "recluster": 415,
+    "relabel_or_rehit": 0,
+    "two_before": 94,
+    "two_after": 91,
+    "two_added": 0,
+    "two_removed": 3,
+    "geometric_dual_before": 63251,
+    "geometric_dual_after": 61833
+  },
+  "cache": {
+    "tickets": 80,
+    "stages": {
+      "facades": 28,
+      "initial": 26,
+      "slabs": 26
+    },
+    "per_scene": {
+      "b_block": 7,
+      "village_farm": 50,
+      "reservoir": 415,
+      "a_full": 80,
+      "plymouth": 137,
+      "industrial": 4,
+      "vineyard": 0
+    },
+    "calls_involving": {
+      "a_full": 27,
+      "plymouth": 28,
+      "village_farm": 24,
+      "b_block": 6,
+      "industrial": 4,
+      "reservoir": 49
+    },
+    "counts": {
+      "building": 31,
+      "water": 49
+    },
+    "corrupted_answer_rejected": true
+  },
+  "parts": {
+    "bench": 2,
+    "chair": 2,
+    "gate": 0,
+    "picnic_table": 0,
+    "glass_panel": 28,
+    "balcony": 37,
+    "railing": 12,
+    "exterior_corridor": 4,
+    "lamp": 205,
+    "tree": 2190,
+    "oldshape": 723,
+    "replaced": 575,
+    "recovered": 106,
+    "pole": 46,
+    "fence": 48,
+    "skylight": 3,
+    "mullion": 2,
+    "pipe": 3
+  },
+  "trunk_subset": {
+    "scene": "a_full",
+    "count": 75,
+    "display_contact": 65,
+    "native_contact": 12,
+    "trial_contact": 75,
+    "integrated": false,
+    "conflicts": 11,
+    "new_conflicts_vs_d5": 2
+  },
+  "lamp_subset": {
+    "weak": 100,
+    "weak_large": 51,
+    "wide": 27,
+    "base_in_lane": 47,
+    "inferred_centres": 102,
+    "five": 100,
+    "four": 6
+  },
+  "blocking_examples": [
+    "test_line",
+    "test_dry",
+    "test_inputs",
+    "test_physical11",
+    "test_rf_n12",
+    "test_extra12"
+  ]
+}
