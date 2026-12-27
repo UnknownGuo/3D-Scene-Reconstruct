@@ -1,5 +1,6 @@
 from ingest import *
 import shutil
+from scene_pipeline.calibration import calibration, dense_sources, verify_calibration
 def quality(d):
     return {k:stats(a) for k,a in zip(['x','y','z','xy','xyz'],[*(np.abs(d).T),np.linalg.norm(d[:,:2],axis=1),np.linalg.norm(d,axis=1)])}
 def read_cam(p):
@@ -63,11 +64,14 @@ def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
     if not (root/'undistorted.json').exists():
         r=safe_run([COL,'image_undistorter','--image_path',root/'photos','--input_path',rec,'--output_path',d,'--max_image_size',dim,'--num_patch_match_src_images',numsrc],root/'undistort.log',env())
         require(sorted(p.name for p in (d/'images').iterdir())==names,'undistorted subset')
-        save(root/'undistorted.json',dict(metadata=r,images={n:sha(d/'images'/n) for n in names}))
+        save(root/'undistorted.json',dict(metadata=r,images={n:sha(d/'images'/n) for n in names},
+                                           calibration=calibration(d)))
     else:
         require(sorted(p.name for p in (d/'images').iterdir()) == names and
                 outputs_match(d/'images', load(root/'undistorted.json')['images'], names),
                 'changed image')
+        if 'calibration' in load(root/'undistorted.json'):
+            verify_calibration(root)
     if not (root/'depth.json').exists():
         with gpu():
             q=safe_run([COL,'patch_match_stereo','--workspace_path',d,'--PatchMatchStereo.gpu_index',0,'--PatchMatchStereo.geom_consistency',1,'--PatchMatchStereo.cache_size',4,'--PatchMatchStereo.num_iterations',steps,'--PatchMatchStereo.num_samples',samples],root/'mvs.log',env())
@@ -93,8 +97,11 @@ def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
         require(a.count>0 and all(np.isfinite(a[k]).all() for k in ['x','y','z','nx','ny','nz']),'invalid fusion')
         tmp.replace(dst);vis=Path(str(tmp)+'.vis')
         if vis.exists():vis.replace(str(dst)+'.vis')
-        save(root/'fusion.json',dict(params=sha(flag),points=a.count,cloud=sha(dst),execution=q))
+        save(root/'fusion.json',dict(params=sha(flag),points=a.count,cloud=sha(dst),execution=q,
+                                     inputs=dense_sources(root)))
     fusion = load(root/'fusion.json')
+    if 'inputs' in fusion:
+        require(fusion['inputs']==dense_sources(root),'changed dense sources')
     require(fusion.get('params') == sha(flag), 'changed fusion plan')
     require(sha(d/'fused.ply') == fusion['cloud'], 'changed fused cloud')
     log('done', root, fusion['points'])
