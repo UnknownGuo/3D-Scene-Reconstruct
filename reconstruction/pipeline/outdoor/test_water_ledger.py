@@ -107,6 +107,16 @@ class WaterLedgerTests(unittest.TestCase):
         with np.load(out / "water.npz") as f:
             self.assertEqual(f["body"].tolist(), [[1, 1000000000, 1000000001, 0]])
 
+    def test_ledger_compares_grid_precision(self):
+        water = dict(body=np.array([[1]]), w=np.array([[2]]),
+                     level=np.array([[1500.]], dtype='f4'))
+        row = dict(id=1, cells=1, level=1500.014)
+        with self.assertRaises(ValueError):
+            self.writer.check_body_ledger(water, [row], 1, 'parent')
+        # Different decimal representations of the same stored float32 are valid.
+        water['level'][0, 0] = row['level']
+        self.writer.check_body_ledger(water, [row], 1, 'parent')
+
     def test_empty_water_noop(self):
         self.rows.clear()
         self.body.fill(0)

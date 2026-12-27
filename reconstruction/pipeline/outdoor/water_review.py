@@ -116,6 +116,14 @@ def classify(a,w,p,g,direct,blocked,raw,report):
     stable=a['w']==2
     groups=raw['groups'];plane=raw['level']
     ev=link_gate(old.shape,raw,plane)
+    # The projection file contains eight sectors and one row per footprint cell.
+    require(groups.shape == plane.shape == old.shape and raw['azimuth'].shape[1] == 8
+            and np.array_equal(raw['indices'], np.flatnonzero(groups)),
+            'water projection footprint mismatch')
+    usable, positive = raw['count'][:, 1:3].astype(np.int64).T
+    overhead = usable - raw['azimuth'].sum(axis=1, dtype=np.int64)
+    unbinned_wet = positive - raw['yes'].sum(axis=1, dtype=np.int64)
+    require(np.all(unbinned_wet <= overhead), 'missing directional water votes')
     add=np.zeros_like(old);bed=np.zeros_like(old);adjust=np.zeros_like(old)
     observations=np.isin(a['src'],[1,3]);cert=np.zeros_like(old)
     results=[]
@@ -239,9 +247,11 @@ def check_body_ledger(water, records, total, stage):
     require(set(keys) == set(by_id), stage + ' water ID mismatch')
     for key, count in zip(keys, counts.tolist()):
         require(by_id[key]['cells'] == count, stage + ' water cell count ' + str(key))
-    heights = np.array([by_id[key]['level'] for key in keys], dtype=float)
+    # The producer stores a float level per body in JSON and casts it into the grid.
+    require(level.dtype.kind == 'f', stage + ' water level dtype')
+    heights = np.array([by_id[key]['level'] for key in keys], dtype=level.dtype)
     z = level[wet]
-    require(np.isfinite(z).all() and np.allclose(z, heights[inverse.ravel()]),
+    require(np.isfinite(z).all() and np.array_equal(z, heights[inverse.ravel()]),
             stage + ' mixed water levels')
 
 

@@ -76,3 +76,35 @@ class VoteAccounting(unittest.TestCase):
         raw['count'][0, 1] += .25
         with self.assertRaises(ValueError):
             self.check(raw)
+
+    def test_projected_packet_binding_and_overhead(self):
+        # Every nonzero cell is projected, with one row per flat index.
+
+        shape = (5, 5)
+        wet = np.full(shape, 2, dtype='u1')
+        wet[2, 2] = 0
+        a = dict(w=wet, src=(wet == 0).astype('u1'), ambig=np.zeros(shape, bool),
+                 level=np.where(wet > 0, 4., np.nan).astype('f4'))
+        plane = dict(z=np.full(shape, 4.), good=wet >= 0, e=wet >= 0)
+        grid = dict(num=np.full(shape, 12), agree=np.full(shape, 12))
+        raw = {k: np.repeat(v, wet.size, axis=0) for k, v in self.packet().items()}
+        raw.update(indices=np.arange(wet.size), groups=np.ones(shape, int), level=plane['z'])
+        report = dict(groups=[dict(id=1, seed=24, stable=24, level=4.)])
+
+        def classify():
+            return self.writer.classify(a, a, plane, grid, wet < 0, wet < 0, raw, report)
+
+        raw['yes'][12, :2] -= 1
+        with self.assertRaises(ValueError):
+            classify()  # Two missing positive directions, but no overhead views.
+        raw['azimuth'][12, :2] -= 1
+        delta, _ = classify()
+        self.assertEqual(delta['add'].sum(), 1)
+        raw['groups'][0, 0] = 0
+        with self.assertRaises(ValueError):
+            classify()
+        raw['groups'][0, 0] = 1
+        for name in ['azimuth', 'yes']:
+            raw[name] = raw[name][:, :4]
+        with self.assertRaises(ValueError):
+            classify()
