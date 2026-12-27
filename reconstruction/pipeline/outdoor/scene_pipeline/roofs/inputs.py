@@ -3,11 +3,11 @@
 import numpy as np
 
 from coreio import load
+from ..layers import read_layers as read_assembly_layers
 
 
 def read_layers(root, *, arrays):
-    folder = root / "assembly"
-    return tuple(arrays(folder / (name + ".npz")) for name in ("grid", "plane", "land"))
+    return read_assembly_layers(root / "assembly", arrays)
 
 
 def read_points(root):

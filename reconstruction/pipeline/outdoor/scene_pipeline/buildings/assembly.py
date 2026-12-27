@@ -4,6 +4,7 @@ import numpy as np
 
 from coreio import X, load, log, require, save, sha
 from lock_scene import mutable
+from ..layers import assign_materials, read_layers
 from scene_pipeline.revisions import package_hashes
 from .handoff import input_links, share_outputs, start_assembly
 from .inventory import combine, footprint, objects_away_from_roofs
@@ -14,14 +15,7 @@ def _reproject(scene, work, revised, grid):
     from builders import floor_test, materials
 
     log("material re-projection")
-    before = revised["h"].copy()
-    folder = scene.out
-    scene.out = work
-    try:
-        materials(scene, revised, grid)
-    finally:
-        scene.out = folder
-    require(np.array_equal(before, revised["h"], equal_nan=True), "material layer changed surface")
+    assign_materials(scene, work, revised, grid, materials, error="material layer changed surface")
     floor_test(scene, work)
 
 
@@ -30,7 +24,7 @@ def _rebuild(scene, parent, work, groups):
     from observation import arrays, persist
 
     start_assembly(parent, work)
-    grid, plane, land = [arrays(parent / (name + ".npz")) for name in ("grid", "plane", "land")]
+    grid, plane, land = read_layers(parent, arrays)
     revised, evidence, controls = revise_surface(land, plane, groups)
     buildings, report = combine(load(parent / "buildings.json"), groups, plane)
     report.update(controls)

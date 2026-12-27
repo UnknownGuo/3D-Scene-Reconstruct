@@ -3,6 +3,7 @@
 from types import FunctionType, SimpleNamespace
 
 from coreio import require
+from ..layers import read_layers
 
 
 def clone(module, **deps):
@@ -26,7 +27,7 @@ def bind(scene, folder, *, arrays, objects, modules):
         return bound(key, folder)
 
     def inputs(key):
-        return tuple(arrays(local(key) / (name + ".npz")) for name in ("grid", "plane", "land"))
+        return read_layers(local(key), arrays)
 
     deps = dict(
         rect=lambda key: bound(key, scene.bounds),
