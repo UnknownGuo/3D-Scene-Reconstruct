@@ -162,13 +162,19 @@ def proven_faces(q, c, ids, Q, d):
             within = np.linalg.norm(Q[m] - target, axis=1) < np.maximum(0.48, sides[ix, j] * 0.40)
             close += np.bincount(ix[within], minlength=len(n)) > 0
     observed = (a >= np.maximum(3, np.ceil(area * 0.25))) & (close == 3)
-    q["evidence"] = np.where(observed, "observed", "inferred")
+    prior = np.asarray(q.get("evidence", np.full(len(n), "inferred")))
+    need(prior.shape == (len(n),), "face evidence count")
+    weak = np.isin(prior, ["placeholder", "unknown"])
+    observed &= ~weak
+    q["evidence"] = np.where(weak, prior, np.where(observed, "observed", "inferred"))
     report = {
         "observed": int(observed.sum()),
-        "inferred": int((~observed).sum()),
+        "inferred": int((~observed & ~weak).sum()),
+        "unknown": int((prior == "unknown").sum()),
+        "placeholder": int((prior == "placeholder").sum()),
         "observed_m2": area[observed].sum(),
         "all_m2": area.sum(),
-        "policy": ">=3 nearby fused voxel supports spanning 3 face sectors, each confirmed in two model views, angle >=8 degrees. Otherwise inferred. Clues kept separate.",
+        "policy": ">=3 nearby fused voxel supports spanning 3 face sectors, each confirmed in two model views, angle >=8 degrees. Placeholder and unknown labels remain unchanged.",
     }
     q["meta"]["surface_support"] = report
     return report

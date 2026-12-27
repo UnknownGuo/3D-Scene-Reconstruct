@@ -77,6 +77,16 @@ def observations():
 
 
 class AssessmentTests(unittest.TestCase):
+    def test_weak_provenance_is_not_upgraded_by_geometric_support(self):
+        q = house()
+        source = np.resize(np.array(["unknown", "placeholder"]), len(q["f"]))
+        q["evidence"] = source.copy()
+        _, result, _ = evaluate(house(2.5), q, cloud(), observations(), grid())
+        np.testing.assert_array_equal(q["evidence"], source)
+        report = result["evidence"]
+        self.assertEqual(report["observed"], 0)
+        self.assertEqual(report["unknown"] + report["placeholder"], len(q["f"]))
+
     def test_fixed_samples_evidence_and_free_space(self):
         rays = observations()
         reads = []
