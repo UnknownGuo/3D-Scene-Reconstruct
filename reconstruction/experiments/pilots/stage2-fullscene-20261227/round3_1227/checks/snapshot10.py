@@ -1,0 +1,13 @@
+from pathlib import Path
+import json,shutil,hashlib,re,sys
+X=Path(__file__).resolve().parents[1];T=X/'review_copy10';T.mkdir(exist_ok=False);load=lambda f:json.loads(f.read_text());paths=[]
+for f in 'join/roads10.py join/roads.py join/assemble.py join/pairpack9.py checks/map10.py checks/test_map10.py checks/independent10.py checks/test_independent10.py checks/redecide10b.py checks/route10.py checks/gradTaper10.py checks/test_dry.py checks/test_line.py checks/test_grade10.py checks/first_surface.py checks/h27_10.py checks/test_finish8.py checks/test_diagnostic10.py checks/test_book10.py checks/offline8b.py checks/intersect8.cpp archlab/readings10.py archlab/decide9.py land/grade10.py land/bindSlope10.py delivery/make10.py delivery/collect9.py vision/test_inputs.py rf_matched9/checked.json extra_matched9/summary.json archlab/evidence/additional.json archlab/evidence/votes.json assess8/placed.json assess8/cross9/dual.json assess8/rerun.json assess8/checks_a/status.json assess8/checks_a/test_line.log assess8/checks_a/test_dry.log assess8/checks_a/test_inputs.log matched9/rt_summary.json landexp/slope/b_block/metrics.json landexp/slope/reservoir/metrics.json assess8/aligned_replay.json arch/result.md green/result.md lamp/result.md'.split():paths.append(X/f)
+for pat in ['review10/*.json','review10/resolved/*.json','private/slope10/line/*.json','private/robust9/line/*.json','private/joint_view/line/*.json','matched9/*/geometry.json','matched9/*/verified.json','matched9/*/rt_check.json','matched9/*/welded/rt_check.json']:
+ paths.extend(X.glob(pat))
+for f in paths:
+ target=T/f.relative_to(X);target.parent.mkdir(exist_ok=True,parents=True);a=f.read_text();assert not re.search(r'(?i)bearer [a-zA-Z0-9_-]{16,}|sk-[A-Za-z0-9]{18,}|[a-z0-9]{20,}:[A-Za-z0-9_-]{20,}',a),f
+ if target.suffix in ['.log','.cpp']:target=target.with_name(target.name+'.txt')
+ target.write_text(a)
+for z in (X/'matched9').glob('*/delta.json'):
+ k=z.parent.name;a=load(z);V=T/'matched9'/k;hashp=lambda f:hashlib.sha256(f.read_bytes()).hexdigest();body=dict(site=k,sha=hashp(z),n=a['n'],lamps=[{key:u.get(key)for key in ['id','changed','kind','reason','prior_error_deg','classification','rays','road','prior']} for u in a['lamp']['records']],panels=a['arch']['extras'],manifests={label:dict(sha=hashp(z.parent/label/'manifest.json'),bundle=load(z.parent/label/'manifest.json')['bundle'])for label in ['rt','welded/rt']},plan=hashp(z.parent/'eaves/plan.json'));(V/'delta_slice.json').write_text(json.dumps(body,ensure_ascii=False,indent=1))
+print(len(paths),sum(o.stat().st_size for o in T.rglob('*')if o.is_file()))

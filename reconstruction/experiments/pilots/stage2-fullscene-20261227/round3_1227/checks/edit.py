@@ -1,0 +1,29 @@
+import bpy,sys,json,numpy as np,hashlib,os
+from pathlib import Path
+X=Path(__file__).resolve().parents[1];s=bpy.context.scene;site=s['site'];d=X/'edit'/site;op=sys.argv[sys.argv.index('--')+1];source=Path(bpy.data.filepath);d.mkdir(parents=True,exist_ok=True)
+def scan():
+ obs={};vls={}
+ for i,vl in enumerate(s.view_layers):
+  bpy.context.window.view_layer=vl;bpy.context.view_layer.update();vls[i]=set()
+  for x in vl.objects:
+   if x.type!='MESH':continue
+   z=x.get('stable_id');assert z and z not in vls[i];vls[i].add(z);assert x.get('source_role',0) in (0,1);entry=[x.name,x.data.name,x.matrix_world.copy().translation[:],x.get('geom_source'),x.get('version'),len(x.data.polygons),len(x.data.vertices),[m.material.name for m in x.material_slots if m.material]];obs[str(i)+'_'+z]=entry
+ assert vls[0]==vls[1]==vls[2];assert len(s.view_layers)==3
+ for k in vls[0]:
+  base=obs['0_'+k];assert base==obs['1_'+k];assert obs['2_'+k][1]==base[1] and obs['2_'+k][2]==base[2],k
+ bpy.context.window.view_layer=s.view_layers[0];bpy.context.view_layer.update();return obs
+old=d/'input.json';back=d/'moved.blend';step=(1.,0.,0.)
+if op=='move':
+ assert not back.exists() and not old.exists();a=scan();keys=['Terrain'];samples=sorted(k[2:]for k in a if k.startswith('0_plant_'));keys+=samples[:1];old.write_text(json.dumps(dict(ids=keys,objects=a,source=hashlib.sha256(source.read_bytes()).hexdigest())))
+ for k in keys:
+  for i in ('0','2'):
+   o=s.objects[a[i+'_'+k][0]];o.location.x+=1.
+ bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(back),compress=True)
+elif op=='verify':
+ assert source==back;info=json.loads(old.read_text());a=info['objects'];b=json.loads(json.dumps(scan()));assert set(a)==set(b)
+ for k,v in a.items():
+  if k[2:] in info['ids']:v[2][0]=float(np.float32(v[2][0]+1.))
+  assert v==b[k],k
+ (d/'verified.json').write_text(json.dumps(dict(site=site,source=info['source'],samples=info['ids'],objects=len(a)//3,moved_copy=hashlib.sha256(back.read_bytes()).hexdigest())))
+ print('READBACK',site,len(a)//3,info['ids'],flush=True)
+else:raise ValueError(op)
