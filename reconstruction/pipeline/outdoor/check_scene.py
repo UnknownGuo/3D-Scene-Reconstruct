@@ -4,6 +4,8 @@ from pathlib import Path
 OUTDOOR=Path(__file__).resolve().parent
 sys.path.insert(0,str(OUTDOOR.parent/'src/v5p'))
 from style import *
+sys.path.insert(0,str(OUTDOOR))
+from export_scene import shore_tiles,validate_surface
 from collections import Counter
 from mathutils.bvhtree import BVHTree
 def digest(f):return hashlib.sha256(f.read_bytes()).hexdigest()
@@ -32,7 +34,13 @@ def verify(s,batch):
  assert allowed==set(read(path.parent/'undistorted.json')['images'])
  assert allowed<={q['name'] for q in read(path.parent/'source.json')['files'] if q['role']=='model'}
  assert set(inv)==set(ob.name for ob in C.scene.objects if ob['cls'] in ['building','vehicle','tree'])
- a=np.load(path/'land.npz');coverage=Counter();stats=Counter();geoms=[];tri=[];codes=[];clr=[];obj=[];object_ids=[];fail=[];views=Counter();ground=[];vcount=0;targets={};tree_count=0
+ with np.load(path/'land.npz') as land:
+  a={name:land[name] for name in ('src','w','h','level','cls')}
+ validate_surface(a)
+ H,W=a['src'].shape
+ corners=np.full((H+1,W+1),np.nan,'f')
+ shores={}
+ coverage=Counter();stats=Counter();geoms=[];tri=[];codes=[];clr=[];obj=[];object_ids=[];fail=[];views=Counter();ground=[];vcount=0;targets={};tree_count=0
  paint=np.array(pal)
  for ob in C.scene.objects:
   key=ob.name;me=ob.data;kind=ob['cls'];status=ob['source'];layer=G.index(ob.users_collection[0].name)
@@ -49,7 +57,22 @@ def verify(s,batch):
   if kind in ['terrain','vegetation','water']:
    if (nn[:,2]<=0).any():fail.append([key,'winding'])
    coverage[layer]+=n
-   if kind!='water':ground.append(F)
+   if kind!='water':
+    ground.append(F)
+    # Recover the actual shared heights from the reopened mesh, not the exporter.
+    x,y=(V[:,:2]*2).astype(int).T
+    assert np.array_equal(V[:,:2],np.c_[x,y]*.5) and (x>=0).all() and (y>=0).all()
+    prev=corners[y,x]
+    assert (np.isnan(prev)|(prev==V[:,2])).all(),'inconsistent land corners'
+    corners[y,x]=V[:,2]
+   else:
+    x,y=np.floor(F[:,:,:2].mean(1)*2).astype(int).T
+    assert (x>=0).all() and (y>=0).all() and (a['w'][y,x]>0).all()
+    assert (F[:,:,2]==a['level'][y,x,None].astype('f')).all(),'water level changed'
+  elif kind=='shore':
+   assert key not in shores and ob['role']=='water_land_seam' and ob['evidence']=='land.npz'
+   assert n==len(F)>0 and (nn[:,2]==0).all(),'nonvertical shore'
+   shores[key]=(layer,status,F)
   else:
    assert key in inv and inv[key]['status']==status and ob['evidence']=='inventory.json#'+key
    q=inv[key];refs=set(q['frames'])|set(q.get('mask_frames',[]))
@@ -68,6 +91,12 @@ def verify(s,batch):
  for k,l in [(3,1),(4,2),(5,3),(7,4),(6,2),(8,4)]:
   assert coverage[k]==int(np.sum(a['w' if k in [6,8] else 'src']==l))
  assert not np.any((a['w']>0)&(a['src']>0))
+ # Sidewalls never count as ground samples or water cells.
+ for key,layer,status,faces in shore_tiles(a,corners):
+  assert key in shores,('missing shore',key)
+  actual_layer,actual_status,actual=shores.pop(key)
+  assert (actual_layer,actual_status)==(layer,status) and np.array_equal(actual,faces),('shore mismatch',key)
+ assert not shores and stats['shore']==C.scene.get('shore_faces',0),'extra or missing shore faces'
  np.savez(path/'render.npz',xyz=np.concatenate(tri),layer=np.concatenate(codes),rgb=np.concatenate(clr),index=np.concatenate(obj),id=np.asarray(object_ids))
  # Terrain cell triangles are horizontal in XY, Blender chooses the final quad diagonal.
  F=np.concatenate(ground);H,W=a['src'].shape;index=np.floor(F[:,:,:2].mean(1)*2).astype(int)

@@ -26,6 +26,50 @@ def validate_surface(a):
         if invalid:
             raise ValueError(f"land.npz {name} nonfinite in {invalid} active cells")
 
+def shore_tiles(a, z):
+    """Close each shared land/water edge once. Leave empty cells and the perimeter open."""
+    src, wet, level = a["src"], a["w"], a["level"]
+    h, w = src.shape
+    index = 0
+    # Neighbor offset and first endpoint, traversed counterclockwise around land.
+    for dx, dy, ox, oy in ((1, 0, 1, 0), (0, 1, 1, 1), (-1, 0, 0, 1), (0, -1, 0, 0)):
+        y0, y1 = max(0, -dy), min(h, h - dy)
+        x0, x1 = max(0, -dx), min(w, w - dx)
+        j, i = np.nonzero((src[y0:y1, x0:x1] > 0) &
+                          (wet[y0+dy:y1+dy, x0+dx:x1+dx] > 0))
+        # At most two triangles per edge; respect the existing 16,000-face object limit.
+        for start in range(0, len(i), 8000):
+            y = j[start:start+8000] + y0
+            x = i[start:start+8000] + x0
+            temporary = (src[y, x] == 4) | (wet[y+dy, x+dx] == 4)
+            for layer, status, mask in ((4, "inferred", ~temporary), (7, "placeholder", temporary)):
+                if not mask.any():
+                    continue
+                u, v = x[mask] + ox, y[mask] + oy
+                # Use the actual Blender float32 endpoint heights before testing equality.
+                p = np.c_[u * .5, v * .5, z[v, u].astype("f")]
+                q = np.c_[(u-dy) * .5, (v+dx) * .5, z[v+dx, u-dy].astype("f")]
+                r, t = p.copy(), q.copy()
+                r[:, 2] = t[:, 2] = level[y[mask]+dy, x[mask]+dx].astype("f")
+                d0, d1 = p[:, 2] - r[:, 2], q[:, 2] - t[:, 2]
+                left = np.stack([q, p, r], axis=1)
+                right = np.stack([q, r, t], axis=1)
+                # If the bank crosses the water plane, split at the crossing, not a diagonal.
+                cross = d0 * d1 < 0
+                if cross.any():
+                    factor = d0[cross] / (d0[cross] - d1[cross])
+                    cut = r[cross] + factor[:, None] * (t[cross] - r[cross])
+                    left[cross, 0] = right[cross, 1] = cut
+                faces = np.concatenate([left[d0 != 0], right[d1 != 0]]).astype("f")
+                if len(faces):
+                    # Apply the existing reopen check to Blender's actual vertex precision.
+                    v = faces.astype("d")
+                    normals = np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])
+                    if not np.isfinite(v).all() or (np.linalg.norm(normals, axis=1) < 1e-9).any():
+                        raise ValueError(f"degenerate shore geometry in tile {index}")
+                    yield f"shore_{index:06d}", layer, status, faces
+                    index += 1
+
 def digest(f):return hashlib.sha256(f.read_bytes()).hexdigest()
 def read(f):return json.loads(f.read_text())
 def pack(s,batch):
@@ -87,6 +131,14 @@ def pack(s,batch):
      ids=ids.reshape(-1,4);zz=np.full(len(v),level) if wet else z.ravel()[v];xyz=np.c_[v%(W+1)*.5,v//(W+1)*.5,zz]
      key=f'{G[k][:2]}_{ix:02}_{yi:03}_{xi:03}';me=mesh(key,xyz,ids,6 if wet else a['cls'][j,i])
      ob=put(key,k,me,kind,src,(0,0,0));ob['evidence']='land.npz';ob['tile_xy']=[int(xi),int(yi)]
+ shore_count=0
+ for key,k,src,faces in shore_tiles(a,z):
+  vertices,ids=np.unique(faces.reshape(-1,3),axis=0,return_inverse=True)
+  # Unmeasured sidewalls use the existing unknown material, never a measured class.
+  ob=put(key,k,mesh(key,vertices,ids.reshape(-1,3),0),'shore',src,(0,0,0))
+  ob['evidence']='land.npz';ob['role']='water_land_seam'
+  shore_count+=len(faces)
+ scene['shore_faces']=shore_count
  solids=np.load(out/'solids.npz');cache={}
  for q in read(out/'inventory.json'):
   kind=q['cls'];key=q['id'];code={'building':1,'tree':3,'vehicle':7}[kind];k={'building':0,'tree':2,'vehicle':1}[kind]
