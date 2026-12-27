@@ -1,6 +1,7 @@
 """Run the whole-scene stage from the current Outdoor structure revision."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from importlib.metadata import version
 from pathlib import Path
 import re
 import shutil
@@ -8,7 +9,9 @@ import shutil
 from coreio import BL, load, log, require, save, sha
 
 from ..bridge import build_exchange
+from ..candidates import MODES
 from ..welded.release import Tools, publish
+from .policy import RULES
 from .review import regularize
 
 
@@ -51,12 +54,31 @@ def request(args, raw: Path, jobs: Path) -> Run:
         shutil.which(str(BL)) and shutil.which(args.rt_python),
         "missing Blender or RT Python executable",
     )
+    # Some libigl builds omit the self-intersection backend. Check before starting dense stereo.
+    from igl.copyleft.cgal import remesh_self_intersections
+
+    require(callable(remesh_self_intersections), "missing CGAL intersection backend")
     return Run(args.id, title, work, dest, Tools(str(BL), args.rt_python))
 
 
 def finish(coarse: Path, run: Run) -> Path:
     """Preserve the LoD1 and reviewed snapshots on failure. Only publish verified endpoints."""
     run.work.mkdir(parents=True, exist_ok=False)
+    meta = run.work / "run_meta.json"
+    packages = ("libigl", "manifold3d", "numpy", "scipy", "shapely", "trimesh", "pycolmap")
+    save(
+        meta,
+        dict(
+            site=run.site,
+            batch=coarse.name,
+            revision=load(coarse / "instance.json")["revision"],
+            packages={k: version(k) for k in packages},
+            modes=MODES,
+            admission=asdict(RULES),
+            model_only=True,
+            export_mode="welded",
+        ),
+    )
     base = build_exchange(coarse, run.work / "lod1", run.site, run.title)
     log("LoD1 exchange", base.base.parent / "exchange.json")
     assembled = regularize(coarse, base, run.work / "lod22")
@@ -68,6 +90,7 @@ def finish(coarse: Path, run: Run) -> Path:
         run.work / "complete.json",
         dict(
             site=run.site,
+            run_meta_sha=sha(meta),
             n_source=summary["count"],
             n_swap=summary["n_swap"],
             structure_sha=sha(coarse / "timeline/structure.json"),

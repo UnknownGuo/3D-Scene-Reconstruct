@@ -1,5 +1,20 @@
 """Product stage-four admission and tie-breaking on one immutable observation domain."""
 
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Admission:
+    """Constants inherited from product stage four, with units for the private run record."""
+
+    max_deviation_m: float = 0.001
+    area_change_m2: float = 0.25
+    min_supported_samples: int = 12
+    free_ray_count: int = 8
+
+
+RULES = Admission()
+
 
 def decision(q, c, res, before):
     blockers = []
@@ -10,14 +25,17 @@ def decision(q, c, res, before):
     for name in ("roof", "wall"):
         if prec[name]["violations"]:
             blockers.append("not_planar_" + name)
-    if max([u["deviation_m"] for u in spec.get("source_planes", [])] + [0.0]) > 0.001:
+    if (
+        max([u["deviation_m"] for u in spec.get("source_planes", [])] + [0.0])
+        > RULES.max_deviation_m
+    ):
         blockers.append("unflattened_source_patch")
     if (
         q["meta"]["quality"]["duplicate_positions"]
         or q["meta"]["quality_float32"]["duplicate_positions"]
     ):
         blockers.append("duplicate_vertex")
-    if spec.get("sagitta_limit", 0.0) > 0.001:
+    if spec.get("sagitta_limit", 0.0) > RULES.max_deviation_m:
         blockers.append("coarse_curved_span")
     if res["neighbors"]["intersections"]:
         blockers.append("neighbor_intrusion")
@@ -28,19 +46,19 @@ def decision(q, c, res, before):
         blockers.append("no_calibrated_depth")
     if res["rays"]["new_blocks"]["serious"]:
         blockers.append("corroborated_free_space_block")
-    if res["foot"]["retracted"] > 0.25 and not (
+    if res["foot"]["retracted"] > RULES.area_change_m2 and not (
         res["foot"]["released"].get("proof", {}).get("observed", 0)
-        or t.get("correctly_removed", 0) >= 8
+        or t.get("correctly_removed", 0) >= RULES.free_ray_count
     ):
         blockers.append("unsupported_retraction")
-    if res["foot"]["added"] > 0.25 and m["wall"]["n"] < 12:
+    if res["foot"]["added"] > RULES.area_change_m2 and m["wall"]["n"] < RULES.min_supported_samples:
         blockers.append("unsupported_expansion")
     noise = c["description"]["noise_m"]
-    if noise is None or m["roof"]["n"] < 12:
+    if noise is None or m["roof"]["n"] < RULES.min_supported_samples:
         blockers.append("insufficient_roof_grounding")
     good = []
     for key in ("roof", "wall"):
-        if m[key]["n"] < 12:
+        if m[key]["n"] < RULES.min_supported_samples:
             continue
         delta = m[key]["mean_clipped_1m"] - old[key]["mean_clipped_1m"]
         if noise is not None and delta > noise:
@@ -52,7 +70,10 @@ def decision(q, c, res, before):
             good.append("measured_planes_replace_nonplanar_interpolation")
         if spec["kind"] == "terrace" and m["roof"]["n"] and m["roof"]["p90"] < old["roof"]["p90"]:
             good.append("measured_lower_terrace")
-        if t["released"] > t["added_in_free"] + 8 and res["foot"]["retracted"] > 0.25:
+        if (
+            t["released"] > t["added_in_free"] + RULES.free_ray_count
+            and res["foot"]["retracted"] > RULES.area_change_m2
+        ):
             good.append("false_wall_retracted")
     if not good:
         blockers.append("no_supported_improvement")

@@ -119,6 +119,7 @@ def check(job, directory, args, case):
     output = dest / job.name
     manifest = check_pair(output)
     summary = load(work / "complete.json")
+    require(summary["run_meta_sha"] == sha(work / "run_meta.json"), "wrong run configuration")
     book = work / "lod22" / job.name / "decisions.json"
     require(
         summary["decision_sha"] == sha(book) == manifest["building_decision_sha256"],
