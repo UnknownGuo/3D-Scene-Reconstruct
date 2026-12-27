@@ -3,6 +3,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
@@ -14,6 +15,7 @@ from scene_pipeline.calibration import calibration, dense_sources
 from scene_pipeline.candidates import MODES
 from scene_pipeline.lod22.conflicts import Contacts, replay
 from scene_pipeline.lod22.observations import Survey
+from scene_pipeline.lod22 import review
 from scene_pipeline.lod22.review import regularize
 from scene_pipeline.lod22.snapshot import resolve
 from scene_pipeline.welded.compiler import compile_scene
@@ -126,6 +128,24 @@ class Lod22Flow(unittest.TestCase):
         result = self.build(buildings=False)
         self.assertEqual(resolve(result).decisions, {})
         self.assertEqual(load(result.lod22 / result.site / "ready.json")["n_source"], 0)
+
+    def test_no_release_if_a_selected_source_changes_during_review(self):
+        root = survey(self.work / "batch")
+        base = build_exchange(root, self.work / "exchange", "synthetic", "Synthetic")
+        source = base.base / base.site / "B001.npz"
+        dest = self.work / "review"
+        assess = review.assess
+
+        def concurrent_change(*args):
+            result = assess(*args)
+            self.assertIsNotNone(result[1])
+            source.write_bytes(source.read_bytes() + b"changed")
+            return result
+
+        with patch.object(review, "assess", side_effect=concurrent_change):
+            with self.assertRaisesRegex(ValueError, "changed during review"):
+                regularize(root, base, dest)
+        self.assertFalse(dest.exists())
 
     def test_changed_sensor_inputs_are_fatal(self):
         root = survey(self.work / "batch")

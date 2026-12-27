@@ -237,6 +237,7 @@ def regularize(coarse: Path, inputs: Inputs, dest: Path) -> Inputs:
         require(
             sha(receipt) == binding
             and resolve(inputs) == snapshot
+            and all(sha(p.path) == p.digest for p in snapshot.parts if p.assembly == "base")
             and outputs_match(coarse, hashes, hashes),
             "inputs changed during review",
         )
