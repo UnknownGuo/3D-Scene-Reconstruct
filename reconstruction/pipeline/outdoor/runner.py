@@ -1,6 +1,5 @@
 """Main survey entry. Keep component versions immutable. Retain the original, terrain and structure stages."""
 from coreio import *
-from builders import clone
 from lock_scene import mutable,verify
 import integrated,product
 
@@ -108,7 +107,7 @@ def main():
         log('coarse',root/'assembly/Scene.blend','viewer',root/'Browse.html')
         if not coarse or a.through=='coarse':return
         validate_request(a,root)
-        finish=clone(integrated,revision=revision,step=runstep).finish
-        finish(root,a.id,raw,pilot,a.building,a.through)
+        integrated.finish(root, a.id, raw, pilot, a.building, a.through,
+                          revision_fn=revision, step_fn=runstep)
         verify_round(root)
 if __name__=='__main__':main()

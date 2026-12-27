@@ -1,9 +1,9 @@
 """For new runs only. One intrinsics ID per physical image group, including mixed resolutions."""
 from coreio import *
 from collections import defaultdict
-import pycolmap as pc
 import sqlite3
 def grouped(db,photos,seq):
+    import pycolmap as pc
     groups=defaultdict(list)
     for row in seq:groups[row['camera']].append(row['name'])
     op=pc.FeatureExtractionOptions(num_threads=8,max_image_size=1600)

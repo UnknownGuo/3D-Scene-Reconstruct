@@ -1,6 +1,4 @@
 from ingest import *
-import pycolmap as pc
-from plyfile import PlyData
 import shutil
 def quality(d):
     return {k:stats(a) for k,a in zip(['x','y','z','xy','xyz'],[*(np.abs(d).T),np.linalg.norm(d[:,:2],axis=1),np.linalg.norm(d,axis=1)])}
@@ -10,6 +8,7 @@ def read_cam(p):
         return [str(ex.get(271,'')),str(ex.get(272,'')),num(sub.get(41989)),num(sub.get(37386)),im.width,im.height]
 def estimate(a,b):
     require(len(a)>=4 and np.linalg.svd(a-a.mean(0),compute_uv=False)[1]>1e-6,'degenerate camera arc')
+    import pycolmap as pc
     take=np.ones(len(a),bool)
     for _ in range(4):
         tr=pc.estimate_sim3d(a[take],b[take]);require(tr is not None and tr.scale>0,'metric fit failed')
@@ -19,6 +18,7 @@ def estimate(a,b):
         take=new
     return tr,take
 def align(root):
+    import pycolmap as pc
     src,seq=verified(root);model=load(root/'models.json')
     require(model['source']==src['digest'],'bad model binding')
     out=root/'metric';out.mkdir(exist_ok=True)
@@ -46,6 +46,8 @@ def checkmap(p,w,h,k):
     require(np.isfinite(a).all(),'non-finite data')
     return int((a>0).sum()) if k==1 else None
 def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
+    import pycolmap as pc
+    from plyfile import PlyData
     dim=int(maxdim);require(480<=dim<=4096,'resolution')
     d=root/'mvs';rec=root/'metric'
     if not (root/'alignment.json').exists():align(root)

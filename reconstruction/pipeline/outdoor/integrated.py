@@ -32,9 +32,14 @@ def preflight(key,trial,pilot):
     d=audit(key,trial)
     if d['warning']:log('CHECK HEIGHT REFERENCES. Flight offsets are inconsistent. Relative height can also reset with take-off. Independent control advised.',d['span'])
     return d
-def finish(root,site,raw,pilot,building,stop):
+def finish(root, site, raw, pilot, building, stop, *, revision_fn=None, step_fn=None):
+    """Use the caller's revision and stage execution policy without cloning module globals."""
+    if revision_fn is None:
+        revision_fn = revision
+    if step_fn is None:
+        step_fn = step
     info=root/'review_version.json'
-    now=dict(code=revision(),source=sha(root/'source.json'),coarse=sha(root/'assembly/Scene.blend'),images=str(raw),trial=pilot.name)
+    now=dict(code=revision_fn(),source=sha(root/'source.json'),coarse=sha(root/'assembly/Scene.blend'),images=str(raw),trial=pilot.name)
     if info.is_file():require(load(info)==now,'flight, revision, or scene changed. Choose a fresh batch.')
     else:
         mutable(root);require(not (root/'agent').exists(),'retain prior agent output in a separate batch')
@@ -47,7 +52,7 @@ def finish(root,site,raw,pilot,building,stop):
     else:
         mutable(root)
         args=[V,'-u',X/'agent_loop.py',site,root.name]+([building] if building else [])
-        step(root,'building_review',args,['agent/result.json','review.json'])
+        step_fn(root,'building_review',args,['agent/result.json','review.json'])
         result=load(root/'agent/result.json');log('building result',result['status'],result.get('id'),result.get('model'))
         if result['status']!='abstain':
             agent=root/'agent'
@@ -56,19 +61,19 @@ def finish(root,site,raw,pilot,building,stop):
             if result['status']=='accepted':
                 item=next(x for x in load(root/'assembly/inventory.json') if x['id']==result['id'])
                 require(item['status']!='candidate' and item['cls']=='building','unverified building')
-                step(root,'place',['bash',X/'context.sh',root,agent,root/'context'],['context/Context.blend','context/placement.json','context/Context.ui.json'])
+                step_fn(root,'place',['bash',X/'context.sh',root,agent,root/'context'],['context/Context.blend','context/placement.json','context/Context.ui.json'])
                 log('in scene',root/'context/Context.blend')
-            step(root,'viewer',[V,X/'building_view.py','--local',site,root.name],['agent/Inspect.html'])
+            step_fn(root,'viewer',[V,X/'building_view.py','--local',site,root.name],['agent/Inspect.html'])
             log('building',agent/'Building.blend','open viewer',agent/'Inspect.html')
         else:log('no supported subject',result['reason'])
         from witness import check_agent
         q=check_agent(root,{r['name']:r for r in target['files'] if r['role']=='model'},set(load(root/'undistorted.json')['images']))
         save(root/'diagnostics/decisions.json',q)
         if stop=='refined':return
-        step(root,'freeze',[V,X/'lock_scene.py',site,root.name],['freeze.json'])
+        step_fn(root,'freeze',[V,X/'lock_scene.py',site,root.name],['freeze.json'])
     if stop=='audit':
-        step(root,'query',[V,'-u',X/'audit_photo.py',site,root.name],['evaluation/result.json'])
-        step(root,'projection',[V,'-u',X/'inspect_holdout.py',site,root.name],['evaluation/overlays.json'])
+        step_fn(root,'query',[V,'-u',X/'audit_photo.py',site,root.name],['evaluation/result.json'])
+        step_fn(root,'projection',[V,'-u',X/'inspect_holdout.py',site,root.name],['evaluation/overlays.json'])
         verify(root)
         log('verified',root/'evaluation/result.json')
 def main():

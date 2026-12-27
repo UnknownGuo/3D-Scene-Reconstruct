@@ -1,6 +1,5 @@
 """Exercise stage reuse on temporary outputs. No images, models or external jobs."""
 import runpy
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -88,8 +87,7 @@ class StageReceipts(unittest.TestCase):
             (assembly / 'land.npz').unlink()
         save(root / 'timeline/structure.json', {'sha': record})
         # No geometry or Blender imports needed to check a receipt.
-        with patch.dict(sys.modules, builders=type('Fixture', (), {'clone': None})):
-            verify = runpy.run_path(str(X / 'runner.py'))['verify_round']
+        verify = runpy.run_path(str(X / 'runner.py'))['verify_round']
         with patch.dict(verify.__globals__, revision=lambda: {},
                         path_for=lambda site, batch: root.parent / batch):
             verify(root)
