@@ -41,7 +41,15 @@ def assess(context, record, contacts):
     masks = context["masks"]
     cues = masks["roof_with_cues"]
     points = context["X"][masks["roof"]]
-    pool = generate(context["q"], points, record, cues=(context["X"][cues], context["N"][cues]))
+    pool = generate(
+        context["q"],
+        points,
+        record,
+        cues=(context["X"][cues], context["N"][cues]),
+        normals=context["N"][masks["roof"]],
+        noise_m=context["description"]["noise_m"],
+        foot=context["foot"],
+    )
     results = []
     winner = None
     for mode, candidate, reason in pool:

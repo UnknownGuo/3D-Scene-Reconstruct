@@ -197,7 +197,7 @@ def _seams(hull, equations):
             yield sh.LineString([point - d, point + d])
 
 
-def compound(hull, x, plain):
+def supported(hull, x, plain):
     """Apply localroof.select before tessellating only the exposed plane regions."""
     from .planes import predict as plain_height
 
@@ -208,6 +208,10 @@ def compound(hull, x, plain):
         cost(predict(spec, x) - x[:, 2]) + 0.005 < cost(plain_height(plain, x) - x[:, 2]),
         "no supported wing improvement",
     )
+    return spec
+
+
+def compound(hull, spec):
     arrangement = sh.node(sh.MultiLineString([hull.exterior, *_seams(hull, spec["planes"])]))
     cells = sh.get_parts(sh.polygonize(sh.get_parts(arrangement)))
     centers = sh.get_coordinates(sh.point_on_surface(cells))
