@@ -132,3 +132,37 @@ class StageReceipts(unittest.TestCase):
                 expected += ['agent/Building.blend', 'agent/decision.json', 'agent/asset-check.json']
             self.assertEqual(workflow.stage_outputs(self.root, 'edit', targets), expected)
         self.assertEqual(targets, ['agent/result.json'])
+
+    def test_vote_receipt_covers_water_and_evidence_used_by_builders(self):
+        # Stop precisely at the boundary before builders copies the seven map files.
+        class EndOfFixture(Exception):
+            pass
+
+        map_files = ['grid.npz', 'plane.npz', 'water.npz', 'water.json', 'domain.json',
+                     'evidence.json', 'semantic_votes.npz']
+        upstream = {
+            'preflight.py': ['source.json'],
+            'sfm.py': ['features.json', 'matches.json', 'models.json'],
+            'dense.py': ['alignment.json', 'dense_plan.json', 'depth.json', 'fusion.json',
+                         'mvs/fused.ply'],
+            'semantic.py': ['semantic.json', 'masks/binding.json'],
+            'observation.py': ['geometry/extent.json', 'geometry/cloud.npz', 'geometry/survey.json'],
+            'votes.py': ['map/' + name for name in map_files],
+        }
+
+        def stage(cmd, *args):
+            step = Path(cmd[1]).name
+            if step == 'builders.py':
+                raise EndOfFixture
+            for name in upstream[step]:
+                save(self.root / name, {'synthetic': name})
+            return {'exit': 0}
+
+        with patch.object(workflow, 'dependency', return_value={}), \
+                patch.object(workflow, 'safe_run', side_effect=stage), \
+                self.assertRaises(EndOfFixture):
+            workflow.pipeline(self.root, 'sample', 'batch', self.root.parent, 'coarse', None)
+        receipt = load(self.root / 'receipts/vote.json')
+        for name in map_files:
+            path = 'map/' + name
+            self.assertEqual(receipt['outputs'].get(path), sha(self.root / path))

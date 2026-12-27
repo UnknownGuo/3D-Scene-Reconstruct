@@ -38,7 +38,9 @@ def pipeline(root,key,batch,images,goal,subject):
         ('geometry','dense',[V,X/'dense.py',key,batch],['alignment.json','dense_plan.json','depth.json','fusion.json','mvs/fused.ply']),
         ('coarse','semantics',[GP,X/'semantic.py',key,batch],['semantic.json','masks/binding.json']),
         ('coarse','grid',[V,X/'observation.py',key,batch],['geometry/extent.json','geometry/cloud.npz','geometry/survey.json']),
-        ('coarse','vote',[V,X/'votes.py',key,batch],['map/grid.npz','map/plane.npz','map/semantic_votes.npz','map/water.npz','map/domain.json']),
+        ('coarse','vote',[V,X/'votes.py',key,batch],[
+            'map/grid.npz', 'map/plane.npz', 'map/semantic_votes.npz', 'map/water.npz',
+            'map/domain.json', 'map/water.json', 'map/evidence.json']),
         ('coarse','objects',[V,X/'builders.py',key,batch],['assembly/inventory.json','assembly/solids.npz','assembly/land.npz','assembly/coarse.json']),
         ('coarse','blender',['bash',X/'export.sh',key,batch],['assembly/Scene.blend','assembly/qa.json','assembly/Scene.ui.json','assembly/render.npz']),
         ('coarse','render',[V,X/'view.py',key,batch],['assembly/scene.png','assembly/overhead.png']),
