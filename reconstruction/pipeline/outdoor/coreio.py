@@ -22,9 +22,12 @@ def save(p,d):
     tmp.write_text(json.dumps(d,indent=1,allow_nan=False,ensure_ascii=False,default=conv));tmp.replace(p)
 def sha(p):
     with open(p,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-def outputs_match(root, recorded):
-    """Compare a stage receipt against files in the current run."""
-    return all(sha(root / name) == digest for name, digest in recorded.items())
+def outputs_match(root, recorded, expected):
+    """The caller defines the complete set of outputs, including explicit empty sets."""
+    if not isinstance(recorded, dict) or recorded.keys() != set(expected):
+        return False
+    return all((root / name).is_file() and sha(root / name) == digest
+               for name, digest in recorded.items())
 
 
 def stamp():return time.strftime('%Y-%m-%dT%H:%M:%S%z')

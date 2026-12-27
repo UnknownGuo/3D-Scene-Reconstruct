@@ -54,7 +54,9 @@ def pipeline(root,key,batch,images,goal,subject):
         inp=fingerprint(dict(upstream=prior,command=cmd))
         if file.exists():
             data=load(file)
-            require(data['inputs']==inp and outputs_match(root, data['outputs']),'changed '+name+' results')
+            require(data['inputs'] == inp and
+                    outputs_match(root, data.get('outputs'), stage_outputs(root, name, targets)),
+                    'changed ' + name + ' results')
             if name=='index':
                 from ingest import verified
                 manifest,_=verified(root)

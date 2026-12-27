@@ -37,7 +37,7 @@ def verify_round(root):
     m=load(root/'instance.json')
     require(m['revision']==revision(),'new source revision, start a separate batch')
     receipt=load(root/'timeline/structure.json')
-    require(outputs_match(root, receipt['sha']),'scene changed')
+    require(outputs_match(root, receipt.get('sha'), STRUCTURE_OUTPUTS),'scene changed')
     run=load(root/'structure.json')
     src=load(root/'source.json')
     require(src['key']==m['site'] and src['root']==m['images'] and fingerprint(src['files'])==src['digest']==run['source'],'image mismatch')
@@ -55,7 +55,7 @@ def verify_round(root):
     require(set(str(f.relative_to(raw))for f in paths)==set(names),'photo list changed')
     for f in paths:require(f==f.resolve() and sha(f)==names[str(f.relative_to(raw))],'photo changed '+str(f))
     view=root/'timeline/browse.json'
-    if view.exists():require(load(view)['sha']['Browse.html']==sha(root/'Browse.html'),'viewer changed')
+    if view.exists():require(outputs_match(root, load(view).get('sha'), ['Browse.html']),'viewer changed')
 def reserve(root,spec):
     path=root/'instance.json'
     if path.exists():require(load(path)==spec,'inputs or revision changed, use a new batch')

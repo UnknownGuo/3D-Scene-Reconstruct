@@ -96,3 +96,39 @@ class StageReceipts(unittest.TestCase):
 
     def test_no_edit_handover(self):
         self.check_structure()
+
+    def test_product_rejects_empty_receipt(self):
+        save(self.root / 'timeline/stage.json', dict(call=fingerprint(['synthetic']), sha={}))
+        with self.assertRaises(ValueError):
+            product.step(self.root, 'stage', ['synthetic'], ['required.json'])
+
+    def test_product_rejects_unexpected_output(self):
+        save(self.root / 'other.json', {})
+        hashes = {'other.json': sha(self.root / 'other.json')}
+        save(self.root / 'timeline/stage.json', dict(call=fingerprint(['synthetic']), sha=hashes))
+        with self.assertRaises(ValueError):
+            product.step(self.root, 'stage', ['synthetic'], [])
+
+    def test_workflow_rejects_subset_even_if_remaining_hashes_match(self):
+        self.run_workflow()
+        path = self.root / 'receipts/sparse.json'
+        receipt = load(path)
+        del receipt['outputs']['models.json']
+        (self.root / 'models.json').unlink()
+        save(path, receipt)
+        with self.assertRaises(ValueError):
+            self.run_workflow()
+
+    def test_no_edit_missing_grid_not_reusable(self):
+        with self.assertRaises(ValueError):
+            self.check_structure(drop_key=True)
+
+    def test_conditional_targets_keep_result_when_abstaining(self):
+        targets = ['agent/result.json']
+        for status in ('unchanged', 'accepted', 'abstain'):
+            save(self.root / targets[0], {'status': status})
+            expected = ['agent/result.json']
+            if status != 'abstain':
+                expected += ['agent/Building.blend', 'agent/decision.json', 'agent/asset-check.json']
+            self.assertEqual(workflow.stage_outputs(self.root, 'edit', targets), expected)
+        self.assertEqual(targets, ['agent/result.json'])

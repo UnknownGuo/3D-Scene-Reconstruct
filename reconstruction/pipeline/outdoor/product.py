@@ -13,7 +13,7 @@ def step(root,tag,cmd,files):
     sig=fingerprint([str(x) for x in cmd])
     if f.exists():
         data=load(f)
-        require(data['call']==sig and outputs_match(root, data['sha']),'inconsistent stage '+tag)
+        require(data['call']==sig and outputs_match(root, data.get('sha'), files),'inconsistent stage '+tag)
         log('reuse',tag);return
     exe=safe_run(cmd,root/'timeline'/(tag+'.log'),env(),X)
     save(f,dict(execution=exe,call=sig,sha={v:sha(root/v) for v in files}))
