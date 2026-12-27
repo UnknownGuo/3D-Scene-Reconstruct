@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'">
+<title>180 栋建筑的构件精修 · LoD3 实验记录</title>
+<style>
+:root{--paper:#f6f6f0;--ink:#162f32;--text:#2b4245;--soft:#526966;--line:#cfd9d2;--deep:#113d39;--tea:#096651;--mist:#e6f0e9;--warn:#a34829;--pale:#fff0e4;--sky:#eef1ef;--tab:#e7ece7;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:74px}body{margin:0;background:var(--paper);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--text);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main,.shell{width:min(1240px,calc(100% - 72px));margin:auto;min-width:0}a{color:var(--tea);text-underline-offset:3px;text-decoration-thickness:1px}a:hover{color:var(--warn)}h1,h2,h3,h4{color:var(--ink);line-height:1.29;margin:0;letter-spacing:-.02em;text-wrap:balance}h1{font-size:clamp(31px,4.4vw,61px);letter-spacing:-.055em}h2{font-size:clamp(24px,2.4vw,34px)}h3{font-size:21px}h4{font-size:17px}p{margin:.55em 0 1em}sup{font-size:.65em}
+img{max-width:100%;display:block}button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:8px;background:white;padding:7px 12px;line-height:1.5}button,select{cursor:pointer;font-weight:560}input[type=range]{padding:0;accent-color:var(--tea)}button{transition:background .14s,color .14s}button:disabled{opacity:.45;cursor:auto}button:hover:not(:disabled),select:hover{background:var(--tab)}:focus-visible{outline:3px solid #e5a84c;outline-offset:3px}
+section{margin:0;padding:58px 0 0}.titlebar{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;margin:0 0 20px}.cap{color:var(--tea);font:600 12px/1.55 var(--mono);letter-spacing:.11em;text-transform:uppercase;margin:0 0 8px}.mono,code{font-family:var(--mono);font-size:.94em;overflow-wrap:anywhere}.muted,small,figcaption{font-size:14px;line-height:1.7;color:var(--soft)}.muted:last-child{margin-bottom:0}.flex{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.wide{justify-content:space-between}.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.stack>*,.info{min-width:0}.info{padding:18px 22px;background:#fff;border:1px solid var(--line);border-radius:13px}.tag,.flag{display:inline-flex;line-height:1.6;align-items:center;gap:6px;padding:2px 9px;border-radius:5px;background:var(--mist);color:var(--tea);font-size:13px;font-weight:600}.flag.warn,.warn{color:var(--warn)}.flag.warn{background:var(--pale)}.flag.empty{background:var(--tab);color:var(--soft)}[hidden]{display:none!important}
+nav{position:sticky;top:0;z-index:9;background:#f6f6f0f5;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .shell{height:60px;display:flex;align-items:center;gap:20px}nav a{text-decoration:none;white-space:nowrap;color:var(--text);font-weight:550;font-size:14px}nav .brand{display:flex;gap:9px;align-items:center;margin-right:auto;color:var(--ink);font-weight:720;font-size:16px}.brand svg{width:30px;height:30px}.navlinks{display:flex;gap:22px;overflow:auto;scrollbar-width:none}.navlinks a:hover,.brand:hover{text-decoration:underline}
+header{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.77fr);gap:40px;align-items:center;padding:44px 0 32px}header .cap{margin:0 0 18px}header p{max-width:650px;font-size:17px;line-height:1.8;margin:18px 0 20px}header .lead{color:var(--soft);font-size:15px;margin:7px 0 0}.action{padding:9px 16px;background:var(--deep);font-weight:580;color:#fff;text-decoration:none;border-radius:8px;display:inline-flex;gap:16px;align-items:center}.action:hover{background:var(--tea);color:#fff}.quiet{padding:6px 9px;font-size:15px}
+.heroart{position:relative;display:block;overflow:hidden;background:var(--sky);border-radius:14px;border:1px solid #d5dfd9;text-decoration:none;aspect-ratio:1.67}.heroart img{height:100%;width:100%;object-fit:contain;mix-blend-mode:multiply}.heroart:after{content:'';position:absolute;inset:12px;border:1px solid #97aaa780;clip-path:polygon(0 0,10% 0,10% 8%,90% 8%,90% 0,100% 0,100% 14%,93% 14%,93% 86%,100% 86%,100% 100%,90% 100%,90% 94%,10% 94%,10% 100%,0 100%,0 86%,6% 86%,6% 14%,0 14%);pointer-events:none}.heroart .stamp{position:absolute;top:21px;left:24px;font-size:13px;letter-spacing:.04em;color:var(--soft)}.heroart .hint{position:absolute;bottom:20px;right:24px;font-size:13px;color:var(--tea)}
+.stats{display:grid;grid-template-columns:1.2fr repeat(3,1fr);padding:23px 5px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);gap:0}.stats div{display:grid;gap:4px;padding:2px 26px;border-left:1px solid var(--line)}.stats div:first-child{padding-left:0;border:none}.stats div:last-child{padding-right:0}.stats b{font-size:clamp(25px,3vw,40px);letter-spacing:-.04em;line-height:1.2;color:var(--ink)}.stats em{font-size:.5em;letter-spacing:0;color:var(--soft);font-weight:550;font-style:normal;margin-left:6px}.stats small{font-size:13px}.statusline{font-size:14px;padding-top:14px;color:var(--soft)}
+#viewer{padding-top:45px}.chooser{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.chooser select{font-size:15px;min-width:110px}.chooser button{font-size:17px;padding:6px 11px}.quick{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:16px}.quick a{padding:5px 10px;border-radius:6px;background:#e7ece3;color:#34534b;font-size:14px;text-decoration:none}.quick a.here{background:var(--deep);color:white}
+.viewerbox{border:1px solid #c6d4cc;background:white;border-radius:16px;box-shadow:0 10px 30px #24483707;overflow:hidden}
+.viewtop{padding:20px 24px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.viewtop h3{font-size:24px}.viewtop strong{color:var(--ink)}.viewtop .muted{font-size:14px}.panes,.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panes{padding:0 18px}.pane{background:#f2f5f1;border-radius:10px;overflow:hidden;border:1px solid #d8e1da;display:flex;flex-direction:column}.bar{padding:9px 11px;display:flex;gap:2px;flex-wrap:wrap;align-items:center;background:#f7f9f6;min-height:50px;border-bottom:1px solid #dce4de}.bar strong{font-size:13px;margin-right:8px}.bar button{font-size:13px;padding:4px 9px;border-radius:5px;border:none;background:transparent;color:#3b5551}.bar button[aria-pressed=true],button.toggle[aria-pressed=true]{background:#154f47;color:#fff}.bar button[aria-pressed=true]:hover,button.toggle[aria-pressed=true]:hover{background:#154f47;color:white}
+.stage{position:relative;overflow:hidden;display:grid;place-items:center;flex:1;width:100%;min-height:240px;aspect-ratio:1.45;background:#e8efeb}.stage .show{display:block;padding:0;background:transparent;border:none;border-radius:0;cursor:zoom-in;position:absolute;inset:0;width:100%;height:100%;overflow:hidden}.stage .show img{width:100%;height:100%;object-fit:contain}.stage .show:hover:not(:disabled){background:transparent}.stage .show:focus-visible{outline-offset:-3px}.model{background:var(--sky)}.stage .topimg{position:absolute;inset:0}.stage .split{position:absolute;inset:0;pointer-events:none}.stage .rule{height:100%;width:2px;position:absolute;top:0;background:white;box-shadow:0 0 0 1px #132d2e4a;pointer-events:none}.stage .rule:after{content:'↔';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);border-radius:50%;background:var(--deep);color:#fff;padding:2px 8px;font:600 19px/1.4 system-ui}.stage canvas{width:100%;height:100%;object-fit:contain;cursor:grab;touch-action:pan-y;display:block;position:absolute;inset:0}.stage canvas:active{cursor:grabbing}
+.panefoot{display:grid;gap:7px;padding:10px 13px 13px;border-top:1px solid var(--line);background:#f8faf7;min-height:85px;font-size:13px;line-height:1.55}.slider{display:flex;gap:9px;align-items:center;justify-content:space-between;font-size:12px;color:var(--soft)}.slider input{min-width:60px;flex:1;width:80px}.slider button{padding:3px 8px}.slider label{display:inline-flex;align-items:center;gap:5px}.slider input[type=checkbox]{width:15px;min-width:0;accent-color:var(--tea)}.legend{display:flex;align-items:center;gap:5px 15px;flex-wrap:wrap;font-size:13px;padding:12px 20px;color:#445b58}.swatch{width:11px;height:11px;border:1px solid #1236362b;background:var(--c);display:inline-block;border-radius:3px;vertical-align:-1px;margin-right:5px}
+#pins{position:absolute;inset:0;pointer-events:none}.pin{position:absolute;min-width:0;width:11px;height:11px;border:1.5px solid white;border-radius:50%;box-shadow:0 0 0 1px #0d303589;pointer-events:auto;transform:translate(-50%,-50%);padding:0;background:#0e806a}.pin:hover:not(:disabled),.pin.sel{width:16px;height:16px;z-index:2;background:#e67836;box-shadow:0 0 0 4px #e2965040}
+#story{padding:16px 22px 20px;background:#f9faf7;border-top:1px solid #d5e0db;font-size:15px}#story p:last-child{margin-bottom:0}#story .summary{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px}#story span.badge{display:inline-block;font-size:13px;margin:0 9px 5px 0;color:#34544a}.core{padding:19px 22px 24px;border-top:1px solid #c9d6ce}.unitline{margin:0 0 12px;justify-content:space-between}.unitline select{font-size:14px}.unitline button{padding:5px 9px}.unitline h4{font-size:17px}.unitfig{width:100%;border:0;background:transparent;padding:0;display:block;cursor:zoom-in;overflow:hidden}.unitgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.tile{display:block;aspect-ratio:310/236;position:relative;overflow:hidden;border-radius:7px;background:var(--tab)}.tile img{width:400%;height:100%;max-width:none;display:block;transform:translateX(var(--x));pointer-events:none}.tilelabel{display:block;text-align:left;font-size:13px;color:#4d6761;padding:4px 0}.unitfacts{display:flex;gap:5px 12px;align-items:center;font-size:14px;flex-wrap:wrap;margin:10px 0 5px}.unitfacts b{font-size:17px;color:var(--ink)}.gridpv{display:inline-grid;gap:2px;vertical-align:middle}.gridpv i{display:block;width:7px;height:10px;background:#225673;border-radius:1px}.gridpv i.missing{background:#e0e5e4}.names{font-size:13px}
+.fold,details.info{padding:12px 18px}summary{cursor:pointer;font-weight:620;color:var(--ink);min-width:0}details[open] summary{margin-bottom:10px}.fold{border-top:1px solid var(--line)}.fold summary{font-size:15px}
+.controls{display:grid;grid-template-columns:minmax(140px,1.2fr) repeat(4,minmax(90px,1fr));gap:8px;align-items:center}.controls input,.controls select{width:100%;font-size:15px}.hitline{margin:13px 0}.hitline button{background:transparent;padding:4px 11px;font-size:14px}.layoutmap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(180px,.9fr);background:#e9efea;border:1px solid var(--line);border-radius:10px;gap:18px;overflow:hidden;margin:14px 0 20px}.map{align-self:center;min-width:0;padding:6px 10px}.map svg{display:block;width:100%;max-height:280px}.map path{cursor:pointer;fill-rule:evenodd;stroke:#fff;stroke-width:1.2px;vector-effect:non-scaling-stroke;transition:fill .15s}.map path:hover,.map path:focus{fill:#ef9356;outline:none;stroke:#183f39;stroke-width:1.5px}.mapnotes{align-self:center;padding:20px 22px 20px 2px}.mapnotes .legend{padding:6px 0}.mapnotes select{margin-bottom:10px}.mapnotes b{font-size:17px}.mapnotes p{margin:6px 0}
+.gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}.card{display:block;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;color:var(--text)}.card:hover{border-color:var(--tea);box-shadow:0 5px 15px #1b4a3912}.card img{aspect-ratio:1.5;width:100%;background:var(--sky)}.card .caption{padding:9px 12px 11px}.caption b{font-size:15px}.caption small{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.caption .flag{font-size:12px;padding:1px 6px;margin-top:5px}.pagebar{margin:16px 0 0;display:flex;justify-content:center;align-items:center;gap:14px}.pagebar button{font-size:14px}.pagebar span{font-family:var(--mono);font-size:14px}.emptysearch{grid-column:1/-1;text-align:center;padding:24px}
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.proof{border-radius:12px;border:1px solid var(--line);background:#fff;overflow:hidden;display:flex;flex-direction:column}.proof button.picture{border:0;padding:0;background:#e9efec;border-radius:0;width:100%;cursor:zoom-in}.proof img{width:100%;height:clamp(200px,20vw,290px);object-fit:contain}.proof .inner{padding:20px 23px;flex:1;display:flex;flex-direction:column}.proof h3{font-size:21px}.proof p{font-size:15px}.proof .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;font-size:14px}.proof .cap{font-size:12px;margin:0 0 6px}
+.tablebox{overflow:auto;overscroll-behavior-inline:contain}table{font-size:14px;width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid var(--line);padding:9px 11px}th{color:var(--soft);font-size:13px;font-weight:550;background:#f3f6f2}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:none}.best{font-weight:700;color:var(--tea)}.intro{font-size:16px;max-width:880px;color:var(--soft);margin:-8px 0 19px}.kicker{font-size:13px;letter-spacing:.08em;color:var(--tea);font-weight:640;margin-bottom:5px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding-top:12px}.metric{display:grid;gap:8px}.strip{display:grid;align-items:center;gap:12px;grid-template-columns:93px 1fr 70px;font-size:14px}.strip b{font:600 14px/1.6 var(--mono);text-align:right}.track{height:12px;background:#e9efe9;border-radius:3px;overflow:hidden}.track i{display:block;height:100%;background:var(--c);border-radius:3px}.metric h4{font-size:15px}.rowhint{padding:15px 0 0}.resultText{font-size:17px;padding:14px 18px;background:#f0f5ed;border-left:3px solid var(--tea);margin:15px 0 0;border-radius:2px 8px 8px 2px}.resultText strong{color:var(--deep)}.notice{border-left:3px solid #ce7954;background:#fff4e9;border-radius:2px 8px 8px 2px;padding:14px 18px;font-size:15px}.notice p:last-child{margin-bottom:0}details p,details li{font-size:15px}li+li{margin-top:.5em}ul,ol{padding-left:1.4em}.meta{color:var(--soft);font-size:14px}.file{display:block;padding:11px 14px;background:#f1f5f0;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;font-size:13px;line-height:1.55}footer{font-size:13px;color:var(--soft);padding:25px 0 42px;border-top:1px solid var(--line);margin-top:50px}
+dialog{border:none;background:#fff;border-radius:13px;padding:14px;max-height:96vh;max-width:min(96vw,1700px);color:var(--text)}dialog::backdrop{background:#102522d9}dialog img,dialog canvas{height:auto;max-height:80vh;max-width:100%;object-fit:contain;margin:auto}dialog .flex{padding:0 0 12px;justify-content:space-between}dialog #modalName{flex:1}dialog button{font-size:14px}
+@media(max-width:1050px){main,.shell{width:calc(100% - 46px)}header{gap:25px}.gallery{grid-template-columns:repeat(4,minmax(0,1fr))}.bar button{padding:4px 7px}.stats div{padding:2px 20px}.titlebar{align-items:flex-start;flex-wrap:wrap}.panefoot{min-height:105px}.heroart .stamp{font-size:11px;top:12px;left:18px}.heroart .hint{bottom:10px;right:18px}}
+@media(max-width:790px){main,.shell{width:calc(100% - 32px)}nav .shell{gap:16px;height:54px}.navlinks{gap:15px}.brand svg{width:25px}.brand span.full{display:none}header{grid-template-columns:1fr 196px;gap:12px;padding:32px 0 20px}header .cap{font-size:11px;margin-bottom:12px}header p{font-size:15px;margin:12px 0}header .lead{font-size:14px}.heroart{aspect-ratio:1.06}.heroart img{object-fit:cover}.heroart .stamp,.heroart .hint{display:none}section{padding-top:44px}.stats{grid-template-columns:1fr 1fr;padding:6px 0;gap:0}.stats div{padding:15px 10px}.stats div:nth-child(odd){border-left:0;padding-left:0}.stats div:nth-child(even){padding-left:16px}.stats div:nth-child(n+3){border-top:1px solid var(--line)}.panes,.twocol,.metrics{grid-template-columns:minmax(0,1fr)}.panefoot{min-height:0}.viewtop{padding:13px 14px}.panes{padding:0 10px;gap:11px}.viewtop h3{font-size:21px}.stage{min-height:190px}.legend{padding:10px 13px;font-size:12px}.core,#story{padding:15px}.unitgrid{grid-template-columns:repeat(2,1fr)}#story .summary{grid-template-columns:1fr;gap:6px}.controls{grid-template-columns:repeat(2,1fr)}.controls input{grid-column:1/-1}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.layoutmap{grid-template-columns:minmax(0,1fr);gap:0}.mapnotes{padding:8px 14px 14px}.mapnotes select{margin:0}.cases .inner{padding:15px}.proof h3{font-size:18px}.cases{gap:12px}.info{padding:16px}.metrics{gap:18px}}
+@media(max-width:560px){nav .brand{font-size:14px;gap:5px}nav a{font-size:13px}nav .shell{gap:12px}.navlinks{gap:14px}header{grid-template-columns:1fr;padding-top:27px}header h1{font-size:34px}.heroart{display:none}.action{font-size:14px}.quiet{font-size:14px}.stats div{padding:12px 6px}.stats small{font-size:12px}.stats span{font-size:13px}.stats b{font-size:26px}.stats em{font-size:14px}.quick a{font-size:13px}.titlebar{gap:12px;margin-bottom:14px}.chooser{display:grid;grid-template-columns:35px 1fr 1.2fr 35px;width:100%;gap:6px}.chooser select{width:100%;padding:7px 5px;min-width:0}.chooser button{padding:6px 7px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card .caption{padding:7px 9px}.card .caption b{font-size:14px}.cases{grid-template-columns:1fr}.proof img{height:205px}.strip{grid-template-columns:80px 1fr 62px;gap:8px;font-size:13px}.bar{padding:6px 7px;min-height:44px}.info h3{font-size:18px}.muted{font-size:13px}.mono{font-size:13px}h2{font-size:25px}.unitline select{max-width:calc(100vw - 146px)}.resultText{font-size:15px}.file{font-size:12px}#resultMode{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#hardware,#further{padding-top:42px}#hardcheck{margin-top:16px}#hardware .proof img{height:auto;aspect-ratio:1198/430}#hardware summary{cursor:pointer}#hardware .links{line-height:1.9}#hardware .links a{white-space:nowrap}
+
+#further .titlebar{margin-bottom:12px}#further .intro{max-width:1000px;margin:5px 0 14px}#extraBoard{padding:19px 20px;scroll-margin-top:3px}
+.xrow{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);gap:18px;margin-top:14px}.xrow>*{min-width:0}#xStage{position:relative;border-radius:10px;overflow:hidden;background:var(--sky)}#xStage img{width:100%;aspect-ratio:1008/675}#xStage .pin{width:13px;height:13px;background:#08b5b0}#xStage .pin.sel,#xStage .pin:hover{background:#db6224;width:17px;height:17px}
+#xImages{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;align-self:start}#xImages img{width:100%;aspect-ratio:486/350;border-radius:8px}#xImages .tilelabel{padding:3px 1px}#xInfo{padding-top:8px;font-size:15px}#xInfo p{margin:3px 0 0}#xLocation{margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px}#xLocation code{margin-top:8px}
+#xSelect{font-size:15px}#extraBoard .unitline{margin:0;gap:7px}#extraBoard .unitline h3{font-size:19px}#xInfo b{color:var(--ink)}#xHint{padding:9px 0 0;font-size:13px;line-height:1.7}
+#xGroup{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:9px 0 18px}#xGroup a{font-size:14px}
+@media(max-width:790px){.xrow{grid-template-columns:1fr;gap:10px}#extraBoard{padding:12px 13px}#extraBoard .unitline>*{width:100%}#extraBoard .unitline select{max-width:100%}#xSelect{width:100%}#xControl{display:grid;grid-template-columns:37px minmax(0,1fr) 37px}#xControl select{width:100%}#xControl button{padding:7px 8px}.xrow{margin-top:10px}#xInfo{font-size:14px}}
+#envelope .intro{margin:8px 0 15px;max-width:1050px}#envelope .titlebar{margin-bottom:6px}#edgeBoard{padding:19px 22px;margin:13px 0 18px}#eNav{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:7px;max-width:100%}#eNav button{padding:7px}#eNav select{width:100%;min-width:0}#eShort a{font-size:14px}.eGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.eGrid img{width:100%;aspect-ratio:1.43;object-fit:contain;border-radius:8px}.eGrid .tilelabel{padding:4px 0;font-size:14px}.eGrid button{align-self:start}.eGrid .photoNote{padding:18px;align-content:center;font-size:14px;background:#edf3ef;color:#365652;border-radius:10px}#eModels .herepin{position:relative}#eModels .ring{position:absolute;display:block;border-radius:50%;border:2px solid #f6ffff;outline:2px solid #008877;width:21px;height:21px;box-shadow:0 0 0 4px #17464130;pointer-events:none;transform:translate(-50%,-50%)}
+#eInfo{font-size:15px}#eInfo p{margin:5px 0 0}#edgeBoard details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}#eCompare,#latest{margin-top:17px}#eList .links{display:flex;gap:6px 14px;flex-wrap:wrap;margin:6px 0 15px;font-size:14px}#eList .links a{white-space:nowrap}.summary .plus{color:var(--deep);font-weight:630}.summary p.newest{margin:6px 0 0}.caption .finalnum{font-weight:650;color:var(--deep)}#eHow{margin-bottom:8px}#eLoss{margin:6px 0 10px;font-size:14px}.filtersnote{font-size:14px;margin:6px 0 10px}.filtersnote strong{color:var(--ink)}.viewtop .flex{min-width:0}#counts{font-size:13px}
+@media(max-width:790px){#edgeBoard{padding:10px 11px}#eNav{width:100%}#eNav select{font-size:14px}#eCount{font-size:13px}.eGrid{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0}#eModels button:first-child{grid-column:span 2}#ePhotos button:last-child:nth-child(3){grid-column:span 2;width:60%;justify-self:center}.eGrid .tilelabel{font-size:12px;white-space:normal;line-height:1.35}.eGrid .photoNote{display:none}#eInfo{font-size:14px}#counts{font-size:12px}#latest summary{font-size:14px}}
+</style>
+</head>
+<body>
+<nav aria-label="页内导航"><div class="shell">
+<a href="#start" class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M3 10 16 3l13 7v13l-13 7-13-7Z"/><path d="m3 10 13 7 13-7M16 17v13m-6-16.2v-6l13 7v6M7 17l5 2.7m-5 1.7 5 2.7"/></svg><span>LoD3<span class="full"> 构件核查</span></span></a>
+<div class="navlinks"><a href="#viewer">逐栋对照</a><a href="#catalog">找楼</a><a href="#evidence">案例</a><a href="#envelope">屋边与门窗</a><a href="#latest">结果</a><a href="#method">复跑</a></div></div></nav>
+<main id="start">
+<header><div>
+<div class="cap">建筑精修实验 &nbsp; / &nbsp; V4 &nbsp; · &nbsp; 2026.12.26</div>
+<h1>180 栋建筑的构件精修</h1>
+<p>从 LoD2.2 外壳出发，逐栋核对屋顶设备和门窗。首批 9 栋和追加的 171 栋使用同一套流程。下方展示含连接件、屋面和外墙细节的综合版，保留各阶段对照。</p>
+<div class="flex"><a class="action" href="#village_farm/B082">看三组太阳能热水器 <span>↗</span></a><a id="xHero" hidden class="quiet" href="#further">查看屋面扩展版</a><a class="quiet" href="#edge/plymouth/B126/J0001">看门板和支座</a><a href="#latest" class="quiet">查看综合版结果</a></div>
+</div>
+<a class="heroart" href="#village_farm/B082" aria-label="打开村庄 B082 热水器核查"><img src="assets/village_farm_B082/isolated.webp" alt="B082 横置储水筒、倾斜管排和独立脚架的几何模型"><span class="stamp mono">B082 / 设备拆看</span><span class="hint">推断模型 ↗</span></a></header>
+<div class="stats" id="stats"></div>
+<div class="statusline"><strong>仅限本地核查。</strong> 所有新增几何都标为推断。照片来自允许使用的建模资料。这里评估局部变化，整栋 LoD3 的完整性与绝对精度尚未验收。</div>
+<section id="viewer">
+<div class="titlebar"><div><div class="cap">01 &nbsp; / &nbsp; 逐栋对照</div><h2>从照片追到构件</h2></div>
+<div class="chooser"><button id="prev" aria-label="同场景上一栋">←</button><select id="place" aria-label="选择场景"></select><select id="building" aria-label="选择楼号"></select><button id="next" aria-label="同场景下一栋">→</button></div></div>
+<div id="quick" class="quick"></div>
+<div class="viewerbox">
+<div class="viewtop"><div class="flex"><h3 id="subject"></h3><span id="status" class="flag"></span></div><div class="flex"><div id="counts" class="muted"></div><select id="edition" aria-label="切换构件版本"><option value="last">综合版</option><option value="main">主批次 V4</option></select></div></div>
+<div class="panes">
+<article class="pane">
+<div id="lefttabs" class="bar" role="group" aria-label="照片视图"></div>
+<div class="stage" id="leftStage">
+<button id="photoOpen" class="show" aria-label="放大当前照片"><img id="photo" alt="建模航片裁图"><img id="layer" class="topimg" alt="" hidden></button><i class="rule" hidden></i></div>
+<div class="panefoot"><div id="photoDesc"></div><div id="splitLine" class="slider"><span>构件投影</span><input type="range" id="split" aria-label="照片与彩色构件投影分界" min="0" max="100" value="65"><span>原图</span></div></div>
+</article>
+<article class="pane">
+<div id="righttabs" class="bar" role="group" aria-label="模型视图"></div>
+<div class="stage model" id="rightStage"><button id="modelOpen" class="show" aria-label="放大模型图"><img id="model" alt="实际几何的渲染图"></button><canvas width="666" height="444" tabindex="0" id="orbit" aria-label="用左右方向键或拖动旋转，共 16 个视角" hidden></canvas><div id="pins"></div></div>
+<div class="panefoot"><div id="modelDesc"></div>
+<div id="turnLine" class="slider" hidden><button id="turnBack" aria-label="上个方位">←</button><input type="range" id="turn" aria-label="旋转方位" value="0" min="0" max="15"><button id="turnNext" aria-label="下个方位">→</button><span class="mono" id="degrees"></span></div>
+<div class="slider" id="dotLine"><label><input type="checkbox" id="dots">显示定位点</label><span id="points"></span></div></div>
+</article></div>
+<div class="legend" id="legend"></div><div id="story"></div>
+<div class="core" id="core">
+<div class="flex unitline"><h4>主批次 · 拆开看一组</h4><div class="flex">
+<button id="prevUnit" aria-label="上一个构件">←</button><select id="unit" aria-label="构件编号和类型"></select><button id="nextUnit" aria-label="下一个构件">→</button></div></div>
+<div id="unitgrid" class="unitgrid"></div><div id="unitfacts"></div></div>
+<details id="objectList" class="fold"><summary id="objectLabel"></summary><div id="objects" class="tablebox"></div></details>
+<details class="fold"><summary>本栋证据与交付位置</summary><div id="lineage"></div></details>
+</div>
+</section>
+<section id="catalog"><div class="titlebar"><div><div class="cap">02 &nbsp; / &nbsp; 建筑索引</div><h2>按场景、楼号或构件找楼</h2></div><button id="mapToggle" class="toggle" aria-pressed="true" aria-controls="layoutmap">收起场景图</button></div>
+<p class="muted filtersnote">地图、缩略图和组数对应综合版。可筛选综合版的结果，也可单查主批次。不同版本的统计范围见 <a href="#latest">综合版对照</a> 与 <a href="#results">主批次对照</a>。</p>
+<div class="controls" id="filters">
+<input id="query" type="search" aria-label="搜索建筑" placeholder="楼号、场景或构件名">
+<select id="siteFilter" aria-label="筛选场景"></select><select id="kindFilter" aria-label="筛选构件"></select>
+<select id="stateFilter" aria-label="筛选版本变化"><option value="">全部建筑</option><option value="latestYes">综合版有构件</option><option value="latestNo">综合版仅主体</option><option value="addedLater">补建后首次有构件</option><option value="roofPlus">新增屋面细部</option><option value="edgePlus">新增压顶或外装件</option><option value="active">V4 有构件</option><option value="absent">V4 仅主体</option><option value="new">本轮首次有构件</option><option value="retained">两版均有构件</option><option value="withdrawn">本轮全部撤回</option><option value="host_only">两版均仅主体</option><option value="holes">有外墙开口</option><option value="deck">有屋面调整</option><option value="limited">有深度有限构件</option><option value="wide">追加的 171 栋</option><option value="pilot">原先的 9 栋</option></select>
+<select id="effectFilter" aria-label="筛选局部结果"><option value="">全部局部结果</option><optgroup label="综合版与 V3"><option value="latest_improved">综合版误差降低</option><option value="latest_regressed">综合版误差增大</option><option value="latest_same">综合版持平</option><option value="latest_unscored">综合版未评分</option></optgroup><optgroup label="主批次与 V3"><option value="improved">主批次误差降低</option><option value="regressed">主批次误差增大</option><option value="same">主批次持平</option><option value="unscored">主批次未评分</option></optgroup></select>
+</div>
+<div class="flex wide hitline"><span class="muted" id="hits" aria-live="polite"></span><button id="reset">清空筛选</button></div>
+<div class="layoutmap" id="layoutmap">
+<div class="map" id="map"></div><div class="mapnotes"><div class="kicker">场景内相对布局</div><div class="flex"><select id="mapSite" aria-label="场景图选择"></select><b id="mapFocus"></b></div><div class="legend" id="mapLegend"></div><p id="mapText" class="muted"></p><p class="muted">点击轮廓可打开对应建筑。灰白色为筛选外楼栋。按屋面外轮廓绘制，各场景单独缩放。</p></div></div>
+<div id="gallery" class="gallery"></div><div id="pageline" class="pagebar"><button id="prevPage">上一页</button><span id="number"></span><button id="nextPage">下一页</button></div>
+</section>
+<section id="evidence"><div class="titlebar"><div><div class="cap">03 &nbsp; / &nbsp; 现场依据</div><h2>什么值得补，什么应该留空</h2></div></div>
+<p class="intro">同一位置先比较多种物体解释，再核对尺寸、支承面和遮挡。下方为建模照片裁图或校正拼图，点击图片可放大。</p>
+<div class="cases" id="examples"></div>
+<div id="hardware" hidden><div class="cap">构件装配复查 · 独立补件版</div><h2>把手和护杆真的接上了吗？</h2>
+<p id="hardcopy"></p><div class="twocol" id="hardViews"></div>
+<div class="info" id="hardcheck"></div></div></section>
+<section id="further" hidden>
+<div class="titlebar"><div><div class="cap">屋面细节 · 第三版</div><h2 id="xTitle"></h2></div><span class="flag warn" id="xTag">推断构件 · 另存且未评分</span></div>
+<p id="xSummary" class="intro"></p>
+<div id="xGroup" class="quick"></div>
+<div id="extraBoard" class="viewerbox">
+<div class="flex unitline"><div class="flex"><select id="xSelect" aria-label="扩展版建筑"></select><span id="xScore" class="tag"></span></div>
+<div class="flex" id="xControl"><button id="xPrev" aria-label="上一组屋面构件">←</button><select id="xUnit" aria-label="新增细部编号及类型"></select><button id="xNext" aria-label="下一组屋面构件">→</button></div></div>
+<div class="xrow">
+<div><div id="xStage"><button id="xOpen" class="unitfig" aria-label="放大屋顶全图"><img id="xModel" alt="扩展版全栋模型"></button><div id="xPins"></div></div>
+<div id="xHint" class="muted"></div></div>
+<div id="xImages"></div></div>
+<div id="xInfo" aria-live="polite"></div>
+<details id="xLocation"><summary>查看原版和 Linux 文件位置</summary><div id="xPaths"></div></details>
+</div>
+<p class="muted" id="xBoundary"></p>
+<div id="xDiag" hidden class="info">
+<div class="flex wide"><h3>新增屋面构件的深度误差</h3><span class="tag">扩展版单独对照</span></div>
+<p id="xLead"></p><div class="tablebox" id="xClassTable"></div>
+<p class="muted">按新增构件在对照视角中命中的有效深度像素计数，每组比较补件版与扩展版。均值按像素合并。误差下降不能证明用途判断正确。</p>
+<details><summary>逐组查看误差上升的位置</summary><p id="xWorse" class="muted"></p></details>
+<p id="xWide" class="resultText"></p><p class="muted" id="xBasis"></p>
+<div id="xAllTable" class="tablebox"></div>
+</div>
+</section>
+<section id="envelope" hidden>
+<div class="titlebar"><div><div class="cap">综合版 &nbsp; / &nbsp; 外墙与屋边</div><h2>将门板、窗框和压顶落到原有外壳上</h2></div></div>
+<p class="intro" id="eSummary"></p>
+<div class="quick" id="eShort"></div>
+<div class="viewerbox" id="edgeBoard">
+<div class="flex wide">
+<div class="flex" id="eNav"><button id="ePrev" aria-label="上一个外部构件">←</button><select id="eSelect" aria-label="查看屋边或外装构件"></select><button id="eNext" aria-label="下一个外部构件">→</button></div>
+<span id="eCount" class="muted"></span></div>
+<div id="eModels" class="eGrid"></div>
+<div id="ePhotos" class="eGrid"></div>
+<div id="eInfo" aria-live="polite"></div>
+<details><summary>查看依据和 Linux 模型位置</summary><div id="eSources"></div></details>
+</div>
+<div class="info" id="eCompare">
+<div class="flex wide"><h3>新增 30 组的可见位置</h3><span class="tag">与上一版共用相同像素</span></div>
+<p id="eTrend"></p><div id="eTypes" class="tablebox"></div>
+<p class="muted" id="eCaution"></p>
+<details><summary>从候选到装配的取舍</summary><p id="eFlow"></p><p id="eGates"></p></details>
+</div>
+<div class="info" id="latest">
+<div class="flex wide"><h3>综合版与 V3 的逐栋对照</h3><select id="eScope" aria-label="综合版像素统计范围"><option value="expanded">变化区</option><option value="whole">整栋投影</option></select></div>
+<p id="eMain"></p><div class="tablebox" id="eSites"></div>
+<p class="muted" id="eHow"></p>
+<div class="flex wide" id="eLoss"></div>
+<details><summary>查看退化楼号及未评分原因</summary><div id="eList"></div></details>
+</div>
+</section>
+<section id="results">
+<div class="titlebar"><div><div class="cap">04 &nbsp; / &nbsp; 主批次量化对照</div><h2>局部改善能代表整栋吗？</h2></div><select id="resultMode" aria-label="统计范围"></select></div>
+<div class="stack"><div class="info">
+<div class="flex wide"><h3 id="scope"></h3><select id="metricMode" aria-label="对照像素范围"><option value="union">两版变化区并集</option><option value="whole">整栋投影</option><option value="visible_now">V4 可见构件</option><option value="wall">V4 可见立面构件</option><option value="mounted">V4 可见屋顶构件</option><option value="addition">两版构件投影并集</option><option value="common">两版构件都命中</option><option value="host_change">仅看屋面改动位置</option></select></div>
+<p id="denom" class="muted"></p><div id="bars" class="metrics"></div><div id="trend"></div>
+</div>
+<div class="info"><h3>保留每一栋的结果</h3><p class="muted">表中“改善”和“退化”按同楼变化区误差判断。末列按所有变化像素合并。楼大或照片多的样本权重更高。</p><div class="tablebox" id="siteTable"></div><div id="contrasts"></div></div>
+<div class="info"><h3>哪些构件还有盲区</h3><p class="muted" id="coverage"></p><div class="tablebox" id="classTable"></div><p id="structural" class="muted"></p></div>
+<div class="info"><h3>退化幅度最大的六栋</h3><div id="worst" class="tablebox"></div>
+<p class="muted">误差增加有时来自移除旧几何，有时来自新增几何。下面列出每一处工业区变化。类别是否正确仍需和原照片分开判断。</p>
+<div id="factories" class="tablebox"></div></div>
+<div id="visibility" class="notice"></div>
+<details class="info" id="denominatorNote"><summary>如何计数，怎样看待这些误差</summary>
+<p>以一栋楼在一幅建模照片中的裁图为一次视角记录。同一张原图可用于不同楼栋。拟合视角和对照视角按原图名预先划分。V4 候选全部锁定后，才把对照视角用于这次计算。它们来自同一批建模资料，过去实验可能已看过，不能视为独立测试。没有使用封存测试数据。</p>
+<p>LoD2.2 以实际显示外墙和屋面为起点。V3 为上一轮可见构件。屋面调整列仅改变局部屋面。V4 包括此次外壳调整、实际开口和可见构件。四种方案在每个范围内共用同一批有效多视立体深度像素。</p>
+<p>变化区包含任一版本构件命中的像素，以及相对原外壳出现深度变化的像素，包括撤回构件的位置。整栋投影取原外壳、V3 或 V4 能投到的位置。在 MVS 有效的像素上取沿相机光轴的绝对深度差，单点上限 2 米，模型缺失也按 2 米计。30 厘米内占比包含刚好 30 厘米的点。深度缺失不补零，像素为空不判胜负。</p>
+<p>主表中的逐栋变化使用未四舍五入的变化区截断平均绝对误差，差值在 10⁻⁸ 米以内记作持平。指标对遮挡、立面掠视、相机配准误差、深度噪声敏感。报告叠图按单栋投影，邻楼、树冠和其他前景可能遮挡。局部轮廓重合或误差下降不能证明具体用途、材料、管数或水箱内容物。</p>
+<p>旧报告曾分别以当时新增构件为范围。本页将两版放回统一像素集合计算，因此不要直接拼接旧报告中的比例。用于拟合的深度检查另行计分，不能代替这里的对照。</p>
+</details>
+</div></section>
+<section id="method"><div class="titlebar"><div><div class="cap">05 &nbsp; / &nbsp; 复现与边界</div><h2>同一个 Agent 如何再跑</h2></div></div>
+<div class="stack">
+<div class="twocol">
+<div class="info"><h3>单栋到整景</h3><ol>
+<li>核对场景、建筑编号、可见外壳及建模照片登记，按相机裁图。复用旧观测时排除旧版对照图和评分。</li>
+<li>结合多视照片和立体深度提候选。将横桶和管排、风口和机箱、玻璃顶和光伏分别核对。不同检查结果互相矛盾时，可扩大视野再检查。</li>
+<li>在实际面片上寻找脚点，检查脚架高度与设备净空。比较屋面不同高度、门窗外框或真实切口，按同一场景检查重复归属。证据不足时保留主体和拒绝原因。</li>
+<li>把原始 LoD2.2 和局部精修几何存入 Blender 的两个场景。新增子件是单独可编辑的网格，并按楼号与构件编号分组。进入对象自定义属性可查看来源。</li></ol>
+<p class="muted" id="checks"></p></div>
+<div class="info"><h3>Linux 工程入口</h3><p>下方命令适用于已有的登记工程。<code>build</code> 会依次生成主批次、补件、屋面扩展与综合版模型。运行名使用未占用的新名称。Pi 控制台可查楼，也可将多个楼号交给同一个 Agent。后台任务通过 tmux 持续运行。</p><pre class="file" id="commands"></pre>
+<p class="muted">本地 Pi 查询和离线重建不用登录。若需重新询问视觉模型，可在 Pi 输入 <code>/lod3-new 运行名 场景/楼号</code>，它会使用 Linux 已登录的 Codex CLI。当前账号在追加复跑中遇到用量上限。离线模式只匹配完全一致且已核对的视觉请求。缺失缓存会报错，不会把新图片当成旧输入。</p>
+<p class="muted">工程依赖米制 LoD2.2、标定相机、建模照片、深度和登记清单。未登记的新区域需要先完成上游处理。Mac 仅保存离线核查页及显示图片。</p></div>
+</div>
+<div class="info"><h3>怎样验证可复现性</h3><div id="repro"></div></div>
+<div class="notice"><strong>当前可用范围</strong><p>适合目视核查、继续编辑和挑选需要补拍的部位。所有新增构件包括门窗、支架、管排和设备材质都属于推断。支承检查是几何接触检查。承载能力、防水、管路连通、内部空间、全场碰撞和电磁参数未完成验证，模型默认不用于正式仿真。</p></div>
+</div></section>
+<footer class="flex wide"><span>内部建模资料 · 不公开发布 · 批次 <span class="mono" id="batch"></span></span><a href="#start">回到顶部 ↑</a></footer>
+</main>
+<dialog id="zoom"><div class="flex"><strong id="modalName"></strong><button id="dismiss">关闭 ×</button></div><img alt="" id="large"><canvas width="620" height="472" id="largeUnit" hidden></canvas></dialog>
+<script id="dataset" type="application/json">##DATA##</script>
+<script>
+'use strict';
+
+
+const $=id=>document.getElementById(id), data=JSON.parse($('dataset').textContent), A=data.summary;
+const names={b_block:'B 区',industrial:'工业区',plymouth:'Plymouth',village_farm:'村庄',vineyard:'葡萄园'};
+const kind={solar_thermal:'太阳能热水器',pv_array:'光伏阵列',hvac:'机组',vent:'通风口',duct:'风管',tank:'独立储罐',chimney:'烟囱',glazed_roof:'采光顶候选',roof_beam:'跨梁',window:'窗',door:'门',shutter:'卷帘门',guarded_bay:'带护栏窗组',clerestory:'高侧窗'};
+const basis={multi_camera_volume:'多视高度与局部识别',edge_fit:'立面边缘拟合',repeat_supported:'重复窗列与可见边缘',primary_aperture:'原候选重新贴合墙面',prior_aperture:'原高侧窗候选',pattern_completion:'按窗列规律补全',original_observation:'保留上版几何并复查',pitch_grid:'分缝及逐格核对',multiview_stereo:'多视定位',single_collector_view:'一幅图可辨管排',multiple_collector_views:'多幅图可辨管排',stereo_and_recheck:'多视定位与近景复查',upper_beam_on_two_edges:'跨梁两端搭接',framing_only:'仅按可见分框推测',gate_rails:'按双侧门框重定位',single_identification:'单视角辨认'};
+const choices={original:'标准形态',trimmed_wall:'外墙开口',lower_racking:'降低支架',shallow_frame:'浅框',low_racking:'较低支架'};
+const state={new:'本轮首次有构件',retained:'两版均有构件',host_only:'两版均仅主体',withdrawn:'本轮全部撤回'};
+const effects={improved:'误差降低',regressed:'误差增大',same:'持平',unscored:'未评分'};
+const methods=['LoD2.2','V3','仅调整屋面','V4'];
+const sceneKeys=Object.keys(data.sites),rows=data.rows,lookup=new Map(rows.map(r=>[r.key,r]));
+const nums=n=>Number(n).toLocaleString('en-US'), dec=(n,q=3)=>typeof n==='number'?n.toFixed(q):'—',pct=n=>typeof n==='number'?(n*100).toFixed(1)+'%':'—';
+const counted=(d,k)=>d&&d[k]||0;
+const esc=s=>String(s).replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
+const name=k=>{let r=lookup.get(k);return r?names[r.site]+' '+r.bid:k};
+const bySite=s=>rows.filter(r=>r.site===s),opt=(a,b)=>'<option value="'+esc(a)+'">'+esc(b)+'</option>';
+const set=(id,content)=>{$(id).innerHTML=content};
+const link=(k,t)=>'<a href="#'+k+'">'+esc(t||name(k))+'</a>';
+const E=data.envelope, finalBy=r=>E?.combined?.[r.key]||r;
+const laterType={raised_hood:'高位带盖构件',low_hood:'低矮风帽',rooflight:'采光框',ridge_cover:'屋脊盖板',roof_upstand:'屋边压顶',framed_window:'外装窗框',service_panel:'门板与导轨'};
+const appended=r=>finalBy(r).view?.extra||[], addedNames=r=>[...new Set(appended(r).map(u=>laterType[u.kind]))].join(' · ');
+const finalOn=()=>$('edition').value==='last'&&!!E?.combined;
+const versionImage={v4:'full',top:'plan',orbit:'spin',overlay:'overlay',card:'thumb'};
+function file(r,f){
+ const pic=finalBy(r).view?.media?.[versionImage[f]];
+ if(pic&&(f==='card'||finalOn()))return 'proofs/'+pic.file+'.webp';
+ return 'assets/'+r.key.replace('/','_')+'/'+f+'.webp';
+}
+const typeText=k=>k==='host'?'主体调整':k.startsWith('prev_')?'原'+kind[k.slice(5)]+'位置':kind[k]||k;
+const lists=(counts,compact=false)=>{let e=Object.entries(counts).sort((a,b)=>b[1]-a[1]);return e.length?e.map(([k,n])=>kind[k]+' '+n).join(compact?' · ':'，'):'仅保留主体'};
+const flag=(r,over)=>'<span class="flag '+(r.effect==='regressed'?'warn':r.effect==='improved'?'':'empty')+'">'+(over||effects[r.effect])+'</span>';
+const table=(columns,cells)=>'<table><thead><tr>'+columns.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+cells.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+function sw(c,v){return '<span><i class="swatch" style="--c:'+c+'"></i>'+v+'</span>'}
+function setFlag(id,txt,tone=''){let el=$(id);el.className='flag '+tone;el.textContent=txt}
+function magnify(path,label){$('largeUnit').hidden=true;$('large').hidden=false;$('large').src=path;$('large').alt=label;$('modalName').textContent=label;$('zoom').showModal()}
+$('dismiss').onclick=()=>$('zoom').close();
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
+const presets=[['village_farm/B082','三组热水器'],['b_block/B004','成排横桶'],['village_farm/B061','缺角光伏'],['plymouth/B013','成排机组'],['b_block/B002','护栏窗组'],['industrial/B048','采光顶退化'],['plymouth/B077','撤回误判'],['vineyard/B002','缺对照视角']];
+const summaryLast=E?.scopes?.all||A;
+const pattern=[
+ [summaryLast.coverage,'栋 / '+A.n,'综合版有构件的建筑','主批次 '+A.coverage+' 栋，另增 '+(summaryLast.coverage-A.coverage)+' 栋'],
+ [nums(summaryLast.groups),'组','可编辑构件','共 '+nums(summaryLast.parts)+' 个独立零件'],
+ [A.objects.solar_thermal,'组','太阳能热水器','分布于 '+data.heaters.new+' 栋楼，独立罐体 0 个'],
+ [A.holes,'处','墙面几何开口',A.opening_types.window+' 处窗与 '+A.opening_types.door+' 处门']
+];
+set('stats',pattern.map(v=>'<div><span>'+v[2]+'</span><b>'+v[0]+'<em>'+v[1]+'</em></b><small>'+v[3]+'</small></div>').join(''));
+set('quick',presets.map(([k,a])=>link(k,a)).join(''));
+const places=sceneKeys.map(k=>opt(k,names[k])).join('');
+set('place',places);set('siteFilter',opt('','所有场景')+places);set('mapSite',places);
+set('kindFilter',opt('','主批次构件类型')+Object.keys(kind).filter(k=>A.objects[k]).map(k=>opt(k,kind[k])).join(''));
+let cur=null,unitIndex=0,left='compare',right='v4',picture=null,spin=0,turnSource=null,gesture=null;
+const leftNames={compare:'滑动对照',photo:'照片',overlay:'投影',plan:'屋面拼图',residual:'误差图'};
+const rightNames={host:'LoD2.2',v3:'V3',v4:'V4',detail:'局部',isolated:'拆看',top:'俯视',opposite:'背面',orbit:'旋转',partorbit:'局部旋转'};
+const rightHelp={host:'原始 LoD2.2 外墙和屋面。三个版本使用相同相机和取景框。',v3:'上一轮可见的构件。与原始外壳和 V4 同视点。',v4:'V4 实际网格。不同材质的颜色只用于辨认类别。',detail:'自动选取的局部近景，保留宿主与周边构件。',isolated:'从同一模型中单独取出重点构件，未改变相对位置。',opposite:'沿相反水平方向查看建筑，便于检查背侧与支架。',top:'与左侧屋面拼图使用同一平面网格。高出屋面的物体会有视差。',orbit:'拖动切换整栋几何的 16 个离线方位。方位角以本组首帧为零。',partorbit:'拖动查看重点构件。16 个方位由零件网格逐帧渲染。'};
+const normalColors=sw('#ffa433','热水器')+sw('#31b5ff','光伏或采光顶')+sw('#41ec9a','立面构件')+sw('#ea74f1','设备与跨梁')+sw('#f1e54e','主体变化');
+function tabs(id,all,now,fn){
+ $(id).replaceChildren();
+ for(const [key,text]of all){
+  const b=document.createElement('button');b.dataset.view=key;b.textContent=text;
+  b.setAttribute('aria-pressed',String(key===now));b.onclick=()=>fn(key);$(id).append(b);
+ }
+}
+function updateSplit(){
+ const p=Number($('split').value);$('layer').style.clipPath='inset(0 '+(100-p)+'% 0 0)';
+ document.querySelector('#leftStage .rule').style.left=p+'%';
+}
+$('split').oninput=updateSplit;
+function setLeft(v){
+ left=v;
+ const r=cur, list=Object.entries(leftNames).filter(x=>x[0]!=='residual'||r.residual);
+ for(const o of r.sides)list.push(['face'+o.side,'立面 '+(o.side+1)]);
+ tabs('lefttabs',list,v,setLeft);
+ let layer=v==='compare',frame=r.pick.role==='review'?'对照视角':'拟合视角，仅展示';
+ let label=frame+' #'+r.pick.i+' · '+(r.groups?'可投影 '+r.pick.visible+' 组':'当前仅显示主体')+'。点击照片放大。';
+ let colors=normalColors;
+ if(finalOn()&&['compare','overlay','photo'].includes(v)){
+  let d=finalBy(r),info=d.view,present=info?.present??r.pick.visible;
+  label='综合版 · '+frame+' #'+r.pick.i+' · '+(d.groups?'这一视角可见 '+present+' / '+d.groups+' 组。':'仅保留主体。')+(info?.extra.length&&!info.visible_new?'本图未见新增组，下方另有匹配视角。':'可点击放大。');
+  if(info?.extra.length)colors+=sw('#10d7ca','追加立面及屋边、屋面');
+ }
+ if(v==='plan'){label='由建模照片校正拼接，灰色为缺测。可与右侧俯视图对照。';colors='屋面拼图与俯视图方向一致。高差、遮挡和拼接误差都会造成边缘位移。'}
+ if(v.startsWith('face')){
+  label='主批次拟合照片的立面拼图。灰色为缺测，门窗框线按校正后的照片坐标绘制。';
+  colors=sw('#faae05','切开外墙')+sw('#64ee5e','外置构件')+sw('#409ddb','按窗列补全');
+ }
+ if(v==='residual'){
+  label='对照视角 #'+r.residual.frame+' · 颜色比较 V4 与 V3 的截断绝对深度误差。只标记有效变化像素。';
+  colors=sw('#1bde92','降低超过 2.5 cm')+sw('#de4c2f','增加超过 2.5 cm')+sw('#f4dc84','变化较小')+sw('#a568a4','两版均达 2 m 上限');
+ }
+ if(v==='photo')colors='原始建模照片的局部裁图。航拍方向随相机而变，未手工校正或补画。';
+ $('photo').src=file(r,layer?'photo':v);$('photo').alt=name(r.key)+' · '+label;
+ $('layer').hidden=!layer;document.querySelector('#leftStage .rule').hidden=!layer;$('splitLine').hidden=!layer;
+ if(layer){$('layer').src=file(r,'overlay');updateSplit()}
+ $('photoDesc').textContent=label;set('legend',colors);
+}
+$('photoOpen').onclick=()=>magnify(file(cur,left==='compare'?'overlay':left),name(cur.key)+' · '+(left==='compare'?'完整彩色投影':leftNames[left]||'正视立面'));
+function rotate(n){
+ spin=(Math.round(n)%16+16)%16;
+ $('turn').value=spin;$('degrees').textContent=String(spin*22.5)+'°';
+ if(!turnSource||!turnSource.complete||!turnSource.naturalWidth)return;
+ let w=turnSource.naturalWidth/4,h=turnSource.naturalHeight/4;
+ $('orbit').getContext('2d').drawImage(turnSource,(spin%4)*w,Math.floor(spin/4)*h,w,h,0,0,666,444);
+}
+$('turn').oninput=()=>rotate(Number($('turn').value));$('turnBack').onclick=()=>rotate(spin-1);$('turnNext').onclick=()=>rotate(spin+1);
+$('orbit').onpointerdown=e=>{gesture=[e.clientX,spin];$('orbit').setPointerCapture(e.pointerId)};
+$('orbit').onpointermove=e=>{if(gesture)rotate(gesture[1]+(gesture[0]-e.clientX)/Math.max(16,$('orbit').clientWidth/14))};
+$('orbit').onlostpointercapture=()=>{gesture=null};$('orbit').onpointercancel=()=>{gesture=null};
+$('orbit').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();rotate(spin+(e.key==='ArrowLeft'?-1:1))}};
+function pins(){
+ $('pins').replaceChildren();if(!cur)return;
+ const changed=finalOn()&&finalBy(cur).view;
+ const coords=(changed&&changed.points[versionImage[right]])||cur.points[right]||[];
+ $('points').textContent=coords.length?'此角度可见 '+coords.length+' 组，点击定位点查看':'';
+ $('dotLine').hidden=!coords.length;
+ if(!$('dots').checked||!coords.length)return;
+ const w=$('model').naturalWidth,h=$('model').naturalHeight;if(!w||!h)return;
+ const W=$('pins').clientWidth,H=$('pins').clientHeight,scale=Math.min(W/w,H/h);
+ for(const [i,x,y]of coords){
+  let add=changed&&['v4','top'].includes(right)&&i>=cur.groups;
+  let o=add?changed.extra[i-cur.groups]:cur.details[i];if(!o)continue;
+  const b=document.createElement('button');b.className='pin'+(unitIndex===i?' sel':'');
+  b.style.left=((W-w*scale)*.5+x*w*scale)+'px';b.style.top=((H-h*scale)*.5+y*h*scale)+'px';
+  b.title=o.id+' '+(kind[o.kind]||laterType[o.kind]);b.setAttribute('aria-label',b.title);
+  if(add){b.style.background='#b05220';b.onclick=()=>pick((o.id.startsWith('R')?'extra/':'edge/')+cur.key+'/'+o.id)}
+  else b.onclick=()=>{item(i);if(matchMedia('(max-width:790px)').matches)$('core').scrollIntoView({block:'nearest'})};
+  $('pins').append(b);
+ }
+}
+$('dots').onchange=pins;$('model').onload=pins;new ResizeObserver(pins).observe($('rightStage'));
+function setRight(v){
+ right=v;const rot=v==='orbit'||v==='partorbit';
+ const captions={...rightNames};
+ if(finalOn())captions.v4='综合版';
+ tabs('righttabs',Object.entries(captions).filter(([k])=>cur.groups||['host','v3','v4','top','orbit'].includes(k)),v,setRight);
+ $('modelOpen').hidden=rot;$('orbit').hidden=!rot;$('turnLine').hidden=!rot;
+ let desc=rightHelp[v];
+ if(finalOn()&&v==='v4')desc=finalBy(cur).view?'综合版使用同一取景和比例。可旋转查看其他方向。':'综合版与主批次几何相同。';
+ if(finalOn()&&finalBy(cur).view&&['detail','isolated','opposite','partorbit'].includes(v))desc='主批次局部核查。'+desc;
+ if(closedToBase(cur,v))desc='此版本没有新增构件，保留原始主体。';
+ if(['detail','isolated','partorbit'].includes(v))desc+=' 重点 '+cur.focus.join('、')+'。';
+ $('modelDesc').textContent=desc;
+ if(rot){
+   const img=new Image();turnSource=img;gesture=null;$('orbit').getContext('2d').clearRect(0,0,666,444);
+   img.onload=()=>{if(turnSource===img)rotate(0)};img.src=file(cur,v);
+ }else{
+   turnSource=null;$('model').src=file(cur,v);$('model').alt=name(cur.key)+' · '+rightNames[v];
+ }
+ pins();
+}
+function closedToBase(r,v){return (v==='v3'&&!r.old)||(v==='v4'&&!(finalOn()?finalBy(r).groups:r.groups))}
+$('modelOpen').onclick=()=>magnify(file(cur,right),name(cur.key)+' · '+(right==='v4'&&finalOn()?'综合版':rightNames[right]));
+function stripPath(o){return file(cur,'units/'+(o.more?'side_':'')+o.id)}
+function showUnitImage(i){
+ const d=cur.details[unitIndex],im=new Image(),src=stripPath(d),desc=unitPhotoLabel(d,i),title=name(cur.key)+' · '+d.id+' · '+desc;
+ im.onload=()=>{const c=$('largeUnit');c.hidden=false;$('large').hidden=true;$('modalName').textContent=title;const context=c.getContext('2d');context.drawImage(im,i*im.width/4,0,im.width/4,im.height,0,0,c.width,c.height);$('zoom').showModal()};
+ im.src=src;
+}
+function unitPhotoLabel(d,index){
+ if(!index)return '独立模型 · 推断';
+ const f=d.shots[index-1];return !f?'无更多可用视角':f.side!==undefined?'校正立面 '+(f.side+1):(f.side_photo?'立面补查 #':'拟合照片 #')+f.i;
+}
+function item(i){
+ if(!cur||!cur.groups)return;
+ unitIndex=(Number(i)+cur.groups)%cur.groups;$('unit').value=String(unitIndex);const obj=cur.details[unitIndex];
+ $('unitgrid').replaceChildren();
+ for(let j=0;j<4;j++){
+   let label=unitPhotoLabel(obj,j),entry=document.createElement('div');
+   entry.innerHTML='<button class="unitfig" aria-label="放大'+label+'"><span class="tile" style="--x:'+(-25*j)+'%"><img alt="'+label+'" src="'+stripPath(obj)+'"></span></button><span class="tilelabel">'+label+'</span>';
+   let b=entry.querySelector('button');if(j>obj.shots.length)b.disabled=true;else b.onclick=()=>showUnitImage(j);
+   $('unitgrid').append(entry);
+ }
+ let grid=obj.grid?'<span class="gridpv" style="grid-template-columns:repeat('+obj.grid[0].length+',7px)" title="浅色为未建格">'+[...obj.grid.join('')].map(v=>'<i class="'+(v==='0'?'missing':'')+'"></i>').join('')+'</span>':'';
+ let facts='<div class="unitfacts"><b>'+obj.id+' · '+kind[obj.kind]+'</b><span class="tag">'+esc(basis[obj.quality]||obj.quality)+'</span>'+grid+obj.tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>';
+ let clarity=obj.state==='limited_depth'?' <span class="flag warn">拟合深度有限</span>':'';
+ let s=obj.pixels?'对照视角 '+obj.views+' 个，'+nums(obj.pixels)+' 个像素。相同位置的误差从 V3 的 '+dec(obj.mae[1])+' m 变为 '+dec(obj.mae[2])+' m。':'对照视角中没有该构件的有效深度像素。';
+ facts+='<div class="muted">'+obj.parts+' 件，其中 '+obj.fit+' 件含影像或几何拟合参数，'+(obj.parts-obj.fit)+' 件依据先验。'+(obj.contact?'支点 '+obj.contact+' 个。':'')+s+clarity+'</div>';
+ facts+='<div class="muted">黄角标示该组范围。补查图与拼图可能来自同一原片，照片仅供目视核查。<br>依据帧号 <span class="mono">'+obj.frames.join(' · ')+'</span></div>';
+ const detail=data.hardware?.changed[cur.key]?.find(w=>w.id===obj.id);
+ if(detail)facts+='<div class="muted"><a href="#hardware">补件版</a>另含 '+detail.count+' 个连接件，属于结构推断，未计入上方零件数和评分。</div>';
+ set('unitfacts',facts);pins();
+}
+$('unit').onchange=()=>item(+$('unit').value);$('prevUnit').onclick=()=>item(unitIndex-1);$('nextUnit').onclick=()=>item(unitIndex+1);
+function renderList(){
+ if(!cur||!cur.groups||!$('objectList').open)return;
+ let values=cur.details.map((o,i)=>['<a href="#'+cur.key+'/'+o.id+'" data-index="'+i+'">'+o.id+'</a>',kind[o.kind],o.parts,esc(basis[o.quality]||o.quality),esc(choices[o.choice]||o.choice),o.state==='limited_depth'?'有限':'已拟合',o.pixels?nums(o.pixels):'—',o.pixels?dec(o.mae[2]):'—']);
+ set('objects',table(['定位','类型','零件','主要依据','形态','拟合深度','对照像素','V4 误差 / m'],values));
+}
+$('objectList').ontoggle=renderList;
+
+
+function story(r){
+ let left='<strong>主批次</strong>　'+lists(r.objects)+'<br><span class="muted">V3　'+lists(r.old_objects)+'</span>';
+ if(r.holes)left+='<br><span class="muted">实际切开外墙 '+r.holes+' 处，其他墙面构件保留表层做法。</span>';
+ if(r.court)left+='<br><span class="muted">屋面调整后，集热管采样点在 45°、60° 方向的几何通视率从 '+pct(r.court[0])+' 变为 '+pct(r.court[1])+'。只计算局部围合与梁体遮挡。</span>';
+ if(!r.groups){
+  let c=r.available;
+  left+='<p class="muted">可供辨认的立面 '+c.readable+' 面，门窗提议 '+c.walls+' 条，高度候选 '+c.volumes+' 处。主批次未形成可装配的细部，不能据此判断实物不存在。</p>';
+ }
+ const more=data.extras?.rows[r.key];
+ if(more)left+='<p>'+link('extra/'+r.key,'扩展版另加 '+more.extra.length+' 组屋面细部，查看模型与照片 ↗')+'</p>';
+ const edge=E?.rows[r.key];
+ if(edge)left+='<p>'+link('edge/'+r.key,'综合版另加 '+edge.extra.length+' 组'+[...new Set(edge.extra.map(o=>laterType[o.kind]))].join('、')+'，查看位置和装配 ↗')+'</p>';
+ let m=r.measure;
+ let right=m.pixels?flag(r)+'　<strong>'+dec(m.mae2[1])+' → '+dec(m.mae2[3])+' m</strong><br><span class="muted">变化区 '+nums(m.pixels)+' 像素。30 cm 内占比从 '+pct(m.within30[1])+' 变为 '+pct(m.within30[3])+'。'+(r.groups?'仅 '+r.observability+' / '+r.groups+' 组在对照视角有可用深度。':'')+'</span>':flag(r)+'　'+(!r.review?'没有登记的对照视角，左侧展示拟合照片。':'没有可评分的变化像素。');
+ if(r.residual){
+   let u=r.residual, saturated=u.change.clipped/m.pixels;
+   if(saturated>.50)right+='<p class="warn">两版都达到 2 m 误差上限的变化像素占 '+pct(saturated)+'。该楼的深度对照不宜用来确认尺寸。</p>';
+   if(u.foreground/m.pixels>.10)right+='<p class="warn">约 '+pct(u.foreground/m.pixels)+' 的变化像素前方可能存在邻楼，原分母均保留。</p>';
+ }
+ if(r.limited)right+='<div class="muted">'+r.limited+' 组拟合深度有限，推荐结合照片复核。</div>';
+ right='<div class="muted">主批次与 V3</div>'+right;
+ if(E?.combined){
+  const t=finalBy(r);
+  left='<div class="plus">综合版　'+t.groups+' 组 · '+nums(t.parts)+' 个子件</div>'+left;
+  right='<p class="newest"><b>综合版与 V3</b>　'+flag(t)+(t.pixels?'　'+dec(t.mae[1])+' → '+dec(t.mae[5])+' m<br><span class="muted">变化区 '+nums(t.pixels)+' 像素，含补建的位置。</span>':'　没有可评分的变化像素。')+'</p>'+ (t.view?right:(r.residual||r.limited?right:''));
+  if(!t.view)right+=' <span class="muted">主批次与综合版相同。'+(!r.review?'没有登记的对照视角，左侧仅展示拟合照片。':'')+'</span>';
+ }
+ set('story','<div class="summary"><div>'+left+'</div><div>'+right+'</div></div>');
+ let q=Object.entries(r.reasons).sort((a,b)=>b[1]-a[1]).map(([n,k])=>n+' '+k+' 条').join('，');
+ let body='<p>主视角 '+r.primary+' 个，对照视角 '+r.review+' 个。'+(r.clipped?'此主体在原场景内存在裁切。':'')+'该楼属于'+(r.early?'首批 9 栋':'追加 171 栋')+'。'+(q?'未进入显示层的提议包括'+esc(q)+'。一处位置可能对应多条记录。':'')+'</p>';
+ if(r.residual){
+   let u=r.residual;
+   body+='<p class="muted">将变化像素按 V4 首个可见构件归类。没有命中新构件时记录原构件位置，其余计入主体。它说明变化发生在哪里，不足以单独确定原因。</p>';
+   body+='<div class="tablebox">'+table(['位置','像素','V3 / m','V4 / m'],u.changes.map(m=>[typeText(m[0]),nums(m[1]),dec(m[2]),dec(m[3])]))+'</div><p>其中 '+nums(u.foreground)+' 个像素可能被邻楼遮挡，'+nums(u.change.clipped)+' 个像素两版都达到上限。V4 深度比 MVS 近 2 米以上的有 '+nums(u.further)+' 个，远 2 米以上的有 '+nums(u.closer)+' 个。两组统计可能重合。</p>';
+ }
+ body+='<p class="muted">Linux 单栋模型路径</p><code class="file">'+esc(data.v4+'/delivery/'+data.label+'/'+r.key+'/Building.blend')+'</code><p class="muted">同目录的 assembly.json 保存构件、证据、取舍及位置信息。场景目录中的 Scene.blend 可查看回装效果。</p>';
+ if(data.hardware?.changed[r.key])body+='<p class="muted"><a href="#hardware">另存的连接件版本</a>在本栋增加 '+data.hardware.changed[r.key].reduce((s,g)=>s+g.count,0)+' 件，未计入主批次评分。</p><code class="file">'+esc(data.v4+'/delivery/hardware/'+r.key+'/Building.blend')+'</code>';
+ if(E)body+='<p class="muted">综合版含可用的连接件与追加细部。Blender 可切换原始 LoD2.2 与构件候选。</p><code class="file">'+esc(data.v4+'/delivery/envelope/'+r.key+'/Building.blend')+'</code>';
+ set('lineage',body);
+}
+function selectBuilding(key,focus){
+ let r=lookup.get(key);if(!r)return;
+ cur=r;unitIndex=0;$('place').value=r.site;
+ set('building',bySite(r.site).map(a=>opt(a.key,a.bid+'　'+finalBy(a).groups+' 组')).join(''));$('building').value=key;
+ $('subject').textContent=name(key);
+ const latest=finalBy(r);
+ setFlag('status',latest.groups&&!r.groups?'补建后首次有构件':state[r.category],latest.groups?'':'empty');
+ $('counts').textContent='V3 '+r.old+' 组　→　主批次 '+r.groups+' 组　→　综合版 '+latest.groups+' 组';
+ $('edition').hidden=!E?.combined;
+ if(focus)$('edition').value='main';
+ $('quick').querySelectorAll('a').forEach(l=>l.classList.toggle('here',l.hash==='#'+key));
+ $('dots').checked=false;
+ $('core').hidden=$('objectList').hidden=!r.groups;
+ $('objectList').open=false;$('objects').replaceChildren();
+ let starting=r.details.findIndex(v=>v.id===(focus||r.focus[0]));
+ if(r.groups){
+  set('unit',r.details.map((o,i)=>opt(i,o.id+'　'+kind[o.kind])).join(''));
+  $('objectLabel').textContent='构件清单 · '+r.groups+' 组，点击编号可定位';
+  $('prevUnit').disabled=$('nextUnit').disabled=r.groups===1;
+  item(Math.max(0,starting));
+ }
+ setLeft('compare');setRight('v4');story(r);
+ $('prev').disabled=$('next').disabled=bySite(r.site).length<2;
+ if(focus&&r.groups&&starting>=0){$('dots').checked=true;pins()}
+ if(!statusFilters())$('mapSite').value=r.site;
+ buildMap();
+}
+$('edition').onchange=()=>{setLeft(left);setRight(['orbit','top'].includes(right)?right:'v4')};
+function step(d){
+ const a=bySite(cur.site);pick(a[(a.indexOf(cur)+d+a.length)%a.length].key);
+}
+function pick(k){if(location.hash==='#'+k)route();else location.hash=k}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('place').onchange=()=>pick(bySite($('place').value)[0].key);
+$('building').onchange=()=>pick($('building').value);
+const pageSize=15;let pageNo=0,filtered=rows;
+function statusFilters(){return $('siteFilter').value}
+function matches(r){
+ let q=$('query').value.trim().toLowerCase(),s=statusFilters(),f=$('kindFilter').value,h=$('stateFilter').value,t=$('effectFilter').value;
+ if(q&&!(r.key+' '+names[r.site]+' '+lists(r.objects)+' '+addedNames(r)).toLowerCase().includes(q))return false;
+ if(s&&s!==r.site||f&&!r.objects[f]||t&&(t.startsWith('latest_')?t!=='latest_'+finalBy(r).effect:t!==r.effect))return false;
+ if(!h)return true;
+ if(h==='latestYes')return finalBy(r).groups>0;
+ if(h==='latestNo')return !finalBy(r).groups;
+ if(h==='addedLater')return !r.groups&&finalBy(r).groups>0;
+ if(h==='roofPlus')return !!data.extras?.rows[r.key];
+ if(h==='edgePlus')return !!E?.rows[r.key];
+ return h==='active'?r.groups>0:h==='absent'?!r.groups:h==='holes'?r.holes>0:h==='deck'?r.lowered:h==='limited'?r.limited>0:h==='pilot'?r.early:h==='wide'?!r.early:r.category===h;
+}
+function buildMap(){
+ const s=$('mapSite').value||sceneKeys[0], paths=data.maps[s].paths;
+ const members=bySite(s);let good=new Set(filtered.map(x=>x.key));
+ let d='<svg viewBox="0 0 1000 440" role="group" aria-label="'+names[s]+' 场景屋面分布">';
+ for(let a of members){
+   let fill=!good.has(a.key)?'#dae0dc':a.key===cur?.key?'#d37946':finalBy(a).groups?'#287665':'#96aaa8';
+   d+='<path role="link" tabindex="0" data-k="'+a.key+'" aria-label="'+name(a.key)+'" d="'+paths[a.key]+'" fill="'+fill+'"><title>'+name(a.key)+' · '+finalBy(a).groups+' 组</title></path>';
+ }
+ set('map',d+'</svg>');set('mapLegend',sw('#287665','有构件')+sw('#96aaa8','仅主体')+sw('#d37946','当前楼'));
+ $('mapText').textContent=members.length+' 栋中有 '+members.filter(x=>finalBy(x).groups).length+' 栋生成构件。当前筛选匹配 '+members.filter(x=>good.has(x.key)).length+' 栋。';
+ $('mapFocus').textContent=cur&&cur.site===s?cur.bid:'';
+ $('map').querySelectorAll('path').forEach(el=>{
+  let k=el.dataset.k,o=lookup.get(k);
+  el.onpointerenter=el.onfocus=()=>{$('mapFocus').textContent=o.bid+' · '+finalBy(o).groups+' 组'};
+  el.onclick=()=>pick(k);el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(k)}};
+ });
+}
+function gallery(){
+ const blocks=Math.max(1,Math.ceil(filtered.length/pageSize));pageNo=Math.min(blocks-1,Math.max(0,pageNo));
+ let slice=filtered.slice(pageNo*pageSize,(pageNo+1)*pageSize);
+ let markup=slice.map(r=>'<a class="card" href="#'+r.key+'"><img loading="lazy" src="'+file(r,'card')+'" alt="'+name(r.key)+' 的综合版模型"><div class="caption"><div class="flex wide"><b>'+name(r.key)+'</b><small class="finalnum">'+finalBy(r).groups+' 组</small></div><small>'+([r.groups?lists(r.objects,true):'',addedNames(r)].filter(Boolean).join(' · ')||'仅保留主体')+'</small>'+flag(finalBy(r))+'</div></a>').join('');
+ set('gallery',markup||'<p class="emptysearch">没有同时满足这些条件的楼栋。可清空筛选后重试。</p>');
+ $('hits').textContent='匹配 '+filtered.length+' / '+rows.length+' 栋，其中 '+filtered.filter(r=>finalBy(r).groups).length+' 栋在综合版中有构件。';
+ $('number').textContent=(pageNo+1)+' / '+blocks;$('prevPage').disabled=!pageNo;$('nextPage').disabled=pageNo>=blocks-1;$('pageline').hidden=blocks<2;buildMap();
+}
+function applyFilters(){
+ filtered=rows.filter(matches);pageNo=0;
+ if(statusFilters())$('mapSite').value=statusFilters();
+ else if(filtered.length&&!filtered.some(t=>t.site===$('mapSite').value))$('mapSite').value=filtered[0].site;
+ gallery();
+}
+function clearFilters(){for(const el of $('filters').querySelectorAll('select,input'))el.value='';applyFilters()}
+$('filters').oninput=applyFilters;$('filters').onchange=applyFilters;$('mapSite').onchange=buildMap;
+$('mapToggle').onclick=()=>{let x=$('layoutmap');x.hidden=!x.hidden;$('mapToggle').setAttribute('aria-pressed',String(!x.hidden));$('mapToggle').textContent=x.hidden?'显示场景图':'收起场景图'};
+$('reset').onclick=clearFilters;
+function gotoPage(d){pageNo+=d;gallery();$('gallery').scrollIntoView({block:'start'})}
+$('nextPage').onclick=()=>gotoPage(1);$('prevPage').onclick=()=>gotoPage(-1);
+function route(){
+ let path=location.hash.slice(1),bits=path.split('/'),k=bits.slice(0,2).join('/');
+ if(lookup.has(k)){
+  if(!bits[2]&&E?.combined)$('edition').value='last';
+  selectBuilding(k,bits[2]);$(bits[2]?'core':'viewer').scrollIntoView({block:'start'});
+ }else if(bits[0]==='edge'&&E?.rows[bits.slice(1,3).join('/')]){
+   eShow(bits.slice(1,3).join('/'),bits[3]);$('edgeBoard').scrollIntoView({block:'start'});
+ }else if(bits[0]==='extra'&&data.extras?.rows[bits.slice(1,3).join('/')]){
+   xShow(bits.slice(1,3).join('/'),bits[3]);$('extraBoard').scrollIntoView({block:'start'});
+ }else if(bits[0]==='filter'){
+   clearFilters();
+   const map={site:'siteFilter',object:'kindFilter',effect:'effectFilter',state:'stateFilter'};
+   if(map[bits[1]])$(map[bits[1]]).value=bits[2]||'';
+   if(bits[3])$('siteFilter').value=bits[3];
+   applyFilters();$('catalog').scrollIntoView({block:'start'});
+ }else if(path&&$(path))$(path).scrollIntoView({block:'start'});
+ else if(!path)window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',ev=>{const a=ev.target.closest('a');if(a&&a.hash&&a.hash===location.hash){ev.preventDefault();route()}});
+function example(photo,head,title,description,links){
+ let src=photo.includes('/')?photo:'proofs/'+photo+'.webp';
+ let card=document.createElement('article');card.className='proof';
+ card.innerHTML='<button class="picture" aria-label="放大证据图"><img src="'+src+'" loading="lazy" alt="'+esc(title)+'"></button><div class="inner"><div class="cap">'+head+'</div><h3>'+title+'</h3><p>'+description+'</p><div class="links">'+links.map(t=>link(t[0],t[1])).join('')+'</div></div>';
+ card.querySelector('button').onclick=()=>magnify(src,title);$('examples').append(card);
+}
+example('cold','村庄 B082 · 重新取景','只有横桶，还不能判成热水器','一次独立运行只建出 2 组。局部体块和横桶判断冲突后，Agent 保持桶轴锚点不变，扩大取景。黄角中同一横桶下方可见成排集热管和支架，最终恢复第 3 组。',[['village_farm/B082','对照三组设备'],['village_farm/B084','看首批漏掉的一组']]);
+example('reconsider','村庄 B076 · 支承约束','看得到管排，也得找得到脚点','B076 复查看到同一横桶连接斜管排，能在屋面上找到稳定脚点。B081 也出现类似组合，但无法稳定放置四脚架，保留照片证据，未装入几何。',[['village_farm/B076','查看恢复位置'],['village_farm/B081','查看未安装位置']]);
+example('pv','村庄 B061 · 逐块拟合','光伏阵列左上角留空','分缝支持 3 行、7 列的网格，左上角露出瓦面。黄色框内按 20 块板建模，留出一格。板框、导轨和支撑可分开编辑，电池片分格为推断。',[['village_farm/B061/F0002','拆看 20 块板'],['village_farm/B061','看装回屋面的效果']]);
+example('rotors','Plymouth B013 · 设备拆分','用风扇中心区分相邻机组','绿色圈标出局部照片中的风扇中心。V3 将部分设备合在一起，本轮结合外壳轮廓、风扇间距和支承位置，生成 7 组机组。风扇开口数量不直接等于机箱数量。',[['plymouth/B013','看 3 组到 7 组的变化'],['plymouth/B146','查看另一组设备密集屋面']]);
+example('proposal','B 区 B004 · 设备平台','屋面退台给管排留出空间','根据横桶标高和相邻高边，在独立外壳上重建较低的平台、24 组热水器和 3 根跨梁。局部 45° 与 60° 几何通视率约从 17% 变为 67%。这项检查没有模拟实测日照。该楼对照深度几乎全部达到误差上限，高度仍待验证。',[['b_block/B004','对照屋面与误差图'],['b_block/B002','看另一栋塔楼']]);
+example('vent','Plymouth B147 · 类别竞争','辨别风帽、储罐和热水器','第二排可以看到圆形风帽和方形底座。原版在这栋楼上有 1 组热水器，本轮未保留，当前有 2 个通风口候选。全批次另核查 '+data.tank.total+' 个近圆形或直立目标，'+data.tank.proposals+' 个被提出为独立储罐，没有一个同时满足多视外观、尺度、深度形状和类别交叉检查。',[['plymouth/B147','看通风口'],['plymouth/B077','看撤回后的误差反例']]);
+example('shutter','Plymouth B114 · 重找门框','一块门板应落在同一墙面','绿色框显示重新定位的门板范围。14 个跨面或边界不连续的车库门候选中，仅 1 个重新找到了足够连续的墙面。卷帘门结构仍按用途推断，其他位置未强行跨墙安装。',[['plymouth/B114','对照门框'],['plymouth/B108','查看未采用的折面']]);
+example('assets/industrial_B048/plan.webp','工业区 B048 · 负向结果','分框看似合理，深度却更差','屋顶开口附近能看到框架。模型补出两个采光顶候选，但用途和材料没有独立确认，局部深度误差从 0.108 米上升到 0.116 米。B049、B050 的同类构件也出现退化。',[['industrial/B048','查看采光顶'],['filter/effect/regressed/industrial','筛选工业区退化案例']]);
+
+
+const wideBatch=Object.values(data.batches).find(v=>v.n===171),pilotBatch=Object.values(data.batches).find(v=>v.n===9);
+const groups={all:['全部建筑',A],wide:['追加的 171 栋',wideBatch],pilot:['首批 9 栋',pilotBatch]};
+for(const s of sceneKeys)groups[s]=[names[s],data.sites[s]];
+set('resultMode',Object.entries(groups).map(([k,d])=>opt(k,d[0])).join(''));
+const desc={union:'包含撤回的构件位置、外墙开口和屋面高度调整',whole:'包括未改变的主体表面',visible_now:'只看当前可见构件命中的像素',wall:'含窗、门、卷帘、高侧窗和护栏窗组',mounted:'含屋面设备、光伏、采光顶和跨梁',addition:'不含两版构件都没有命中的主体调整',common:'排除只在其中一版命中的位置',host_change:'由原屋面与平台的深度差确定位置'};
+function results(){
+ let [title,g]=groups[$('resultMode').value],key=$('metricMode').value,m=g.metrics[key];$('scope').textContent=title+' · '+g.n+' 栋';
+ $('denom').textContent=desc[key]+'。'+m.buildings+' 栋有有效采样，共 '+nums(m.pixels)+' 个像素。';
+ if(!m.pixels){set('bars','');set('trend','<p class="muted">无有效变化像素或没有登记的对照视角，未计算误差。</p>');return}
+ const tones=['#a5b6b2','#68858b','#d3a069','#116957'];
+ function chart(title,values,cap,fn){
+  let lines=values.map((n,j)=>'<div class="strip"><span>'+methods[j]+'</span><div class="track"><i style="--c:'+tones[j]+';width:'+Math.max(0,Math.min(100,100*n/cap))+'%"></i></div><b>'+fn(n)+'</b></div>').join('');
+  return '<div class="metric"><h4>'+title+'</h4>'+lines+'</div>';
+ }
+ set('bars',chart('截断平均绝对深度误差 / m · 越低越好',m.mae2,Math.max(.01,...m.mae2)*1.05,n=>dec(n,4))+chart('30 厘米内占比 · 越高越好',m.within30,1,pct));
+ let delta=m.mae2[3]-m.mae2[1],sign=m.within30[3]-m.within30[1];
+ let change=Math.abs(delta)<1e-8?'持平':(delta<0?'降低 ':'增加 ')+dec(Math.abs(delta),4)+' m';
+ let near=Math.abs(sign)<1e-8?'持平':(sign<0?'下降 ':'上升 ')+dec(Math.abs(sign)*100,2)+' 个百分点';
+ let macro=key==='union'?'对有评分的楼逐栋等权平均，误差从 '+dec(g.macro_mae2[1])+' m 变为 '+dec(g.macro_mae2[3])+' m。':'';
+ set('trend','<div class="resultText">V4 相对 V3 的像素平均误差<strong>'+change+'</strong>，30 厘米内占比'+near+'。'+macro+'</div>');
+}
+$('resultMode').onchange=results;$('metricMode').onchange=results;results();
+let q=[];
+for(let [id,label]of [['pilot','首批'],['wide','追加'],...sceneKeys.map(s=>[s,names[s]]),['all','全批次']]){
+ let g=groups[id][1],v=g.metrics.union.mae2,t=sceneKeys.includes(id)?link('filter/site/'+id,label):id==='all'?link('catalog',label):link('filter/state/'+id,label);
+ q.push([t,g.n,g.original+' → '+g.coverage,nums(g.old)+' → '+nums(g.groups),counted(g.effects,'improved'),counted(g.effects,'regressed'),counted(g.effects,'same'),counted(g.effects,'unscored'),v?dec(v[1])+' → '+dec(v[3]):'—']);
+}
+set('siteTable',table(['范围','栋数','有构件的楼','构件组数','改善','退化','持平','未评分','误差 / m'],q));
+set('contrasts','<p class="muted">前两行按批次划分，下方按场景划分。'+link('filter/state/new',A.category.new+' 栋首次有构件')+'，'+link('filter/state/withdrawn',A.category.withdrawn+' 栋本轮撤回全部构件')+'，另有 '+A.category.retained+' 栋两版都有构件、'+A.category.host_only+' 栋两版都只保留主体。'+link('filter/effect/unscored','未评分的 '+A.effects.unscored+' 栋')+'中，B 区 B006 和葡萄园 B002 没有对照视角，其余没有有效变化像素。</p><p class="muted">本批次登记 5 个有建筑的场景。水库场景没有登记的建筑主体，未计入 180 栋。拟合裁图 '+nums(A.primary)+' 份，对照裁图 '+nums(A.review)+' 份，按楼栋与视角计数。</p>');
+set('coverage','V4 共 '+nums(A.groups)+' 组，只有 '+nums(A.observability)+' 组在对照视角命中有效深度。其余 '+nums(A.groups-A.observability)+' 组不计为零误差。以下比较只针对相应类别在 V4 中实际可见的位置。');
+const byType=Object.entries(data.classes).sort((a,b)=>b[1].objects-a[1].objects).map(([k,d])=>{
+ const e=d.mae2,p=d.within30;
+ return [link('filter/object/'+k,kind[k]),counted(A.old_objects,k),d.objects,d.scored_objects,nums(d.pixels),e?dec(e[1]):'—',e?'<span class="'+(e[3]>e[1]+.00001?'warn':e[3]<e[1]-.00001?'best':'')+'">'+dec(e[3])+'</span>':'—',p?pct(p[3]):'—'];
+});
+set('classTable',table(['构件类别','V3 组','V4 组','可评分组','V4 可见像素','V3 误差 / m','V4 误差 / m','V4 在 30 cm 内'],byType));
+set('structural','光伏共 '+A.modules+' 块。机组模型含 '+A.fans+' 个风扇口。'+A.refitted+' 组立面构件重新按墙面边界拟合，'+A.holes+' 处在派生外墙上开口，'+data.shallow.shallow_frame+' 组采用浅框。按重复规律补全的 '+A.quality.pattern_completion+' 组没有切开外墙。累计 '+nums(A.limited)+' 组拟合深度有限，指拟合深度不足两个视角或少于 100 个有效像素。');
+function badTable(rs){
+ return table(['建筑','V3 → V4 组','对照像素','V3 / m','V4 / m','差值 / m','变化绝对贡献最大的位置'],rs.map(o=>{
+  let v=o.measure.mae2,gain=v[3]-v[1];
+  return [link(o.key),o.old+' → '+o.groups,nums(o.measure.pixels),dec(v[1]),dec(v[3]),'<span class="'+(gain>0?'warn':'best')+'">'+(gain>0?'+':'')+dec(gain)+'</span>',esc(typeText(o.residual.changes[0][0]))];
+ }))
+}
+set('worst',badTable(A.worst.map(k=>lookup.get(k))));
+set('factories',badTable(rows.filter(o=>o.site==='industrial'&&o.measure.pixels))+'<p class="muted">B046 的风管位置改善幅度较大，掩盖了其余 5 栋的退化。B048、B049、B050 的退化集中在采光顶位置。工业区合并误差从 0.4206 m 变为 0.4195 m，逐栋改善只有 1 栋。</p>');
+let ctx=data.context;
+set('visibility','<strong>遮挡和误差截断</strong><p>保留了原来的 '+nums(ctx.total)+' 个变化像素。用同场景其他建筑的 LoD2.2 几何检查，发现 '+nums(ctx.foreground.pixels)+' 个像素前方可能被邻楼遮挡。条件为邻楼比四个方案中的最近交点还近 20 厘米以上。这个检查没有覆盖树冠或其他前景。</p><p>'+nums(ctx.changes.clipped)+' 个像素在 V3、V4 中都达到 2 米上限。'+link('b_block/B004')+' 有 19,797 / 19,814 个，'+link('b_block/B005')+' 有 3,907 / 3,911 个。两栋均未发现上述邻楼遮挡。照片支持设备存在，这些视角仍不足以确认其高度。</p>');
+set('checks','累计检查 '+nums(A.contacts)+' 个足点。按模型内部计算的最大支点间距误差为 '+dec(1000*A.host_gaps,2)+' mm。'+data.verify.count+' 份文件使用 Blender '+esc(data.verify.version)+' 重开，逐件核对父对象、网格、材质和可见性。零件顶点往返最大坐标差 '+dec(data.verify.part_mm,3)+' mm。这两个数只反映模型内部一致性和文件读写精度。');
+$('commands').textContent='cd '+data.v4+'\n./agent pi\n\n# 在 Pi 内输入\n/lod3 village_farm/B082\n/lod3-build demo01 plymouth/B126 plymouth/B081 plymouth/B121\n/lod3-status demo01\n\n# 或在 Linux 终端另起一批\n./agent list\n./agent launch full demo02 village_farm/B076 plymouth/B013\n./agent status demo02\n\n# 已有主版可在 Pi 内追加扩展\n# /lod3-detail 已完成的运行名\n# 屋面扩展完成后可单独运行\n# /lod3-envelope 同一运行名';
+function hardware(){
+ const h=data.hardware;if(!h)return;
+ $('hardware').hidden=false;
+ const c=h.counts,t=h.contact,b=h.original,n=c.added.guard_boss+c.added.guard_spacer+c.added.pull_mount;
+ set('hardcopy','原模型的 '+c.groups.hvac+' 组机组有 '+b.touch_loose+' 根风扇护杆与下方支承分离。按 3 毫米接缝检查，另有 '+b.multi+' 组门把手与门扇分离。按网格是否真正相接检查，有 '+c.groups.door+' 组门需要补件。共涉及 '+c.buildings+' 栋。下图左侧是原模型，右侧以铜色标出新增连接件，颜色只用于识别。');
+ for (let name of ['door','hvac']){
+   let w=h.examples[name],src='proofs/mount_'+name+'.webp',isDoor=name==='door',title=isDoor?'把手与门扇':'护杆与机组外圈',cap=isDoor?'为 '+(c.added.pull_mount/2)+' 个把手各加两根短连接柱，连接柱必须同时接入把手和对应门扇。':'为 '+c.added.guard_boss+' 个风扇口增加中心固定件，以及 '+c.added.guard_spacer+' 个外圈支柱。图中只截取其中一根护杆的端部。';
+   const box=document.createElement('article');box.className='proof';
+   box.innerHTML='<button class="picture" aria-label="放大'+title+'"><img loading="lazy" src="'+src+'" alt="'+title+'，左为原网格，右为补件后的网格"></button><div class="inner"><h3>'+title+'</h3><p>'+cap+'</p><div class="links"><a href="#'+esc(w.key+'/'+w.id)+'">'+esc(w.key)+' · '+esc(w.id)+'　回看完整构件 ↗</a></div></div>';
+   box.querySelector('button').onclick=()=>magnify(src,title+'　左为原模型，右为推断连接件');
+   $('hardViews').append(box);
+ }
+ set('hardcheck','<h3>几何连通性的边界</h3><p>保留原版 '+nums(A.parts)+' 件的形状、位置、编号和归属，另加 '+nums(n)+' 件，得到 '+nums(c.parts)+' 件。补件版的 '+h.files+' 份 Blender 文件均已重开核对。照片对照和本页主体指标仍对应原版 V4。</p><p>用几何分离轴逐组检查，接触判断容差 0.001 毫米。'+t.anchored+' 组带底脚设备的 '+nums(t.anchored_parts)+' 个子件均可沿相接零件抵达底脚。含非凸采光面的 '+t.excluded+' 组只检查了零件闭合性，未判断内部连接。检查基于生成网格，不验证实物尺寸、结构强度和安装工艺。</p><details><summary>查看涉及的 '+c.buildings+' 栋及 Linux 路径</summary><div class="links">'+Object.keys(h.changed).map(k=>link(k)).join('　')+'</div><code class="file">'+esc(data.v4+'/delivery/hardware/场景/楼号/Building.blend')+'</code></details>');
+}
+hardware();
+const xType={raised_hood:'高位带盖构件',low_hood:'低矮风帽候选',rooflight:'采光框候选',ridge_cover:'屋脊盖板'};
+const xPath=v=>'proofs/'+v.file+'.webp';
+function xForm(obj){
+ const p=obj.specs;
+ if(obj.kind==='ridge_cover')return '沿双坡相交线拟合 '+dec(p.length,2)+' m。盖板宽 '+dec(p.width_prior,2)+' m 来自构造先验。近景仅展示脊端。';
+ if(obj.kind==='low_hood')return '同一排列有 '+p.row_count+' 个。拟合平面 '+p.plan_size.map(t=>dec(t,2)).join(' × ')+' m，推断高 '+dec(p.upstand_prior,2)+' m。单个小亮斑难以判断用途。';
+ if(obj.kind==='raised_hood')return '底面约 '+dec(p.width,2)+' × '+dec(p.depth,2)+' m。多视深度高出屋面约 '+dec(p.depth_rise,2)+' m，模型高 '+dec(p.rise,2)+' m。'+(p.shape_prior==='folded'?'折面':'圆形')+'顶盖按外形推断。';
+ return '屋面内拟合 '+dec(p.width,2)+' × '+dec(p.height,2)+' m。长边轮廓支持设置框体。面板的通透性、材质和实际用途未知，未切开原屋面。';
+}
+function xShow(k,id){
+ const d=data.extras.rows[k],a=d.extra,j=Math.max(0,a.findIndex(t=>t.id===id)),u=a[j],title=name(k)+' · '+u.id+' '+xType[u.kind];
+ $('xSelect').value=k;
+ set('xUnit',a.map(v=>opt(v.id,v.id+'　'+xType[v.kind])).join(''));$('xUnit').value=u.id;
+ $('xScore').textContent='主版 '+d.base+' 组 → 扩展版 '+(d.base+a.length)+' 组';
+ $('xModel').src=xPath(d.overview);$('xModel').alt=name(k)+' 扩展版全栋模型';
+ $('xOpen').onclick=()=>magnify(xPath(d.overview),name(k)+'　青色为该栋全部新增屋面构件');
+ $('xNext').disabled=$('xPrev').disabled=a.length<=1;
+ const shift=step=>pick('extra/'+k+'/'+a[(j+step+a.length)%a.length].id);
+ $('xNext').onclick=()=>shift(1);$('xPrev').onclick=()=>shift(-1);
+ $('xUnit').onchange=()=>pick('extra/'+k+'/'+$('xUnit').value);
+ $('xPins').replaceChildren();
+ for(let v of a){
+   const loc=d.markers[v.id];if(!loc)continue;
+   const b=document.createElement('button');b.className='pin'+(v===u?' sel':'');b.title=v.id+' '+xType[v.kind];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(v===u));
+   b.style.left=loc[0]*100+'%';b.style.top=loc[1]*100+'%';
+   b.onclick=()=>pick('extra/'+k+'/'+v.id);$('xPins').append(b);
+ }
+ $('xImages').replaceChildren();
+ for(let [i,t] of [u.model,...u.photos].entries()){
+    const b=document.createElement('button'),label=!i?u.kind==='ridge_cover'?'模型 · 屋脊端部':'独立模型 · 推断':'建模裁图 · '+t.i;
+    b.className='unitfig';b.title='放大 '+label;
+    b.innerHTML='<img alt="'+esc(title+' '+label)+'" src="'+xPath(t)+'"><span class="tilelabel">'+label+'</span>';
+    b.onclick=()=>magnify(xPath(t),title+'　'+label);$('xImages').append(b);
+ }
+ set('xHint',sw('#13c8c1','青色为新增位置')+'　'+sw('#db6224','橙点为当前组')+'　'+link(k,'整栋对照 ↗'));
+ set('xInfo','<div class="unitfacts"><b>'+esc(title)+'</b><span class="tag">'+u.parts+' 个零件</span><span class="tag">'+u.frames.length+' 个建模视角</span></div><p>'+xForm(u)+'</p>'+xDiagnosis(u)+'<p class="muted">黄角标示模型的投影范围，与照片的亮斑或边界可能有偏移。所用帧号 <span class="mono">'+u.frames.join(' · ')+'</span></p>');
+ const base=esc(data.v4+'/delivery/detailed/');
+ set('xPaths','<p>'+link(k,'回到 '+name(k)+' 的整栋核查页')+'。扩展文件包含主批次和连接件，场景文件含该场景全部登记楼栋。</p><code class="file">'+base+esc(k)+'/Building.blend</code><code class="file">'+base+esc(k.split('/')[0])+'/Scene.blend</code>');
+ $('xGroup').querySelectorAll('a').forEach(b=>b.classList.toggle('here',b.hash.split('/').slice(1,3).join('/')===k));
+}
+function xInit(){
+ const d=data.extras;if(!d)return;
+ const s=d.summary,c=d.classes;
+ $('further').hidden=$('xHero').hidden=false;
+ $('xHero').textContent='查看屋面扩展';
+ $('xTitle').textContent=s.new_buildings+' 栋首次有了屋面细部';
+ set('xSummary','扩展版在 '+s.changed+' 栋楼上加了 '+c.raised_hood+' 个高位带盖构件、'+c.low_hood+' 个低矮风帽、'+c.rooflight+' 个采光框和 '+c.ridge_cover+' 段屋脊盖板，均为候选。总计 <strong>'+s.covered+' / '+rows.length+' 栋、'+nums(s.total_groups)+' 组、'+nums(s.total_parts)+' 件</strong>。在追加的 '+d.wide.count+' 栋中，'+d.wide.covered+' 栋有构件，合计 '+nums(d.wide.groups)+' 组。');
+ set('xGroup','<span class="muted">首次新增</span>'+d.new.map(k=>link('extra/'+k,name(k)+(d.only_ridge.includes(k)?' · 仅盖板':''))).join('')+link('extra/plymouth/B006/R0001','看高位构件'));
+ set('xSelect',Object.keys(d.rows).map(k=>opt(k,name(k)+'　+'+d.rows[k].extra.length+' 组')).join(''));
+ $('xSelect').onchange=()=>pick('extra/'+$('xSelect').value);
+ set('xBoundary','从 '+s.source_crops+' 份建模裁图复核 '+s.view_links+' 个投影对应，本页展示 '+d.photos+' 张局部图。'+s.groups+' 组新增细部通过模型内部连接、屋面支承及来源检查，另有 '+s.dropped+' 组未采用。Blender 已回读 '+d.files+' 个扩展文件。用途和造型仍可能有误，未纳入下方主批次评分。这一版有 '+(rows.length-s.covered)+' 栋只保留主体。');
+ xShow('village_farm/B047','R0001');
+}
+function xScorePanel(){
+ if(!data.paired)return;
+ const diag=data.paired,sets=diag.classes;
+ $('xDiag').hidden=false;$('xTag').textContent='推断构件 · 另做建模资料对照';
+ const summary=diag.all.metrics.extra,base=summary.mae2[3],now=summary.mae2[4],wide=diag.wide.metrics.expanded;
+ const tableRows=Object.entries(sets).map(([k,v])=>{
+   const g=v.pooled,t=v.trend;
+   const xx=k==='all'?'新增合计':xType[k];
+   return [xx,v.groups,counted(t,'improved'),counted(t,'regressed'),counted(t,'same'),nums(g.pixels),dec(g.mae2[3],4),dec(g.mae2[4],4)];
+ });
+ set('xClassTable',table(['新增类型','组数','改善','退化','持平','对照像素','补件版 / m','扩展版 / m'],tableRows));
+ set('xLead','在 '+nums(summary.pixels)+' 个可见屋面新增像素上，截断平均深度误差从 <strong>'+dec(base,3)+' m 降至 '+dec(now,3)+' m</strong>。其中高位带盖构件改善最多。'+link('extra/village_farm/B047/R0001','村庄 B047 的采光框')+' 虽能看到矩形轮廓，凸出高度仍需核查。'+link('extra/plymouth/B006/R0001','Plymouth B006')+' 的高位构件更符合对照深度。');
+ const all=diag.all.metrics,hard=all.fitting;
+ let scopes=[];
+ for (let [k,label]of [['all','全部'],['wide','追加 171 栋']]){
+    const subset=diag[k];
+    for(let n of ['expanded','whole']){
+      const g=subset.metrics[n],t=g.v3_to_extended;
+      scopes.push([label+(n==='expanded'?' · 扩大变化区':' · 整栋投影'),nums(g.pixels),...g.mae2.map(x=>dec(x,5)),counted(t,'improved'),counted(t,'regressed'),counted(t,'same'),counted(t,'unscored')]);
+    }
+ }
+ set('xAllTable',table(['对照范围','像素','LoD2.2 / m','V3 / m','主版 / m','补件版 / m','扩展版 / m','改善','退化','持平','未评分'],scopes));
+ const t=wide.v3_to_extended;
+ set('xWide','追加的 171 栋共 '+nums(wide.pixels)+' 个扩大变化区像素。与 V3 相比，扩展版 '+t.improved+' 栋改善，'+t.regressed+' 栋退化，'+t.same+' 栋持平，'+t.unscored+' 栋未评分。整栋投影的平均误差变化很小。');
+ set('xBasis','沿用原有 '+data.summary.review+' 份建模对照裁图，在原变化区并入连接件和新增屋面首个可见表面。五列共用同一范围，前四列也重算。下表的改善、退化和持平按楼比较 V3 与扩展版。不能将不同范围的误差直接相减。连接件单独只命中 '+hard.pixels+' 个像素，误差由 '+dec(hard.mae2[2],4)+' m 变为 '+dec(hard.mae2[3],4)+' m，难以靠航片判断毫米级装配。');
+ let regress=[];
+ for(let [k,r] of Object.entries(data.extras.rows))for(let u of r.extra)if(u.diagnostic.effect==='regressed')regress.push(link('extra/'+k+'/'+u.id,name(k)+' '+u.id));
+ set('xWorse',regress.join('　'));
+}
+function xDiagnosis(u){
+ const d=u.diagnostic;if(!d)return '';
+ if(!d.pixels)return '<p class="muted">该位置没有可对照的建模深度。</p>';
+ return '<p class="muted"><span class="flag '+(d.effect==='regressed'?'warn':'')+'">'+effects[d.effect]+'</span>　补件版 → 扩展版　'+dec(d.mae[0],4)+' → '+dec(d.mae[1],4)+' m，'+d.views+' 个对照视角，共 '+nums(d.pixels)+' 个像素。仅对照可见深度。</p>';
+}
+xScorePanel();
+xInit();
+const EIndex=E?Object.entries(E.rows).flatMap(([k,r])=>r.extra.map(obj=>[k,obj])):[];
+function eShow(key,id){
+ const b=E.rows[key],u=b.extra.find(o=>o.id===id)||b.extra[0],m=u.spec,d=u.diagnostic;
+ const j=EIndex.findIndex(([k,v])=>v===u&&k===key),tag=key+'/'+u.id,text=name(key)+' · '+u.id+' '+laterType[u.kind];
+ $('eSelect').value=tag;
+ $('eCount').textContent='第 '+(j+1)+' / '+EIndex.length+' 组　·　本栋 '+b.base+' → '+(b.base+b.extra.length)+' 组';
+ const move=n=>{let [k,v]=EIndex[(j+n+EIndex.length)%EIndex.length];pick('edge/'+k+'/'+v.id)};
+ $('ePrev').onclick=()=>move(-1);$('eNext').onclick=()=>move(1);
+ const roof=u.kind==='roof_upstand',windows=u.kind==='framed_window',bracket=u.mode==='brackets';
+ for(let row of ['eModels','ePhotos'])$(row).replaceChildren();
+ const inputs=[[u.context,'整栋位置 · 青色'],[u.front,'装配近景 · 推断'],[u.seat,roof?'压顶端部 · 橙色':bracket?'背侧的六块支座 · 橙色':'背侧的贴墙衬板 · 橙色'],...u.photos.map(p=>[p,'建模裁图 · '+p.i])];
+ inputs.forEach(([img,desc],i)=>{
+  const btn=document.createElement('button'),label=esc(desc),path=xPath(img);btn.className='unitfig';
+  const mark=!i?'<span class="ring" style="left:'+u.pin[0]*100+'%;top:'+u.pin[1]*100+'%"></span>':'';
+  btn.innerHTML='<div class="herepin"><img alt="'+esc(text)+' '+label+'" src="'+path+'">'+mark+'</div><span class="tilelabel">'+label+'</span>';
+  btn.onclick=()=>magnify(path,text+'　'+desc);
+  $(i<3?'eModels':'ePhotos').append(btn);
+ });
+ if(u.photos.length===2)$('ePhotos').insertAdjacentHTML('beforeend','<div class="photoNote">这组构件有两个可展示的拟合视角。两张图可能具有相近的观察方向。</div>');
+ const dimensions=roof?'长 '+dec(m.length,2)+' m，宽 '+dec(m.width,2)+' m，局部高 '+dec(m.local_height,2)+' m':'宽 '+dec(m.width,2)+' m，高 '+dec(m.height,2)+' m';
+ let how=roof?'多视图的两条边线和局部高程共同支持屋边凸起。按短墙、盖板和两条滴水边补全，未沿整圈屋檐延伸。':(bracket?'两条刚性导轨各由三个按墙形拟合的支座承托。':'在起伏的墙面与平直外框之间补一块按墙形拟合的衬板。')+(windows?'玻璃和分格依据先验。':'门板分节、导轨和密封条依据先验，开合方式未知。')+'未切开原外墙。';
+ if(m.correction)how+='初始方向不贴墙，重新拟合了支承面。';
+ if(key==='b_block/B007')how+='斜视照片有明显遮挡，玻璃分格及与栏杆的对应关系待核对。';
+ const stat=d.pixels?'<b>'+dec(d.mae[0])+' → '+dec(d.mae[1])+' m</b>　'+d.views+' 个对照视角，'+nums(d.pixels)+' 个有效像素。'+(d.pixels<100?'可用像素很少。':'')+(d.mae[1]>.5?'残余误差仍大，尺寸与位置待复核。':''):'没有命中有效对照深度，保留候选，不计作误差为零。';
+ set('eInfo','<div class="unitfacts"><b>'+esc(text)+'</b><span class="tag">'+u.parts+' 个子件</span><span class="tag">'+u.frames.length+' 个拟合视角</span>'+link(key,'整栋对照 ↗')+'</div><p>'+dimensions+'。'+how+'</p><p>'+flag(d)+'　'+stat+'</p><p class="muted">黄色角标是几何投影的外接框。橙色用于标出推断的连接或防水细节。模型颜色不表示实物材质。</p>');
+ set('eSources','<p>用于拟合轮廓的建模帧号 '+u.frames.join('、')+'。'+(roof?'对应的深度帧号 '+m.depth_frames.join('、')+'。':'保留初轮未采用的记录及重拟合后的方案。')+'下方为单栋模型及同场景总装文件。</p><code class="file">'+esc(data.v4+'/delivery/envelope/'+key+'/Building.blend')+'</code><code class="file">'+esc(data.v4+'/delivery/envelope/'+key.split('/')[0]+'/Scene.blend')+'</code>');
+ $('eShort').querySelectorAll('a').forEach(a=>a.classList.toggle('here',a.hash==='#edge/'+tag));
+}
+function latestScores(){
+ const field=$('eScope').value,wide=E.scopes.wide,all=E.scopes.all,m=all.metrics[field],w=wide.metrics[field],trend=w.v3_to_final;
+ const err=v=>v.pixels?dec(v.mae2[1],4)+' → '+dec(v.mae2[5],4)+' m':'未评分';
+ set('eMain','追加的 '+wide.n+' 栋中，<strong>'+wide.coverage+' 栋有构件</strong>，合计 '+nums(wide.groups)+' 组。对照视角中有 '+w.buildings+' 栋可评分。逐栋看，'+trend.improved+' 栋改善、'+trend.regressed+' 栋退化。按像素合并的误差为 <strong>'+err(w)+'</strong>。');
+ const metrics=['pilot','wide',...sceneKeys,'all'].map(n=>{
+   const s=E.scopes[n],r=s.metrics[field],e=r.v3_to_final;
+   return [groups[n][0],s.coverage+' / '+s.n,nums(s.groups),counted(e,'improved'),counted(e,'regressed'),counted(e,'same'),counted(e,'unscored'),nums(r.pixels),r.pixels?dec(r.mae2[1],4):'—',r.pixels?dec(r.mae2[5],4):'—'];
+ });
+ set('eSites',table(['范围','有构件 / 总栋数','组数','改善','退化','持平','未评分','像素','V3 / m','综合版 / m'],metrics));
+ set('eHow','全体 '+nums(m.pixels)+' 个有效像素，误差为 '+err(m)+'。'+(field==='expanded'?'变化区包含主批次的变化像素，以及补件和两轮追加构件新命中的区域。':'整栋投影包含大面积未改动的墙面和屋面。')+'各列使用同一组有效像素，深度差取绝对值，单像素最多计 2 m。首批与追加按批次统计，场地另列。各版变化范围不同，请在同一张表内比较。');
+ const visible=field==='expanded';$('eLoss').hidden=!visible;$('eList').parentElement.hidden=!visible;
+ if(visible&&E.combined){
+  const subset=state=>rows.filter(r=>finalBy(r).effect===state);
+  let loss=subset('regressed').sort((a,b)=>{const v=finalBy(a),w=finalBy(b);return (w.mae[5]-w.mae[1])-(v.mae[5]-v.mae[1])});
+  const empty=subset('unscored'),missing=empty.filter(r=>!r.review),rest=empty.filter(r=>r.review);
+  set('eLoss',link('filter/effect/latest_regressed','查看 '+loss.length+' 栋退化建筑 ↗')+link('filter/state/latestNo','查看 '+(rows.length-all.coverage)+' 栋仅有主体的建筑 ↗')+link('results','对照早期主批次 ↗'));
+  set('eList','<p>下列建筑按变化区误差增幅排序，单位为米。</p><div class="links">'+loss.map(r=>{let v=finalBy(r);return link(r.key,name(r.key)+' +'+dec(v.mae[5]-v.mae[1],4))}).join('')+'</div><p>'+missing.length+' 栋缺少对照视角，另有 '+rest.length+' 栋在变化区没有可评分像素。未评分建筑仍计入样本总数。</p><div class="links">'+empty.map(t=>link(t.key)).join('')+'</div>');
+ }
+}
+function eInit(){
+ if(!E)return;
+ $('envelope').hidden=false;let s=E.summary,c=E.classes,wide=E.scopes.wide,all=E.diagnostics.all;
+ set('eSummary','在屋面扩展版上复查 '+s.changed+' 栋建筑，新增 <b>'+c.roof_upstand+' 段屋边压顶、'+c.framed_window+' 组外装窗框、'+c.service_panel+' 组门板与导轨</b>。其中 '+s.new_buildings+' 栋首次有了构件。综合版合计 '+s.covered+' / '+rows.length+' 栋有构件，余下 '+(rows.length-s.covered)+' 栋保留外壳。');
+ const picks=[['plymouth/B126/J0001','门板与六个支座'],['plymouth/B081/P0001','屋边压顶'],['plymouth/B121/J0001','重拟合门框'],['b_block/B007/J0001','窗框退化'],['plymouth/B125/P0001','压顶退化']];
+ set('eShort',picks.map(([k,label])=>link('edge/'+k,label)).join('')+link('filter/state/addedLater','查看两轮补建首次覆盖的楼栋'));
+ set('eSelect',EIndex.map(([k,u])=>opt(k+'/'+u.id,name(k)+'　'+u.id+' · '+laterType[u.kind])).join(''));
+ $('eSelect').onchange=()=>pick('edge/'+$('eSelect').value);
+ set('eTrend','新增零件保持独立。按各组在建模对照视角命中的像素，'+all.trend.improved+' 组误差降低，'+all.trend.regressed+' 组误差增大，'+all.trend.unscored+' 组没有可用深度。下表只比较这些位置，不代表整栋精度。');
+ let cells=Object.entries(E.diagnostics).map(([k,y])=>{let m=y.pooled,r=y.trend;return [k==='all'?'合计':laterType[k],y.groups,counted(r,'improved'),counted(r,'regressed'),counted(r,'unscored'),nums(m.pixels),dec(m.mae2[4]),dec(m.mae2[5])]});
+ set('eTypes',table(['类别','组数','改善','退化','未评分','像素','屋面扩展版 / m','综合版 / m'],cells));
+ set('eCaution','退化的两组为 '+link('edge/b_block/B007/J0001','B 区 B007 窗框')+' 和 '+link('edge/plymouth/B125/P0001','Plymouth B125 压顶')+'。B007 另外两组窗框没有对照深度。'+link('edge/plymouth/B126/J0001','B126 第一扇门板')+' 虽有改善，残余误差仍超过 0.7 m。');
+ let p=E.perimeter,v=E.bays;
+ set('eFlow','从 '+p.scanned.anchors+' 条平屋面边段提取 '+p.scanned.suggested+' 条线索，选出 '+p.projected.rails+' 段核对成对边线、跨视角高度和安装面。其余线段直接保留原屋边。立面复查 '+v.scanned.total+' 个原先未通过的提议，其中 '+v.scanned.candidates+' 个可重新取景，'+v.projected.matched+' 个在多个视角匹配。只有能避开已有构件、支承和尺寸同时成立的方案进入模型。');
+ set('eGates','对 '+v.retries.retried+' 个较宽的门洞尝试 '+v.retries.models+' 个平面方案，额外找回 '+v.retries.success+' 组。复算新增构件的 '+E.charts+' 份局部观测，'+E.inliers+' 次参与轮廓拟合，本页展示 '+E.photos+' 份照片裁图。另用 Blender 回读了 '+E.files+' 份综合版文件。连接、位置和来源检查不能证明材料或用途。');
+ $('eScope').onchange=latestScores;latestScores();
+ eShow('plymouth/B126','J0001');
+}
+eInit();
+const trial=data.cache;
+let replay='<p>全批次的 '+nums(data.requests)+' 份视觉请求按照片内容、模型、提示词与结构格式核对。Linux 上的视觉后端为 Codex CLI，使用 gpt-6-luna。复用的是结构化视觉回答，构件位置和网格仍由程序重算。</p>';
+replay+='<p>从 5 个场景抽取 '+trial.cohort+' 栋重新裁图，'+trial.reply_matches+' 个请求准确匹配。'+trial.same+' 栋的主体几何和 '+trial.groups+' 组、'+nums(trial.parts)+' 件零件均重现。B004 和 B082 部分先验或朝向的来源记录随同批建筑变化，几何一致。</p>';
+if(data.pirun)replay+='<p>Linux 的 Pi 控制台已从原图触发 '+link(data.pirun.key)+' 的离线重建。'+data.pirun.reply+' 份视觉回答匹配，主体和 '+data.pirun.parts+' 件几何重现。另用同一控制台为上述 6 栋生成了独立补件版。</p>';
+if(data.allrun){
+ const u=data.allrun;
+ replay+='<p>另从空目录重跑全部 '+u.cohort+' 栋，精确匹配 '+nums(u.reply_matches)+' 个视觉请求，'+u.same+' 栋重现了主体几何、构件归属、脚点与全部零件。'+(u.diffs.length?'几何存在变化的建筑包括 '+u.diffs.map(k=>link(k)).join('、')+'。':'')+'</p>';
+}
+if(data.pilayers){
+ const p=data.pilayers;replay+='<p>用 Pi 的 <code>/lod3-build</code> 一次提交 '+p.targets.map(k=>link('extra/'+k,name(k))).join('、')+'。从原图重算后，三个版本均通过 Blender 回读。扩展版 '+p.groups+' 组、'+p.parts+' 件与整批中相同楼号的几何和归属一致。'+p.changed+' 组的观测清单指纹随运行变化。</p>';
+}
+if(data.alllayers){
+ const u=data.alllayers;replay+='<p>全量复跑中，'+u.same+' / '+u.n+' 栋在三个版本都重现了主体与可编辑构件。末版 '+nums(u.groups)+' 组、'+nums(u.parts)+' 件，回读 '+u.files+' 份文件。其中 '+u.changed+' 组的证据记录有变化，另与几何分开核查。'+(u.diff.length?'差异楼号 '+u.diff.map(k=>link(k)).join('、')+'。':'')+'</p>';
+}
+if(data.lastRuns?.edgeCase){
+ const trial=data.lastRuns.edgeCase,empty=data.lastRuns.builtThree;
+ replay+='<p>再用同一 Pi 指令从原图重跑 '+trial.targets.map(k=>link('edge/'+k,name(k))).join('、')+'。这三栋在前三版均仅有主体，第四版新增 '+trial.groups+' 组、'+trial.parts+' 件。共匹配 '+trial.requests+' 个视觉请求，四版的几何与归属有 '+trial.same+' / '+trial.n+' 栋和整批相同。'+(empty?'复查上一批三栋时，外部步骤未再添加构件，原有 '+empty.groups+' 组保持一致。':'')+'</p>';
+}
+if(data.lastRuns?.regenerated){
+ const t=data.lastRuns.regenerated;
+ replay+='<p><b>全量复跑已覆盖四个版本。</b>从登记影像重新取景，'+t.same+' / '+t.n+' 栋重现了四个版本的主体、构件、支点和选择。综合版共 '+nums(t.groups)+' 组、'+nums(t.parts)+' 件，重新回读 '+t.files+' 个 Blender 文件。'+t.changed+' 组的观测元数据发生变化，几何与来源分别核对。'+(t.diff.length?'未全部复现的楼号为 '+t.diff.map(k=>link(k)).join('、')+'。':'')+'</p>';
+}
+replay+='<p>重新询问视觉模型时可能出现不同答案。村庄 B082 的一次独立运行只检出了 2 组热水器，经扩大取景后恢复到 3 组，立面仍是 3 窗、1 门和 1 卷帘门，与主批次的 2 窗、2 门不同。追加的跨场景在线复跑在 Plymouth B013 触发账号用量上限，未作为完成批次统计。</p>';
+replay+='<p class="muted">主批次有 '+nums(data.turns)+' 个模型方位帧，综合版另渲染 '+nums(E?.drawn?.angles||0)+' 帧。主批次逐构件附 '+nums(data.unitshots)+' 张局部照片或立面裁图。其中 '+nums(data.extension.summary.photos)+' 张来自补查的立面照片，不计入对照评分。'+(data.blank?data.blank+' 组没有可用的局部展示图。':'')+'优先展示投影范围较大、视角有差异的照片。补查图还要求具备局部深度支持。</p>';
+set('repro',replay);
+$('batch').textContent=data.release.slice(0,12);
+selectBuilding('village_farm/B082');applyFilters();if(location.hash)route();
+</script>
+</body>
+</html>

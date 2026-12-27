@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# Single entry point. Keep new run outputs below work/ or runs/replay_*/.
+set -euo pipefail
+root="$(cd "$(dirname "$0")" && pwd -P)"
+source "$root/runtime.sh"
+unset V4_WORK
+usage() {
+  cat <<'USAGE'
+./agent list
+./agent pi                                   # local Pi command console
+./agent show SITE/Bnnn                       # show a frozen result
+./agent launch full NAME SITE/Bnnn [...]     # primary views, verified visual reuse, fittings, roof and facade extensions
+./agent launch detail NAME                   # add or resume the two derivative phases on a delivered run
+./agent launch envelope NAME                 # add roof edge and rigid facade details to a verified detailed run
+./agent launch offline NAME SITE/Bnnn [...]  # detached execution in tmux
+./agent status NAME
+./agent finish [NAME]                        # derivative hardware on an existing run, no model requests
+./agent fresh NAME SITE/Bnnn [SITE/Bnnn ...]  # registered camera / depth / LoD2.2 -> private Blender files
+./agent offline NAME SITE/Bnnn [...]          # regenerate inputs and reuse only exact, verified visual answers
+./agent resume NAME SITE/Bnnn [...]           # resume the same fresh run
+./agent replay NAME SITE/Bnnn [...]           # primary observations -> numerical refit and Blender check
+./agent audit                                # recheck current frozen release, offline
+USAGE
+}
+valid_tag(){ [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,60}$ ]]; }
+blender_step(){ nice -n 14 "$BL" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 -P "$V4/src/$1.py" -- "$2" "$3" "${@:4}"; }
+case "${1:-help}" in
+  help|-h|--help) usage;;
+  pi)
+    launch_pi="$P/building_agent/node_modules/.bin/pi"
+    test -x "$launch_pi" || { echo "Local Pi installation unavailable";exit 1; }
+    pi_mode=()
+    if [[ "$#" -eq 2 && "$2" == "--rpc" ]];then pi_mode=(--mode rpc)
+    elif [[ "$#" -ne 1 ]];then usage;exit 2;fi
+    export PI_OFFLINE=1 PI_SKIP_VERSION_CHECK=1 PI_CODING_AGENT_DIR="$V4/.pi-console"
+    mkdir -p "$PI_CODING_AGENT_DIR"
+    exec "$launch_pi" --offline --no-session --no-context-files --no-tools --no-mcp --no-extensions --no-skills --no-themes --no-prompt-templates -e "$V4/src/pi4.ts" "${pi_mode[@]}"
+    ;;
+  locations|show|status|launch)
+    /usr/bin/python3 src/console4.py "$@";;
+  list)
+    "$PY" -c 'from registry4 import readlist;print("\n".join(readlist()))';;
+  full)
+    [[ $# -ge 3 ]] && valid_tag "$2" || { usage;exit 2; }
+    tag="$2";shift 2
+    ./agent offline "$tag" "$@"
+    ./agent detail "$tag"
+    ./agent envelope "$tag"
+    ;;
+  detail)
+    [[ $# -eq 2 ]] && valid_tag "$2" || { usage;exit 2; }
+    export V4_WORK="$V4/work/$2"
+    [[ ! -L "$V4_WORK" && -f "$V4_WORK/.delivered" ]] || { echo "Need an existing delivered run";exit 2; }
+    exec 7>"$V4_WORK/.detail.lock";flock -n 7 || { echo "Detail pass active";exit 66; }
+    if [[ ! -f "$V4_WORK/delivery/hardware/verified.json" ]];then ./agent finish "$2";fi
+    if [[ ! -f "$V4_WORK/delivery/detailed/locked.json" ]];then
+      nice -n 15 "$PY" src/chips4.py hardware
+      nice -n 15 "$PY" src/low4.py hardware
+      nice -n 15 "$PY" src/vertical4.py hardware
+      nice -n 15 "$PY" src/refineheight4.py hardware detailed
+    fi
+    blender_step bexport4 all detailed
+    blender_step bcheck4 all detailed
+    nice -n 15 "$PY" src/checkextra4.py detailed
+    echo "All additions verified under $V4_WORK/delivery/detailed"
+    ;;
+  envelope)
+    [[ $# -eq 2 ]] && valid_tag "$2" || { usage;exit 2; }
+    export V4_WORK="$V4/work/$2"
+    [[ ! -L "$V4_WORK" && -f "$V4_WORK/.delivered" && -f "$V4_WORK/delivery/detailed/verified.json" ]] || { echo "Verified detailed release required";exit 2; }
+    exec 6>"$V4_WORK/.envelope.lock";flock -n 6 || { echo "Exterior pass active";exit 66; }
+    if [[ ! -f "$V4_WORK/delivery/envelope/locked.json" ]];then
+      nice -n 15 "$PY" src/parapet4.py detailed
+      nice -n 15 "$PY" src/perimeter_cameras4.py detailed
+      nice -n 15 "$PY" src/perimeter_fit4.py detailed first
+      nice -n 15 "$PY" src/coping_depth4.py detailed first
+      nice -n 15 "$PY" src/coping4.py detailed
+      nice -n 15 "$PY" src/bay_grid4.py detailed
+      nice -n 15 "$PY" src/bay_fit4.py detailed
+      nice -n 15 "$PY" src/bay_mount4.py detailed
+      nice -n 15 "$PY" src/brackets4.py detailed
+      nice -n 15 "$PY" src/seat_counts4.py detailed
+      nice -n 15 "$PY" src/bay_pose4.py detailed
+      nice -n 15 "$PY" src/envelope4.py detailed envelope
+    fi
+    if [[ ! -f "$V4_WORK/delivery/envelope/verified.json" ]];then
+      blender_step bexport4 all envelope
+      blender_step bcheck4 all envelope
+    fi
+    nice -n 15 "$PY" src/checkenv4.py detailed envelope
+    echo "Verified exterior release under $V4_WORK/delivery/envelope"
+    ;;
+  finish)
+    parent=physical;where="$V4"
+    if [[ $# -eq 2 ]];then
+      valid_tag "$2" || { usage;exit 2; }
+      export V4_WORK="$V4/work/$2";where="$V4_WORK";parent=result
+      [[ ! -L "$where" && -f "$where/.delivered" ]] || { echo "Select an existing delivered run";exit 2; }
+    elif [[ $# -ne 1 ]];then usage;exit 2;fi
+    exec 9>"$where/.finish.lock";flock -n 9 || { echo "Fitting in progress";exit 66; }
+    nice -n 14 "$PY" src/fittings4.py "$parent" hardware
+    nice -n 15 "$PY" src/partcheck4.py hardware
+    blender_step bexport4 all hardware
+    blender_step bcheck4 all hardware
+    nice -n 15 "$PY" src/verifyfit4.py "$parent" hardware
+    echo "Fittings verified under $where/delivery/hardware"
+    ;;
+  fresh|resume|replay|offline)
+    [[ $# -ge 3 ]] && valid_tag "$2" || { usage;exit 2; }
+    mode="$1";tag="$2";shift 2
+    for key in "$@";do
+      [[ "$key" =~ ^[A-Za-z0-9_]+/B[0-9]+$ ]] || { echo "Invalid registered key";exit 2; }
+    done
+    if [[ "$mode" == replay ]];then
+      nice -n 13 "$PY" src/replay4.py "$tag" "$@"
+      label="replay_$tag"
+      blender_step bexport4 sample_single "$label" "$@"
+      blender_step bcheck4 sample_single "$label" "$@"
+      echo "Replay verified under $V4/runs/$label"
+      exit
+    fi
+    mkdir -p "$V4/work"
+    export V4_WORK="$V4/work/$tag"
+    if [[ "$mode" != resume ]];then
+      mkdir "$V4_WORK"
+      if [[ "$mode" == offline ]];then touch "$V4_WORK/.offline";fi
+    else
+      [[ -d "$V4_WORK" && ! -L "$V4_WORK" ]] || { echo "Run unavailable";exit 2; }
+    fi
+    exec 8>"$V4_WORK/.agent.lock";flock -n 8 || { echo "Run active";exit 66; }
+    if [[ -f "$V4_WORK/delivery/result/locked.json" && -f "$V4_WORK/.delivered" ]];then echo "Already delivered"; exit 2;fi
+    mkdir -p "$V4_WORK"/{logs,docs}
+    date -Is >> "$V4_WORK/events.log"
+    nice -n 13 "$PY" src/fresh4.py "$@" 2>&1 | tee -a "$V4_WORK/events.log"
+    blender_step bexport4 all result
+    blender_step bcheck4 all result
+    date -Is > "$V4_WORK/.delivered"
+    echo "Fresh output verified under $V4_WORK/delivery/result"
+    ;;
+  audit)
+    nice -n 14 "$PY" src/audit4.py physical;;
+  *) usage;exit 2;;
+esac

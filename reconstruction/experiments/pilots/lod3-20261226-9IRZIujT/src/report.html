@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单栋精修现场记录 · LoD3</title>
+<style>
+:root{--ink:#162f38;--muted:#50666a;--line:#c5d1cc;--green:#006358;--soft:#e2efea;--amber:#964816}
+*{box-sizing:border-box}body{margin:0;background:#f8f8f4;color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}main{max-width:1240px;width:calc(100% - 80px);margin:auto}header,.row,.buttons,nav,.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;font-size:14px;padding:24px 0;border-bottom:1px solid var(--line)}small,header,.muted,figcaption{color:var(--muted)}a{color:var(--green);text-underline-offset:4px}header b,.eyebrow{letter-spacing:.1em;color:var(--green);font-size:13px;font-weight:700}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.4vw,56px);line-height:1.2;letter-spacing:-.035em;margin:32px 0 12px}h2{font-size:clamp(22px,2.5vw,29px);line-height:1.4;margin:8px 0}h3{font-size:18px}p{margin:7px 0 14px}#lede{font-size:18px;max-width:960px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#345559;border-radius:12px;overflow:hidden;margin:24px 0 36px}.stats div{padding:20px 24px;background:#143a40;color:#deeee8;font-size:14px}.stats strong{display:block;font-size:34px;line-height:1.2;color:white;font-variant-numeric:tabular-nums}
+section{border-top:1px solid var(--line);padding:27px 0 32px;scroll-margin-top:12px}
+button{cursor:pointer;color:var(--green);background:#fff;border:1px solid var(--line);padding:7px 13px;font:inherit;font-size:14px;border-radius:7px;line-height:1.6}button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}nav{gap:6px;margin:14px 0 24px}
+#tabs button{font-weight:600}.flex{justify-content:space-between}.visuals{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin:12px 0}.visuals>*{min-width:0}figure{margin:0}.stage{display:block;width:100%;border:0;padding:0;overflow:hidden;border-radius:10px;background:#e8ebe8;cursor:zoom-in}.stage img{display:block;aspect-ratio:1.48;width:100%;object-fit:contain}.stage:hover{background:#dce5e2}.stage:focus-visible{outline:3px solid #b25717}figcaption{margin-top:8px;font-size:14px}.buttons{gap:6px;margin-top:8px}.buttons button{font-size:14px;padding:5px 10px}.tag{color:var(--green);background:var(--soft);border-radius:40px;padding:3px 11px;font-size:14px;font-weight:600}.warn{color:var(--amber)!important}.tag.warn{background:#f6e7d9}#why{max-width:1000px}.note{border-left:3px solid #43917f;padding:12px 17px;margin:18px 0;background:#eaf1eb}#track{font-size:15px}.flex p{margin:0}summary{cursor:pointer;color:var(--green);font-weight:600}details{padding:15px 0;border-bottom:1px solid var(--line)}.wide{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums;font-size:15px}th,td{padding:10px 10px;border-bottom:1px solid #dce3e0;white-space:nowrap}th{font-weight:500;color:#516868;font-size:14px}td:first-child,th:first-child{padding-left:0}tr.hl{background:var(--soft)}.pos{color:var(--green)}.rule{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;margin-top:20px}.rule article{padding-top:14px;border-top:1px solid var(--line)}.minor,.rule p{color:var(--muted);font-size:15px}.minor{margin:10px 0}code{font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}pre{background:#15363b;color:#f0f6f4;padding:18px 22px;white-space:pre-wrap;border-radius:10px;overflow-wrap:anywhere}footer{color:var(--muted);font-size:14px;padding:12px 0 42px}dialog{padding:9px;border:0;max-height:96vh;max-width:96vw;border-radius:8px}dialog::backdrop{background:#0f2226e0}dialog img{display:block;max-width:93vw;max-height:84vh;object-fit:contain}dialog button{margin:8px 0 0}#lens{font-size:15px}.off{display:none}
+@media(max-width:780px){main{width:calc(100% - 32px)}.stats{grid-template-columns:1fr 1fr;margin-bottom:24px}.stats div{padding:15px}.stats strong{font-size:27px}.visuals,.rule{grid-template-columns:1fr;gap:14px}header{font-size:12px;padding:15px 0}h1{margin-top:22px}#lede{font-size:16px}nav{gap:5px}button{padding:6px 10px}.stage img{aspect-ratio:1.4}section{padding:20px 0}#path{font-size:12px}}
+</style></head>
+<body><main><header><b>3D RECONSTRUCTION　/　建筑精修</b><span>2026.12.26　·　仅限本地　·　开发记录</span><a href="#results">逐栋结果 ↓</a></header>
+<h1>从屋面到一根集热管</h1>
+<p id="lede">同一个 Agent 从已登记的 LoD2.2 建筑出发，寻找屋顶设备和立面构件。这里展示它给出的可编辑几何、照片依据和判断失误。</p>
+<div class="stats" id="stats"></div>
+<section id="cases"><div class="eyebrow">01　/　照片与模型</div>
+<nav id="tabs" aria-label="选择建筑"></nav>
+<div class="flex"><h2 id="subject"></h2><span id="badge" class="tag"></span></div><p id="why"></p>
+<div class="visuals">
+<figure><button class="stage" aria-label="放大照片"><img id="evidence" alt="建模影像"></button>
+<div class="buttons" id="left"></div><figcaption id="lc"></figcaption></figure>
+<figure><button class="stage" aria-label="放大模型"><img id="model" alt="Blender 精修渲染"></button>
+<div class="buttons" id="right"></div><figcaption id="rc"></figcaption></figure></div>
+<div class="note" id="lens"></div>
+<p id="track"></p>
+<details id="ledger"><summary>逐件查看拟合依据、先验补全和未采纳项</summary><div class="wide"><table><thead><tr><th>编号</th><th>构件组</th><th>依据</th><th>图像拟合 / 先验零件</th><th>主视图证据</th><th>状态</th></tr></thead><tbody id="parts"></tbody></table></div><p id="reject" class="minor"></p><p class="minor">“图像拟合”表示尺寸或位置受图像、深度或宿主表面约束，仍含形状先验。支座、密封条、管数等属于补全假设。两种都标记为 inferred。主视图列给出有深度的视角数和像素数。</p></details>
+<details><summary>查看首轮、调整过程与当前结果</summary><div class="wide"><table><thead><tr><th>版本</th><th>显示组数</th><th>有效像素</th><th>30 cm 内占比</th><th>截断平均误差</th><th>热水器组数</th></tr></thead><tbody id="history"></tbody></table></div>
+<p class="minor">首轮含开发、换楼和命令行首跑。工业区另做了相同候选下的设备筛选。第二版提示强调热水器，曾把工业风管和风机误判为热水器。第三版恢复中性提问，在不同视角意见冲突时检查抬高的横向亮带与下坡暗面。候选变更会改变像素范围，跨行数值不直接相减。每行只比较该行粗模和精修。</p></details>
+<p class="minor">对应 Linux 目录<br><code id="path"></code></p></section>
+<section id="results"><div class="eyebrow">02　/　固定候选区域内的深度对照</div><h2>哪些楼的局部几何更吻合</h2>
+<p>点击楼号可看逐栋证据。每行同时列出粗模和当前精修结果。无有效候选的楼保留在清单中。</p>
+<div class="wide"><table id="compare"><thead><tr><th>建筑</th><th>来源</th><th>显示组 / 零件</th><th>视角 / 像素</th><th>30 cm 内占比</th><th>变化（百分点）</th><th>截断平均误差</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="minor">以每栋全部候选及其变体触及、且多视图立体匹配（MVS）深度有效的像素为分母。用相同相机、相同像素比较新增前后沿相机深度轴的误差，关闭的候选仍在分母内。平均绝对误差逐像素截断到 2 m。30 cm 是本轮诊断容差。拍摄角度、遮挡、反光和原始粗模偏差都会影响数值。</p>
+<p class="minor">复核视角取自同一批建模资料，和本栋本轮拟合视角分开，仍可能共享相机解算、粗模和深度来源。指标只描述局部深度吻合程度，不能证明类别正确、构件齐全或实测精度。没有启用封存测试数据。</p></section>
+<section id="scope"><div class="eyebrow">03　/　工作范围</div><h2>如何理解这次 LoD3 尝试</h2>
+<div class="rule">
+<article><h3>输入和自主决策</h3><p>输入场景名、楼号和运行名。程序核对建模清单与登记关系，选择相机，制作屋面正射图和立面条带。视觉模型给出候选，程序从深度残差补查局部，再拟合几何、比较方案并生成 Blender 文件。</p></article>
+<article><h3>物理含义与编辑</h3><p>热水器拆成桶、端盖、管阵、横梁、撑杆和脚座。光伏按可见分格和支承位置组装。门窗建外框、玻璃或门扇和窗台，保留原墙，尚未切出贯通洞口。外观颜色仅用于区分构件，未测材质和承载能力。</p></article>
+<article><h3>这轮有哪些人工判断</h3><p>人工选择早期样例，核对照片，修正跨场景共用的几何规则与提示。未为某栋手填设备位置。B002、B046、B006 首轮换楼后参与复盘。最后冻结程序，按村庄目录中主体完整、面积 110–200 m²、覆盖值最高的剩余建筑选出 B084，无缓存运行。仅一栋新楼，仍属开发验证。</p></article>
+<article><h3>还缺什么</h3><p>设备库尚未覆盖任意形状。外立面遮挡、连排设备、跨屋面管路和宿主标高偏差仍会造成漏建或误建。未逐件独立标注，无法给出召回率。逐件尺寸、隐蔽连接和全楼覆盖尚未验收。输出保留为独立候选。</p></article>
+</div></section>
+<section><div class="eyebrow">04　/　Linux 复用</div><h2>换一栋已登记建筑</h2><p>在实验室 Linux 上运行。替换场景和楼号即可，每次使用新运行名。相同命令会调用当前已登录的 Codex 视觉后端。</p>
+<pre><code>cd pipeline/pilots/lod3-20261226-9IRZIujT
+tag=trial_$(date +%Y%m%d_%H%M%S)
+tmux new-session -d -s "$tag" -c "$PWD" "./agent village_farm/B049 $tag &gt; logs/$tag 2&gt;&amp;1"</code></pre>
+<p>结果位于 <code>jobs/运行名/场景名/楼号/</code>。用 Blender 打开 <code>Building.blend</code> 查看单栋，<code>Context.blend</code> 查看回装场景。在首个视图层关闭“LoD3 · 推断构件 · inferred”可回到原始可见几何。每个构件组有独立父对象。详见工程目录的 README.md。</p></section>
+<footer>仅供私下核查　·　照片与截图不进入公开站点　·　<a href="#cases">返回逐栋对照 ↑</a></footer>
+</main>
+<dialog id="zoom"><img alt="放大查看"><button>关闭　Esc</button></dialog>
+<script>
+const data=__ROWS__, $=k=>document.getElementById(k), pct=v=>(v*100).toFixed(2)+'%', num=v=>v.toLocaleString('en-US')
+const rate=m=>m.pixels?pct(m.before30)+' → '+pct(m.after30):'—', error=m=>m.pixels?m.preMAE2.toFixed(3)+' → '+m.postMAE2.toFixed(3)+' m':'—'
+const sign=m=>m.pixels?m.after30-m.before30:null
+const count=f=>data.filter(f).length
+$('stats').innerHTML=[[data.length,'栋完成流程'],[count(x=>x.kept),'栋生成新增几何'],[count(x=>sign(x.score)>0),'栋局部吻合率上升'],[count(x=>sign(x.score)<0),'栋下降，保留复核']].map(([n,t])=>'<div><strong>'+n+'</strong>'+t+'</div>').join('')
+const L={photo:['航片裁图','建模照片的复核视角。选右侧“同机位”对照，点击图片可放大。'],overlay:['投影叠加','青、橙、绿、粉交替区分不同构件组。遮挡只按目标建筑处理，颜色不代表可信度。'],roof:['屋面正射','融合建模视角的正射拼图。深灰部分不在目标屋面投影内。'],closeup:['多视角','每行中央为同一局部，左上数字是候选序号。灰格表示缺少可用视角。'],walls:['立面展开','按宿主表面投影拼接。灰色区域无有效依据，阴影可能被当作门窗。']}
+const R={detail:['构件近景','Blender 几何近景。支座、面板分格等含推断。'],overview:['整栋','独立的单栋模型。外轮廓沿用上游粗模。'],aligned:['同机位','与航片相同的复核相机，仅渲染目标楼。'],before:['原粗模','相同相机，关闭所有新增件。']}
+const row=items=>'<tr>'+items.map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+let current
+function pane(which,menu,im,cap,key){
+let entries=Object.keys(menu).filter(k=>current.available.includes(k))
+$(which).innerHTML=entries.map(k=>'<button data-view="'+k+'" aria-pressed="'+(k===key)+'">'+menu[k][0]+'</button>').join('')
+$(which).querySelectorAll('button').forEach(b=>b.onclick=()=>pane(which,menu,im,cap,b.dataset.view))
+$(im).src=current.id+'/'+key+(key==='photo'?'.jpg':'.png')
+$(im).alt=current.id+' '+menu[key][0]
+$(cap).textContent=(!current.kept&&['detail','overview','overlay'].includes(key))?'没有采纳新增件，保留原始建筑。':menu[key][1]
+}
+function select(id,scroll=false){
+current=data.find(x=>x.id===id)||data[0];const x=current,s=x.score,d=sign(s)
+document.querySelectorAll('[data-id]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.id===x.id);if(b.closest('tr'))b.closest('tr').classList.toggle('hl',b.dataset.id===x.id)})
+$('subject').textContent=x.place+' '+x.id+'　'+x.title
+$('why').textContent=x.note
+$('badge').textContent=d===null?'未新增':d>0?'深度吻合率上升':'吻合率下降 · 需复核'
+$('badge').className='tag'+(d>0?'':' warn')
+pane('left',L,'evidence','lc',x.first||'photo')
+pane('right',R,'model','rc',x.view)
+$('lens').textContent=s.pixels?'局部深度误差在 30 cm 内的比例为 '+rate(s)+'，截断平均误差为 '+error(s)+'。共 '+s.views+' 个复核视角、'+num(s.pixels)+' 个有效像素。':'没有可比较的构件区域。未计算吻合率和平均误差。'
+$('track').textContent=x.line
+$('parts').innerHTML=x.parts.map(row).join('')||row(['—','无新增','—','—','—','—'])
+$('reject').textContent=x.reject
+$('history').innerHTML=x.history.map(h=>row([h.name,h.kept,num(h.score.pixels),rate(h.score),error(h.score),h.thermal])).join('')
+$('path').textContent='pipeline/pilots/lod3-20261226-9IRZIujT/jobs/v3/'+x.site+'/'+id+'/'
+if(scroll){location.hash=x.id;$('cases').scrollIntoView()}
+}
+for(const x of data){
+let s=x.score,delta=sign(s),b='<button data-id="'+x.id+'">'+x.id+'</button>'
+$('tabs').insertAdjacentHTML('beforeend',b)
+$('rows').insertAdjacentHTML('beforeend',row([b,x.place,x.kept+' / '+num(x.n),s.pixels?s.views+' / '+num(s.pixels):'—',rate(s),delta===null?'—':'<b class="'+(delta<0?'warn':'pos')+'">'+(delta>0?'+':'')+(delta*100).toFixed(2)+'</b>',error(s)]))
+}
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>select(b.dataset.id,true))
+const z=$('zoom')
+document.querySelectorAll('.stage').forEach(b=>b.onclick=()=>{z.querySelector('img').src=b.querySelector('img').src;z.showModal()})
+z.onclick=()=>z.close()
+function hash(){let k=location.hash.slice(1);if(data.some(x=>x.id===k)){select(k);$('cases').scrollIntoView()}}
+select(data[0].id);hash();window.onhashchange=hash
+</script></body></html>

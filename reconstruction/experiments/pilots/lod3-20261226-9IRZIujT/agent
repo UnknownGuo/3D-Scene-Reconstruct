@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")";source env.sh
+[[ $# -ge 2 && "$1" =~ ^[A-Za-z0-9_]+/B[0-9]+$ && "$2" =~ ^[A-Za-z0-9_-]+$ ]] || { echo 'usage: ./agent SITE/Bnnn RUN [--resume]'; exit 2; }
+name=$1; tag=$2; out="$A/jobs/$tag/$name"
+[[ $# -eq 2 || ( $# -eq 3 && "$3" == "--resume" ) ]] || exit 2
+mkdir -p "$A/jobs/$tag"
+if [[ "${3:-}" != "--resume" ]]; then mkdir -p "$(dirname "$out")";mkdir "$out";fi
+exec 9>"$out/.lock"; flock -n 9 || exit 66
+if [[ -e "$out/delivery.json" ]]; then echo "Already delivered. Use a fresh run name."; exit 3; fi
+export OUT="$out"
+record(){ echo "$(date -Is) $*" | tee -a "$out/events.log"; }
+run(){ record "start $1"; "$PY" -u "src/$1.py" "${@:2}"; record "finished $1"; }
+trap 'record "failed at $LINENO"; exit 1' ERR
+if [[ ! -s "$out/source.json" ]]; then run survey "${name%/*}" "${name#*/}" "$out"; fi
+if [[ ! -s "$out/side_sources.json" ]];then run elevations "$out";fi
+run vision "$out" roof
+if [[ -s "$out/walls.png" ]];then run vision "$out" walls;fi
+run rescan "$out"
+run fit3 "$out"
+if [[ "${ONLY_FIT:-0}" = 1 ]];then record 'candidate stage only';exit;fi
+bash finish.sh "$out"
+record 'finished'
