@@ -4,6 +4,28 @@ import numpy as np
 from pathlib import Path
 OUTDOOR=Path(__file__).resolve().parent
 
+def validate_surface(a):
+    """Reject malformed land.npz before any cells can be skipped by the layer loop."""
+    shape = a["h"].shape
+    if len(shape) != 2:
+        raise ValueError(f"land.npz h shape {shape} must be two-dimensional")
+    for name in ("src", "w", "level", "cls"):
+        if a[name].shape != shape:
+            raise ValueError(f"land.npz {name} shape {a[name].shape} differs from h {shape}")
+    for name, codes in (("src", (0, 1, 2, 3, 4)), ("w", (0, 2, 4))):
+        invalid = ~np.isin(a[name], codes)
+        if invalid.any():
+            raise ValueError(f"land.npz {name} unsupported code in {invalid.sum()} cells")
+    land = a["src"] > 0
+    water = a["w"] > 0
+    overlap = np.count_nonzero(land & water)
+    if overlap:
+        raise ValueError(f"land.npz land/water overlap in {overlap} cells")
+    for name, active in (("h", land), ("level", water)):
+        invalid = np.count_nonzero(active & ~np.isfinite(a[name]))
+        if invalid:
+            raise ValueError(f"land.npz {name} nonfinite in {invalid} active cells")
+
 def digest(f):return hashlib.sha256(f.read_bytes()).hexdigest()
 def read(f):return json.loads(f.read_text())
 def pack(s,batch):
@@ -12,6 +34,8 @@ def pack(s,batch):
  from triangulate import stable_faces
  from mathutils import Matrix
  out=OUTDOOR/'jobs'/s/batch/'assembly';lib=P/'assets/vehicles'
+ with np.load(out/'land.npz') as surface:a=dict(surface)
+ validate_surface(a)
  bpy.ops.wm.open_mainfile(filepath=str(P/'releases/v5-01/viewport.blend'),load_ui=True)
  for ob in list(C.scene.objects):bpy.data.objects.remove(ob,do_unlink=True)
  palette=mat();x,X,y,Y=read(out/'domain.json')['extent']
@@ -39,7 +63,7 @@ def pack(s,batch):
   ob=bpy.data.objects.new(key,geom);bpy.data.collections[G[k]].objects.link(ob);ob.location=cen
   ob['uid']=key;ob['source']=src;ob['cls']=kind;ob.color=evidence(k)
   return ob
- a=dict(np.load(out/'land.npz'));H,W=a['h'].shape
+ H,W=a['h'].shape
  # Shared corner estimate gives all adjacent patches the same boundary.
  # Measured and screened inferred heights take precedence over placeholders.
  def corners(sel):
