@@ -28,7 +28,7 @@ def observations():
 class LatticeTest(unittest.TestCase):
     def test_inferred_routes_and_measured_refusals(self):
         q, x, n = observations()
-        rows = list(generate(q, x, {}, normals=n))
+        rows = list(generate(q, x, normals=n))
         self.assertEqual(tuple(m for m, _, _ in rows), MODES)
         outcomes = {mode: (result, error) for mode, result, error in rows}
         for mode in ("learn", "compound"):
@@ -78,7 +78,7 @@ class LatticeTest(unittest.TestCase):
         normals = normals[::40]
         for normals0 in (None, normals[:-1], np.zeros_like(normals)):
             with self.subTest(shape=np.shape(normals0)):
-                result = list(generate(q, cloud, {}, normals=normals0))
+                result = list(generate(q, cloud, normals=normals0))
                 for mode, candidate, reason in result:
                     if mode in lattice.MODES:
                         self.assertIsNone(candidate)

@@ -172,3 +172,21 @@ def proven_faces(q, c, ids, Q, d):
     }
     q["meta"]["surface_support"] = report
     return report
+
+
+def compare_panels(context, spec):
+    """Assess more.alternative against the original roof once, before any contact union."""
+    if "baseline_planes" not in context:
+        q = context["q"]
+        # Outdoor's broad roof label can span multiple pitched planes.
+        groups, names, _ = regular_groups(q["v"], q["f"])
+        source = dict(q, groups=groups, meta=dict(q["meta"], group_names=names))
+        context["baseline_planes"] = coherent(source)[0]["roof"]
+    prior = context["baseline_planes"]
+    if prior["violations"] and spec["panels"] < prior["groups"] / 3:
+        spec.update(
+            resolved_rough_surface=True,
+            supported_analytic_plane_n=len(spec["planes"]),
+            source_rough_violations=prior["violations"],
+            source_groups=prior["groups"],
+        )

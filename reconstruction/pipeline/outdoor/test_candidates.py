@@ -44,7 +44,7 @@ def grid(width=16, height=10, space=0.4):
 
 
 def proposals(base, cloud, cues=None):
-    r = list(generate(base, cloud, {}, cues=cues))
+    r = list(generate(base, cloud, cues=cues))
     assert tuple(item[0] for item in r) == MODES
     return {m: (x, e) for m, x, e in r}
 

@@ -20,7 +20,7 @@ def proposals(base, xyz, noise=0.04):
     directions = np.tile([0.0, 0.0, 1.0], (len(xyz), 1))
     return {
         m: (q, why)
-        for m, q, why in generate(base, xyz, {}, normals=directions, noise_m=noise)
+        for m, q, why in generate(base, xyz, normals=directions, noise_m=noise)
         if m in LOCAL_MODES
     }
 

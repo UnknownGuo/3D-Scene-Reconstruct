@@ -9,7 +9,8 @@ import numpy as np
 
 from coreio import load, outputs_match, require, save, sha
 from ..assessment import CandidateRejected, Terrain, evaluate_prepared, prepare
-from ..candidates import MODES, generate
+from ..assessment.precision import compare_panels
+from ..candidates import ALTERNATIVES, MODES, generate
 from ..welded.exchange import put, read
 from .conflicts import Contacts, replay
 from .decisions import unique_rows
@@ -36,7 +37,7 @@ def _terrain(root, snapshot):
     return Terrain(fields)
 
 
-def assess(context, record, contacts):
+def assess(context, contacts):
     """Keep the same comparison samples for every proposal, including failed trials."""
     masks = context["masks"]
     cues = masks["roof_with_cues"]
@@ -44,7 +45,6 @@ def assess(context, record, contacts):
     pool = generate(
         context["q"],
         points,
-        record,
         cues=(context["X"][cues], context["N"][cues]),
         normals=context["N"][masks["roof"]],
         noise_m=context["description"]["noise_m"],
@@ -62,6 +62,8 @@ def assess(context, record, contacts):
             )
             continue
         try:
+            if mode in ALTERNATIVES:
+                compare_panels(context, candidate["meta"]["fit"])
             _, trial, before = evaluate_prepared(context, candidate)
         except CandidateRejected as exc:
             results.append(
@@ -130,7 +132,7 @@ def _review(coarse, snapshot, stage, binding):
         q = objects[key]
         points, rays = survey.for_building(q, objects)
         context = prepare(q, points, rays, surface)
-        trials, winner = assess(context, rows[key], contacts)
+        trials, winner = assess(context, contacts)
         reasons = [r for t in trials for r in t["reasons"]]
         counts.update(reasons)
         report = folder / "reviews" / (key + ".json")

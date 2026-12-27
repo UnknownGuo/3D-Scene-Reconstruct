@@ -13,10 +13,10 @@ from .repeated import bay_shell, regular_bays
 from .terrace import stepped
 from .topology import need, normal, project_roof, regular_groups
 
+ALTERNATIVES = lattice.MODES + caps_local.MODES
 MODES = (
     ("planes", "parallel", "cylinder", "terrace", "plates", "refit", "relief", "compound_hip")
-    + lattice.MODES
-    + caps_local.MODES
+    + ALTERNATIVES
     + ("cylinder_rim",)
 )
 
@@ -115,7 +115,6 @@ class _Building:
         need(base["kind"] == "building", "expected a building")
         # Exchange v is already in scene XYZ. The object transform records its
         # editable pivot and must not be applied a second time.
-        self.base = base
         base = prepare(base)
         v, f = base["v"], base["f"]
         ids, names, _ = regular_groups(v, f)
@@ -172,17 +171,6 @@ class _Building:
             return None, str(exc)
 
     @cached_property
-    def reference_precision(self):
-        from ..assessment.precision import coherent
-
-        # Restore actual planar groups on the *original* LoD1 mesh. Outdoor's
-        # broad 'roof' label alone spans multiple pitched planes.
-        q = self.base
-        groups, names, _ = regular_groups(q["v"], q["f"])
-        prior = dict(q, groups=groups, meta=dict(q["meta"], group_names=names))
-        return coherent(prior)[0]["roof"]
-
-    @cached_property
     def footprint(self):
         if self.foot is not None:
             shape = self.foot
@@ -210,20 +198,10 @@ class _Building:
                 v, f, spec = caps_local.recover(c, mode)
             else:
                 v, f, spec = lattice.synthesize(c, mode)
-        # The archived more.alternative condition is evaluated on the complete
-        # input. Never infer improvement merely because a trial was generated.
-        prior = self.reference_precision
-        if prior["violations"] and spec["panels"] < prior["groups"] / 3:
-            spec.update(
-                resolved_rough_surface=True,
-                supported_analytic_plane_n=len(spec["planes"]),
-                source_rough_violations=prior["violations"],
-                source_groups=prior["groups"],
-            )
         return v, f, spec
 
     def build(self, mode):
-        if mode in lattice.MODES or mode in caps_local.MODES:
+        if mode in ALTERNATIVES:
             return self.alternatives(mode)
         if mode == "relief":
             need(self.cues is not None and self.cues[1] is not None, "missing roof cue normals")
@@ -257,7 +235,6 @@ class _Building:
 def generate(
     base: dict,
     points: np.ndarray,
-    record: dict,
     *,
     cues=None,
     normals=None,
