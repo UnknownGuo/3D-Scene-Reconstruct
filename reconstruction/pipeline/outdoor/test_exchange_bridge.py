@@ -60,7 +60,10 @@ def fixture(root, site="synthetic", *, applied=True, buildings=True, legacy=Fals
     ]
     digest = fingerprint(files)
     save(root / "source.json", {"key": site, "files": files, "digest": digest, "origin": origin})
-    save(root / "alignment.json", {"source": digest, "projection": origin})
+    save(
+        root / "alignment.json",
+        {"source": digest, "projection": origin, "transform": np.eye(4)[:3]},
+    )
     save(root / "undistorted.json", {"images": dict.fromkeys(views, "synthetic")})
     extent = [-3, 13, 4, 20]
     shape = (32, 32)

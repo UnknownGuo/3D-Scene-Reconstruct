@@ -10,13 +10,21 @@ def revision():
     paths.extend([P/'src/v5/display.sh',X/'models/Qwen3-VL-4B-Instruct/PINNED.json'])
     d.update({str(t.relative_to(P)):sha(t) for t in paths})
     return d
-def parser():
+def parser(*, whole_scene=False):
     ap=argparse.ArgumentParser(description='Reconstruct a private outdoor JPEG survey with local assets. The subject, if specified, must exist in the inventory.')
     ap.add_argument('--id',required=True,help='isolated output directory key, independent of camera type')
     ap.add_argument('--images',required=True,type=Path,help='unmodified geotagged JPEG survey directory')
     ap.add_argument('--batch',default='outdoor01')
     ap.add_argument('--pilot-batch',help='reuse an identical, managed baseline computation')
-    ap.add_argument('--through',default='refined',choices=['inspect','sparse','geometry','coarse','refined','audit'])
+    stages=['inspect','sparse','geometry','coarse','refined','audit']
+    if whole_scene:
+        stages.append('lod22')
+        options=ap.add_argument_group('whole scene, --through lod22')
+        options.add_argument('--lod22-work',type=Path,help='fresh private directory for exchange and review ledgers')
+        options.add_argument('--dest',type=Path,help='delivery parent, separate from observations and ledgers')
+        options.add_argument('--rt-python',help='Python executable with Sionna RT')
+        options.add_argument('--title',help='display title in the delivered scene')
+    ap.add_argument('--through',default='refined',choices=stages)
     ap.add_argument('--building',help='optional retained inventory ID. Omit for visual selection')
     return ap
 def prepare(a):

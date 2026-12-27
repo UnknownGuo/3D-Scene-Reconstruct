@@ -111,9 +111,19 @@ def validate_request(a, root):
 
 
 def main():
-    a = integrated.parser().parse_args()
+    a = integrated.parser(whole_scene=True).parse_args()
     root, trial, pilot, raw, grade = setup(a)
-    coarse = a.through in ["coarse", "refined", "audit"]
+    whole_scene = a.through == "lod22"
+    if whole_scene:
+        from scene_pipeline.lod22.pipeline import finish, request
+
+        release = request(a, raw, root.parent.parent)
+    else:
+        require(
+            all(v is None for v in (a.lod22_work, a.dest, a.rt_python, a.title)),
+            "delivery options require --through lod22",
+        )
+    coarse = whole_scene or a.through in ["coarse", "refined", "audit"]
     with exclusive(root, "runner"):
         spec = dict(
             site=a.id,
@@ -163,6 +173,9 @@ def main():
             verify_round(root)
             product.step(root, "browse", [V, X / "scene_view.py", a.id, root.name], ["Browse.html"])
         log("coarse", root / "assembly/Scene.blend", "viewer", root / "Browse.html")
+        if whole_scene:
+            finish(root, release)
+            return
         if not coarse or a.through == "coarse":
             return
         validate_request(a, root)
