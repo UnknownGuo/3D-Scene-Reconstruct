@@ -1,22 +1,20 @@
 """Use the same in-split connections as the rescue trial. No reference poses fed to global optimizer."""
 from guided import *
-import shutil
-def run_diagnostic(path,origin,graph_id,variant):
-    work=path/'local_recovery'
-    require(all(re.fullmatch('[A-Za-z0-9_-]+',n) for n in [origin,graph_id,variant]) and len({origin,graph_id,variant})==3,'distinct versions')
-    spec=load(work/origin/'plan.json');src=load(path/'source.json');m=load(path/'models.json')
-    require(src['digest']==spec['source']==fingerprint(src['files']) and spec['aligned']==sha(path/'alignment.json'),'primary drift')
-    require(load(work/graph_id/'input.json')['source']==sha(work/origin/'plan.json'),'wrong local feature batch')
-    seq={t['name']:t for t in src['files'] if t['role']=='model'}
-    master=pc.Reconstruction(path/'metric');refs={master.images[i].name:master.images[i] for i in master.reg_image_ids()}
-    require(set(seq)-set(m['missing'])==set(refs),'unregistered list')
-    folder=work/variant;folder.mkdir()
-    data=dict(algorithm='global',program=sha(__file__),source=sha(work/origin/'plan.json'),graph=sha(work/graph_id/'input.json'),protocols=[sha(X/f) for f in ['COVERAGE.md','GAPS2.md']])
-    save(folder/'input.json',data)
-    result=[]
-    for i,case in enumerate(spec['clusters']):
-        sub='g%03d'%i
-        source=work/graph_id/sub;target=folder/sub;target.mkdir()
+
+
+def run_diagnostic(path, origin, graph_id, variant):
+    primary = diagnostic.Registration(path)
+    seq, refs = primary.rows, primary.refs
+    require(len({origin, graph_id, variant}) == 3, "distinct versions")
+    local = diagnostic.folder_for(primary, origin)
+    guide = diagnostic.folder_for(primary, graph_id)
+    require((local/"plan.json").is_file() and (guide/"input.json").is_file()
+            and load(guide/"input.json").get("parent") == origin, "wrong local feature batch")
+    spec = dict(algorithm="global", program=sha(__file__), source=sha(local/"plan.json"),
+                graph=sha(guide/"input.json"), protocols=[sha(X/f) for f in ("COVERAGE.md", "GAPS2.md")])
+
+    def compute(target, case, i):
+        source = guide/f"g{i:03d}"
         links=load(source/'verified.json')
         names=set(case['targets']+case['references'])
         require(names==set(p.name for p in (source/'photos').iterdir()) and all(n in seq and sha(source/'photos'/n)==seq[n]['sha256'] for n in names),'source mismatch')
@@ -39,9 +37,9 @@ def run_diagnostic(path,origin,graph_id,variant):
             camera=refs[case['references'][0]].camera
             require(all(np.allclose(v.params,camera.params,atol=.0001) for v in rec.cameras.values()),'intrinsics changed')
             entries[str(key)]=compare_global(refs,rec,case['targets'],case['references'])
-        result.append(entries)
-        save(target/'models.json',entries)
-    accepted=sorted({t['name'] for subset in result for v in subset.values() for t in v['observations'] if t['supported']})
-    save(folder/'summary.json',dict(usable=accepted,results=result,missing=m['missing'],registered=m['registered'],main_hash=sha(path/'models.json'),input_hash=sha(folder/'input.json'),role='diagnostic position estimates only'))
-    log('supported diagnostic views',len(accepted),len(m['missing']))
+        save(target/"models.json", entries)
+
+    diagnostic.execute(primary, variant, "global", spec, compute, parent=graph_id)
+
+
 if __name__=='__main__':run_diagnostic(path_for(*sys.argv[1:3]),*sys.argv[3:])

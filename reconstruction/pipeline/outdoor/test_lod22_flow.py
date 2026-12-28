@@ -1,7 +1,7 @@
 """Synthetic, nonzero XY origin. Use real COLMAP text, geometric depths and fused PLY."""
 
 import tempfile
-from test_job_fixtures import depth_job
+from test_job_fixtures import depth_job, semantic_job
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -37,7 +37,6 @@ def survey(root, *, observed=True, buildings=True, site="synthetic"):
     poses = []
     images = {}
     frames = []
-    masks = []
     origin = np.array([-3, 4, 0])
     y, x = np.mgrid[0:256, 0:256]
     for i, name in enumerate(names):
@@ -46,9 +45,6 @@ def survey(root, *, observed=True, buildings=True, site="synthetic"):
         image = mvs / "images" / name
         Image.new("RGB", (256, 256)).save(image)
         images[name] = sha(image)
-        mask = root / "masks" / (Path(name).stem + ".npz")
-        np.savez(mask, name=name, input_sha=images[name])
-        masks.append(dict(name=name, sha256=sha(mask)))
         xx = cx + (x + 0.5 - 128) * 10.5 / 160
         yy = 4 - (y + 0.5 - 128) * 10.5 / 160
         z = np.zeros_like(xx, "<f4")
@@ -59,8 +55,7 @@ def survey(root, *, observed=True, buildings=True, site="synthetic"):
         frames.append(dict(name=name, z_sha=sha(path), size=[256, 256]))
     (mvs / "sparse/images.txt").write_text("".join(poses))
     save(root / "undistorted.json", dict(images=images, calibration=calibration(mvs)))
-    save(root / "masks/binding.json", {})
-    save(root / "semantic.json", dict(source=fingerprint({}), frames=masks))
+    semantic_job(root, images, 256, 256)
     save(
         root / "dense_plan.json",
         dict(images=names, source=src["digest"], alignment=sha(root / "alignment.json")),
@@ -148,6 +143,36 @@ class Lod22Flow(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed during review"):
                 regularize(root, base, dest)
         self.assertFalse(dest.exists())
+
+    def test_semantic_corruption_cannot_authorize_promotion_or_video(self):
+        from observation import Scene
+        root = survey(self.work / "batch")
+        base = build_exchange(root, self.work / "exchange", "synthetic", "Synthetic")
+        receipt = root / "masks/a.npz.receipt.json"
+        manifest = root / "semantic.json"
+        good, original = load(receipt), load(manifest)
+        for case in ("frame", "batch", "receipt", "invented"):
+            batch = load(manifest)
+            if case == "frame":
+                batch["frames"][0]["counts"] = {"7": True}
+            elif case == "batch":
+                batch["counts"] = {"7": 9999}
+            elif case == "invented":
+                batch["frames"][0]["counts"] = batch["counts"] = {"7": 1}
+            else:
+                save(receipt, dict(good, source="other"))
+            save(manifest, batch)
+            dest = self.work / ("invalid-" + case)
+            for read in (lambda: Scene(root, check=False).video("a.jpg"),
+                         lambda: Scene(root).video("a.jpg"), lambda: Survey(root),
+                         lambda: regularize(root, base, dest)):
+                with self.subTest(case=case, site=read.__code__.co_firstlineno), self.assertRaises(ValueError):
+                    read()
+            with self.subTest(case=case):
+                self.assertFalse(dest.exists())
+            save(receipt, good)
+            save(manifest, original)
+        self.assertEqual(Survey(root).proof["point_count"], 4389)
 
     def test_changed_sensor_inputs_are_fatal(self):
         root = survey(self.work / "batch")

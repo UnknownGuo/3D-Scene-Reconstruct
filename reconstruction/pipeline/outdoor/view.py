@@ -13,14 +13,19 @@ def build():
         subprocess.run(['cc','-O3','-std=c11','-Wall','-Werror','-fPIC','-shared',str(f),'-lm','-o',str(tmp)],check=True)
         tmp.replace(p)
     dll=ct.CDLL(str(p));dll.fill.argtypes=[ct.c_int]*4+[ct.c_void_p]*4;dll.fill.restype=None
+    dll.fill_near.argtypes = [*dll.fill.argtypes, ct.c_double]
+    dll.fill_near.restype = None
     return dll
 dll=build()
-def raster(uvz,w,h,persp=True):
+def raster(uvz,w,h,persp=True,*,near_z=.01):
+    require(type(near_z) in (float, int) and math.isfinite(near_z) and near_z >= .01,
+            "invalid near plane")
     v=np.ascontiguousarray(uvz,dtype='d')
     w,h=int(w),int(h)
     require(0<w<=8192 and 0<h<=8192 and len(v)<2**30 and v.shape[1:]==(3,3) and np.isfinite(v).all(),'invalid projection')
     z=np.full((h,w),np.inf,'f');idx=np.full((h,w),-1,'i');bc=np.zeros((h,w,2),'f')
-    dll.fill(len(v),w,h,int(persp),v.ctypes.data,z.ctypes.data,idx.ctypes.data,bc.ctypes.data)
+    dll.fill_near(len(v), w, h, int(persp), v.ctypes.data, z.ctypes.data, idx.ctypes.data,
+                  bc.ctypes.data, near_z)
     return z,idx,bc
 def norm(x):
     return x/np.maximum(1e-12,np.linalg.norm(x,axis=-1,keepdims=True))
@@ -49,9 +54,9 @@ def look(pts,angle=30,elevation=39,w=1152,h=760,pad=.08):
 def iso(xyz,view):
     R,o,s,w,h=view
     return (xyz@R.T)*np.array([s,s,1.])+o
-def paint(xyz,cam,base=None,uv=None,atlas=None,ortho=False,bg=(239,243,246)):
+def paint(xyz,cam,base=None,uv=None,atlas=None,ortho=False,bg=(239,243,246),*,near_z=.01):
     v=iso(xyz,cam) if ortho else camera_xyz(xyz,cam)
-    z,idx,bc=raster(v,*cam[-2:],persp=not ortho)
+    z,idx,bc=raster(v,*cam[-2:],persp=not ortho,near_z=near_z)
     out=np.empty((*idx.shape,3),'u1');out[:]=bg
     ok=idx>=0;m=idx[ok]
     if len(m):

@@ -105,13 +105,17 @@ class BuildingStage(unittest.TestCase):
                 union_all=lambda parts: GridPolygon(np.logical_or.reduce([p.mask for p in parts])),
             ),
             "observation": SimpleNamespace(
-                Scene=lambda root, check: self.scene,
+                Scene=self.pending_scene,
                 arrays=read_arrays,
                 persist=np.savez_compressed,
             ),
             "builders": self.builders,
         }
         self.enterContext(patch.dict(sys.modules, self.modules))
+
+    def pending_scene(self, root, check, *, pending_parent):
+        self.assertEqual((root, check, pending_parent), (self.dest, False, self.root))
+        return self.scene
 
     def geometry(self, scene, work):
         items = load(work / "buildings.json")

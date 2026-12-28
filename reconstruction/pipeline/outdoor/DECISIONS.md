@@ -95,3 +95,15 @@
 [通用规则] #259、#260、#261。对照 [COLMAP 注册图像语义](https://colmap.github.io/format.html)（BSD-3-Clause），每轮保留模型总数、缺帧身份、计划对齐关系和空计划原因。使用 [Python 严格配对](https://docs.python.org/3.12/library/functions.html#zip)（PSF）核对对应项，避免静默截短。输出按方法分列，保留早期末轮结果作对照。历史材料缺签时标记 legacy，不得说成当时已签名。
 
 [通用规则] #262。比较 [SciPy 线性指派](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html) 和 [NetworkX 最大权匹配](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.matching.max_weight_matching.html)（均 BSD-3-Clause）。现有任务是稠密二分指派，按稳定 ID 排序后保留原代价矩阵，实现行序无关。没有叠加可能改变近似并列最优解的微小偏置，也没有引入一般图匹配的对象和依赖开销。对跨求解器或跨版本的同优选择不作承诺。
+
+## CP02 联调 · 从外层入口复核产物
+
+[通用规则] E1f-M1、E3f-M3/M4、CP02-S1。对照 [DVC 的产物状态](https://dvc.org/doc/command-reference/status)（Apache-2.0）和 [Snakemake 的重跑触发条件](https://snakemake.readthedocs.io/en/stable/executing/cli.html)（MIT），沿用现有有向依赖与 [Python 文件摘要](https://docs.python.org/3/library/hashlib.html)（PSF）。移植两套调度器会引入双重缓存，故在直接入口与外层复用相同的输入、执行及实物核验。付出的代价是重读图像、法线、深度和掩膜。完整观测及逐帧读取均核对实际检测数，已存在的逐帧回执不得与完整批次相悖。
+
+[通用规则] E2f-M1、m1–m3。按 [Sionna RT 的场景对象与编辑接口](https://github.com/NVlabs/sionna-rt/blob/main/src/sionna/rt/scene.py)（Apache-2.0）核对逻辑家族和实际部件，不能只凭清单或只查首选类别。比较 [NumPy 的数组转换](https://numpy.org/doc/stable/reference/generated/numpy.asarray.html)（BSD-3-Clause）与 [Python 有限数判定](https://docs.python.org/3.12/library/math.html#math.isfinite)（PSF），混合序列先检查原值，频率转为目标精度后再次检查。额外扫描只用于外部边界和移除实验。
+
+[通用规则] E3f-M1/M2、m1–m3。对照 [CIPA Exif](https://www.cipa.jp/std/documents/e/DC-X010-2017.pdf) 和 [Pillow 标签表](https://pillow.readthedocs.io/en/stable/_modules/PIL/ExifTags.html)（HPND），拍摄与文件时间分别绑定各自偏移和亚秒。保留旧划分键，建模时序只由建模照决定。相机本地钟与 UTC 混用时不以其差值建立时间邻居。对照 [PBRT 的舍入分析](https://www.pbr-book.org/4ed/Shapes/Managing_Rounding_Error) 和 [Direct3D 的边界所有权](https://learn.microsoft.com/en-us/windows/win32/direct3d11/d3d10-graphics-programming-guide-rasterizer-stage-rules)，自行实现反向共享边的对称符号，保留像素中心与原深度规则。通用视图近面 0.01 m，审核视图 0.02 m 贯穿预筛、光栅与遮挡。以上标准及图形资料仅作对照，未移植外部代码。
+
+[通用规则] E4f-M1–M3、m1–m2。按 [PyCOLMAP](https://colmap.github.io/pycolmap/pycolmap.html) 与 [模型文件格式](https://colmap.github.io/format.html)（BSD-3-Clause）读回注册身份，索引、计数、对齐及模型实物须一致。局部、引导、全局三法采用同一分母。比起按配置摘要复用整次诊断，按组保留核验过的数据库与稀疏模型增加读盘，允许中断后保留完整分组。无来源的旧组不能补签。历史对照明确证据等级。公共相机、留检、覆盖和误差按 COVERAGE.md，旋转矩阵沿用观测相机的正交性误差 1e-4。合成小样仅检查分组、求解与恢复，不用来标定生产阈值。
+
+[通用规则] 集成复测发现，拒绝一切语义清单链接会同时拒绝合法结构交接。现在核验两类观测的整条共同父链，逐级核对语义清单、掩膜目录与原七项融合输入。结构生产者只在发布前显式传入已知父级，完整审核仍须读取已发布的交接记录。推理不得往链接目录写掩膜。新增跨级替换及未完成交接反例，保留原有两条布局正例。

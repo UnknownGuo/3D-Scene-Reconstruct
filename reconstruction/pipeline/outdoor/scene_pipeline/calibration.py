@@ -67,11 +67,13 @@ def checked_depth(root):
 
 FUSION_INPUTS = ("mvs", "fusion.json", "dense_plan.json", "depth.json", "undistorted.json",
                  "source.json", "alignment.json")
+OBSERVATION_INPUTS = (*FUSION_INPUTS, "semantic.json", "masks")
 
 
-def fusion_workspace(root):
+def fusion_workspace(root, *, semantic=False, pending_parent=None):
     """An explicit handoff or any linked input commits the entire group to one owner."""
     seen = set()
+    shared_keys = OBSERVATION_INPUTS if semantic else FUSION_INPUTS
     require(root == root.resolve(), "unverified batch directory")
     while True:
         require(root not in seen, "cyclic fusion handoff")
@@ -82,7 +84,13 @@ def fusion_workspace(root):
                 "ambiguous fusion parent")
         record = load(records[0]) if records else {}
         require(isinstance(record, dict), "invalid handoff")
-        shared = any((root / name).is_symlink() for name in FUSION_INPUTS)
+        if pending_parent is not None:
+            # Structure producer links its inputs first and publishes structure.json last.
+            require(semantic and not records and pending_parent.parent == root.parent,
+                    "invalid pending parent")
+            record = {"parent": str(pending_parent)}
+            pending_parent = None
+        shared = any((root / name).is_symlink() for name in shared_keys)
         if "parent" not in record and not shared:
             owner = root / "mvs"
             require(owner.is_dir() and all(not (owner / name).is_symlink()
@@ -93,7 +101,7 @@ def fusion_workspace(root):
         parent = root.parent / name
         require(parent.parent == root.parent and parent.resolve() == parent
                 and parent.is_dir() and parent not in seen, "foreign or cyclic fusion parent")
-        for key in FUSION_INPUTS:
+        for key in shared_keys:
             link = root / key
             require(link.is_symlink() and link.parent / link.readlink() == parent / key,
                     "inconsistent fusion parent: " + key)

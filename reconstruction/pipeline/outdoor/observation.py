@@ -7,12 +7,13 @@ from plyfile import PlyData
 from PIL import Image
 from geometry import frame,project,depth
 from vote3d import masks
-from semantic import read_frame
+from semantic import checked_frame, signed_frames
 from core import clip8,cellxy,extend,keep,img
 from skimage.morphology import disk
 
 class Scene:
-    def __init__(self,root,check=True,semantic=True):
+    def __init__(self,root,check=True,semantic=True,*,pending_parent=None):
+        require(pending_parent is None or (semantic and not check), "unpublished structure inputs")
         self.root=Path(root); self.key=self.root.parent.name
         self.out=self.root/'map';self.out.mkdir(exist_ok=True)
         self.work=self.root/'geometry';self.work.mkdir(exist_ok=True)
@@ -29,10 +30,9 @@ class Scene:
         require(self.names==sorted(self.approved) and all(n in self.allowed for n in self.names),'camera binding')
         self.mask_dir=self.root/'masks';self.semantic=None;self.hashes={}
         if semantic:
-            self.semantic=load(self.root/'semantic.json')
-            indexed = frame_index(self.semantic['frames'], self.names, 'semantic.json')
-            self.hashes = {name: row['sha256'] for name, row in indexed.items()}
-            require(self.names==sorted(self.hashes) and self.semantic['source']==fingerprint(load(self.mask_dir/'binding.json')),'semantic cache mismatch')
+            self.semantic, self.mask_rows = signed_frames(
+                self.root, self.approved, pending_parent=pending_parent)
+            self.hashes = {name: row['sha256'] for name, row in self.mask_rows.items()}
         from scene_pipeline.calibration import checked_depth, verify_fusion
         self.depths = frame_index(checked_depth(self.root)['frames'], self.fs, 'depth.json')
         if check:
@@ -43,7 +43,8 @@ class Scene:
             for n, row in self.depths.items():
                 require(sha(self.pictures/n)==self.approved[n] and sha(self.depth/(n+'.geometric.bin'))==row['z_sha'],'geometry changed '+n)
                 require(row['size']==list(self.fs[n][-2:]),'geometry dimensions')
-                if semantic:require(sha(self.mask_dir/(Path(n).stem+'.npz'))==self.hashes[n],'different mask '+n)
+                if semantic:
+                    self.packet(n)
         if (self.work/'extent.json').is_file():self.set_box(load(self.work/'extent.json')['bounds'])
     def set_box(self,b):
         self.bounds=b;self.x0,self.x1,self.y0,self.y1=b
@@ -54,7 +55,7 @@ class Scene:
     def packet(self,n):
         path = self.mask_dir / (Path(n).stem + '.npz')
         w, h = self.fs[n][-2:]
-        return read_frame(path, n, self.approved[n], self.semantic['source'], (h, w), self.hashes[n])
+        return checked_frame(path, n, self.approved[n], self.semantic['source'], (h, w), self.mask_rows[n])
     def dets(self,s,n,mode='new'):
         require(self.key==s,'task mismatch')
         return self.packet(n)[0]

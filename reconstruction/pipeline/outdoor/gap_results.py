@@ -1,39 +1,67 @@
 """Audit matching and local reconstruction without changing the baseline."""
 from coreio import *
 from scipy.spatial.transform import Rotation
-def unit(record,missing):
-    found={};numeric={}
-    details=[]
-    for q in record:
-        for k,v in q.items():
-            rows=v['observations'];t=v['transform']
-            real=[r for r in rows if r['resolved']]
-            entry=dict(common=t['anchors'],tests=t.get('tests',0),centers=t.get('center'),angles=t.get('angle'),reprojection=v['mean_reprojection_px'],localized=len(real))
-            details.append(entry)
-            for r in real:
-                code=r['name']
-                require(code in missing,'target drift')
-                numeric[code]=max(numeric.get(code,0),r['points'])
-                if not r['supported']:continue
-                require(t['ok'] and t['anchors']>=8 and t['center']['p90']<=.5 and t['angle']['p90']<=1.5 and v['mean_reprojection_px']<=2.5 and r['spread']>=.03 and r['points']>=40,'ineligible pose')
-                require(code not in found,'ambiguous local component')
-                found[code]=r
-    return dict(models=details,diagnostic=len(found),localized=len(numeric),points=numeric),found
-def assess(work,name,source,missing):
-    f=work/name/'summary.json'
-    d = load(f)
-    require(d.get("main_hash") == source and isinstance(d.get("missing"),list)
-            and sorted(d["missing"]) == sorted(missing), "wrong source")
-    require(("results" in d) != ("episodes" in d), "ambiguous local diagnostic")
-    cfg = f.with_name("plan.json" if "episodes" in d else "input.json")
-    if "input_hash" in d:
-        require(d["input_hash"] == sha(cfg), "local diagnostic changed")
-    q = d["results"] if "results" in d else [e["results"] for e in d["episodes"]]
-    result,m=unit(q,missing)
-    require(sorted(m)==sorted(d['usable']),'invalid pose count')
-    result.update(source=sha(f), name=name, status=d.get("status", "legacy"),
-                  unplanned=d.get("unplanned"), binding="verified" if "input_hash" in d else "legacy")
-    return result,m
+from scene_pipeline import diagnostic
+from scene_pipeline.diagnostic import METHODS
+from scene_pipeline.diagnostic_pose import component
+
+
+def unit(record, missing, clusters=None):
+    found, numeric, details = {}, {}, []
+    for i, models in enumerate(record):
+        group = None if clusters is None else clusters[i]
+        for value in models.values():
+            real = component(value, missing, group)
+            t = value["transform"]
+            details.append(dict(common=t["anchors"], tests=t.get("tests", 0), centers=t.get("center"),
+                                angles=t.get("angle"), reprojection=value["mean_reprojection_px"],
+                                localized=len(real)))
+            for row in real:
+                code = row["name"]
+                numeric[code] = max(numeric.get(code, 0), row["points"])
+                if row["supported"]:
+                    require(code not in found, "ambiguous local component")
+                    found[code] = row
+    return dict(models=details, diagnostic=len(found), localized=len(numeric), points=numeric), found
+
+
+def assess(work, name, source, missing, *, primary=None, plan=None):
+    primary = primary or diagnostic.Registration(work.parent, archive=True)
+    folder = diagnostic.folder_for(primary, name)
+    f = folder / "summary.json"
+    summary_hash = sha(f)
+    data = load(f)
+    require(data.get("main_hash") == source == primary.main and isinstance(data.get("missing"),list)
+            and sorted(data["missing"]) == sorted(missing) == sorted(primary.missing)
+            and type(data.get("registered")) is int and data["registered"] == primary.model["registered"],
+            "wrong source")
+    require(("results" in data) != ("episodes" in data), "ambiguous local diagnostic")
+    cfg = folder / ("plan.json" if "episodes" in data else "input.json")
+    spec = load(cfg)
+    bound = "input_hash" in data or "method" in spec or "receipts" in data
+    if bound:
+        method = spec.get("method")
+        require(method in METHODS and data.get("input_hash") == sha(cfg), "unbound local diagnostic")
+        verified = diagnostic.reopen(primary, name, method)
+        require(plan is None or fingerprint(plan) == fingerprint(verified), "different local plan")
+        plan = verified
+    elif plan is None and "episodes" in data:
+        plan = spec
+    groups = plan["clusters"] if plan is not None else None
+    cases = data["results"] if "results" in data else [e["results"] for e in data["episodes"]]
+    if groups is not None:
+        require(len(cases) == len(groups), "incomplete diagnostics")
+        status = diagnostic.denominator(primary, groups)
+        if bound or status.keys() & data.keys():
+            require(all(data.get(k) == v for k, v in status.items()), "wrong target denominator")
+    result, found = unit(cases, missing, groups)
+    require(sorted(found) == sorted(data["usable"]), "invalid pose count")
+    require(sha(f) == summary_hash, "diagnostic result changed")
+    result.update(source=summary_hash, name=name, status=data.get("status", "legacy"),
+                  unplanned=data.get("unplanned"), binding="verified" if bound else "legacy")
+    return result, found
+
+
 def compare(a,b):
     joint=sorted(a.keys()&b.keys());center=[];angle=[]
     for k in joint:
@@ -42,11 +70,9 @@ def compare(a,b):
     return dict(joint=len(joint),only_a=sorted(a.keys()-b.keys()),only_b=sorted(b.keys()-a.keys()),center=stats(center),angle=stats(angle))
 
 
-METHODS = ("local", "guided", "global")
-
-
-def read_group(root, labels, main, model):
+def read_group(root, labels, primary):
     """Match the local plan and its guided + global descendants by receipt."""
+    main, model = primary.main, primary.model
     require(len(labels) == len(METHODS) and len(set(labels)) == len(labels), "diagnostic group")
     runs = {}
     for name in labels:
@@ -67,38 +93,20 @@ def read_group(root, labels, main, model):
         runs[method] = (name, spec, sha(path))
     _, plan, digest = runs["local"]
     clusters = plan["clusters"]
-    targets = [frame for c in clusters for frame in c["targets"]]
-    require(len(set(targets)) == len(targets) and set(targets) <= set(model["missing"]),
-            "invalid diagnostic targets")
+    diagnostic.denominator(primary, clusters)
     require(runs["guided"][1].get("source") == runs["global"][1].get("source") == digest
             and runs["global"][1]["graph"] == runs["guided"][2], "different recovery inputs")
     records, observations, specs = [], {}, {}
     for kind in METHODS:
         name, spec, config = runs[kind]
         # Only resolution, descriptive path labels and parent digests differ.
-        ignore = {"side"} if kind == "local" else {"source", "graph"}
+        ignore = {"side"} if kind == "local" else {"source", "graph", "parent", "parent_summary"}
         specs[kind] = {k: v for k, v in spec.items() if k not in ignore}
-        data = load(root / name / "summary.json")
-        require(type(data.get("registered")) is int and data["registered"] == model["registered"],
-                "changed primary registration count")
         if kind == "local":
-            episodes = data.get("episodes")
+            episodes = load(root / name / "summary.json").get("episodes")
             require(isinstance(episodes, list) and [e["targets"] for e in episodes]
                     == [c["targets"] for c in clusters], "unpaired local targets")
-            results = [e["results"] for e in episodes]
-            if "planned" in data or "unplanned" in data:
-                require(data.get("planned") == sorted(targets)
-                        and data.get("unplanned") == sorted(set(model["missing"])-set(targets)),
-                        "wrong target denominator")
-        else:
-            results = data.get("results")
-        require(isinstance(results, list) and len(results) == len(clusters), "incomplete diagnostics")
-        for group, cluster in zip(results, clusters, strict=True):
-            for case in group.values():
-                names = [r["name"] for r in case["observations"]]
-                require(len(set(names)) == len(names) and sorted(names) == sorted(cluster["targets"]),
-                        "individual target drift")
-        metrics, values = assess(root, name, main, model["missing"])
+        metrics, values = assess(root, name, main, model["missing"], primary=primary, plan=plan)
         metrics.update(method=kind, configuration=config)
         records.append(metrics)
         observations[kind] = values
@@ -106,14 +114,12 @@ def read_group(root, labels, main, model):
 
 
 def summarize(directory, group_a, group_b):
-    from diagnose_gaps import registration_ledger
     root = directory / "local_recovery"
-    main = sha(directory / "models.json")
-    model, source = load(directory / "models.json"), load(directory / "source.json")
-    registration_ledger(source, model)
+    primary = diagnostic.Registration(directory, archive=True)
+    main, model, source = primary.main, primary.model, primary.source
     require(model["missing"] and set(group_a).isdisjoint(group_b), "diagnostic configuration")
-    a, left, p = read_group(root, group_a, main, model)
-    b, right, q = read_group(root, group_b, main, model)
+    a, left, p = read_group(root, group_a, primary)
+    b, right, q = read_group(root, group_b, primary)
     require(p == q, "different experiment")
     require(p["local"]["source"] == source["digest"] and
             p["local"]["aligned"] == sha(directory / "alignment.json"), "wrong map")
@@ -133,7 +139,14 @@ def summarize(directory, group_a, group_b):
     out = dict(primary=main, runs=[a, b], comparison=paired, comparisons=comparisons,
                legacy_global=compare(left["global"], right["global"]), count=len(model["missing"]),
                baseline=model["registered"], unchanged=True)
-    require(main == sha(directory / "models.json"), "baseline changed")
+    primary.unchanged()
+    out["registration_evidence"] = "metric" if primary.refs is not None else "ledger_only"
+    for run in out["runs"]:
+        for info in run["records"]:
+            folder = root / info["name"]
+            require(sha(folder / "summary.json") == info["source"] and
+                    sha(diagnostic.config_file(folder, info["method"])) == info["configuration"],
+                    "changed diagnostic inputs")
     save(directory / "diagnostics/local_check.json", out)
     log("diagnostic controls", [[q["diagnostic"] for q in v["records"]] for v in out["runs"]], paired)
 

@@ -3,6 +3,13 @@
 #include <stdint.h>
 #include "camera_clip.h"
 
+/* Evaluate a shared edge with exactly opposite signs in the adjacent fan.
+ * Round both products separately even on targets with fused multiply-add. */
+static inline double edge(ClipVertex a, ClipVertex b, double x, double y) {
+    volatile double left = (a.x-x)*(b.y-y), right = (a.y-y)*(b.x-x);
+    return left-right;
+}
+
 static void draw(ClipVertex a, ClipVertex b, ClipVertex c, int w, int h,
                  const unsigned char *color, float *depth, unsigned char *image) {
     double det=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
@@ -13,10 +20,9 @@ static void draw(ClipVertex a, ClipVertex b, ClipVertex c, int w, int h,
     int x0=fmax(0,floor(lx)), x1=fmin(w,ceil(hx));
     int y0=fmax(0,floor(ly)), y1=fmin(h,ceil(hy));
     for(int y=y0;y<y1;y++) for(int x=x0;x<x1;x++){
-        double u=((b.y-c.y)*(x+.5-c.x)+(c.x-b.x)*(y+.5-c.y))/det;
-        double v=((c.y-a.y)*(x+.5-c.x)+(a.x-c.x)*(y+.5-c.y))/det;
-        if (u<0 || v<0 || u+v>1) continue;
-        float z=1./(u/a.z+v/b.z+(1-u-v)/c.z);
+        double u=edge(b,c,x+.5,y+.5), v=edge(c,a,x+.5,y+.5), r=edge(a,b,x+.5,y+.5);
+        if ((u<0 || v<0 || r<0) && (u>0 || v>0 || r>0)) continue;
+        float z=(u+v+r)/(u/a.z+v/b.z+r/c.z);
         size_t j=(size_t)y*w+x;
         if(z>0 && z<depth[j]) {
             depth[j]=z;

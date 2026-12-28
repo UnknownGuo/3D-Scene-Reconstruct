@@ -27,8 +27,27 @@ def _header(nv, nf):
     ).encode("ascii")
 
 
+def numeric_array(value):
+    """Catch mixed booleans before NumPy promotes them to integer labels or XYZ."""
+    def check(item):
+        if isinstance(item, (list, tuple)):
+            for child in item:
+                check(child)
+        elif isinstance(item, (bool, np.bool_)) or (
+                isinstance(item, np.ndarray) and item.dtype.kind == "b"):
+            raise ValueError("boolean in numeric data")
+
+    check(value)
+    return np.asarray(value)
+
+
+def valid_solver_options(options):
+    return (isinstance(options, dict) and set(options) == {"diffraction", "edge_diffraction"}
+            and options["diffraction"] is True and options["edge_diffraction"] is False)
+
+
 def storemesh(path, v, f):
-    v, f = np.asarray(v), np.asarray(f)
+    v, f = numeric_array(v), numeric_array(f)
     if (v.ndim != 2 or v.shape[1] != 3 or not len(v) or v.dtype.kind not in "fiu"
             or f.ndim != 2 or f.shape[1] != 3 or not len(f) or f.dtype.kind not in "iu"
             or int(f.min()) < 0 or int(f.max()) >= len(v) or int(f.max()) > np.iinfo(np.int32).max):
@@ -77,9 +96,15 @@ def frequency_hz(config, value):
     """Only None selects the material reference frequency, in Hz."""
     if value is None:
         value = config["reference_frequency_hz"]
-    if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value) or value <= 0:
+    if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError("Positive frequency required")
-    return float(value)
+    try:
+        hz = float(value)
+    except OverflowError as exc:
+        raise ValueError("Unrepresentable frequency") from exc
+    if not math.isfinite(hz) or hz <= 0:
+        raise ValueError("Positive frequency required")
+    return hz
 
 
 def frequency_params(config, mat, freq):

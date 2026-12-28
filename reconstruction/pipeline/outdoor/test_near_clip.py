@@ -101,3 +101,51 @@ class CameraClip(unittest.TestCase):
                 np.testing.assert_allclose(weights[y, x], [u, v], atol=1e-6)
             else:
                 self.assertEqual(ids[y, x], 0)
+
+    def test_clipped_fan_shared_edge_covers_each_permutation(self):
+        from itertools import permutations
+        t = np.array([[7, 5, 3], [2, 2, 7], [-4, -2, -2]], float)
+        for order in permutations(range(3)):
+            face = t[list(order)]
+            d, u, v = intersection(face, 1.5, 2.5)
+            self.assertAlmostEqual(d, 19 / 53, places=12)
+            self.assertGreater(min(u, v, 1-u-v), 0.)
+            with self.subTest(order=order):
+                image, z = evidence.render(face[None], self.color, camera())
+                self.assertAlmostEqual(float(z[2, 1]), d, places=6)
+                np.testing.assert_array_equal(image[2, 1], self.color[0])
+
+    def test_audit_near_cut_is_per_pixel(self):
+        from grid_check import project_scene
+        valid = np.ones((4, 4), bool)
+        pixels = np.argwhere(valid)
+        for z, expected in ((.019999, 0), (.020001, 0), (.02, 16), (.04, 16)):
+            tri = np.array([[[0, 0, .015], [1, 0, .015], [0, 1, z]]])
+            if expected:
+                tri[0, :2, 2] = .02
+            with self.subTest(z=z):
+                for x, y in pixels:
+                    d, _, _ = intersection(tri[0], x+.5, y+.5)
+                    if z == .02:  # all three vertices on the closed near plane
+                        self.assertAlmostEqual(d, .02, places=14)
+                    else:
+                        self.assertEqual(d >= .02, bool(expected))
+                result = project_scene((tri, np.array([ord("B")]), np.zeros(2)), camera(),
+                                       np.zeros((4, 4, 3), "u1"), valid, pixels)
+                self.assertEqual(result["footprint"], expected)
+                self.assertEqual(result["values"], ("B" if expected else "N") * 16)
+                # Generic production views retain their .01 m near plane.
+                _, ids, _ = view.raster(view.camera_xyz(tri, camera()), 4, 4)
+                self.assertEqual(int((ids >= 0).sum()), 16)
+
+    def test_audit_actual_cut_crossing_and_occlusion(self):
+        from grid_check import project_scene
+        near = np.array([[0., 0., .015], [.3, 0., .039], [0., .3, .039]])
+        far = np.array([[0., 0., .1], [1., 0., .1], [0., 1., .1]])
+        points = np.array([(x, y) for y, x in np.ndindex((4, 4))])
+        expected = "".join("B" if intersection(near, x+.5, y+.5)[0] >= .02 else "T" for x, y in points)
+        self.assertEqual(set(expected), {"B", "T"})
+        for pair, labels in (([near, far], "BT"), ([far, near], "TB")):
+            result = project_scene((np.array(pair), np.array(list(map(ord, labels))), np.zeros(2)),
+                                   camera(), np.zeros((4, 4, 3), "u1"), np.ones((4, 4), bool), points)
+            self.assertEqual(result["values"], expected)

@@ -210,6 +210,13 @@ def pipeline(root, key, batch, images, goal, subject):
                 require(
                     {f["rel_path"] for f in manifest["files"]} == actual, "folder contents changed"
                 )
+            elif stage.name == "dense":
+                # The stage receipt signs the ledgers. Also check the bytes they reference.
+                from dense import verify_completed as verify_dense
+                verify_dense(root)
+            elif stage.name == "semantics":
+                from semantic import verify_completed as verify_semantics
+                verify_semantics(root)
             log("reused", stage.name)
         if stage.name == "index" and "index_spec" in record:
             if previous != spec:

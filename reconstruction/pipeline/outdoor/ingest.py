@@ -49,7 +49,10 @@ def index_one(p,root):
     # Keep the old split key exactly, including missing or malformed EXIF.
     t["split_dt"] = str(original or t.get("exif_dt") or "")
     t["original_dt"] = original if isinstance(original, str) else t.get("original_dt")
-    t.update(dji_meta.capture_time(t["original_dt"], t.get("exif_dt"), t.get("dji_dt")))
+    for tag, field in dji_meta.TIME_TAGS.items():
+        if tag in sub:
+            t[field] = sub[tag]
+    t.update(dji_meta.frame_time(t))
     t.update(w=w,h=h,sha256=sha(p),bytes=p.stat().st_size,focal=num(sub.get(37386)))
     t['group']=str((t['model'],w,h,round(t['focal'] or 0,2),t['f35']))
     return t
@@ -72,9 +75,9 @@ def chronological_split(rows):
     """Freeze legacy names, duplicate links and check roles before time ordering."""
     rows.sort(key=lambda t: (t["split_dt"], t["rel_path"]))
     split(rows)
-    # Compare offsets in UTC only when all dated frames are zoned. For mixed
+    # Compare offsets in UTC only when all dated modeling frames are zoned. For mixed
     # clocks use local clock readings and retain each frame's explicit basis.
-    mixed = len({r["dt_basis"] for r in rows if r["dt"]}) > 1
+    mixed = len({r["dt_basis"] for r in rows if r["role"] == "model" and r["dt"]}) > 1
 
     def order(row):
         value = row["dt_sort"]

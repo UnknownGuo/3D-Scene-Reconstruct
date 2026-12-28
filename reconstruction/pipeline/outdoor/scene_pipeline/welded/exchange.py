@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .rtmodel import numeric_array
+
 EV = ("observed", "inferred", "placeholder", "unknown")
 MAT = [
     "concrete",
@@ -65,7 +67,7 @@ def normalize(x, allowed, n):
 
 def face_groups(groups, count, *, scalar=False):
     """One signed 32-bit label per triangle, or an integer scalar at the builder API."""
-    raw = np.asarray(groups)
+    raw = numeric_array(groups)
     bounds = np.iinfo(np.int32)
     if raw.dtype.kind not in "iu" or (
         raw.shape != (count,) and not (scalar and raw.ndim == 0)
@@ -84,8 +86,8 @@ def put(
         or kind not in KINDS
     ):
         raise ValueError((site, oid, kind))
-    v = np.asarray(v, dtype="<f8")
-    f = np.asarray(f)
+    v = numeric_array(v).astype("<f8", copy=False)
+    f = numeric_array(f)
     if (
         v.ndim != 2
         or f.ndim != 2

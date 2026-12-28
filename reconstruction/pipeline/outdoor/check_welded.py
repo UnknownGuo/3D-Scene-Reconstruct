@@ -3,10 +3,11 @@
 import argparse
 from dataclasses import replace
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
-from coreio import load, require, sha
+from coreio import load, require, save, sha
 from scene_pipeline.welded.compiler import SOURCE
 from scene_pipeline.welded.release import Tools, publish
 from test_welded_release import fixture
@@ -42,8 +43,10 @@ def check_terrain_only(root, tools):
 def check(root, tools):
     site = fixture(root / "builders")
     empty = fixture(root / "empty", buildings=False)
+    buildings = fixture(root / "without_trees", trees=False)
     outputs = {}
-    for case, inputs in (("lod1", replace(site, lod22=None)), ("lod22", site), ("empty", empty)):
+    for case, inputs in (("lod1", replace(site, lod22=None)), ("lod22", site),
+                         ("empty", empty), ("buildings", buildings)):
         folder = publish(inputs, root / case, tools)
         report = folder / "smoke.json"
         subprocess.run(
@@ -52,7 +55,13 @@ def check(root, tools):
         smoke = load(report)
         require(smoke["passed"] and smoke["welded"], "welded smoke failed")
         manifest = load(folder / "rt/manifest.json")
-        expected = ["First"] if case == "lod22" else []
+        require(smoke["family_removal"] == "PASS" and smoke["removed"]
+                and smoke["remaining"] == smoke["objects"] - len(smoke["removed"]),
+                "no physical removal")
+        if case == "buildings":
+            require(smoke["removed"] == ["First"] and smoke["remaining"] == smoke["objects"] - 1,
+                    "building ablation")
+        expected = ["First"] if case in ("lod22", "buildings") else []
         require(manifest["building_updates"] == expected, "incorrect promotion")
         expected_count = 0 if case == "empty" else 2
         require(manifest["solid_counts"].get("building", 0) == expected_count, "roster changed")
@@ -67,6 +76,16 @@ def check(root, tools):
             load(folder / "blend_check.json")["max_vertex_m"],
         )
     check_terrain_only(root, tools)
+    damaged = root / "empty_family"
+    shutil.copytree(outputs["empty"] / "rt", damaged)
+    invalid = load(damaged / "manifest.json")
+    invalid["entities"]["Elm"]["children"] = []
+    save(damaged / "manifest.json", invalid)
+    report = damaged / "smoke.json"
+    bad = subprocess.run([tools.rt_python, "-I", SOURCE / "smoke.py", damaged, report],
+                         capture_output=True, text=True)
+    require(bad.returncode != 0 and "inconsistent components" in bad.stderr and not report.exists(),
+            "empty family incorrectly accepted")
     for obj in ("First", "Second", "Oak", "Elm"):
         filename = Path("rt/meshes") / (obj + ".ply")
         identical = sha(outputs["lod1"] / filename) == sha(outputs["lod22"] / filename)

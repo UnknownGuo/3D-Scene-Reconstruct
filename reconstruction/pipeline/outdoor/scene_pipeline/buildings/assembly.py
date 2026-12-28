@@ -97,7 +97,7 @@ def run(root, dest):
         "fresh location required",
     )
     input_links(root, dest)
-    scene = Scene(dest, check=False)
+    scene = Scene(dest, check=False, pending_parent=root)
     parent, work = root / "assembly", dest / "assembly"
     groups, data = assess(root)
     code = {

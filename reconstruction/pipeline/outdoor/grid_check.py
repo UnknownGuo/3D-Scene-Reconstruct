@@ -96,7 +96,7 @@ def project_scene(geom,world,real,valid,points):
     sel=filter_tri(xyz,f)
     tag=np.full((h,w),ord('N'),'u1');depth=np.zeros((h,w))
     if len(sel):
-        depth,idx,bc=raster(camera_xyz(xyz[sel].astype(float),f),w,h)
+        depth,idx,bc=raster(camera_xyz(xyz[sel].astype(float),f),w,h,near_z=AUDIT_NEAR_M)
         ok=valid&(idx>=0);tag[ok]=labels[sel[idx[ok]]]
     building=tag==ord('B');covered=tag!=ord('N')
     edge=boundary(building,covered,depth)

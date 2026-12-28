@@ -392,6 +392,13 @@ class ReleaseTests(unittest.TestCase):
                         path.write_bytes(raw)
         options = work / "load_options.json"
         old = load(options)
+        for flag, value in [("edge_diffraction", 0), ("edge_diffraction", 0.0), ("diffraction", 1)]:
+            with self.subTest(flag=flag, value_type=type(value)):
+                save(options, dict(old, path_solver=dict(old["path_solver"], **{flag: value})))
+                with self.assertRaisesRegex(ValueError, "load options"):
+                    check_pair(work)
+        save(options, old)
+        check_pair(work)
         for name, value in [("xml", "other.xml"), ("merge_shapes", True), ("path_solver", {})]:
             with self.subTest(option=name):
                 save(options, {**old, name: value})

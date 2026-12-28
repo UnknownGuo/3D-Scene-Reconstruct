@@ -6,6 +6,9 @@ from roof_tools import Body
 from evidence_tools import local,clip_image
 from scipy import ndimage as nd
 from PIL import Image
+
+AUDIT_NEAR_M = .02
+
 def undistort(t,pose,folder,limit=1500):
     p=folder/t['rel_path']
     require(t['role']=='check' and p.resolve()==p and sha(p)==t['sha256'],'audit must use an isolated check image')
@@ -32,7 +35,7 @@ def filter_tri(tri,cam):
         z = vertices[:, :, 2]
         x = vertices[:, :, 0] * K[0, 0] + K[0, 2] * z
         y = vertices[:, :, 1] * K[1, 1] + K[1, 2] * z
-        excluded = ((z < .02).all(1) | (x < 0).all(1) | (y < 0).all(1)
+        excluded = ((z < AUDIT_NEAR_M).all(1) | (x < 0).all(1) | (y < 0).all(1)
                     | (x >= w*z).all(1) | (y >= h*z).all(1))
         sel.extend(np.flatnonzero(~excluded)+pos)
     return np.asarray(sel,dtype=int)
@@ -52,7 +55,7 @@ def target_compare(bodies,f,real,valid,dist,other):
     a,b=bodies
     pair=[];contours=[];metrics=[];support=[]
     for obj in bodies:
-        pic,z,idx=paint(obj.tri,f,uv=obj.color_uv,atlas=obj.atlas)
+        pic,z,idx=paint(obj.tri,f,uv=obj.color_uv,atlas=obj.atlas,near_z=AUDIT_NEAR_M)
         mask=idx>=0
         ok=valid&(z<=other+.12)&mask
         edge=boundary(mask,ok,z)
@@ -94,7 +97,7 @@ def evaluate(root):
             rows.append(dict(name=n,pixels=0,coverage=0.,status='not in reconstruction'));continue
         tri=xyz[sel]
         uv=camera_xyz(tri.astype('d'),f)
-        z,idx,bc=raster(uv,w,h)
+        z,idx,bc=raster(uv,w,h,near_z=AUDIT_NEAR_M)
         ok=(idx>=0)&valid
         if not ok.any():rows.append(dict(name=n,pixels=0,coverage=0.,status='no image coverage'));continue
         rgb=np.full_like(real,[237,241,243]);rgb[ok]=flat(tri,clr[sel])[idx[ok]]
@@ -105,7 +108,7 @@ def evaluate(root):
         row=dict(name=n,status='projected',pixels=int(ok.sum()),coverage=ok.sum()/max(1,valid.sum()),building=int((semantic==1).sum()),contour=hints(edges,dist))
         if bodies:
             other=z.copy();seen=index[sel]==idx0
-            if seen.any():other=raster(uv[~seen],w,h)[0]
+            if seen.any():other=raster(uv[~seen],w,h,near_z=AUDIT_NEAR_M)[0]
             m,ex=target_compare(bodies,f,real,valid,dist,other)
             if m:
                 row['refined']=m;writepic(pics/(n+'-detail.jpg'),ex)

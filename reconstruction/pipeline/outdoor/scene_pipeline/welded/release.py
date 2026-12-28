@@ -9,7 +9,7 @@ from coreio import fingerprint, load, require, sha
 from ..lod22.snapshot import Inputs, resolve
 from .compiler import SOURCE, compile_scene
 from .reopen import VERTEX_LIMIT_M
-from .rtmodel import digest, readmesh
+from .rtmodel import digest, readmesh, valid_solver_options
 
 
 @dataclass(frozen=True)
@@ -55,7 +55,7 @@ def check_pair(work: Path):
         options["xml"] == "rt/scene.xml"
         and manifest["scene"] == "scene.xml"
         and options["merge_shapes"] is False
-        and options["path_solver"] == manifest["solver_options"],
+        and valid_solver_options(options["path_solver"]),
         "changed load options",
     )
     require(
@@ -111,8 +111,8 @@ def check_pair(work: Path):
     )
     require(
         manifest["mode"] == "welded"
-        and not manifest["merge_shapes"]
-        and manifest["solver_options"] == dict(diffraction=True, edge_diffraction=False),
+        and manifest["merge_shapes"] is False
+        and valid_solver_options(manifest["solver_options"]),
         "unexpected scene options",
     )
     return manifest

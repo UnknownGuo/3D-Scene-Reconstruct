@@ -2,7 +2,7 @@
 never the final incremental geometric solve or its validation. No recovered information feeds back.
 """
 from gap_survey import *
-from reference_audit import sec
+from reference_audit import clock
 from diagnose_gaps import graph
 from concurrent.futures import ThreadPoolExecutor
 import ctypes as ct
@@ -23,10 +23,21 @@ def heading(R):return -np.degrees(np.arctan2(R[0,1],R[0,0]))
 def xyz(r):return np.array([r[k] for k in ['x','y','z']],float)
 def predicted(t,rows,reg):
     require(t['gimbal_pitch']<-78 and t['rel_alt']>28,'only high, near-nadir views are eligible')
-    when=sec(t.get('dt'))
-    require(when is not None,'no camera clock')
-    seq=[r for n,r in rows.items() if n in reg and r['camera']==t['camera'] and r.get('gimbal_pitch')!=None and abs(r['gimbal_pitch']-t['gimbal_pitch'])<=5 and sec(r.get('dt'))!=None and 'x' in r and abs(sec(r['dt'])-when)<65]
-    seq.sort(key=lambda r:abs(sec(r['dt'])-when));seq=seq[:12]
+    basis, when = clock(t.get("dt"))
+    require(when is not None, "no camera clock")
+    candidates = []
+    for name, row in rows.items():
+        if (name not in reg or row["camera"] != t["camera"] or "x" not in row
+                or row.get("gimbal_pitch") is None or abs(row["gimbal_pitch"] - t["gimbal_pitch"]) > 5):
+            continue
+        other_basis, at = clock(row.get("dt"))
+        if basis != other_basis:
+            continue
+        delta = abs((at - when).total_seconds())
+        if delta < 65:
+            candidates.append((delta, row))
+    candidates.sort(key=lambda entry: entry[0])
+    seq = [row for _, row in candidates[:12]]
     require(len(seq)>=4,'insufficient time neighbours')
     offsets=np.array([reg[r['name']].projection_center()-xyz(r) for r in seq])
     shift=np.median(offsets,0);sigma=np.median(np.linalg.norm(offsets-shift,axis=1))
@@ -93,73 +104,65 @@ def local_pass(path,source,dest,refs,rows,case,params):
     require(imgs.resolve()==(source/'photos').resolve() and set(p.name for p in imgs.iterdir())==set(todo+train),'local list')
     camera=refs[train[0]].camera;tab=source/'features.db';target=dest/'features.db'
     for n in todo+train:require(n in rows and rows[n]['sha256']==sha(imgs/n),'training data only')
-    if not (dest/'verified.json').exists():
-        require(not target.exists(),'results changed. select a new run')
-        coords={};desc={};priors={}
-        with closing(sqlite3.connect('file:'+str(tab)+'?mode=ro&immutable=1',uri=True)) as c,closing(sqlite3.connect(target)) as out:
-            c.backup(out)
-            ids={i:n for i,n in c.execute('select image_id,name from images')}
-            require(set(ids.values())==set(todo+train),'unknown views')
-            for i,n in ids.items():
-                k,l,d=c.execute('select rows,cols,data from keypoints where image_id=?',(i,)).fetchone()
-                xy=np.frombuffer(d,'f4').reshape(k,l)
-                d=np.frombuffer(c.execute('select data from descriptors where image_id=?',(i,)).fetchone()[0],np.uint8).reshape(k,128)
-                if n in refs:
-                    C=refs[n].projection_center();R=refs[n].cam_from_world().rotation.matrix()
-                else:
-                    C,R,meta=predicted(rows[n],rows,refs)
-                    priors[n]=dict(C=C,R=R,**meta)
-                coords[i]=pack(xy,camera,C,R,d)
-        save(dest/'priors.json',priors)
-        workers=compiler()
-        jobs=[(i,j) for i,n in sorted(ids.items()) for j,m in sorted(ids.items()) if i<j and (n in todo or m in todo)]
-        require(target.resolve()!=tab.resolve(),'isolate feature trial')
-        def compute(pair):
-            i,j=pair
-            return pair,match(coords[i],coords[j],workers,params)
-        with closing(sqlite3.connect(target)) as b:
-            # Edit only a new, private copy. Preserve all anchor-to-anchor input correspondences.
-            for i,j in jobs:
-                for table in ['matches','two_view_geometries']:b.execute('delete from '+table+' where pair_id=?',(pc.image_pair_to_pair_id(i,j),))
-            b.commit()
-        test=pc.Database.open(target)
-        counts=[];links=[]
-        with ThreadPoolExecutor(6) as threads:
-            for order,((i,j),m) in enumerate(threads.map(compute,jobs),1):
-                test.write_matches(i,j,m);counts.append(len(m))
-                links.append(ids[i]+' '+ids[j])
-                if order%40==0:log('corridor matches',order,len(jobs),stats(counts))
-        test.close()
-        note=dest/'pairs.txt';note.write_text(''.join(q+'\n' for q in links))
-        pc.verify_matches(target,note,options=pc.TwoViewGeometryOptions())
-        require(not Path(str(target)+'-wal').exists() or Path(str(target)+'-wal').stat().st_size==0,'pending transactions')
-        with closing(sqlite3.connect('file:'+str(target)+'?mode=ro&immutable=1',uri=True)) as db:
-            require(db.execute('PRAGMA quick_check').fetchall()==[('ok',)],'verification store')
-            V=graph(db,todo,refs)
-            n,N=db.execute('select count(*),sum(case when rows>=15 then 1 else 0 end) from two_view_geometries').fetchone()
-        save(dest/'verified.json',dict(bridge=V,pairs=n,usable=N,tested=len(jobs),matches=stats(counts)))
-        log('verified',n,N,sum(r['model_links'] for r in V.values()))
-    if not (dest/'models.json').exists():save(dest/'models.json',solve(dest,target,refs,case))
-    return load(dest/'models.json')
-def check(path,origin,variant,params):
-    work=path/'local_recovery'
-    require(re.fullmatch('[A-Za-z0-9_-]+',origin) and re.fullmatch('[A-Za-z0-9_-]+',variant) and variant!=origin,'independent version')
-    spec=load(work/origin/'plan.json');src=load(path/'source.json');m=load(path/'models.json')
-    require(src['digest']==spec['source']==fingerprint(src['files']) and spec['aligned']==sha(path/'alignment.json'),'primary drift')
-    seq={t['name']:t for t in src['files'] if t['role']=='model'}
-    master=pc.Reconstruction(path/'metric');refs={master.images[i].name:master.images[i] for i in master.reg_image_ids()}
-    require(set(seq)-set(m['missing'])==set(refs),'unregistered list')
-    folder=work/variant;folder.mkdir(exist_ok=True)
-    data=dict(params=params,program=sha(__file__),matcher=sha(X/'profile_match.c'),source=sha(work/origin/'plan.json'),protocol=sha(X/'COVERAGE.md'))
-    if (folder/'input.json').exists():require(load(folder/'input.json')==data,'new version required')
-    else:save(folder/'input.json',data)
-    result=[]
-    for i,case in enumerate(spec['clusters']):
-        sub='g%03d'%i
-        rec=local_pass(path,work/origin/sub,folder/sub,refs,seq,case,params)
-        result.append(rec)
-    accepted=sorted({t['name'] for subset in result for v in subset.values() for t in v['observations'] if t['supported']})
-    save(folder/'summary.json',dict(usable=accepted,results=result,missing=m['missing'],registered=m['registered'],main_hash=sha(path/'models.json'),input_hash=sha(folder/'input.json'),role='diagnostic position estimates only'))
-    log('supported diagnostic views',len(accepted),len(m['missing']))
+    coords={};desc={};priors={}
+    with closing(sqlite3.connect('file:'+str(tab)+'?mode=ro&immutable=1',uri=True)) as c,closing(sqlite3.connect(target)) as out:
+        c.backup(out)
+        ids={i:n for i,n in c.execute('select image_id,name from images')}
+        require(set(ids.values())==set(todo+train),'unknown views')
+        for i,n in ids.items():
+            k,l,d=c.execute('select rows,cols,data from keypoints where image_id=?',(i,)).fetchone()
+            xy=np.frombuffer(d,'f4').reshape(k,l)
+            d=np.frombuffer(c.execute('select data from descriptors where image_id=?',(i,)).fetchone()[0],np.uint8).reshape(k,128)
+            if n in refs:
+                C=refs[n].projection_center();R=refs[n].cam_from_world().rotation.matrix()
+            else:
+                C,R,meta=predicted(rows[n],rows,refs)
+                priors[n]=dict(C=C,R=R,**meta)
+            coords[i]=pack(xy,camera,C,R,d)
+    save(dest/'priors.json',priors)
+    workers=compiler()
+    jobs=[(i,j) for i,n in sorted(ids.items()) for j,m in sorted(ids.items()) if i<j and (n in todo or m in todo)]
+    require(target.resolve()!=tab.resolve(),'isolate feature trial')
+    def compute(pair):
+        i,j=pair
+        return pair,match(coords[i],coords[j],workers,params)
+    with closing(sqlite3.connect(target)) as b:
+        # Edit only a new, private copy. Preserve all anchor-to-anchor input correspondences.
+        for i,j in jobs:
+            for table in ['matches','two_view_geometries']:b.execute('delete from '+table+' where pair_id=?',(pc.image_pair_to_pair_id(i,j),))
+        b.commit()
+    test=pc.Database.open(target)
+    counts=[];links=[]
+    with ThreadPoolExecutor(6) as threads:
+        for order,((i,j),m) in enumerate(threads.map(compute,jobs),1):
+            test.write_matches(i,j,m);counts.append(len(m))
+            links.append(ids[i]+' '+ids[j])
+            if order%40==0:log('corridor matches',order,len(jobs),stats(counts))
+    test.close()
+    note=dest/'pairs.txt';note.write_text(''.join(q+'\n' for q in links))
+    pc.verify_matches(target,note,options=pc.TwoViewGeometryOptions())
+    require(not Path(str(target)+'-wal').exists() or Path(str(target)+'-wal').stat().st_size==0,'pending transactions')
+    with closing(sqlite3.connect('file:'+str(target)+'?mode=ro&immutable=1',uri=True)) as db:
+        require(db.execute('PRAGMA quick_check').fetchall()==[('ok',)],'verification store')
+        V=graph(db,todo,refs)
+        n,N=db.execute('select count(*),sum(case when rows>=15 then 1 else 0 end) from two_view_geometries').fetchone()
+    save(dest/'verified.json',dict(bridge=V,pairs=n,usable=N,tested=len(jobs),matches=stats(counts)))
+    log('verified',n,N,sum(r['model_links'] for r in V.values()))
+    save(dest/"models.json", solve(dest, target, refs, case))
+
+
+def check(path, origin, variant, params):
+    primary = diagnostic.Registration(path)
+    source = diagnostic.folder_for(primary, origin)
+    require((source/"plan.json").is_file(), "missing local plan")
+    spec = dict(params=params, program=sha(__file__), matcher=sha(X/"profile_match.c"),
+                source=sha(source/"plan.json"), protocol=sha(X/"COVERAGE.md"))
+
+    def compute(dest, case, i):
+        local_pass(path, source/f"g{i:03d}", dest, primary.refs, primary.rows, case, params)
+
+    diagnostic.execute(primary, variant, "guided", spec, compute, parent=origin)
+
+
 if __name__=='__main__':
     s,r,old,new=sys.argv[1:5];check(path_for(s,r),old,new,[3.0,27,.80,.70])

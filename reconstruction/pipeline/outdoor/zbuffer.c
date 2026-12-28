@@ -34,8 +34,8 @@ static void draw(int j,int w,int h,int persp,ClipVertex A,ClipVertex B,ClipVerte
     }
 }
 
-void fill(int n,int w,int h,int persp,const double *p,float *depth,int32_t *id,float *bary) {
-    const double near_z=.01; /* same camera-space cut as the original depth buffer */
+void fill_near(int n,int w,int h,int persp,const double *p,float *depth,int32_t *id,float *bary,
+               double near_z) {
     for(int j=0;j<n;++j,p+=9){
         if(p[2]>=near_z && p[5]>=near_z && p[8]>=near_z){
             draw(j,w,h,persp,(ClipVertex){p[0],p[1],p[2],0,0},
@@ -46,4 +46,9 @@ void fill(int n,int w,int h,int persp,const double *p,float *depth,int32_t *id,f
             for(int k=2;k<count;k++)draw(j,w,h,1,v[0],v[k-1],v[k],depth,id,bary);
         }
     }
+}
+
+/* Compatibility for native callers of the original rendering API. */
+void fill(int n,int w,int h,int persp,const double *p,float *depth,int32_t *id,float *bary) {
+    fill_near(n,w,h,persp,p,depth,id,bary,.01);
 }

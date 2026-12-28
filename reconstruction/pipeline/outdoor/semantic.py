@@ -44,6 +44,55 @@ def read_frame(path, name, digest, key, shape, expected_sha):
     return det, p
 
 
+def check_split(root, images):
+    allowed = {r["name"] for r in load(root / "source.json")["files"] if r["role"] == "model"}
+    planned = load(root / "dense_plan.json")["images"]
+    require(isinstance(planned, list) and all(isinstance(n, str) for n in planned)
+            and bool(images) and set(images) <= allowed and sorted(images) == sorted(planned),
+            "segmentation split")
+
+
+def signed_frames(root, images, *, pending_parent=None):
+    """Verify ledger identity and totals, even for readers requesting only one frame."""
+    check_split(root, images)
+    from scene_pipeline.calibration import fusion_workspace
+    owner = fusion_workspace(root, semantic=True, pending_parent=pending_parent).parent
+    binding, manifest = owner / "masks/binding.json", owner / "semantic.json"
+    require(not binding.is_symlink() and not manifest.is_symlink(), "linked mask binding")
+    config, batch = load(binding), load(manifest)
+    require(batch["source"] == fingerprint(config) and config.get("names") == images,
+            "semantic cache mismatch")
+    frames = frame_index(batch["frames"], images, "semantic.json")
+    totals = Counter()
+    for name, row in frames.items():
+        counts = row.get("counts")
+        require(isinstance(counts, dict) and all(type(v) is int and v > 0 for v in counts.values()),
+                "invalid mask counts for " + name)
+        totals.update(counts)
+    require(counts_match(batch.get("counts"), totals), "batch mask counts differ")
+    return batch, frames
+
+
+def checked_frame(path, name, digest, key, shape, row):
+    det, p = read_frame(path, name, digest, key, shape, row["sha256"])
+    counts = Counter(ob["cid"] for ob in det if "mask" in ob)
+    require(counts_match(row.get("counts"), counts), "mask counts differ for " + name)
+    return det, p
+
+
+def verify_completed(root):
+    """Validate a complete semantic stage on CPU, including every signed frame."""
+    images = load(root / "undistorted.json")["images"]
+    batch, frames = signed_frames(root, images)
+    for name, digest in images.items():
+        image = root / "mvs/images" / name
+        require(sha(image) == digest, "wrong input " + name)
+        with Image.open(image) as pic:
+            shape = (pic.height, pic.width)
+        path = root / "masks" / (Path(name).stem + ".npz")
+        checked_frame(path, name, digest, batch["source"], shape, frames[name])
+
+
 def predict(root):
     import t07_semantics as t
     from aux import LABELS,WEIGHTS,probs
@@ -51,9 +100,10 @@ def predict(root):
     caps = [area_limit(c) for c in t.VOCAB]
     t.MAX_BOXES=t.MAX_PER_CLASS=float("inf")
     d=root/'mvs'; images=load(root/'undistorted.json')['images']
-    allowed={r['name'] for r in load(root/'source.json')['files'] if r['role']=='model'}
-    require(set(images)<=allowed and set(images)==set(load(root/'dense_plan.json')['images']),'segmentation split')
-    m=root/'masks';m.mkdir(exist_ok=True)
+    check_split(root, images)
+    m = root / "masks"
+    require(not m.is_symlink(), "linked mask directory")
+    m.mkdir(exist_ok=True)
     net='IDEA-Research/grounding-dino-base'
     from huggingface_hub import snapshot_download
     gp=Path(snapshot_download(net,local_files_only=True))
@@ -64,30 +114,27 @@ def predict(root):
     code={str(v.relative_to(P)):sha(v) for v in modules}
     binding=dict(code=code,area_caps=caps,weights={str(p):sha(p) for p in models},names=images,version={k:pkg.version(k) for k in ['torch','transformers','numpy','pillow']},prompt=t.PROMPT_OVERRIDE,building=.30,woody=.40,disabled=disabled_channels(t.VOCAB))
     key=fingerprint(binding)
-    if (m/'binding.json').exists():require(fingerprint(load(m/'binding.json'))==key,'mask cache mismatch')
-    else:save(m/'binding.json',binding)
+    record = m / 'binding.json'
     manifest = root / 'semantic.json'
-    completed = None
+    require(not record.is_symlink() and not manifest.is_symlink(), "linked mask binding")
+    if record.exists():
+        require(fingerprint(load(record)) == key, "mask cache mismatch")
+    else:
+        require(not manifest.exists() and not any(m.glob("*.npz*")), "missing mask binding")
+        save(record, binding)
     if manifest.exists():
-        batch = load(manifest)
-        require(batch['source'] == key, 'semantic cache mismatch')
-        completed = frame_index(batch['frames'], images, 'semantic.json')
+        return verify_completed(root)
     totals=Counter();per=[];before=time.monotonic();networks=False
     for i,(name,digest) in enumerate(images.items()):
         q=d/'images'/name;require(sha(q)==digest,'wrong input '+name)
         out=m/(Path(name).stem+'.npz')
         receipt = out.with_suffix('.npz.receipt.json')
         if out.is_file():
-            # A complete manifest can predate per-frame receipts. Keep it read-only.
-            if completed is not None:
-                frame_sha = completed[name]['sha256']
-            else:
-                frame_sha = sidecar(out, name, key, digest, None)
+            frame_sha = sidecar(out, name, key, digest, None)
             with Image.open(q) as pic:
                 shape = (pic.height, pic.width)
             det, _ = read_frame(out, name, digest, key, shape, frame_sha)
         else:
-            require(completed is None, 'missing completed mask ' + name)
             if not networks:
                 torch.manual_seed(73);torch.set_num_threads(4)
                 proc=t.AutoProcessor.from_pretrained(str(gp),local_files_only=True)
@@ -129,16 +176,10 @@ def predict(root):
             save(receipt, dict(name=name, source=key, input_sha=digest, sha256=frame_sha))
             tmp.replace(out)
         cnt = Counter(ob['cid'] for ob in det if 'mask' in ob)
-        if completed is not None:
-            require(counts_match(completed[name].get('counts'), cnt),
-                    'mask counts differ for ' + name)
         totals.update(cnt)
         per.append(dict(name=name,counts=cnt,sha256=frame_sha))
         if i%5==0 or i+1==len(images):log('frame',i+1,'of',len(images),'masks',dict(totals),'sec',round(time.monotonic()-before))
-    if completed is not None:
-        require(counts_match(batch.get('counts'), totals), 'batch mask counts differ')
-    else:
-        save(manifest,dict(source=key,frames=per,counts=totals,peak_MiB=torch.cuda.max_memory_allocated()/2**20))
+    save(manifest,dict(source=key,frames=per,counts=totals,peak_MiB=torch.cuda.max_memory_allocated()/2**20))
 if __name__=='__main__':
     root=path_for(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else 'first')
     with exclusive(root,'semantic'),gpu():predict(root)

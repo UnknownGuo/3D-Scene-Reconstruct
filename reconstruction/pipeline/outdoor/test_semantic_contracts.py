@@ -139,10 +139,12 @@ class Cache(ModelStandins):
     def scene(self):
         s = Scene.__new__(Scene)
         s.semantic = load(self.manifest)
+        s.mask_rows = {self.name: s.semantic["frames"][0]}
         s.hashes = {self.name: s.semantic["frames"][0]["sha256"]}
         s.mask_dir = self.out.parent
         s.approved = self.images
-        s.fs = {self.name: (16, 16)}
+        with Image.open(self.root / "mvs/images" / self.name) as frame:
+            s.fs = {self.name: frame.size}
         return s
 
     def test_interrupted_publish_reuses_bytes_without_model_calls(self):
@@ -194,6 +196,26 @@ class Cache(ModelStandins):
                     semantic.predict(self.root)
                 self.assertFalse(self.manifest.exists())
 
+    def test_complete_manifest_cannot_recreate_a_missing_binding(self):
+        semantic.predict(self.root)
+        binding = self.out.parent / "binding.json"
+        before = self.manifest.read_bytes()
+        binding.unlink()
+        with self.assertRaisesRegex(ValueError, "binding"):
+            semantic.predict(self.root)
+        self.assertFalse(binding.exists())
+        self.assertEqual(self.manifest.read_bytes(), before)
+
+    def test_interrupted_files_cannot_recreate_a_missing_binding(self):
+        semantic.predict(self.root)
+        self.manifest.unlink()
+        binding = self.out.parent / "binding.json"
+        binding.unlink()
+        with self.assertRaisesRegex(ValueError, "binding"):
+            semantic.predict(self.root)
+        self.assertFalse(binding.exists())
+        self.assertFalse(self.manifest.exists())
+
     def test_complete_manifest_cannot_be_replaced_after_drift(self):
         semantic.predict(self.root)
         before = self.manifest.read_bytes()
@@ -227,7 +249,7 @@ class Cache(ModelStandins):
                         dict(p=original["p"].astype(float))):
             np.savez_compressed(self.out, **dict(original, **changes))
             scene = self.scene()
-            scene.hashes[self.name] = sha(self.out)
+            scene.hashes[self.name] = scene.mask_rows[self.name]["sha256"] = sha(self.out)
             with self.subTest(fields=list(changes)), self.assertRaisesRegex(ValueError, self.name):
                 scene.packet(self.name)
 
@@ -309,3 +331,65 @@ class Cache(ModelStandins):
                 with self.assertRaises(ValueError):
                     semantic.predict(self.root)
                 self.assertFalse(self.manifest.exists())
+
+    def test_duplicate_plan_is_not_one_frame(self):
+        save(self.root / "dense_plan.json", dict(images=[self.name, self.name]))
+        with self.assertRaisesRegex(ValueError, "segmentation split"):
+            semantic.predict(self.root)
+        self.assertFalse(self.manifest.exists())
+        self.t.detect.assert_not_called()
+
+    def test_same_digest_across_all_receipts_does_not_bypass_payload_rules(self):
+        semantic.predict(self.root)
+        original = arrays(self.out)
+        row = json.loads(str(original["dets"]))[0]
+        side = self.out.with_suffix(".npz.receipt.json")
+        for changes, reason in (
+            (dict(dets=json.dumps([dict(row, cid=1)])), "class mismatch"),
+            (dict(rgb_shape=[15, 16, 3]), "mask dimension"),
+            (dict(p=np.zeros((6, 3, 4), np.uint8)), "ADE shape"),
+            (dict(p=np.full((7, 3, 4), 255, np.uint8)), "ADE probabilities"),
+            (dict(p=original["p"].astype(float)), "ADE shape"),
+        ):
+            np.savez_compressed(self.out, **dict(original, **changes))
+            save(side, dict(load(side), sha256=sha(self.out)))
+            batch = load(self.manifest)
+            batch["frames"][0]["sha256"] = sha(self.out)
+            save(self.manifest, batch)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.scene().packet(self.name)
+
+    def test_packet_must_recount_a_plausible_mask(self):
+        self.resized((20, 30), 120)
+        semantic.predict(self.root)
+        for bad in (True, 1.0, 9999):
+            batch = load(self.manifest)
+            batch["frames"][0]["counts"] = batch["counts"] = {"7": bad}
+            save(self.manifest, batch)
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "counts"):
+                self.scene().packet(self.name)
+
+    def test_mask_boundary_and_buffer_contract(self):
+        for count in (0, 99, 100, 180, 181):
+            mask = np.zeros((20, 30), bool)
+            mask.flat[:count] = True
+            det = dict(cid=7, cls="vehicle")
+            semantic.attach_mask(det, mask, .8, (20, 30))
+            if 100 <= count <= 180:
+                self.assertEqual(det["mask"]["px"], count)
+            else:
+                self.assertNotIn("mask", det)
+                reason = "minimum_pixels" if count < 100 else "area_cap"
+                self.assertEqual(det["mask_rejection"]["reason"], reason)
+        for arr, shape in [(np.zeros((0, 2), bool), (0, 2)), (mask, (30, 20)),
+                           (mask.astype("u1"), mask.shape)]:
+            with self.subTest(shape=shape, dtype=arr.dtype), self.assertRaises(ValueError):
+                semantic.attach_mask(dict(cid=7), arr, .8, shape)
+
+    def test_inference_never_populates_a_linked_mask_directory(self):
+        elsewhere = self.root/"other_masks"
+        elsewhere.mkdir()
+        self.out.parent.symlink_to(elsewhere)
+        with self.assertRaisesRegex(ValueError, "linked mask"):
+            semantic.predict(self.root)
+        self.assertFalse(list(elsewhere.iterdir()))

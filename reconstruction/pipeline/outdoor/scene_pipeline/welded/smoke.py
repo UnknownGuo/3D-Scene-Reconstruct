@@ -51,14 +51,19 @@ def _families(api, folder, entities):
         if first:
             selected.append(first)
     if not selected:
-        canopy = next((i for i, value in roots.items() if value == "canopy"), None)
-        if canopy is not None:
-            selected.append(canopy)
+        # Prefer an existing canopy test. Buildings are also removable in treeless scenes.
+        candidates = [key for key, kind in roots.items() if kind != "terrain"]
+        if candidates:
+            first = next((key for key in candidates if roots[key] == "canopy"), candidates[0])
+            selected.append(first)
+        else:
+            _check(all(row["kind"] == "terrain" for row in entities.values()), "no removable root")
 
     removed = set()
     for key in selected:
         family = set(api.assembly(key, directory=folder))
-        _check(set(api.components(key, directory=folder)) <= family, "partial family")
+        own = set(api.components(key, directory=folder))
+        _check(own and own <= family and not (removed & family), "empty or overlapping family")
         if roots[key] in ("vehicle", "bridge"):
             _check(len(family) >= 3, roots[key] + " parts")
         removed.update(family)
@@ -90,6 +95,7 @@ def run(folder, report, *, frequency_hz=3.5e9, ablation_hz=4.9e9, point_m=(4.511
     for item in (objects[0], objects[-1]):
         _check(len(api.groups(item["id"], directory=folder)) == item["faces"], "attribute offsets")
     picked, family = _families(api, folder, manifest["entities"])
+    _check(family <= names and bool(picked) == bool(family), "invalid removal")
     del scene
 
     changed = api.load(folder, frequency_hz=ablation_hz, exclude=picked)

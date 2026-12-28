@@ -43,3 +43,14 @@ class TestReference(unittest.TestCase):
         seq[0]['name']='other'
         with self.assertRaises(ValueError):review(src)
 if __name__=='__main__':unittest.main()
+
+class ReferenceClockTests(unittest.TestCase):
+    def test_iso_offsets_precision_and_gap(self):
+        for stamp, count in [
+            ('2026-01-02T05:00:59.999999+01:00', 1), ('2026-01-02T05:01:00+01:00', 1),
+            ('2026-01-02T05:01:00.000001+01:00', 2), ('2026-01-02T04:03:00Z', 2),
+            ('2026-01-02T03:59:59.999999Z', 2), ('2026:01:02 04:00:01', 2),
+        ]:
+            with self.subTest(stamp=stamp):
+                self.assertEqual(len(segments([dict(dt='2026-01-02T04:00:00Z'), dict(dt=stamp)])), count)
+        self.assertIsNone(sec('2026:01:02 04:00:01+01:60'))

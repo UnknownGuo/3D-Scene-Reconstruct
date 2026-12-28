@@ -30,3 +30,23 @@ def depth_job(root, program=None):
         save(flag, spec)
     return dict(exit=0, cmd=command(engine, root / "mvs", spec["iterations"], spec["samples"]),
                 binding=dict(plan=sha(flag), binary=sha(engine)))
+
+
+def semantic_job(root, images, height, width):
+    """Write complete empty detections with bound frame identities and sidecars."""
+    import numpy as np
+    from coreio import fingerprint
+    folder = root / "masks"
+    binding = dict(names=images)
+    key = fingerprint(binding)
+    save(folder / "binding.json", binding)
+    rows = []
+    for name, digest in images.items():
+        mask = folder / (Path(name).stem + ".npz")
+        np.savez(mask, name=name, input_sha=digest, binding=key, rgb_shape=[height, width, 3],
+                 dets="[]", p=np.zeros((7, 2, 2), dtype=np.uint8))
+        rows.append(dict(name=name, sha256=sha(mask), counts={}))
+        save(mask.with_suffix(".npz.receipt.json"),
+             dict(name=name, input_sha=digest, source=key, sha256=sha(mask)))
+    save(root / "semantic.json", dict(source=key, frames=rows, counts={}))
+    return rows

@@ -91,12 +91,15 @@ def _walk_tiff(t: bytes) -> dict:
                 out[text_tags[tag]] = value.decode("ascii", "replace")
         elif tag == 0xA405 and typ == 3 and count == 1:
             out["f35"] = struct.unpack_from(end + "H", t, field)[0]
+    sub_tags = {0x9003: "original_dt", 0x9010: "exif_offset", 0x9011: "original_offset",
+                0x9290: "exif_subseconds", 0x9291: "original_subseconds"}
     if sub and sub != ifd0:
         for tag, typ, count, field in entries(sub):
-            if tag == 0x9003 and typ == 2 and count > 4:
-                offset = struct.unpack_from(end + "I", t, field)[0]
-                if offset >= 8 and offset + count <= len(t):
-                    out["original_dt"] = t[offset:offset+count].split(b"\0", 1)[0].decode("ascii", "replace")
+            if tag in sub_tags and typ == 2 and count:
+                pos = field if count <= 4 else struct.unpack_from(end + "I", t, field)[0]
+                if pos >= 8 and pos + count <= len(t):
+                    value = t[pos:pos + count].split(b"\0", 1)[0]
+                    out[sub_tags[tag]] = value.decode("ascii", "replace")
             elif tag == 0xA405 and typ == 3 and count == 1:
                 out["f35"] = struct.unpack_from(end + "H", t, field)[0]
     return out
@@ -110,16 +113,43 @@ def valid_position(lat, lon):
             and (lat != 0 or lon != 0))
 
 
-def capture_time(original, modified, created):
+_STAMP = re.compile(r"[0-9]{4}([:-])[0-9]{2}\1[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}"
+                    r"(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):?[0-5][0-9])?")
+
+
+def _stamp(raw, fraction, offset):
+    """EXIF stores three sibling tags. A malformed suffix must not change the time silently."""
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip(" \0")
+    if fraction is not None:
+        if not isinstance(fraction, str):
+            return None
+        digits = fraction.strip(" \0")
+        if digits:
+            if not re.fullmatch("[0-9]+", digits):
+                return None
+            text += "." + digits
+    if offset is not None:
+        if not isinstance(offset, str):
+            return None
+        zone = offset.strip(" \0")
+        if zone not in ("", ":"):  # EXIF unknown offset uses spaces around ':'.
+            if not re.fullmatch(r"[+-][0-9]{2}:[0-9]{2}", zone):
+                return None
+            text += zone
+    return text if _STAMP.fullmatch(text) else None
+
+
+def capture_time(original, modified, created, *, original_subseconds=None, original_offset=None,
+                 exif_subseconds=None, exif_offset=None):
     """Keep source text, ordering value and clock basis separate. Never infer a zone."""
-    candidates = (("EXIF:DateTimeOriginal", original), ("EXIF:DateTime", modified),
-                  ("drone-dji:CreateDate", created))
-    for source, raw in candidates:
-        if not isinstance(raw, str):
-            continue
-        text = raw.strip().rstrip("\0")
-        if not re.fullmatch(r"\d{4}([:-])\d{2}\1\d{2}[ T]\d{2}:\d{2}:\d{2}"
-                            r"(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?", text):
+    candidates = (("EXIF:DateTimeOriginal", original, original_subseconds, original_offset),
+                  ("EXIF:DateTime", modified, exif_subseconds, exif_offset),
+                  ("drone-dji:CreateDate", created, None, None))
+    for source, raw, fraction, offset in candidates:
+        text = _stamp(raw, fraction, offset)
+        if not text:
             continue
         try:
             value = datetime.fromisoformat(text[:10].replace(":", "-") + text[10:])
@@ -131,6 +161,15 @@ def capture_time(original, modified, created):
         return dict(dt=text, dt_source=source, dt_sort=value.isoformat(timespec="microseconds"),
                     dt_basis="UTC" if aware else "camera")
     return dict(dt="", dt_source="missing", dt_sort="", dt_basis="unknown")
+
+
+TIME_TAGS = {36881: "original_offset", 37521: "original_subseconds",
+             36880: "exif_offset", 37520: "exif_subseconds"}
+
+
+def frame_time(row):
+    return capture_time(row.get("original_dt"), row.get("exif_dt"), row.get("dji_dt"),
+                        **{k: row.get(k) for k in TIME_TAGS.values()})
 
 
 def parse_one(p: Path, root: Path) -> dict:
@@ -145,11 +184,12 @@ def parse_one(p: Path, root: Path) -> dict:
         "dji_dt": x["dji_dt"],
         "original_dt": e.get("original_dt"),
         "exif_dt": e.get("dt"),
-        **capture_time(e.get("original_dt"), e.get("dt"), x["dji_dt"]),
+        **{k: e.get(k) for k in TIME_TAGS.values()},
         "make": e.get("make"),
         "model": e.get("model"),
         "f35": e.get("f35"),
     }
+    rec.update(frame_time(rec))
     for k in ("rtk_flag", "lat", "lon", "abs_alt", "rel_alt", "flight_yaw", "gimbal_yaw", "gimbal_pitch", "gimbal_roll"):
         v = x[k]
         try:
@@ -171,7 +211,7 @@ def build_index(root: Path, out_csv: Path, workers: int = 12) -> list:
     cols = ["rel_path", "batch", "filename", "dt", "make", "model", "f35",
             "rtk_flag", "lat", "lon", "abs_alt", "rel_alt",
             "flight_yaw", "gimbal_yaw", "gimbal_pitch", "gimbal_roll", "ok",
-            "dji_dt", "original_dt", "exif_dt", "dt_source", "dt_sort", "dt_basis"]
+            "dji_dt", "original_dt", "exif_dt", "dt_source", "dt_sort", "dt_basis", *TIME_TAGS.values()]
     with open(out_csv, "w", newline="") as f:
         w = _csv.DictWriter(f, fieldnames=cols)
         w.writeheader()

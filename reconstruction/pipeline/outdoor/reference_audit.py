@@ -1,20 +1,38 @@
 """Check flight-dependent elevation references, with no photo decoding or mutation of the metric reconstruction."""
 from coreio import *
 import datetime
+from ingest import dji_meta
+
+
+def clock(stamp):
+    parsed = dji_meta.capture_time(None, None, stamp)
+    if not parsed["dt_sort"]:
+        return None, None
+    return parsed["dt_basis"], datetime.datetime.fromisoformat(parsed["dt_sort"])
+
+
 def sec(s):
-    if not s:return None
-    try:return datetime.datetime.strptime(s[:19],'%Y:%m:%d %H:%M:%S').replace(tzinfo=datetime.timezone.utc).timestamp()
-    except (TypeError,ValueError):return None
-def segments(seq,gap=60.):
-    out=[];chunk=[];previous=None
+    _, value = clock(s)
+    return (value - datetime.datetime(1970, 1, 1)).total_seconds() if value else None
+
+
+def segments(seq, gap=60.):
+    out, chunk, previous = [], [], None
     for q in seq:
-        at=sec(q.get('dt'))
-        if previous is not None and at is not None and (at-previous>gap or at<previous):
-            out.append(chunk);chunk=[]
-        if at is not None:previous=at
+        basis, at = clock(q.get("dt"))
+        if at is not None:
+            if previous is not None:
+                last_basis, last = previous
+                if basis != last_basis or at < last or (at - last).total_seconds() > gap:
+                    out.append(chunk)
+                    chunk = []
+            previous = basis, at
         chunk.append(q)
-    if chunk:out.append(chunk)
+    if chunk:
+        out.append(chunk)
     return out
+
+
 def diff(rows):
     return [r['abs_alt']-r['rel_alt'] for r in rows if r.get('abs_alt') is not None and r.get('rel_alt') is not None]
 def q3(values):
@@ -31,7 +49,7 @@ def metadata(seq):
     span=float(np.ptp(ok)) if len(ok)>1 else None
     spread=q3(diff(chosen(seq)))
     warn=bool((span is not None and span>2) or (spread and spread['p95']-spread['p05']>2))
-    return dict(blocks=values,span=span,overall=spread,warning=warn,gap_s=60,scope='Training times only. Time segments separated by >60s; these are not necessarily unique flights. Inspect differing takeoff origins or altitude references if flagged.')
+    return dict(blocks=values,span=span,overall=spread,warning=warn,gap_s=60,scope='Training times only. Segments split on clock changes, backwards time or gaps >60s; these are not necessarily unique flights. Inspect differing takeoff origins or altitude references if flagged.')
 def options(seq,alignment):
     from dense import quality,estimate
     # The baseline pose minus recorded residual is its geotag. Recover the same estimated

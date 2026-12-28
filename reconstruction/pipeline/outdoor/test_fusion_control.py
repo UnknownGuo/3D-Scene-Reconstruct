@@ -22,6 +22,10 @@ def result(program, model, dest):
         cameras=len((model / "stereo/fusion.cfg").read_text().splitlines()))
 
 
+class ReachedObservation(Exception):
+    pass
+
+
 class FusionScope(unittest.TestCase):
     def setUp(self):
         from test_recovery_bindings import WorkingSet
@@ -402,3 +406,137 @@ class FusionScope(unittest.TestCase):
         with self.assertRaises(ValueError):
             native()
         invoke.assert_called_once()
+
+    def managed_geometry(self, *, mapped=False):
+        import workflow
+        from coreio import fingerprint
+        from test_job_fixtures import matched_db
+
+        root = self.root
+        images = self.folder / "originals"
+        images.mkdir()
+        (root / "photos").mkdir()
+        source = load(root / "source.json")
+        for row in source["files"]:
+            raw = images / row["name"]
+            raw.write_bytes(row["name"].encode())
+            (root / "photos" / raw.name).symlink_to(raw)
+            row.update(rel_path=raw.name, sha256=sha(raw))
+        source.update(root=str(images), digest=fingerprint(source["files"]))
+        save(root / "source.json", source)
+        plan = root / "dense_plan.json"
+        save(plan, dict(load(plan), source=source["digest"]))
+        from PIL import Image
+        bound = load(root / "undistorted.json")
+        for item in self.fixture.rows:
+            item["size"] = [4, 3]
+            photo = self.fixture.model / "images" / item["name"]
+            Image.new("RGB", item["size"]).save(photo)
+            bound["images"][item["name"]] = sha(photo)
+        save(root / "undistorted.json", bound)
+        native, _ = self.native_run()
+        (root / "source.json").unlink()
+        if mapped:
+            # Restage after adding the signed source inventory.
+            save(root / "source.json", source)
+            shutil.rmtree(self.stage)
+            self.stage = self.fixture.staged()
+            (root / "source.json").unlink()
+
+        def stage(cmd, *args):
+            step = Path(cmd[1]).name
+            if step == "preflight.py":
+                save(root / "source.json", source)
+            elif step == "sfm.py":
+                save(root / "features.json", {})
+                matched_db(root)
+            elif step == "dense.py":
+                if mapped:
+                    self.probe()
+                    self.execute()
+                else:
+                    native()
+            elif step == "semantic.py":
+                folder = root / "masks"
+                save(folder / "binding.json", {"names": bound["images"]})
+                key = fingerprint(load(folder / "binding.json"))
+                rows = []
+                for name, digest in bound["images"].items():
+                    out = folder / (Path(name).stem + ".npz")
+                    np.savez(out, binding=key, input_sha=digest, name=name, rgb_shape=[3, 4, 3],
+                             dets="[]", p=np.zeros((7, 2, 2), "u1"))
+                    save(out.with_suffix(".npz.receipt.json"),
+                         dict(name=name, source=key, input_sha=digest, sha256=sha(out)))
+                    rows.append(dict(name=name, sha256=sha(out), counts={}))
+                save(root / "semantic.json", dict(source=key, frames=rows, counts={}))
+            elif step == "observation.py":
+                raise ReachedObservation
+            else:
+                self.fail("unexpected stage " + step)
+            return dict(exit=0)
+
+        self.enterContext(patch.object(workflow, "dependency", return_value={}))
+        execute = self.enterContext(patch.object(workflow, "safe_run", side_effect=stage))
+        self.enterContext(patch.object(workflow, "log"))
+
+        def run(goal="geometry"):
+            execute.reset_mock()
+            workflow.pipeline(root, "site", "batch", images, goal, None)
+            return execute.call_count
+
+        self.assertEqual(run(), 4)
+        self.assertEqual(run(), 0)
+        return run
+
+    def assert_dense_reuse(self, mapped):
+        run = self.managed_geometry(mapped=mapped)
+        name = self.fixture.names[0]
+        marker = self.root / "receipts/dense.json"
+        before = sha(marker)
+        for rel in ("stereo/fusion.cfg", "fused.ply.vis", "images/" + name,
+                    "sparse/images.bin", "stereo/depth_maps/" + name + ".geometric.bin",
+                    "stereo/normal_maps/" + name + ".geometric.bin"):
+            path = self.fixture.model / rel
+            data = path.read_bytes()
+            with self.subTest(rel=rel):
+                try:
+                    if path == self.fixture.cfg:
+                        path.write_bytes(data.split(b"\n", 1)[1])
+                    else:
+                        path.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+                    with self.assertRaises(ValueError):
+                        run()
+                finally:
+                    path.write_bytes(data)
+                self.assertEqual(sha(marker), before)
+                self.assertEqual(run(), 0)
+
+    def test_native_workflow_rechecks_dense_artifacts(self):
+        self.assert_dense_reuse(False)
+
+    def test_mapped_workflow_rechecks_dense_artifacts(self):
+        self.assert_dense_reuse(True)
+
+    def test_workflow_rejects_stale_semantic_artifact_before_observation(self):
+        run = self.managed_geometry()
+        for _ in range(2):
+            with self.assertRaises(ReachedObservation):
+                run("coarse")
+        record = self.root / "receipts/semantics.json"
+        prior = sha(record)
+        mask = self.root / "masks" / (Path(self.fixture.names[0]).stem + ".npz")
+        for path in (mask, mask.with_suffix(".npz.receipt.json")):
+            with self.subTest(path=path.name):
+                data = path.read_bytes()
+                try:
+                    if path == mask:
+                        path.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+                    else:
+                        save(path, dict(load(path), name="alien.jpg"))
+                    with self.assertRaises(ValueError):
+                        run("coarse")
+                finally:
+                    path.write_bytes(data)
+                self.assertEqual(sha(record), prior)
+                with self.assertRaises(ReachedObservation):
+                    run("coarse")

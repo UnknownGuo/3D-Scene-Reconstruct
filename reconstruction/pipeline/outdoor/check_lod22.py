@@ -21,7 +21,7 @@ from scene_pipeline.welded.compiler import SOURCE
 from scene_pipeline.welded.release import check_pair
 from test_exchange_bridge import _seal
 from test_job_fixtures import depth_job
-from scene_pipeline.calibration import FUSION_INPUTS, dense_sources
+from scene_pipeline.calibration import OBSERVATION_INPUTS, dense_sources
 from test_lod22_flow import survey
 
 
@@ -54,10 +54,13 @@ def checkpoint(job, raw, case, blender):
     save(plan, dict(load(plan), alignment=sha(root / "alignment.json")))
     # The synthetic image root and alignment now have their final identities.
     # Exercise the actual two-hop layout, including the physical pilot workspace.
-    for name in FUSION_INPUTS:
+    for name in OBSERVATION_INPUTS:
         (root / name).rename(pilot / name)
         (grade / name).symlink_to(pilot / name)
         (root / name).symlink_to(grade / name)
+    for name in ("semantic.json", "masks"):
+        require((root / name).samefile(pilot / name) and (grade / name).samefile(pilot / name),
+                "synthetic handoff lost semantic provenance")
     save(grade / "variant.json", dict(source=digest, parent=str(pilot)))
     depth = pilot / "depth.json"
     save(depth, dict(load(depth), execution=depth_job(pilot)))

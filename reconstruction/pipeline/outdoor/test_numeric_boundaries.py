@@ -141,3 +141,83 @@ class Encoding(unittest.TestCase):
                 scene_tools.load(self.path, frequency_hz=value)
             with self.subTest(value=value), self.assertRaises(ValueError):
                 rtmodel.frequency_params(cfg, "example", value)
+
+    def test_short_depth_rejects_nonfinite_payload(self):
+        path = self.path / "tiny.bin"
+        for value in (np.nan, np.inf, -np.inf):
+            path.write_bytes(b"1&1&1&" + np.asarray([value], dtype="<f4").tobytes())
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "non-finite"):
+                depth(path)
+
+    def test_single_cell_capacity_is_independent_of_frame_count(self):
+        q = SimpleNamespace(size=1, shape=(1, 1))
+        high = np.iinfo(np.uint16).max
+        def sample(n):
+            return pile(q, [(np.zeros(n, dtype=int), np.ones(n, dtype="f"))], [.5], "flat")
+        self.assertEqual(int(sample(high)[0].item()), high)
+        with self.assertRaisesRegex(ValueError, "capacity"):
+            sample(high + 1)
+
+    def test_bool_inside_sequences_is_not_an_index_or_position(self):
+        dest = self.path / "mixed.ply"
+        for mixed in ([True, 0], [1, np.bool_(False)]):
+            with self.subTest(groups=mixed), self.assertRaises(ValueError):
+                self.put(mixed)
+        for faces in ([[0, True, 2]], ((0, np.bool_(False), 2),)):
+            with self.subTest(faces=faces), self.assertRaises(ValueError):
+                storemesh(dest, self.v, faces)
+            with self.subTest(builder=faces), self.assertRaises(ValueError):
+                exchange.put(self.path, "example", "Bad", "terrain", self.v, faces,
+                             "asphalt", "observed")
+        xyz = self.v.tolist()
+        xyz[0][1] = False
+        with self.assertRaises(ValueError):
+            storemesh(dest, xyz, self.faces)
+        self.assertFalse(dest.exists())
+
+    def test_frequency_must_be_finite_and_positive_after_conversion(self):
+        from fractions import Fraction
+
+        for hz in (Fraction(1, 10**400), np.longdouble("1e-400"), 10**400):
+            with self.subTest(kind=type(hz)), self.assertRaises(ValueError):
+                rtmodel.frequency_hz({}, hz)
+
+    def test_building_family_and_inconsistent_components(self):
+        from scene_pipeline.welded import scene_tools
+
+        entities = {"Tower": dict(kind="building", children=["Wall"], meta={}),
+                    "Annex": dict(kind="building", children=["Podium"], meta={})}
+        model = dict(entities=entities, objects=[dict(id="Wall", entity="Tower"),
+                                                dict(id="Podium", entity="Annex")])
+        file = self.path / "manifest.json"
+        file.write_text(json.dumps(model))
+        self.assertEqual(smoke._families(scene_tools, self.path, entities), (["Tower"], {"Wall"}))
+        for bad in ([], ["Wall", "Wall"], ["Podium"], ["absent"]):
+            entities["Tower"]["children"] = bad
+            file.write_text(json.dumps(model))
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                scene_tools.assembly("Tower", directory=self.path)
+
+    def test_orphan_duplicate_and_unknown_owners(self):
+        from scene_pipeline.welded import scene_tools as api
+
+        valid = dict(id="Wall", entity="Tower")
+        entities = {"Tower": dict(kind="building", children=["Wall"], meta={})}
+        for objects in ([], [valid, valid], [dict(valid, entity="absent")]):
+            with self.subTest(objects=objects), self.assertRaises(ValueError):
+                api._validate_components(dict(entities=entities, objects=objects))
+        with self.assertRaisesRegex(ValueError, "removable root"):
+            smoke._families(None, self.path, {"orphan": dict(kind="building", meta={"parent": "missing"})})
+
+    def test_loaded_solver_options_use_actual_boolean_values(self):
+        from scene_pipeline.welded import scene_tools as api
+
+        valid = dict(diffraction=True, edge_diffraction=False)
+        path = self.path / "manifest.json"
+        path.write_text(json.dumps(dict(solver_options=valid)))
+        self.assertEqual(api.solver_options(self.path), valid)
+        for options in (dict(valid, diffraction=1), dict(valid, edge_diffraction=0.0),
+                        dict(valid, extra=False), {}, None):
+            path.write_text(json.dumps(dict(solver_options=options)))
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                api.solver_options(self.path)

@@ -67,14 +67,35 @@ def verify_maps(root, names):
                 'missing, alien or changed ' + folder)
 
 
+def verify_alignment(root, source):
+    record = load(root / "alignment.json")
+    require(source == record["source"] and record["model_sha"] == sha(root / "models.json")
+            and all(sha(root / "metric" / name) == h for name, h in record["hashes"].items()),
+            "alignment mismatch")
+
+
+def verify_completed(root):
+    """Reopen a managed stage without launching a solver or replacing any receipts."""
+    plan = load(root / "dense_plan.json")
+    names = plan["images"]
+    source = load(root / "source.json")
+    verify_alignment(root, source["digest"])
+    require(plan["source"] == source["digest"] and plan["alignment"] == sha(root / "alignment.json")
+            and set(names) <= {t["name"] for t in source["files"] if t["role"] == "model"},
+            "wrong dense inputs")
+    verify_images(root, names)
+    verify_maps(root, names)
+    verify_fusion(root, load(root / "fusion.json"))
+
+
 def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
     import pycolmap as pc
     from plyfile import PlyData
     dim=int(maxdim);require(480<=dim<=4096,'resolution')
     d=root/'mvs';rec=root/'metric'
     if not (root/'alignment.json').exists():align(root)
-    al=load(root/'alignment.json');src,seq=verified(root)
-    require(src['digest']==al['source'] and al['model_sha']==sha(root/'models.json') and all(sha(rec/q)==h for q,h in al['hashes'].items()),'alignment mismatch')
+    src,seq=verified(root)
+    verify_alignment(root, src['digest'])
     sparse=pc.Reconstruction(rec)
     names=sorted(sparse.images[i].name for i in sparse.reg_image_ids())
     require(set(names)<={t['name'] for t in seq},'not a model frame')

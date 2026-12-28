@@ -187,3 +187,42 @@ class SharedSurvey(unittest.TestCase):
                     fusion_workspace(root)
                 local.unlink()
                 moved.rename(local)
+
+    def test_semantic_manifest_and_masks_must_share_the_complete_handoff(self):
+        pilot, child = shared(self.base, True, True)
+        for at in (child, self.base / "floor"):
+            for name in ("masks", "semantic.json"):
+                link = at / name
+                target = link.readlink()
+                link.unlink()
+                if name == "masks":
+                    shutil.copytree(pilot/name, link)
+                else:
+                    shutil.copyfile(pilot/name, link)
+                with self.subTest(level=at.name, name=name), self.assertRaisesRegex(ValueError, "parent"):
+                    Survey(child)
+                if link.is_dir():
+                    shutil.rmtree(link)
+                else:
+                    link.unlink()
+                link.symlink_to(target)
+        self.assertEqual(Survey(child).proof["point_count"], 4389)
+
+    def test_in_progress_structure_requires_the_explicit_parent(self):
+        from observation import Scene
+        pilot, child = shared(self.base, True, True)
+        record = child/"structure.json"
+        complete = load(record)
+        record.unlink()
+        with self.assertRaises(ValueError):
+            Scene(child, check=False)
+        with self.assertRaises(ValueError):
+            Scene(child, check=False, pending_parent=pilot)
+        parent = self.base/"floor"
+        self.assertEqual(Scene(child, check=False, pending_parent=parent).packet("a.jpg")[0], [])
+        with self.assertRaises(ValueError):
+            Scene(child, pending_parent=parent)
+        save(record, complete)
+        with self.assertRaises(ValueError):
+            Scene(child, check=False, pending_parent=parent)
+        self.assertEqual(Survey(child).proof["point_count"], 4389)

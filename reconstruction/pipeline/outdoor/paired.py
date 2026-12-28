@@ -32,6 +32,17 @@ def start(key,variant,run='first'):
         child,photos=verified(dest)
         require(load(dest/'models.json')['source']==child['digest'],'sparse alignment')
         log('paired',dest,len(photos),record['resolutions'])
+
+
+def coordinate(value, *, origin=False):
+    raw = np.asarray(value, dtype=object)
+    require(raw.shape in ([(2,)] if origin else [(2,), (3,)])
+            and all(isinstance(v, (int, float, np.integer, np.floating))
+                    and not isinstance(v, (bool, np.bool_)) and math.isfinite(v) for v in raw),
+            "invalid pairing coordinate")
+    return raw[:2].astype(float)
+
+
 def associate(kind,a,b,oa,ob):
     require(kind in kinds,'class')
     paired=[]
@@ -45,10 +56,13 @@ def associate(kind,a,b,oa,ob):
     # retain the existing objective even for arbitrarily close costs.
     va, vb = (dict(sorted(records.items())) for records in (va, vb))
     one=list(va);two=list(vb)
+    oa, ob = coordinate(oa, origin=True), coordinate(ob, origin=True)
+    pa = np.array([coordinate(t.get("center")) for t in va.values()]).reshape(-1,2) + oa
+    pb = np.array([coordinate(t.get("center")) for t in vb.values()]).reshape(-1,2) + ob
+    require(np.isfinite(pa).all() and np.isfinite(pb).all(), "nonfinite pairing inputs")
     if one and two:
-        pa=np.array([t['center'] for t in va.values()])[:,:2]+oa
-        pb=np.array([t['center'] for t in vb.values()])[:,:2]+ob
         dist=cdist(pa,pb)
+        require(np.isfinite(dist).all(), "nonfinite pairing distance")
         val=np.zeros_like(dist)
         if kind=='building':
             aa=[translate(sh.from_geojson(t['polygon']),*oa) for t in va.values()]

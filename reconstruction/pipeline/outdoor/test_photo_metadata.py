@@ -157,3 +157,73 @@ class PhotoMetadata(unittest.TestCase):
         self.assertEqual([r["rel_path"] for r in ordered], ["1.JPG", "0.JPG", "2.JPG"])
         self.assertEqual(ordered[2]["role"], "duplicate")
         self.assertEqual(ordered[2]["duplicate_of"], ordered[1]["name"])
+
+    def test_check_zone_cannot_reorder_model_pairs(self):
+        import sfm
+        raw = self.root / 'raw'
+        raw.mkdir()
+
+        def write(i, zone):
+            stamp = f'2026-01-02T04:{i // 60:02d}:{i % 60:02d}{zone}'
+            data = self.timed_photo(stamp).read_bytes()
+            # Only generated frames. Keep the camera positions fixed per filename.
+            packet = (f'drone-dji:GpsLatitude="22" drone-dji:GpsLongitude="{12+i/10000}" '
+                      'drone-dji:RelativeAltitude="30"').encode()
+            (raw / f'{i:03d}.JPG').write_bytes(
+                data[:2] + b'\xff\xe1' + struct.pack('>H', len(packet)+2) + packet + data[2:])
+
+        def run(name):
+            target = self.root / name
+            target.mkdir()
+            ingest.stage(name, raw, target)
+            src, model = ingest.verified(target)
+            self.assertEqual(len(model), 188)
+            return src, model, set(sfm.pairs(model))
+
+        for i in range(200):
+            write(i, '+01:00' if i % 2 else 'Z')
+        before, models, pairs = run('zoned')
+        check = next(t for t in before['files'] if t['role'] == 'check' and t['dt'].endswith('Z'))
+        write(int(Path(check['filename']).stem), '')
+        after, other, changed = run('mixed')
+        roles = lambda r: {q['name']: (q['rel_path'], q['role']) for q in r['files']}
+        self.assertEqual(roles(before), roles(after))
+        self.assertEqual({q['name']: q for q in models}, {q['name']: q for q in other})
+        self.assertEqual((len(pairs - changed), len(changed - pairs)), (0, 0))
+        self.assertEqual(models, other)
+
+    def test_exif_offset_and_subseconds_have_distinct_sources(self):
+        stamp = '2026:01:02 05:00:00'
+        for endian in ('>', '<'):
+            for original in (True, False):
+                exif = Image.Exif()
+                exif.endian = endian
+                if original:
+                    exif[34665] = {36867: stamp, 36881: '+02:00', 37521: '251',
+                                   36880: '+01:00', 37520: '000001'}
+                else:
+                    exif[34665] = {36880: '+02:00', 37520: '251129'}
+                exif[306] = stamp
+                path = self.root / 'clock.JPG'
+                Image.new('RGB', (24, 20)).save(path, exif=exif)
+                for reader in (dji_meta.parse_one, ingest.index_one):
+                    with self.subTest(endian=endian, original=original, reader=reader.__name__):
+                        row = reader(path, self.root)
+                        fraction = '251000' if original else '251129'
+                        self.assertEqual(row['dt_sort'], '2026-01-02T03:00:00.' + fraction)
+                        self.assertEqual(row['dt_basis'], 'UTC')
+                        self.assertLess(row['dt_sort'], '2026-01-02T04:00:00')
+                        if reader is ingest.index_one:
+                            self.assertEqual(row['split_dt'], stamp)
+
+    def test_invalid_zone_is_not_implicitly_normalised(self):
+        for zone in ('+01:60', '-0061', '+24:00', '+0060', '+99:99'):
+            with self.subTest(zone=zone):
+                result = dji_meta.capture_time(None, None, '2026-01-02T04:00:00' + zone)
+                self.assertEqual(result['dt_source'], 'missing')
+        exif = Image.Exif()
+        exif[34665] = {36867: '2026:01:02 05:00:00', 36881: '+01:60'}
+        path = self.root / 'invalid.JPG'
+        Image.new('RGB', (24, 20)).save(path, exif=exif)
+        for reader in (dji_meta.parse_one, ingest.index_one):
+            self.assertEqual(reader(path, self.root)['dt_source'], 'missing')

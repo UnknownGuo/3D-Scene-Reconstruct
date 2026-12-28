@@ -66,3 +66,16 @@ class RegistrationTests(unittest.TestCase):
         sample=dict(digest=fingerprint(rows),files=rows)
         self.assertFalse(group_jobs(sample,dict(missing=[str(i)for i in range(25)],source=sample['digest'])))
 if __name__=='__main__':unittest.main()
+
+class GuidedClockTests(unittest.TestCase):
+    def test_guided_iso_neighbours_in_compatible_clock_only(self):
+        frames, poses = pseudo_views()
+        removed = poses.pop('0')
+        frames['0']['dt'] = '2026-01-02T04:00:00Z'
+        for i in range(1, 5):
+            frames[str(i)]['dt'] = f'2026-01-02T05:01:0{i}.999999+01:00'
+        frames['5']['dt'] = '2026-01-02T04:01:05Z'
+        frames['6']['dt'] = '2026:01:02 04:00:01'
+        center, _, record = predicted(frames['0'], frames, poses)
+        np.testing.assert_allclose(center, removed.projection_center(), atol=1.e-8)
+        self.assertEqual(record['neighbours'], ['1', '2', '3', '4'])

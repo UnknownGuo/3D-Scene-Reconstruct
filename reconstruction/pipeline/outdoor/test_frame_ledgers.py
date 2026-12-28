@@ -11,7 +11,7 @@ import numpy as np
 from scipy import ndimage  # load C extensions before temporary module doubles
 
 import coreio
-from test_job_fixtures import depth_job
+from test_job_fixtures import depth_job, semantic_job
 from coreio import fingerprint, load, save, sha
 
 
@@ -41,11 +41,9 @@ class FrameLedgers(unittest.TestCase):
             self.depth.append(dict(name=n, size=[2, 3],
                 z_sha=self.write("mvs/stereo/depth_maps/" + n + ".geometric.bin"),
                 n_sha=self.write("mvs/stereo/normal_maps/" + n + ".geometric.bin")))
-            self.semantic.append(dict(name=n, sha256=self.write("masks/" + Path(n).stem + ".npz")))
         (root / "mvs/stereo/fusion.cfg").write_text("".join(n + "\n" for n in names))
         save(root / "undistorted.json", dict(images=images))
-        save(root / "masks/binding.json", {})
-        save(root / "semantic.json", dict(source=fingerprint({}), frames=self.semantic))
+        self.semantic = semantic_job(root, images, 3, 2)
         save(root / "fusion.json", dict(cloud=self.write("mvs/fused.ply"), points=1))
 
         rec = SimpleNamespace(images={i: SimpleNamespace(name=n, has_pose=True)
@@ -110,7 +108,8 @@ class FrameLedgers(unittest.TestCase):
 
     def test_semantic_duplicate(self):
         rows = self.semantic + self.semantic[:1]
-        save(self.root / "semantic.json", dict(source=fingerprint({}), frames=rows))
+        path = self.root / "semantic.json"
+        save(path, dict(load(path), frames=rows))
         with self.assertRaises(ValueError):
             self.obs.Scene(self.root)
 
