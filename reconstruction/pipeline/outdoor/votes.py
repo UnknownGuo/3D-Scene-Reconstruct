@@ -34,8 +34,7 @@ class Rays:
 def breakdown(labels,A):
     return (labels[:,None]&(1<<np.arange(7)))>0,A>140
 def check_vote_capacity(q):
-    # Each registered frame can add at most one vote per cell and channel.
-    require(len(q.fs) <= np.iinfo(np.uint16).max, 'exceeded uint16 vote capacity')
+    check_view_count(len(q.fs))
 def fuse(q):
     check_vote_capacity(q)
     d=arrays(q.work/'cloud.npz')

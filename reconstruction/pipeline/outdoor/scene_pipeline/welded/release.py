@@ -60,16 +60,17 @@ def check_pair(work: Path):
     )
     require(
         rt["merge_shapes"] is False
-        and rt["all_positions_bitwise"]
-        and rt["all_indices_bitwise"]
-        and blend["topology_match"]
-        and blend["colors_match"]
-        and blend["terrain_all_faces_once"],
+        and rt.get("all_positions_bitwise") is True
+        and rt.get("all_indices_bitwise") is True
+        and blend.get("topology_match") is True
+        and blend.get("colors_match") is True
+        and blend.get("terrain_all_faces_once") is True,
         "unverified scene geometry",
     )
     worst = blend.get("max_vertex_m")
     require(
         blend.get("finite_geometry") is True
+        and blend.get("all_layers_world") is True
         and type(worst) in (int, float) and 0 <= worst < VERTEX_LIMIT_M,
         "unverified Blender vertex distances, rerun reopen.py",
     )

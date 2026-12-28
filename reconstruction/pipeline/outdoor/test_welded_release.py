@@ -18,7 +18,7 @@ from scene_pipeline.welded.release import Tools, check_pair, publish
 from scene_pipeline.welded.rtmodel import FACETS, readmesh
 
 
-def fixture(root, *, buildings=True):
+def fixture(root, *, buildings=True, trees=True, extent=10.):
     """Construct an editable terrain, two shared prototypes and an optional two-building cohort."""
     site = "synthetic"
     spec = Inputs(
@@ -50,7 +50,7 @@ def fixture(root, *, buildings=True):
         site,
         "Terrain",
         "terrain",
-        [[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]],
+        [[0, 0, 0], [extent, 0, 0], [extent, extent, 0], [0, extent, 0]],
         [[0, 1, 2], [0, 2, 3]],
         ["soil_dry", "asphalt"],
         "observed",
@@ -87,7 +87,7 @@ def fixture(root, *, buildings=True):
 
     book(
         spec.objects,
-        [solid(spec.objects, "Oak", 6, 1, "canopy"), solid(spec.objects, "Elm", 8, 1, "canopy")],
+        [solid(spec.objects, "Oak", 6, 1, "canopy"), solid(spec.objects, "Elm", 8, 1, "canopy")] if trees else [],
     )
     base = []
     changed = []
@@ -304,6 +304,7 @@ class ReleaseTests(unittest.TestCase):
                 rt_faces=md["faces"],
                 full=md["object_count"],
                 finite_geometry=True,
+                all_layers_world=True,
                 max_vertex_m=0.,
                 topology_match=True,
                 colors_match=True,
@@ -311,6 +312,18 @@ class ReleaseTests(unittest.TestCase):
             ),
         )
         check_pair(work)
+        for file, fields in (
+            ("rt_check.json", ("all_positions_bitwise", "all_indices_bitwise")),
+            ("blend_check.json", ("topology_match", "colors_match", "terrain_all_faces_once", "all_layers_world")),
+        ):
+            path = work / file
+            receipt = load(path)
+            for field in fields:
+                for bad in (False, "false", 0, 1, None):
+                    save(path, {**receipt, field: bad})
+                    with self.subTest(flag=field, value=bad), self.assertRaises(ValueError):
+                        check_pair(work)
+            save(path, receipt)
         report = work / "blend_check.json"
         verified = load(report)
         legacy = dict(verified)

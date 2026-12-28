@@ -1,14 +1,13 @@
 """Local package quick start for sionna-rt 2.2. Run inside the RT directory or import this module."""
 
 import json
-import math
 from pathlib import Path
 
 import numpy as np
 
 if __package__:
     from .geo import enu_to_local, from_local, to_enu, to_local
-    from .rtmodel import FACETS, frequency_params
+    from .rtmodel import FACETS, frequency_params, frequency_hz as resolve_frequency
 else:
     # In a standalone rt/ package these modules live next to this script.
     import sys
@@ -16,7 +15,7 @@ else:
     if __name__ == "__main__":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
     from geo import enu_to_local, from_local, to_enu, to_local
-    from rtmodel import FACETS, frequency_params
+    from rtmodel import FACETS, frequency_params, frequency_hz as resolve_frequency
 
 
 __all__ = [
@@ -41,14 +40,12 @@ def info(path=None):
 
 def load(directory=None, frequency_hz=None, *, exclude=()):
     """Configured radio properties from materials.json overwrite the XML defaults at load time."""
-    from sionna.rt import load_scene
-
     d = Path(directory or HERE).resolve()
     meta = info(d)
     cfg = json.loads((d / "materials.json").read_text(encoding="utf8"))
-    f = float(cfg["reference_frequency_hz"] if frequency_hz is None else frequency_hz)
-    if not math.isfinite(f) or f <= 0:
-        raise ValueError("Positive frequency required")
+    f = resolve_frequency(cfg, frequency_hz)
+    from sionna.rt import load_scene
+
     scene = load_scene(str(d / meta["scene"]), merge_shapes=False)
     scene.frequency = f
     for name in {row["material"] for row in meta["objects"]}:

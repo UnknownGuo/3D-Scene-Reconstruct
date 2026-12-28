@@ -63,6 +63,17 @@ def normalize(x, allowed, n):
     return np.array([allowed.index(m) for m in names], np.uint8)[inds.reshape(-1)]
 
 
+def face_groups(groups, count, *, scalar=False):
+    """One signed 32-bit label per triangle, or an integer scalar at the builder API."""
+    raw = np.asarray(groups)
+    bounds = np.iinfo(np.int32)
+    if raw.dtype.kind not in "iu" or (
+        raw.shape != (count,) and not (scalar and raw.ndim == 0)
+    ) or (raw.size and (int(raw.min()) < bounds.min or int(raw.max()) > bounds.max)):
+        raise ValueError("invalid face groups")
+    return np.broadcast_to(raw.astype("<i4", copy=False), (count,))
+
+
 def put(
     root, site, oid, kind, v, f, mat, evidence, groups=0, meta=None, transform=None, prototype=None
 ):
@@ -89,7 +100,7 @@ def put(
     n = len(f)
     m = normalize(mat, MAT, n)
     e = normalize(evidence, EV, n)
-    g = np.broadcast_to(np.asarray(groups, dtype="<i4"), (n,))
+    g = face_groups(groups, n, scalar=True)
     t = np.eye(4) if transform is None else np.asarray(transform, dtype="<f8")
     if (
         t.shape != (4, 4)
@@ -132,6 +143,7 @@ def read(path, coded=False):
         data = json.loads(str(z["header"]))
         for k in ("v", "f", "groups", "transform"):
             data[k] = z[k]
+        data["groups"] = face_groups(data["groups"], len(data["f"]))
         names = data.pop("materials")
         ev = data.pop("evidence")
         if coded:

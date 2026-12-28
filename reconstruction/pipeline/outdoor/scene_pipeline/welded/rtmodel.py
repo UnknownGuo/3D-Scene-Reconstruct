@@ -3,6 +3,7 @@
 import hashlib
 import math
 import os
+from numbers import Real
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -27,7 +28,15 @@ def _header(nv, nf):
 
 
 def storemesh(path, v, f):
-    v = np.ascontiguousarray(v, "<f4")
+    v, f = np.asarray(v), np.asarray(f)
+    if (v.ndim != 2 or v.shape[1] != 3 or not len(v) or v.dtype.kind not in "fiu"
+            or f.ndim != 2 or f.shape[1] != 3 or not len(f) or f.dtype.kind not in "iu"
+            or int(f.min()) < 0 or int(f.max()) >= len(v) or int(f.max()) > np.iinfo(np.int32).max):
+        raise ValueError("invalid PLY triangle inputs")
+    with np.errstate(over="ignore"):
+        v = np.ascontiguousarray(v, "<f4")
+    if not np.isfinite(v).all():
+        raise ValueError("invalid PLY positions")
     f = np.ascontiguousarray(f, "<i4")
     q = np.empty(len(f), DT)
     q["n"] = 3
@@ -64,7 +73,17 @@ def readmesh(path):
         return v, t["f"].copy()
 
 
+def frequency_hz(config, value):
+    """Only None selects the material reference frequency, in Hz."""
+    if value is None:
+        value = config["reference_frequency_hz"]
+    if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value) or value <= 0:
+        raise ValueError("Positive frequency required")
+    return float(value)
+
+
 def frequency_params(config, mat, freq):
+    freq = frequency_hz(config, freq)
     section = config["materials"][mat]
     p = section["parameters"].copy()
     nearest_hz = round(freq)
@@ -90,7 +109,7 @@ def frequency_params(config, mat, freq):
 
 def emit_xml(folder, objects, materials, filename="scene.xml", freq=None):
     root = ET.Element("scene", version="2.1.0")
-    freq = freq or materials["reference_frequency_hz"]
+    freq = frequency_hz(materials, freq)
     for name in sorted({m["material"] for m in objects}):
         bsdf = ET.SubElement(root, "bsdf", type="radio-material", id="mat-field_" + name)
         for key, value in frequency_params(materials, name, freq).items():

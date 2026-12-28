@@ -12,6 +12,33 @@ from scene_pipeline.welded.release import Tools, publish
 from test_welded_release import fixture
 
 
+def check_terrain_only(root, tools):
+    """Check that no removable family is required, then inject evidence-only drift."""
+    src = fixture(root / "only_ground", buildings=False, trees=False, extent=200.)
+    folder = publish(src, root / "terrain", tools)
+    report = folder / "smoke.json"
+    subprocess.run([tools.rt_python, "-I", SOURCE / "smoke.py", folder / "rt", report], check=True)
+    result = load(report)
+    require(result["passed"] and result["family_removal"] == "N/A"
+            and not result["removed"] and result["objects"] == result["remaining"],
+            "terrain-only scope changed")
+    altered = root / "altered"
+    altered.mkdir()
+    (altered / "rt").symlink_to(folder / "rt", target_is_directory=True)
+    blender = [tools.blender, "-b", "--factory-startup", "-t", "2", "--disable-autoexec"]
+    # A tiny change in scale displaces the extremes of this 200 m fixture by about 4 mm.
+    inject = ("import bpy,sys; bpy.data.objects['EV_Terrain'].scale.x = 1.00004; "
+              "bpy.ops.wm.save_as_mainfile(filepath=sys.argv[-1], copy=True)")
+    model = altered / "model.blend"
+    subprocess.run([*blender, folder / "model.blend", "--python-exit-code", "4",
+                    "--python-expr", inject, "--", model], check=True)
+    bad = subprocess.run([*blender, model, "--python-exit-code", "4",
+                          "--python", SOURCE / "reopen.py", "--", altered],
+                         capture_output=True, text=True)
+    require(bad.returncode == 4 and "vertex displacement" in (bad.stdout + bad.stderr)
+            and not (altered / "blend_check.json").exists(), "evidence-only scale drift accepted")
+
+
 def check(root, tools):
     site = fixture(root / "builders")
     empty = fixture(root / "empty", buildings=False)
@@ -39,6 +66,7 @@ def check(root, tools):
             "max vertex error (m)",
             load(folder / "blend_check.json")["max_vertex_m"],
         )
+    check_terrain_only(root, tools)
     for obj in ("First", "Second", "Oak", "Elm"):
         filename = Path("rt/meshes") / (obj + ".ply")
         identical = sha(outputs["lod1"] / filename) == sha(outputs["lod22"] / filename)

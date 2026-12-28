@@ -13,9 +13,15 @@ def project(x,f):
  return u,z,ok
 def depth(p):
  with open(p,'rb') as f:
+  # The 128-byte header probe may read less than 128 bytes on tiny maps.
   h=f.read(128).split(b'&',3);check(len(h)==4,'short header')
   w,j,c=map(int,h[:3]);check(w>0 and j>0 and c==1,'depth shape')
-  f.seek(128-len(h[3]));return np.fromfile(f,'<f4').reshape(j,w)
+  start=f.tell()-len(h[3])
+  check(os.fstat(f.fileno()).st_size==start+w*j*np.dtype('<f4').itemsize,'depth length')
+  f.seek(start)
+  values=np.fromfile(f,'<f4',count=w*j).reshape(j,w)
+  check(np.isfinite(values).all(),'non-finite depth')
+  return values
 def align(A,B):
  u,d,v=np.linalg.svd((B-B.mean(0)).T@(A-A.mean(0)))
  e=np.array([1.,1.,np.sign(np.linalg.det(u@v))]);R=(u*e)@v

@@ -52,8 +52,8 @@ def _families(api, folder, entities):
             selected.append(first)
     if not selected:
         canopy = next((i for i, value in roots.items() if value == "canopy"), None)
-        _check(canopy is not None, "family removal needs a vehicle, bridge or canopy")
-        selected.append(canopy)
+        if canopy is not None:
+            selected.append(canopy)
 
     removed = set()
     for key in selected:
@@ -102,6 +102,7 @@ def run(folder, report, *, frequency_hz=3.5e9, ablation_hz=4.9e9, point_m=(4.511
         "site": manifest["site"],
         "stage": manifest["stage"],
         "objects": len(names),
+        "family_removal": "PASS" if picked else "N/A",
         "removed": sorted(family),
         "originals": picked,
         "remaining": len(changed.objects),

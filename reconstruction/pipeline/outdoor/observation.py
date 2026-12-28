@@ -143,7 +143,13 @@ def segmented(k,z,size,qs):
             out[i,u]=a+(b-a)*(g-lo)
     return out
 
+def check_view_count(count):
+    # Counts persist as uint16. Each registered frame contributes at most one vote per cell.
+    require(count <= np.iinfo(np.uint16).max, 'exceeded uint16 vote capacity')
+
+
 def pile(q,lists,qs,prefix):
+    check_view_count(len(lists))
     N=q.size;k0=np.zeros(N,'u2');agree=np.zeros_like(k0)
     n=sum(len(a) for a,b in lists)
     log('grouping',prefix,n,'observations',N,'cells')
@@ -154,13 +160,16 @@ def pile(q,lists,qs,prefix):
         loc=[np.searchsorted(a,[start,end]) for a,b in lists]
         k=np.concatenate([a[m:M] for (a,b),(m,M) in zip(lists,loc)])-start
         z=np.concatenate([b[m:M] for (a,b),(m,M) in zip(lists,loc)])
-        k0[start:end]=np.bincount(k,minlength=end-start)
+        counts=np.bincount(k,minlength=end-start)
+        check_view_count(counts.max(initial=0))
+        k0[start:end]=counts
         v=segmented(k,z,end-start,qs)
         out[:,start:end]=v
         agree[start:end]=np.bincount(k[np.abs(z-v[len(qs)//2,k])<=.55],minlength=end-start)
     return k0.reshape(q.shape),agree.reshape(q.shape),out.reshape(len(qs),*q.shape)
 def survey(q,override=None):
     from domain import grade
+    check_view_count(len(q.names))
     f,num,rgb=cloud_grid(q,override)
     log('cloud gridded',q.bounds,q.shape)
     lists=[];ptr=[0]

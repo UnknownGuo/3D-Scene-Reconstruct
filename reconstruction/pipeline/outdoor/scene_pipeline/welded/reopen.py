@@ -74,7 +74,7 @@ def geo(ob, v, f, attr):
         # A single NaN would hide every other displacement in this reduction.
         req(np.isfinite(err).all(), (ob.name, "nonfinite vertex error", i))
         maxd = max(maxd, float(np.max(err)))
-    req(maxd < VERTEX_LIMIT_M, (ob.name, maxd))
+    req(maxd < VERTEX_LIMIT_M, (ob.name, "vertex displacement", maxd))
     for k, key in zip(
         ("source_code", "region_id", "radio_class", "surface_role"),
         ("evidence", "group", "material", "role"),
@@ -115,8 +115,16 @@ def _layers(s, md):
         and all(x.name.startswith("0" + str(i)) for i, x in enumerate(s.view_layers, 1)),
         "view layer contract",
     )
-    for lay in s.view_layers:
-        lay.update()
+    # A hidden layer may still have unevaluated object transforms after a cold open.
+    # Activate each dependency graph before reading world-space vertices.
+    window = bpy.context.window
+    previous = window.view_layer
+    try:
+        for lay in s.view_layers:
+            window.view_layer = lay
+            lay.update()
+    finally:
+        window.view_layer = previous
     full, edit, ev = map(record, s.view_layers)
     req(
         set(full) == {x["id"] for x in md["objects"]} and len(full) == md["object_count"],
@@ -158,11 +166,8 @@ def _objects(md, rt, src, reader, full, edit, ev):
             continue
         b = edit[key]
         e = ev[key]
-        req(
-            b.data == e.data
-            and np.allclose(np.array(b.matrix_world), np.array(e.matrix_world), atol=0.00005),
-            ("evidence alignment", key),
-        )
+        req(b.data == e.data, ("evidence mesh", key))
+        worst = max(worst, geo(e, v, f, attr))
         evcheck(e)
         req(b.data.as_pointer() not in distinct, ("edit mesh not independent", key))
         distinct.add(b.data.as_pointer())
@@ -221,9 +226,8 @@ def _terrain(md, rt, src, reader, edit, ev):
             "missing or repeated terrain face",
         )
     error = geo(edit["Terrain"], v, f, att)
-    req(ev["Terrain"].data == edit["Terrain"].data
-        and np.allclose(np.array(ev["Terrain"].matrix_world),
-                        np.array(edit["Terrain"].matrix_world), atol=0.00005), "master reference")
+    req(ev["Terrain"].data == edit["Terrain"].data, "master reference")
+    error = max(error, geo(ev["Terrain"], v, f, att))
     evcheck(ev["Terrain"])
     return error
 
@@ -291,6 +295,7 @@ def run(candidate):
         "checked_prototypes": sorted(tested),
         "separate_edit_meshes": independent,
         "finite_geometry": True,
+        "all_layers_world": True,
         "max_vertex_m": worst,
         "terrain_all_faces_once": True,
         "colors_match": True,

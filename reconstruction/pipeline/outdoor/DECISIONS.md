@@ -75,3 +75,9 @@
 - 日志采用最后一次任务的确认状态，外层和直接入口都检查执行返回码、参数、程序与输入。映射控制要求输入、探针、重复结果和输出一一一致。沿用原融合算法、物理单位、帧角色、缓存选择和验收阈值，旧记录没有完整证明时明确报错。
 - E1e-M1 按 [pathlib 的直接链接读取](https://docs.python.org/3.12/library/pathlib.html#pathlib.Path.readlink)（PSF）逐级复核。声明父级或部分共享都触发整组校验。只比较三个相机目录的同一性不能排除点云和回执被单独更换。
 - E1e-M2。核对 [COLMAP 3.12.6 的清单生成](https://github.com/colmap/colmap/blob/3.12.6/src/colmap/image/undistortion.cc)与[实际融合读取](https://github.com/colmap/colmap/blob/3.12.6/src/colmap/mvs/fusion.cc)（BSD-3-Clause）。实际进程在缺一帧时仍可能成功。仅比较前后摘要会接受从开始就错误的清单，纯集合又会丢失重复信息。全量入口共用唯一注册帧和有重复计数的排序校验，允许起始顺序不同。新回执同时保存原始字节摘要，旧回执只可证明现时集合。代价为线性读和排序，不修改求解器。限帧探针始终独立。
+
+## E2 · 数值范围和交付复开
+
+[通用规则] S-02、S-03、S-04、#238、#240、#243、#244。深度文件按 [COLMAP 混合格式](https://colmap.github.io/format.html#depth-and-normal-maps)（BSD-3-Clause）从实际头尾位置计算载荷长度。图像、计数、三角索引和分组在强制转换前用 [NumPy 整数范围](https://numpy.org/doc/stable/reference/generated/numpy.iinfo.html)（BSD-3-Clause）校验。投票为 uint16，面号与标签为有符号 int32。盲目扩容会改变已有交换格式。
+
+[通用规则] 缺省频率与无效频率有不同含义。没有可移除对象时明确记录不适用，其余载入和物理检查仍执行。复开 [Blender 视图层](https://docs.blender.org/api/current/bpy.types.ViewLayer.html)（GPL-2.0-or-later）后先激活依赖图，再检查编辑层、证据层和渲染层的世界坐标。只比较数据块或矩阵近似值会漏掉长基线上的微小比例变化。代价是多层顶点读回。保留原误差上限和严格布尔标记，不把合成场景的注入量作为参数。
