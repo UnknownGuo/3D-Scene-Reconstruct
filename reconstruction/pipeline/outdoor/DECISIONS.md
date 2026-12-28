@@ -49,3 +49,18 @@
 - [通用规则] 岸高范围与水位距离约束曾分别写在投票和回读两处。共用原有 0.45 m 和 0.52 m 定义，比较方式不变。水域 52 项回归通过。
 
 - [通用规则] 双端读回成功时，轮胎仍可能穿地或悬空。A5 车辆接地子项单列四点与整胎证据，绑定 LoD1 交换和双端清单，异常件保留供复核。64 项相关测试通过，真实双端合成件下移 0.25 m 与上移 0.50 m 各 8/8 轮异常，接地均判失败。
+
+## CP01 · 复核与选型
+
+[通用规则] 同输入复核中，原 512 个测试方法全部保留，增加 46 个。实物几何未变仍能出现回执误判。按阶段区分缓存、签名、物理重建和验收。保留原始 ID、检测失败、回退原因和全部样本。下表为候选与验证成本，选型须以本项目实测为准。这里只记录参考设计，未引入新依赖，许可证仅指上游主体。
+
+|问题|选择与成本|比较路径和暂缓原因|
+|---|---|---|
+|恢复、模板和来源|沿用 [Python 原子替换](https://docs.python.org/3.12/library/os.html#os.replace)（PSF）与 [SQLite 只读查询](https://docs.python.org/3.12/library/sqlite3.html#how-to-work-with-sqlite-uris)（SQLite 为公有领域）。追加明细取完整终态、绑定字节和帧，额外成本为顺序读取。|[DVC](https://dvc.org/doc/user-guide/pipelines/defining-pipelines)（Apache-2.0）和 [Snakemake](https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html)（MIT）能管理文件依赖。迁移现有两种回执、离线包和 GPU 锁的成本较高，且不能替代物理量校验。|
+|帧索引和稠密数据|保留 [COLMAP 深度及一致性格式](https://colmap.github.io/format.html) 与 [匹配表](https://colmap.github.io/database.html)（BSD-3-Clause）。在已有网格上保留实际观测层和可见帧，先核内存与跨层歧义。|[Open3D TSDF](https://www.open3d.org/docs/release/tutorial/t_reconstruction_system/integration.html)（MIT）需要额外体素存储及融合，以局部面检验为候选，不能自动取代逐帧取证。|
+|语义与格式|[NumPy](https://numpy.org/doc/stable/reference/generated/numpy.iinfo.html)（BSD-3-Clause）校验真实值域、计数和掩膜像素。沿用原帧角色与现有编码。|[COCO 掩码接口](https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/mask.py)（BSD 系列）提供压缩与面积计算。更换编码须迁移旧包及坐标顺序，先比较等价性。|
+|水体隔离|[SciPy 连通分量](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.label.html) 与 [受限传播](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_propagation.html)（BSD-3-Clause）可对去阻后的湿格分体。新增整图标签和逐体证据计算。|[OpenCV 连通分量](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html)（4.5 以上 Apache-2.0）也支持四邻，替换时须对齐输入编码、连通定义及编号顺序。|
+|岸墙、壳体及交集|优先 [Shapely 节点化](https://shapely.readthedocs.io/en/stable/reference/shapely.node.html)（BSD-3-Clause，GEOS 另计）和 [Manifold](https://github.com/elalish/manifold)（Apache-2.0），复算体积、退化和来源。|[CGAL](https://doc.cgal.org/latest/Polygon_mesh_processing/index.html) 的精确几何可作复核。不同包采用 GPL、LGPL 或商业许可，新增原生部署与链接前须分别核对。|
+|屋顶与回退|[SciPy 有界最小二乘](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html)（BSD-3-Clause）候选含两端点及水平脊。以实际三角网复验，保留原候选和原晋级门槛。|[roofer](https://github.com/3DBAG/roofer)（GPL-3.0）需适配输入、证据和提交协议。[直骨架](https://doc.cgal.org/latest/Straight_skeleton_2/index.html) 不直接约束实测脊高。|
+|交付与实物|[Blender](https://www.blender.org/about/license/)（GPL-2.0-or-later）在独立进程复开，逐层检查世界坐标和实际编辑效果。[Sionna RT](https://github.com/NVlabs/sionna-rt)（Apache-2.0）按原设置求解，代价为逐站射线时间。|[Mitsuba](https://mitsuba.readthedocs.io/en/stable/src/api_reference.html)（BSD 系列）适合几何遮挡和位置检查，单独求交不能证明无线电路径存在。|
+|模块边界|[Python AST](https://docs.python.org/3/library/ast.html) 及 [graphlib](https://docs.python.org/3/library/graphlib.html)（PSF）便于离线检查导入边，动态导入另行冷启验证。|[Import Linter](https://github.com/import-linter/import-linter)（BSD-2-Clause）可声明分层限制，启用前需处理单文件分发和历史入口。|
