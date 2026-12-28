@@ -114,10 +114,16 @@ def predict(root):
             frame_sha = sha(tmp)
             save(receipt, dict(name=name, source=key, input_sha=digest, sha256=frame_sha))
             tmp.replace(out)
-        cnt=Counter(t['cid'] for t in det if 'mask' in t);totals.update(cnt)
+        cnt = Counter(ob['cid'] for ob in det if 'mask' in ob)
+        if completed is not None:
+            require(completed[name].get('counts') == {str(k): v for k, v in cnt.items()},
+                    'mask counts differ for ' + name)
+        totals.update(cnt)
         per.append(dict(name=name,counts=cnt,sha256=frame_sha))
         if i%5==0 or i+1==len(images):log('frame',i+1,'of',len(images),'masks',dict(totals),'sec',round(time.monotonic()-before))
-    if completed is None:
+    if completed is not None:
+        require(batch.get('counts') == {str(k): v for k, v in totals.items()}, 'batch mask counts differ')
+    else:
         save(manifest,dict(source=key,frames=per,counts=totals,peak_MiB=torch.cuda.max_memory_allocated()/2**20))
 if __name__=='__main__':
     root=path_for(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else 'first')

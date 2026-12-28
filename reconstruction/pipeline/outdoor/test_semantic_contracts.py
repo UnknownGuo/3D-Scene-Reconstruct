@@ -204,6 +204,17 @@ class Cache(ModelStandins):
             semantic.predict(self.root)
         self.assertEqual(self.manifest.read_bytes(), before)
 
+    def test_complete_manifest_checks_per_frame_and_batch_counts(self):
+        semantic.predict(self.root)
+        original = self.manifest.read_bytes()
+        for row in ("frame", "batch"):
+            batch = json.loads(original)
+            target = batch["frames"][0] if row == "frame" else batch
+            target["counts"] = {"1": 1000}
+            save(self.manifest, batch)
+            with self.subTest(row=row), self.assertRaisesRegex(ValueError, "counts"):
+                semantic.predict(self.root)
+
     def test_packet_checks_even_previously_receipted_payloads(self):
         semantic.predict(self.root)
         original = arrays(self.out)
