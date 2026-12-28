@@ -119,9 +119,19 @@ def reseat(s,a,built):
             for key in ['center','R','bottom','yaw','wheel_source','residual']:q[key]=t[key]
             records.append(rec);break
     post=ring(a,inv)
+    accepted={r['id']:r['high'] for r in records}
+    wheel_limit=CFG['road']['contact_m']
     for q in inv:
         if q['status']=='candidate':continue
-        q['review']=[v for v in q['review'] if v not in ('temporary support','wheel height')]
+        q['review']=[v for v in q['review'] if v!='temporary support']
+        # A small point residual cannot clear a prior warning on its own.
+        # Only an accepted placement has a fresh worst-case check of both diagonals.
+        residual=np.asarray(q.get('residual'),float)
+        ok=residual.shape==(4,) and np.all(np.abs(residual)<=wheel_limit)
+        if q['id'] in accepted:
+            ok=ok and 0<=accepted[q['id']]<=wheel_limit
+            if ok:q['review']=[v for v in q['review'] if v!='wheel height']
+        if not ok and 'wheel height' not in q['review']:q['review'].append('wheel height')
         if not np.isin(q['wheel_source'],[1,2]).all():q['review'].append('temporary support')
         if post[q['id']] is None or abs(post[q['id']])>.2:q['review'].append('road height unverified')
         if q['review']:q['status']='review'
