@@ -115,3 +115,115 @@ class MatchReceipts(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.extract(self.root, self.src)
         self.pc.incremental_mapping.assert_called_once()
+
+    def test_mapper_cannot_replace_the_match_receipt(self):
+        self.valid_pair()
+
+        def mutate(*args, **kwargs):
+            save(self.receipt, dict(load(self.receipt), tested=2))
+            return {}
+
+        self.pc.incremental_mapping.side_effect = mutate
+        with self.assertRaisesRegex(ValueError, "match receipt"):
+            self.extract(self.root, self.src)
+        self.assertFalse((self.root / "models.json").exists())
+        self.pc.incremental_mapping.assert_called_once()
+
+    def test_mapper_writes_never_modify_verified_matches_even_on_retry(self):
+        from coreio import sha
+        self.valid_pair()
+        original = self.root / "matches.db"
+        before = sha(original)
+        calls = []
+
+        def mapper(db, *args, **kwargs):
+            calls.append(Path(db))
+            self.assertEqual(sha(db), before)
+            writer = sqlite3.connect(db)
+            try:
+                writer.execute("PRAGMA user_version = 17")
+                writer.commit()
+            finally:
+                writer.close()
+            self.assertNotEqual(sha(db), before)
+            raise InterruptedError("stopped in mapper")
+
+        self.pc.incremental_mapping.side_effect = mapper
+        for _ in range(2):
+            with self.assertRaisesRegex(InterruptedError, "stopped in mapper"):
+                self.extract(self.root, self.src)
+            self.assertEqual(sha(original), before)
+            self.assertEqual(load(self.receipt)["database"], before)
+            self.assertFalse(calls[-1].exists())
+            self.assertFalse((self.root / "models.json").exists())
+        self.assertNotEqual(calls[0], calls[1])
+        self.pc.match_exhaustive.assert_called_once()
+
+    def test_wrong_mapper_copy_is_refused_before_solver(self):
+        import shutil
+        from coreio import sha
+        self.valid_pair()
+        original = self.root / "matches.db"
+        before = sha(original)
+        copied = []
+
+        def bad_copy(src, dest):
+            copied.append(Path(dest))
+            return Path(dest).write_bytes(b"incomplete database")
+
+        with patch.object(shutil, "copyfile", side_effect=bad_copy):
+            with self.assertRaisesRegex(ValueError, "copy"):
+                self.extract(self.root, self.src)
+        self.pc.incremental_mapping.assert_not_called()
+        self.assertEqual(len(copied), 1)
+        self.assertFalse(copied[0].exists())
+        self.assertEqual(sha(original), before)
+        self.assertFalse((self.root / "models.json").exists())
+
+    def test_live_database_change_during_mapping_still_blocks_publication(self):
+        self.valid_pair()
+        def mutate(*args, **kwargs):
+            self.db.executescript("UPDATE matches SET rows=16;")
+            return {}
+        self.pc.incremental_mapping.side_effect = mutate
+        with self.assertRaisesRegex(ValueError, "match database changed"):
+            self.extract(self.root, self.src)
+        self.assertFalse((self.root / "models.json").exists())
+        with self.assertRaisesRegex(ValueError, "match database changed"):
+            self.extract(self.root, self.src)
+        self.pc.incremental_mapping.assert_called_once()
+
+
+class RealMapper(unittest.TestCase):
+    def test_pycolmap_writer_and_stage_reopen_share_the_original_match_receipt(self):
+        from coreio import sha
+        from test_gap_solver import survey
+        import sfm
+        from workflow import stage_outputs
+
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        sample = folder / "synthetic"
+        sample.mkdir()
+        survey(sample)
+        root = folder / "fresh"
+        root.mkdir()
+        (sample / "photos").rename(root / "photos")
+        source = load(sample / "source.json")
+        save(root / "source.json", source)
+        files = ["features.json", "matches.json", "models.json"]
+        model = sfm.extract(root, source)
+        self.assertEqual(model.num_reg_images(), len(source["files"]))
+        self.assertGreater(model.num_points3D(), 0)
+        self.assertEqual(stage_outputs(root, "sparse", files), files)
+        receipt = load(root / "matches.json")
+        self.assertGreater(receipt["verified15"], 0)
+        self.assertEqual(sha(root / "matches.db"), receipt["database"])
+        hashes = [sha(root / f) for f in files]
+        reopened = sfm.extract(root, source)
+        self.assertEqual(reopened.num_reg_images(), model.num_reg_images())
+        self.assertEqual(reopened.num_points3D(), model.num_points3D())
+        self.assertEqual([sha(root / f) for f in files], hashes)
+        self.assertEqual(stage_outputs(root, "sparse", files), files)
+        (root / "matches.db").write_bytes((root / "matches.db").read_bytes() + b"changed")
+        with self.assertRaisesRegex(ValueError, "changed sparse results"):
+            stage_outputs(root, "sparse", files)

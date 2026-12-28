@@ -121,3 +121,9 @@
 - **CP02d-M1**。推理结束时才核验全量摘要，失败的帧在复原权重后仍能混入重试。比较 [Python 文件摘要](https://docs.python.org/3/library/hashlib.html#file-hashing)及[文件状态](https://docs.python.org/3/library/os.html#os.stat_result)（PSF-2.0）。逐帧读遍全部大模型的成本高，只把结果暂存到整批结束才发布还会损失中断前的可用进度。保留每次运行前后的内容摘要，模型实际载入后再核一次。当前进程在每帧签认前检查已绑定权重、配置、代码及检测器目录的设备、文件号、大小、元数据和内容修改时刻。新进程始终重算摘要。文件状态只作为进程内变动信号，不能单独证明相同内容，也不承诺跨主机或所有文件系统上的瞬时变动均可检出。同一调用中只改时间也可能保守拒绝，恢复原内容后可续跑。实际两解释器核验一致，446 次状态核查约 0.075 秒，这一项不含推理。
 - **CP02d-m1**。对照 [SAM 2 加载实现](https://github.com/facebookresearch/sam2/blob/main/sam2/build_sam.py)（Apache-2.0）和 [Hydra 配置组合](https://hydra.cc/docs/advanced/compose_api/)（MIT）。本环境实际解析路径为 SAM 2 包内 YAML。核实载入配置与包内模型定义相同，登记该文件内容及发行包版本，保留已有的权重摘要。未新增对配置系统的调用或联网加载。其他自定义搜索路径需要独立核验。
 - **CP02d-M2**。比较 NumPy（BSD-3-Clause）的[缺失项检查](https://numpy.org/doc/stable/reference/generated/numpy.ma.is_masked.html)和[显式填充](https://numpy.org/doc/stable/reference/generated/numpy.ma.MaskedArray.filled.html)。同一写入接口处理标签、坐标和索引，常数填充会伪造来源或几何。遇到实际缺失即拒绝，保留全部有效的掩码数组和显式 unknown。双三角地形、数值、名称、面组及变换分别验证。以上仅防止同批已复现的错误复用和隐式转换，不新增建模策略。
+
+## CP02-C2　配准写入与匹配凭证隔离
+
+- 本批处理冷跑中直接触发的稀疏交接失败。匹配报告按整个数据库文件签认。实际求解完成后数据库计数仍一致，文件摘要已经变化，工作流正确拒绝签发稀疏完成凭证。旧实景运行缺求解前的完整副本，不对其变化范围作推断。合成 13 帧实测原生求解后 SQL 导出一致，文件头以外的字节一致，零基偏移 27 和 95 不同。两处分别落在 [SQLite 文件头](https://www.sqlite.org/fileformat2.html)（公有领域）的文件变更计数和版本有效性标记中。
+- 比较 [SQLite 在线备份](https://www.sqlite.org/backup.html)（公有领域）、[Python 文件复制](https://docs.python.org/3/library/shutil.html#shutil.copyfile)与[临时目录](https://docs.python.org/3/library/tempfile.html#tempfile.TemporaryDirectory)（PSF-2.0）。在线备份适于活动数据库。这里持有任务独占锁并核过日志已合并，选择在同一工作目录为每次求解复制完整文件，按原签认值验证副本，再交给 PyCOLMAP。返回后重核原回执与原库，副本只供该轮求解。保持原有按字节、匹配分母和持久化日志检查。禁止跳过文件头、报错后重签原库或把计数相同视为文件相同。
+- 代价为求解期间多一份数据库及文件读写，另有原库复核成本。正常返回或异常展开后回收副本，不能保证强制终止时清除所有临时目录，重试不复用它们。实际 CPU 求解、写入中断重试、错误复制、原库或回执漂移、已有结果重开及修改拒绝均有测试。
