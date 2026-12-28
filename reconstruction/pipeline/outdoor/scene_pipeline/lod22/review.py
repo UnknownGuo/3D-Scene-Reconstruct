@@ -16,7 +16,7 @@ from .conflicts import Contacts, replay
 from .decisions import unique_rows
 from .observations import Survey
 from .policy import decision, priority
-from .snapshot import Inputs, resolve
+from .snapshot import Inputs, checked_exchange, resolve
 
 
 def _read(part, site, *, coded=False):
@@ -243,13 +243,8 @@ def regularize(coarse: Path, inputs: Inputs, dest: Path) -> Inputs:
     )
     receipt = inputs.base.parent / "exchange.json"
     binding = sha(receipt)
-    book = load(receipt)
     snapshot = resolve(inputs)
-    require(
-        (book["site"], book["receipts"], book["geo_sha"])
-        == (inputs.site, snapshot.receipts, snapshot.geo_sha),
-        "different LoD1 exchange",
-    )
+    book = checked_exchange(inputs, snapshot.receipts, snapshot.geo_sha, binding)
     hashes = book["inputs"]
     require(outputs_match(coarse, hashes, hashes), "changed assembly before review")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -259,7 +254,7 @@ def regularize(coarse: Path, inputs: Inputs, dest: Path) -> Inputs:
         require(
             sha(receipt) == binding
             and resolve(inputs) == snapshot
-            and all(sha(p.path) == p.digest for p in snapshot.parts if p.assembly == "base")
+            and all(sha(p.path) == p.digest for p in snapshot.parts if p.kind != "terrain")
             and outputs_match(coarse, hashes, hashes),
             "inputs changed during review",
         )

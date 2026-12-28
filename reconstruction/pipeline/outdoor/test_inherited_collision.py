@@ -1,14 +1,19 @@
 """Regression for non-building scene obstacles in the real review path."""
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
 from coreio import load, save, sha
 from scene_pipeline.bridge import build_exchange
+from scene_pipeline.lod22 import review
 from scene_pipeline.lod22.conflicts import pair
 from scene_pipeline.lod22.review import regularize
+from scene_pipeline.lod22.snapshot import resolve
+from scene_pipeline.welded.compiler import compile_scene
 from scene_pipeline.welded.exchange import read
 from test_exchange_bridge import _box, _seal
 from test_lod22_flow import survey
@@ -78,6 +83,66 @@ class InheritedCollision(unittest.TestCase):
 
     def test_unchanged_existing_contact_does_not_block_promotion(self):
         self.check_eave(4.0, 4.5, prior_contact=True, should_promote=True)
+
+    def test_valid_objects_from_another_review_cannot_reuse_promotion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            a, b = survey(d / "a"), survey(d / "b")
+            put_canopy_at_eave(b, 5.25, 6.0)
+            x = build_exchange(a, d / "x", "synthetic", "Synthetic")
+            y = build_exchange(b, d / "y", "synthetic", "Synthetic")
+            approved = regularize(a, x, d / "first")
+            first = resolve(approved)
+            second = resolve(regularize(b, y, d / "second"))
+            self.assertEqual(first.receipts["terrain"], second.receipts["terrain"])
+            self.assertNotEqual(first.receipts["objects"], second.receipts["objects"])
+            self.assertEqual(compile_scene(first, d / "good")["building_updates"], ["B001"])
+            self.assertFalse(second.decisions["B001"]["replace"])
+            self.assertIn("inherited_object_intrusion", second.decisions["B001"]["reasons"])
+            with self.assertRaisesRegex(ValueError, "exchange"):
+                resolve(replace(approved, objects=y.objects))
+
+    def test_missing_or_changed_exchange_is_not_legacy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            root = survey(d / "batch", buildings=False)
+            base = build_exchange(root, d / "exchange", "synthetic", "Synthetic")
+            result = regularize(root, base, d / "review")
+            exchange = base.base.parent / "exchange.json"
+            original = exchange.read_bytes()
+            exchange.write_bytes(original + b" ")
+            with self.assertRaisesRegex(ValueError, "exchange"):
+                resolve(result)
+            exchange.unlink()
+            with self.assertRaisesRegex(ValueError, "exchange"):
+                resolve(result)
+            exchange.write_bytes(original)
+            folder = result.lod22 / base.site
+            ledger, ready = folder / "decisions.json", folder / "ready.json"
+            proof = load(ledger)
+            del proof["exchange_sha"]
+            save(ledger, proof)
+            save(ready, dict(load(ready), decision_sha=sha(ledger)))
+            with self.assertRaisesRegex(ValueError, "exchange"):
+                resolve(result)
+
+    def test_obstacle_mutation_during_review_prevents_publication(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            root = survey(d / "batch")
+            base = build_exchange(root, d / "exchange", "synthetic", "Synthetic")
+            tree = base.objects / base.site / "T001.npz"
+            assess = review.assess
+
+            def mutate(*args):
+                result = assess(*args)
+                tree.write_bytes(tree.read_bytes() + b"changed")
+                return result
+
+            with patch.object(review, "assess", side_effect=mutate):
+                with self.assertRaisesRegex(ValueError, "changed during review"):
+                    regularize(root, base, d / "review")
+            self.assertFalse((d / "review").exists())
 
 
 if __name__ == "__main__":

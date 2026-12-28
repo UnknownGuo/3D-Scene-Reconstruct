@@ -73,6 +73,19 @@ def _parts(root, site, role, receipts, terrain_sha):
     return book, files, rows
 
 
+def checked_exchange(inputs, receipts, geo_sha, expected):
+    """Match the review's frozen LoD1 inputs, including the caller's --objects root."""
+    path = inputs.base.parent / "exchange.json"
+    require(path.is_file() and sha(path) == expected, "missing or changed LoD1 exchange")
+    book = load(path)
+    require(
+        sha(path) == expected
+        and (book["site"], book["receipts"], book["geo_sha"]) == (inputs.site, receipts, geo_sha),
+        "different LoD1 exchange",
+    )
+    return book
+
+
 def resolve(inputs: Inputs) -> Snapshot:
     """Keep the original order: terrain, base IDs with approved substitutions, then objects."""
     site = inputs.site
@@ -88,9 +101,11 @@ def resolve(inputs: Inputs) -> Snapshot:
         "overlapping IDs",
     )
 
+    geo_sha = sha(inputs.geo_transform)
     decisions, replacements, selected = {}, {}, {}
     decision_sha = replay = None
     if inputs.lod22 is not None:
+        source_receipts = receipts.copy()
         book, replacements, selected = _parts(inputs.lod22, site, "replacement", receipts, terrain)
         path = inputs.lod22 / site / "decisions.json"
         decision_sha = book["decision_sha"]
@@ -100,6 +115,10 @@ def resolve(inputs: Inputs) -> Snapshot:
             sha(path) == decision_sha and proof["site"] == site and proof["terrain_sha"] == terrain,
             "decision frame",
         )
+        # Historical non-exchange overlays use the support witness above. Never
+        # downgrade a review of inherited obstacles if its binding goes missing.
+        if "exchange_sha" in proof or "inherited" in proof.get("post", {}):
+            checked_exchange(inputs, source_receipts, geo_sha, proof.get("exchange_sha"))
         decisions = resolve_updates(rows, selected, proof, book["n_source"])
         if "recheck_sha" in proof:
             replay = {k: proof[k] for k in ("source_terrain_sha", "terrain_sha", "recheck_sha")}
@@ -114,6 +133,4 @@ def resolve(inputs: Inputs) -> Snapshot:
             parts.append(Part(path, rows[key]["sha256"], rows[key].get("kind"), "base"))
     for key, path in objects.items():
         parts.append(Part(path, others[key]["sha256"], others[key].get("kind"), "inherited"))
-    return Snapshot(
-        inputs, tuple(parts), decisions, receipts, decision_sha, replay, sha(inputs.geo_transform)
-    )
+    return Snapshot(inputs, tuple(parts), decisions, receipts, decision_sha, replay, geo_sha)

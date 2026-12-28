@@ -77,6 +77,8 @@ bash run_outdoor.sh --id my_site --batch r01 --images "${PHOTOS:?}" \
 
 ## 用冻结对象装配
 
+由主线生成的 LoD2.2 决定绑定评审时的对象交换。保留 `BASE` 父目录里的 `exchange.json`。地形、建筑、树车等继承对象的回执或坐标变换发生改变时，重新生成交换件并评审。禁止用另一套障碍物复用旧决定。无交换记录的历史格式仍走原有核验路径。
+
 以下命令从 `reconstruction/pipeline/outdoor/` 执行。将变量设为本地获授权的输入和可执行文件路径。`TERRAIN`、`BASE`、`OBJECTS`、`LOD22` 指向包含场景子目录的父目录。带车辆模板部件的交换件沿用 `OBJECTS` 的同级 `library/`。
 
 ```bash
