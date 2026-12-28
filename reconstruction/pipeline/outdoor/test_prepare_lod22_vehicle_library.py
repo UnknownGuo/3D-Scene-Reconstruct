@@ -1,0 +1,74 @@
+"""A closed, source-bound template may be repacked; open or mismatched assets may not."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import numpy as np
+import trimesh
+
+from coreio import load, save, sha
+from prepare_lod22_vehicle_library import prepare
+from scene_pipeline.bridge.components import closed
+
+
+class PrepareClosedVehicle(unittest.TestCase):
+    def fixtures(self, root, open_body=False):
+        raw, ref = root / "raw", root / "ref"
+        raw.mkdir(); ref.mkdir()
+        pieces = [trimesh.creation.box(extents=(1.4, 0.7, 0.45))]
+        for x, y in ((-0.6,-0.5),(-0.6,0.5),(0.6,-0.5),(0.6,0.5)):
+            pieces.append(trimesh.creation.box(extents=(0.12, *([0.14]*2)),
+                                              transform=trimesh.transformations.translation_matrix((x,y,-0.23))))
+        verts = np.concatenate([m.vertices for m in pieces])
+        mats = np.full(verts.shape, 150, dtype=np.uint8)
+        contacts = np.asarray([[p.centroid[0],p.centroid[1],p.vertices[:,2].min()] for p in pieces[1:]])
+        names = np.array([f"wheel-{i}" if i else "body" for i,p in enumerate(pieces) for _ in p.vertices])
+        off = np.cumsum([0] + [len(p.vertices) for p in pieces[:-1]])
+        faces = np.concatenate([p.faces + j for p,j in zip(pieces,off)])
+        np.savez(raw/"car.npz", v=verts, f=faces, rgb=mats, contacts=contacts, names=names)
+        save(raw/"library.json", {"choices":{"car":{"sha256":sha(raw/"car.npz"),"dims":[1,2,3]}}})
+        payload, rows = dict(n=5, contacts=contacts), []
+        for i, mesh in enumerate(pieces):
+            f = mesh.faces[1:] if open_body and not i else mesh.faces
+            payload.update({f"v{i}":mesh.vertices, f"f{i}":f})
+            rows.append(dict(vertices=len(mesh.vertices), faces=len(f), open_edges=0, non_manifold_edges=0, cgal=0))
+        np.savez(ref/"car.npz", **payload)
+        save(ref/"manifest.json", {"car":dict(origin_sha=sha(raw/"car.npz"), sha=sha(ref/"car.npz"), parts=rows,
+                                                combined=dict(faces=sum(r["faces"] for r in rows),vertices=len(verts)))})
+        return raw,ref,sha(ref/"manifest.json"),root/"out",contacts,verts,faces
+
+    def test_geometry_contact_and_source_lineage_are_preserved(self):
+        with TemporaryDirectory() as t:
+            raw,ref,proof,out,c,v,f=self.fixtures(Path(t))
+            prepare(raw,ref,proof,out)
+            with np.load(out/"car.npz",allow_pickle=False) as payload:
+                np.testing.assert_array_equal(payload["contacts"],c)
+                np.testing.assert_array_equal(payload["v"],v)
+                np.testing.assert_array_equal(payload["f"],f)
+                self.assertTrue(closed(payload["v"],payload["f"]))
+            row=load(out/"library.json")["choices"]["car"]
+            self.assertEqual(row["source_asset_sha256"],sha(raw/"car.npz"))
+            self.assertEqual(row["closed_asset_sha256"],sha(ref/"car.npz"))
+            self.assertEqual(row["sha256"],sha(out/"car.npz"))
+            self.assertEqual(row["dims"],[1,2,3])
+            with self.assertRaisesRegex(ValueError,"destination must be new"):
+                prepare(raw,ref,proof,out)
+
+    def test_open_part_rejected_even_with_digest_and_claimed_proof(self):
+        with TemporaryDirectory() as t:
+            raw,ref,proof,out,*_=self.fixtures(Path(t),open_body=True)
+            with self.assertRaisesRegex(ValueError,"invalid closed vehicle shell"):
+                prepare(raw,ref,proof,out)
+            self.assertFalse(out.exists())
+
+    def test_refuses_changed_archive(self):
+        with TemporaryDirectory() as t:
+            raw,ref,proof,out,*_=self.fixtures(Path(t))
+            with (ref/"car.npz").open("ab") as f: f.write(b"test corrupt archive")
+            with self.assertRaisesRegex(ValueError,"closed vehicle digest mismatch"):
+                prepare(raw,ref,proof,out)
+            self.assertFalse(out.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

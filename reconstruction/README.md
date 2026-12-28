@@ -72,8 +72,10 @@ bash pipeline/outdoor/run_outdoor.sh --id my_site --batch r01 \
 | 几何与导出 | `RECON_PYTHON` 默认取当前 `python3`。`RECON_COLMAP` 指向带 CUDA 的 COLMAP 3.12.6，`RECON_BLENDER` 指向 Blender，另需 ImageMagick 的 `import` 命令。开发环境的 pycolmap 版本见 [requirements.txt](coarse/requirements.txt)。 |
 | 语义环境 | `RECON_SEG_PYTHON` 指向独立的 Python 解释器，缺省沿用主环境。开发机使用 PyTorch 2.5.1+cu121、torchvision 0.20.1+cu121、transformers 4.57.6、huggingface-hub 0.36.2、SAM-2 1.0、Pillow 和 NumPy。CUDA 轮子按实际驱动选择。 |
 | 检测与分割 | 提前在 `HF_HOME` 缓存 `IDEA-Research/grounding-dino-base`。`RECON_SAM2` 指向 `sam2.1_hiera_large.pt`，默认在 `pipeline/assets/sam2/`。在 `pipeline/assets/ade/` 放置 `nvidia/segformer-b0-finetuned-ade-512-512` 的 `config.json`、`preprocessor_config.json` 与 `model.safetensors`。程序校验 ADE 权重摘要。 |
-| 车辆 | [library.json](pipeline/assets/vehicles/library.json) 记录八种米制模板的名称、出处、尺寸和 SHA-256。需把匹配的 `<车型>.npz` 放在同一目录，包含 `v`、`f`、`rgb`、`names`、`contacts`。原型以 Kenney Car Kit（CC0）为基础，另含参数化客车。原始模型需要先做米制转换，仓库不附转换后的二进制文件。 |
+| 车辆 | [library.json](pipeline/assets/vehicles/library.json) 记录八种米制模板的名称、出处、尺寸和 SHA-256。须把匹配的 `<车型>.npz` 放在同一目录，包含 `v`、`f`、`rgb`、`names`、`contacts`。原型以 Kenney Car Kit（CC0）为基础，另含参数化客车。LoD2.2 需要分别闭合的车体与四个车轮，旧仅供显示的开口模板不满足此契约；不在对象交换阶段补洞或删车。 |
 | 可选单栋试验 | [工具流程](pipeline/outdoor/AGENT_FRAMEWORK.md) 只对选中的建筑尝试精修。需要 [固定版本](pipeline/outdoor/models/Qwen3-VL-4B-Instruct/PINNED.json) 的本地 Qwen3-VL 模型。可使用 `--building B001` 指定清单中的实际编号。证据不足时工具可以放弃。 |
+
+仓库不附模型二进制。若本地拥有按原始模板摘要绑定的已验闭合资产库，可用 `pipeline/outdoor/prepare_lod22_vehicle_library.py --raw "$RAW_LIBRARY" --closed "$CLOSED_LIBRARY" --closed-manifest-sha "$PRODUCER_MANIFEST_SHA" --dest "$PACKED"` 在新目录转换为当前格式。`PRODUCER_MANIFEST_SHA` 必须取自此前的可信生产回执。检查 `$PACKED/library.json` 与本仓清单是否一致后再安装；转换不改变已验闭合件的顶点、三角面或轮胎接触点。切换车辆库必须新建批次。
 
 [公开样例清单](pipeline/outdoor/sources.json) 保存工业区、葡萄园和 Plymouth 的上游仓库、版本、文件大小、摘要及来源信息。可选择运行 `python pipeline/outdoor/fetch.py vineyard`，按上游授权使用数据。默认写入 `public_uav/vineyard/images/` 及同级的归属和校验记录。更改根目录时在下载和运行前统一设置 `U` 与 `RECON_UAV_DIR`。航片、相机、重建结果、权重、登录凭据和私有评测清单均应留在本地。
 
