@@ -175,6 +175,38 @@ class Encoding(unittest.TestCase):
             storemesh(dest, xyz, self.faces)
         self.assertFalse(dest.exists())
 
+    def test_original_types_checked_before_label_coordinate_and_pose_casts(self):
+        kwargs = dict(root=self.path, site="example", oid="Bad", kind="terrain",
+                      v=self.v, f=self.faces, mat=[1, 3], evidence=[0, 3])
+        bad = [dict(mat=[True, 3]), dict(evidence=[False, 3]),
+               dict(evidence=[np.bool_(True), 1]), dict(evidence=[np.array(False), 1]),
+               dict(mat=np.array([1, False], dtype=object))]
+        for label, value in (("v", self.v), ("transform", np.eye(4))):
+            for item in (True, np.bool_(True), 1j):
+                array = value.astype(object)
+                array[0, -1] = item
+                bad.extend(({label: array}, {label: array.tolist()}))
+            bad.append({label: value.astype(complex) + 1j})
+        for changes in bad:
+            with self.subTest(case=str(changes)[:92]), self.assertRaises(ValueError):
+                exchange.put(**dict(kwargs, **changes))
+        self.assertFalse(list(self.path.rglob("*.npz")))
+
+    def test_invalid_encoded_evidence_and_geometry_rejected_on_read(self):
+        path = self.put(0)
+        with np.load(path, allow_pickle=False) as raw:
+            original = dict(raw)
+        for key, items in (("evidence", [np.array([False, True]), np.array([-1, 0])]),
+                           ("mat", [np.array([True, False]), np.array([500, 0])]),
+                           ("transform", [np.eye(4, dtype=bool), np.eye(4).astype(complex)]),
+                           ("v", [self.v.astype("c16"), self.v.astype(bool)]),
+                           ("f", [self.faces.astype(bool)])):
+            for value in items:
+                np.savez(path, **dict(original, **{key: value}))
+                for coded in (True, False):
+                    with self.subTest(key=key, dtype=value.dtype, coded=coded), self.assertRaises(ValueError):
+                        exchange.read(path, coded=coded)
+
     def test_frequency_must_be_finite_and_positive_after_conversion(self):
         from fractions import Fraction
 

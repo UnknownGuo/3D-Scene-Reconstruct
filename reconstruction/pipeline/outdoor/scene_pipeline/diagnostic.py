@@ -8,8 +8,9 @@ import tempfile
 import pycolmap as pc
 
 from . import diagnostic_pose
+from .calibration import verify_metric
 from .diagnostic_pose import component
-from coreio import exclusive, fingerprint, load, outputs_match, require, save, sha
+from coreio import exclusive, fingerprint, load, require, save, sha
 
 METHODS = ("local", "guided", "global")
 PARENT = {"guided": "local", "global": "guided"}
@@ -59,9 +60,7 @@ class Registration:
                 "model ledger")
 
     def verify_files(self):
-        require(self.metric.is_dir() and self.hashes and outputs_match(
-            self.metric, self.hashes, {p.name for p in self.metric.iterdir() if p.is_file()}),
-            "metric files missing or changed")
+        verify_metric(self.metric, self.hashes)
 
     def unchanged(self):
         require(sha(self.root / "models.json") == self.main

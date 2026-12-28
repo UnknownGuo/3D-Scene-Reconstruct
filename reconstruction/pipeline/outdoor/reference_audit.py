@@ -51,7 +51,7 @@ def metadata(seq):
     warn=bool((span is not None and span>2) or (spread and spread['p95']-spread['p05']>2))
     return dict(blocks=values,span=span,overall=spread,warning=warn,gap_s=60,scope='Training times only. Segments split on clock changes, backwards time or gaps >60s; these are not necessarily unique flights. Inspect differing takeoff origins or altitude references if flagged.')
 def options(seq,alignment):
-    from dense import quality,estimate
+    from dense import estimate, quality
     # The baseline pose minus recorded residual is its geotag. Recover the same estimated
     # camera centres and compare alternative fits using EXACTLY the original fitting indices.
     rows={r['name']:r for r in chosen(seq)}
@@ -78,6 +78,7 @@ def review(src,align=None):
     seq=src['files'];require(fingerprint(seq)==src['digest'],'changed source')
     d=dict(source=src['digest'],analyst=sha(__file__),reference=src['origin'],**metadata(seq))
     if not align:return d
+    from dense import quality
     require(align['source']==src['digest'] and align['projection']==src['origin'],'alignment binding')
     d['alternative']=options(seq,align)
     d['alignment']=fingerprint(align)

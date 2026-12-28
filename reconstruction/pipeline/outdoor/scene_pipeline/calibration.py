@@ -8,6 +8,25 @@ from .stereo import command
 from .receipts import successful
 
 
+def metric_hashes(folder):
+    """COLMAP prefers binary to text. Accept one complete, unambiguous representation."""
+    require(folder.is_dir(), "missing metric model")
+    entries = sorted(folder.iterdir())
+    require(all(p.is_file() and not p.is_symlink() for p in entries), "invalid metric file")
+    stems = {"cameras", "images", "points3D"}
+    kinds = stems | {"frames", "rigs"}
+    formats = {p.suffix for p in entries if p.stem in kinds and p.suffix in (".bin", ".txt")}
+    require(len(formats) == 1 and stems <= {p.stem for p in entries if p.suffix in formats},
+            "ambiguous or incomplete metric model")
+    return {p.name: sha(p) for p in entries}
+
+
+def verify_metric(folder, expected):
+    current = metric_hashes(folder)
+    require(current == expected, "metric files missing or changed")
+    return current
+
+
 def calibration(mvs):
     folder = mvs / "sparse"
     files = {

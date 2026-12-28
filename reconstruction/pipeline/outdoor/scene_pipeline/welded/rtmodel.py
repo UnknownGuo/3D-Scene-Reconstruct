@@ -28,17 +28,22 @@ def _header(nv, nf):
 
 
 def numeric_array(value):
-    """Catch mixed booleans before NumPy promotes them to integer labels or XYZ."""
+    """Require real scalars before mixed booleans or imaginary parts can be lost."""
     def check(item):
         if isinstance(item, (list, tuple)):
             for child in item:
                 check(child)
-        elif isinstance(item, (bool, np.bool_)) or (
-                isinstance(item, np.ndarray) and item.dtype.kind == "b"):
-            raise ValueError("boolean in numeric data")
+        elif isinstance(item, np.ndarray):
+            if item.dtype.kind not in "fiu":
+                raise ValueError("expected a real numeric array")
+        elif isinstance(item, (bool, np.bool_)) or not isinstance(item, Real):
+            raise ValueError("expected a real numeric value")
 
     check(value)
-    return np.asarray(value)
+    result = np.asarray(value)
+    if result.dtype.kind not in "fiu":
+        raise ValueError("expected a real numeric array")
+    return result
 
 
 def valid_solver_options(options):

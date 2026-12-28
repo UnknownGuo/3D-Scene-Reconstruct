@@ -50,3 +50,15 @@ def semantic_job(root, images, height, width):
              dict(name=name, input_sha=digest, source=key, sha256=sha(mask)))
     save(root / "semantic.json", dict(source=key, frames=rows, counts={}))
     return rows
+
+
+def write_metric(root, names):
+    metric = root / "metric"
+    metric.mkdir(exist_ok=True)
+    (metric / "cameras.txt").write_text("1 SIMPLE_RADIAL 256 192 240 128 96 0\n")
+    (metric / "points3D.txt").touch()
+    rows = [f"{i+1} 0 1 0 0 {-i%3-2} {i//3} 40 1 {n}\n\n" for i, n in enumerate(names)]
+    (metric / "images.txt").write_text("".join(rows))
+    save(root / "alignment.json", dict(model_sha=sha(root / "models.json"),
+         source=load(root / "source.json")["digest"], registered=len(names), projection={},
+         hashes={p.name:sha(p) for p in metric.iterdir()}))

@@ -110,6 +110,16 @@ def read_group(root, labels, primary):
         metrics.update(method=kind, configuration=config)
         records.append(metrics)
         observations[kind] = values
+    # A configuration digest can be shared by independent solves. Bind each
+    # verified child to the selected run and its actual summary, even on a tie.
+    reports = {r["method"]: r for r in records}
+    require(len({r["binding"] for r in records}) == 1, "mixed diagnostic provenance")
+    for child, parent in diagnostic.PARENT.items():
+        spec = runs[child][1]
+        if reports[child]["binding"] == "verified" or {"parent", "parent_summary"} & spec.keys():
+            require(spec.get("parent") == reports[parent]["name"]
+                    and spec.get("parent_summary") == reports[parent]["source"],
+                    "different diagnostic parent run")
     return dict(size=plan["side"], records=records), observations, specs
 
 

@@ -18,7 +18,8 @@ from scene_pipeline.welded.release import Tools, check_pair, publish
 from scene_pipeline.welded.rtmodel import FACETS, readmesh
 
 
-def fixture(root, *, buildings=True, trees=True, extent=10.):
+def fixture(root, *, buildings=True, trees=True, extent=10.,
+            ground_material=("soil_dry", "asphalt"), ground_evidence="observed"):
     """Construct an editable terrain, two shared prototypes and an optional two-building cohort."""
     site = "synthetic"
     spec = Inputs(
@@ -52,8 +53,8 @@ def fixture(root, *, buildings=True, trees=True, extent=10.):
         "terrain",
         [[0, 0, 0], [extent, 0, 0], [extent, extent, 0], [0, extent, 0]],
         [[0, 1, 2], [0, 2, 3]],
-        ["soil_dry", "asphalt"],
-        "observed",
+        ground_material,
+        ground_evidence,
     )
     terrain_sha = sha(terrain)
     save(terrain.parent / "ready.json", dict(site=site, sha256=terrain_sha))
@@ -150,6 +151,28 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(
                 sha(self.root / "one" / mesh) == sha(self.root / "two" / mesh), name != "First"
             )
+
+    def test_exchange_does_not_convert_false_to_observed(self):
+        for label, material, evidence in (("bad-evidence", [1, 3], [False, 3]),
+                                          ("bad-material", [True, 3], [0, 3])):
+            dest = self.root/label
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                source = fixture(dest, trees=False, buildings=False,
+                                 ground_material=material, ground_evidence=evidence)
+                report = compile_scene(resolve(source), dest/"export")
+                self.fail("accepted false labels: " + str(report["terrain"]["evidence"]))
+            with self.subTest(label=label, manifest=True):
+                self.assertFalse((dest/"export/rt/manifest.json").exists())
+        for mode, evidence in (("codes", [0, 3]), ("names", np.array(["observed", "unknown"], object))):
+            dest = self.root/mode
+            source = fixture(dest, trees=False, buildings=False,
+                             ground_material=[1, 3], ground_evidence=evidence)
+            report = compile_scene(resolve(source), dest/"export")
+            self.assertEqual(report["terrain"]["evidence"]["area_fraction"]["observed"], .5)
+            self.assertEqual(report["terrain"]["evidence"]["faces"]["unknown"], 1)
+            labels = np.fromfile(dest/"export/rt/faces.bin", dtype=FACETS)
+            self.assertEqual(sorted(labels["material"]), [1, 3])
+            self.assertEqual(sorted(labels["evidence"]), [0, 3])
 
     def test_welded_face_layout(self):
         md = compile_scene(resolve(self.spec), self.root / "out")

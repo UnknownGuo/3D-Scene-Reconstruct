@@ -88,7 +88,10 @@ def texture_cameras(ev,max_count=26):
 
 
 def bake(ev,body,path,ppm=72,limit=2304):
-    q=ev.q;atlas_uv,rects,W,H,scale=layout(body,ppm,limit)
+    from scene_pipeline.calibration import verify_metric
+    q = ev.q
+    verify_metric(q.root / "metric", load(q.root / "alignment.json").get("hashes"))
+    atlas_uv,rects,W,H,scale=layout(body,ppm,limit)
     y,x,idx,xyz=visible_texels(body,atlas_uv,W,H)
     require(len(idx)>100,'empty texture')
     tri=body.tri;Norm=normals(tri);centers=tri.mean(1)

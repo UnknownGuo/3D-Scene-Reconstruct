@@ -324,8 +324,8 @@ class FusionScope(unittest.TestCase):
         root = self.root
         source = load(root / "source.json")
         save(root / "models.json", {})
-        save(root / "alignment.json", dict(source=source["digest"], hashes={},
-                                          model_sha=sha(root / "models.json")))
+        from test_job_fixtures import write_metric
+        write_metric(root, self.fixture.names)
         plan = root / "dense_plan.json"
         save(plan, dict(load(plan), binary=sha(self.native), algorithm="photometric-geometric",
                         alignment=sha(root / "alignment.json"), numsrc=10, dim=1440))
@@ -457,18 +457,16 @@ class FusionScope(unittest.TestCase):
                 else:
                     native()
             elif step == "semantic.py":
-                folder = root / "masks"
-                save(folder / "binding.json", {"names": bound["images"]})
-                key = fingerprint(load(folder / "binding.json"))
-                rows = []
-                for name, digest in bound["images"].items():
-                    out = folder / (Path(name).stem + ".npz")
-                    np.savez(out, binding=key, input_sha=digest, name=name, rgb_shape=[3, 4, 3],
-                             dets="[]", p=np.zeros((7, 2, 2), "u1"))
-                    save(out.with_suffix(".npz.receipt.json"),
-                         dict(name=name, source=key, input_sha=digest, sha256=sha(out)))
-                    rows.append(dict(name=name, sha256=sha(out), counts={}))
-                save(root / "semantic.json", dict(source=key, frames=rows, counts={}))
+                # Use the production binding and frame writer. Only network
+                # evaluation and the pinned ADE checkpoint are stand-ins.
+                from test_semantic_contracts import Cache
+                import semantic
+                cache = Cache()
+                self.addCleanup(cache.doCleanups)
+                cache.setUp()
+                self.segmentation = cache
+                cache.t.detect.return_value = []
+                semantic.predict(root)
             elif step == "observation.py":
                 raise ReachedObservation
             else:
@@ -540,3 +538,136 @@ class FusionScope(unittest.TestCase):
                 self.assertEqual(sha(record), prior)
                 with self.assertRaises(ReachedObservation):
                     run("coarse")
+
+    def metric_reuse(self, mapped):
+        import dense
+        import lock_scene
+        from pycolmap import Reconstruction
+        from test_job_fixtures import write_metric
+
+        # Take the real reader before the fixture installs its fake external solver.
+        run = self.managed_geometry(mapped=mapped)
+        root, names = self.root, self.fixture.names
+        metric = root / "metric"
+        for rel in ("geometry/extent.json", "assembly/inventory.json", "assembly/land.npz",
+                    "assembly/solids.npz", "assembly/render.npz", "assembly/Scene.blend",
+                    "semantic.json"):
+            save(root / rel, {})
+        save(root / "assembly/qa.json", dict(errors=[], sha=sha(root/"assembly/Scene.blend")))
+        save(root / "assembly/Scene.ui.json", {"0": {}, "1": {}, "2": {}})
+        save(root / "agent/result.json", {"status": "abstain"})
+        frozen = lock_scene.lock(root)
+        (root/"freeze.json").unlink()
+        self.assertEqual(len(Reconstruction(metric).reg_image_ids()), len(names))
+        shadow = self.folder / "shadow"
+        for f in ("models.json", "source.json"):
+            save(shadow/f, load(root/f))
+        for group in (names[:-1], names):
+            write_metric(shadow, group)
+            # Different focal length, even when all frame names are the same.
+            (shadow/"metric/cameras.txt").write_text("1 SIMPLE_RADIAL 256 192 250 128 96 0\n")
+            Reconstruction(shadow/"metric").write_binary(metric)
+            other = Reconstruction(metric)
+            self.assertEqual(len(other.reg_image_ids()), len(group))
+            self.assertEqual(other.cameras[1].focal_length, 250)
+            for use, consumer in (("outer", run), ("inner", lambda: dense.verify_completed(root))):
+                with self.subTest(mapped=mapped, use=use, frames=len(group)), self.assertRaises(ValueError):
+                    consumer()
+            save(root/"freeze.json", frozen)
+            with self.subTest(mapped=mapped, use="frozen", frames=len(group)), self.assertRaises(ValueError):
+                lock_scene.verify(root)
+            for f in metric.glob("*.bin"):
+                f.unlink()
+            self.assertEqual(Reconstruction(metric).cameras[1].focal_length, 240)
+            lock_scene.verify(root)
+            dense.verify_completed(root)
+            (root/"freeze.json").unlink()
+            self.assertEqual(run(), 0)
+
+    def test_native_metric_shadow_and_freeze(self):
+        self.metric_reuse(False)
+
+    def test_mapped_metric_shadow_and_freeze(self):
+        self.metric_reuse(True)
+
+    def test_alignment_must_not_sign_preexisting_files(self):
+        import dense
+        root = self.root
+        metric = root / "metric"
+        metric.mkdir()
+        extra = metric / "images.bin"
+        extra.write_bytes(b"left over")
+        src = load(root/"source.json")
+        save(root/"models.json", dict(source=src["digest"], index=0))
+        with patch.object(dense, "verified", return_value=(src, src["files"])):
+            with self.assertRaisesRegex(ValueError, "metric"):
+                dense.align(root)
+        self.assertEqual(extra.read_bytes(), b"left over")
+        self.assertFalse((root/"alignment.json").exists())
+
+    def semantic_reuse(self, mapped):
+        import semantic
+        run = self.managed_geometry(mapped=mapped)
+        with self.assertRaises(ReachedObservation):
+            run("coarse")
+        folder = self.segmentation.aux.WEIGHTS
+        self.segmentation.t.detect.reset_mock()
+        before = sha(self.root/"receipts/semantics.json")
+        for file, op in (("sam.pt", "replace"), ("config.json", "replace"),
+                         ("sam.pt", "remove"), ("new.bin", "add")):
+            path = folder / file
+            data = path.read_bytes() if path.exists() else None
+            try:
+                if op == "remove":
+                    path.unlink()
+                else:
+                    path.write_bytes(b"unexpected")
+                for route, verify in (("direct", lambda: semantic.predict(self.root)),
+                                      ("completed", lambda: semantic.verify_completed(self.root)),
+                                      ("workflow", lambda: run("coarse"))):
+                    with self.subTest(route=route, file=file, mutation=op, mapped=mapped):
+                        with self.assertRaises((ValueError, FileNotFoundError)):
+                            verify()
+            finally:
+                if data is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(data)
+            with self.assertRaises(ReachedObservation):
+                run("coarse")
+            self.assertEqual(sha(self.root/"receipts/semantics.json"), before)
+        self.segmentation.t.detect.assert_not_called()
+
+    def test_native_reuse_requires_current_semantic_weights(self):
+        self.semantic_reuse(False)
+
+    def test_mapped_reuse_requires_current_semantic_weights(self):
+        self.semantic_reuse(True)
+
+    def test_metric_inventory_for_direct_consumers(self):
+        from scene_pipeline.calibration import metric_hashes
+        from test_job_fixtures import write_metric
+        from types import SimpleNamespace
+        from bake import bake
+        from pycolmap import Reconstruction
+        save(self.root/"models.json", {})
+        write_metric(self.root, self.fixture.names)
+        source = self.root/"metric"
+        self.assertEqual(metric_hashes(source), load(self.root/"alignment.json")["hashes"])
+        other = self.folder/"other"
+        with self.assertRaisesRegex(ValueError, "missing metric model"):
+            metric_hashes(other)
+        other.mkdir()
+        Reconstruction(source).write_binary(other)
+        self.assertIn("cameras.bin", metric_hashes(other))
+        link = source/"images.bin"
+        link.symlink_to(other/"images.bin")
+        with self.assertRaisesRegex(ValueError, "invalid metric file"):
+            metric_hashes(source)
+        link.unlink()
+        (source/"images.bin").write_bytes((other/"images.bin").read_bytes())
+        with self.assertRaisesRegex(ValueError, "ambiguous or incomplete metric"):
+            metric_hashes(source)
+        ev = SimpleNamespace(q=SimpleNamespace(root=self.root))
+        with self.assertRaisesRegex(ValueError, "ambiguous or incomplete metric"):
+            bake(ev, None, self.folder/"texture")

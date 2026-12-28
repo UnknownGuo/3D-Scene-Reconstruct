@@ -8,6 +8,8 @@ from scene_pipeline.revisions import package_hashes
 
 
 def digest_release(root):
+    from scene_pipeline.calibration import verify_metric
+
     base = [
         "source.json",
         "alignment.json",
@@ -28,7 +30,7 @@ def digest_release(root):
         "assembly/Scene.ui.json",
         "agent/result.json",
     ]
-    base.extend("metric/" + p for p in load(root / "alignment.json")["hashes"])
+    metric = verify_metric(root / "metric", load(root / "alignment.json").get("hashes"))
     agent = load(root / "agent/result.json")
     require(agent["status"] in ("accepted", "abstain", "unchanged"), "incomplete agent")
     base.extend(
@@ -46,6 +48,7 @@ def digest_release(root):
         )
         base.extend(["context/Context.blend", "context/Context.ui.json", "context/placement.json"])
     stamps = {f: sha(root / f) for f in sorted(set(base))}
+    stamps.update({"metric/" + name: digest for name, digest in metric.items()})
     code = {f.name: sha(f) for pat in ["*.py", "*.sh", "*.c"] for f in sorted(X.glob(pat))}
     code.update(package_hashes(X, sha))
     src = load(root / "source.json")

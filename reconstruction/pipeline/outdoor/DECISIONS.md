@@ -107,3 +107,11 @@
 [通用规则] E4f-M1–M3、m1–m2。按 [PyCOLMAP](https://colmap.github.io/pycolmap/pycolmap.html) 与 [模型文件格式](https://colmap.github.io/format.html)（BSD-3-Clause）读回注册身份，索引、计数、对齐及模型实物须一致。局部、引导、全局三法采用同一分母。比起按配置摘要复用整次诊断，按组保留核验过的数据库与稀疏模型增加读盘，允许中断后保留完整分组。无来源的旧组不能补签。历史对照明确证据等级。公共相机、留检、覆盖和误差按 COVERAGE.md，旋转矩阵沿用观测相机的正交性误差 1e-4。合成小样仅检查分组、求解与恢复，不用来标定生产阈值。
 
 [通用规则] 集成复测发现，拒绝一切语义清单链接会同时拒绝合法结构交接。现在核验两类观测的整条共同父链，逐级核对语义清单、掩膜目录与原七项融合输入。结构生产者只在发布前显式传入已知父级，完整审核仍须读取已发布的交接记录。推理不得往链接目录写掩膜。新增跨级替换及未完成交接反例，保留原有两条布局正例。
+
+## CP02 收口复核 · 直接阻断及同批独立反例
+
+- **CP02-C1**。原片流程完成稠密、语义和地形后，在首次包含已对齐留检组的高程报告中调用了局部作用域之外的统计函数。按 [Python 的名字解析规则](https://docs.python.org/3/reference/executionmodel.html#resolution-of-names)（PSF）显式在需要的位置导入，共用现有估计及误差函数。[Ruff 未定义名称检查](https://docs.astral.sh/ruff/rules/undefined-name/)（MIT）适合常规预筛，星号导入使静态检查不能替代两次真实阶段调用。用 [unittest](https://docs.python.org/3/library/unittest.html)（PSF）保留前后阶段、分段符号、重入和恶化检测。引入时不能破坏只有检查所需文件的安装。
+- **CP02c-M1**。按 [COLMAP 模型格式](https://colmap.github.io/format.html)（BSD-3-Clause），同目录内二进制模型优先于文本。强制选择某个文件格式只能约束单一调用方。改为在模型首次写入前拒绝非空残留，随后核整个目录、唯一表示和哈希。共享只读目录仍按实际文件查验。已用真实读写器验证新增同名、少帧两种影子模型，代价为重新读取标定与稀疏模型文件。
+- **CP02c-M2、m1**。对照 [Hugging Face Hub 离线快照解析](https://huggingface.co/docs/huggingface_hub/en/package_reference/file_download)（Apache-2.0）与 [Python 文件摘要](https://docs.python.org/3/library/hashlib.html#file-hashing)（PSF）。仅复核历史路径清单会漏掉新快照和新增文件。由原分割环境离线枚举实际依赖并复算摘要，几何环境只核对结果，避免安装第二份模型栈。每次复用增加模型读取与必要的解释器启动。历史观测独立读回不补签。完整帧入库和复读均沿用原 100 像素下限，局部位图不受此限制。
+- **CP02c-M3**。参照 [DVC 的依赖状态](https://dvc.org/doc/command-reference/status)（Apache-2.0）及 [SLSA 的执行与实际输入记录](https://slsa.dev/spec/v1.2/provenance)（仅借鉴公开规范，无新依赖）。同样配置可以产生不同求解结果。核实本组实际父运行的标识和输出清单摘要，再比较组间参数。旧记录单列，禁止与完整凭证拼组。没有改变初始模型或诊断纳入标准。
+- **CP02c-M4**。比较 [NumPy 数组推断](https://numpy.org/doc/stable/reference/generated/numpy.asarray.html) 与 [安全转换规则](https://numpy.org/doc/stable/reference/generated/numpy.can_cast.html)（BSD-3-Clause）。转换后检查类型无法区分已被提升为整数 0 的布尔值。对列表保留原元素类型，坐标和变换要求实数，标签按名称或整数编码分别校验，写入和读回共用值域检查。大数组仍使用向量化校验。未改变字典、材料编号和实测证据含义。

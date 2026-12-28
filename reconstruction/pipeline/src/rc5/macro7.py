@@ -13,6 +13,11 @@ if (len(VOCAB) != len(LABELS) or
     raise ValueError("invalid frozen macro7 vocabulary")
 
 
+# Full registered frames follow the existing SAM minimum. The low-level
+# bitmap API can still exercise small, cropped synthetic inputs.
+MIN_MASK_PIXELS = 100
+
+
 def disabled_channels(classes):
     return [c["class_id"] - 1 for c in classes if not c["enabled"]]
 
@@ -51,6 +56,8 @@ def validate_detections(shape, detections, name=None):
         if len(packed) != length or packed[-1] & ((1 << (-pixels % 8)) - 1):
             raise ValueError(f"{frame}: invalid packed mask or padding")
         active = int.from_bytes(packed, "big").bit_count()
+        if name is not None and active < MIN_MASK_PIXELS:
+            raise ValueError(f"{frame}: mask below minimum_pixels")
         if name is not None and active / (int(shape[0])*int(shape[1])) > area_limit(c):
             raise ValueError(f"{frame}: mask exceeds configured area_cap")
         if "mask_rejection" in det:
@@ -91,7 +98,7 @@ def attach_mask(det, mask, quality, shape):
     if px / frame_px > cap:
         det["mask_rejection"] = dict(reason="area_cap", px=px, frame_px=frame_px, cap=cap)
         return
-    if px < 100:  # same minimum as both existing SAM consumers
+    if px < MIN_MASK_PIXELS:
         det["mask_rejection"] = dict(reason="minimum_pixels", px=px, frame_px=frame_px)
         return
     y, x = np.where(mask)

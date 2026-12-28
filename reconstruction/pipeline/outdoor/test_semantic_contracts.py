@@ -393,3 +393,26 @@ class Cache(ModelStandins):
         with self.assertRaisesRegex(ValueError, "linked mask"):
             semantic.predict(self.root)
         self.assertFalse(list(elsewhere.iterdir()))
+
+    def test_changed_weights_during_inference_block_manifest(self):
+        def replace(*args):
+            Path(self.t.SAM_CKPT).write_bytes(b"changed model")
+            return []
+        self.t.detect.side_effect = replace
+        with self.assertRaisesRegex(ValueError, "changed"):
+            semantic.predict(self.root)
+        self.assertFalse(self.manifest.exists())
+
+    def test_separate_segmentation_runtime_must_confirm_current_binding(self):
+        semantic.predict(self.root)
+        key = load(self.manifest)["source"]
+        with patch.object(semantic, "GP", self.root/"seg-python"), patch("subprocess.run") as run:
+            for code, text in ((1, key), (0, ""), (0, "f"*64)):
+                run.return_value = SimpleNamespace(returncode=code, stdout=text)
+                with self.subTest(code=code, length=len(text)), self.assertRaises(ValueError):
+                    semantic.verify_completed(self.root)
+            run.return_value = SimpleNamespace(returncode=0, stdout=key+"\n")
+            semantic.verify_completed(self.root)
+            self.assertEqual(run.call_count, 4)
+            self.assertEqual(Path(run.call_args.args[0][0]), semantic.GP)
+        self.assertEqual(self.t.detect.call_count, 1)

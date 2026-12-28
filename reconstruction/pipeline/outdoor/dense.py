@@ -2,7 +2,7 @@ from ingest import *
 import shutil
 from scene_pipeline.calibration import (
     calibration, checked_depth, dense_sources, fusion_selection, publish_fusion,
-    verify_calibration, verify_fusion,
+    verify_calibration, verify_fusion, metric_hashes, verify_metric,
 )
 def quality(d):
     return {k:stats(a) for k,a in zip(['x','y','z','xy','xyz'],[*(np.abs(d).T),np.linalg.norm(d[:,:2],axis=1),np.linalg.norm(d,axis=1)])}
@@ -25,7 +25,10 @@ def align(root):
     import pycolmap as pc
     src,seq=verified(root);model=load(root/'models.json')
     require(model['source']==src['digest'],'bad model binding')
-    out=root/'metric';out.mkdir(exist_ok=True)
+    out=root/'metric'
+    require(not out.is_symlink() and (not out.exists() or (out.is_dir() and not any(out.iterdir()))),
+            "preserve existing metric files and use a fresh batch")
+    out.mkdir(exist_ok=True)
     m=pc.Reconstruction(root/'sparse'/str(model['index']))
     reg={m.images[j].name:m.images[j] for j in m.reg_image_ids()}
     cams=[];gps=[];names=[]
@@ -39,7 +42,7 @@ def align(root):
     m.transform(tr);m.write_text(out)
     roll=quality(err[hold]);obs=[read_cam(root/'photos'/q['name']) for q in seq]
     table=[dict(profile=json.loads(n),n=count) for n,count in Counter(map(json.dumps,obs)).items()]
-    rec=dict(source=src['digest'],model_sha=sha(root/'models.json'),projection=src['origin'],scale=tr.scale,transform=tr.matrix(),total=len(a),registered=len(reg),withheld=int(hold.sum()),fitted=int(inl.sum()),residuals=roll,fit_residuals=quality(err[~hold]),delta=[dict(frame=n,err_m=v,excluded_from_fit=bool(h)) for n,v,h in zip(names,err,hold)],cameras=table,hashes={q.name:sha(q) for q in sorted(out.iterdir()) if q.is_file()})
+    rec=dict(source=src['digest'],model_sha=sha(root/'models.json'),projection=src['origin'],scale=tr.scale,transform=tr.matrix(),total=len(a),registered=len(reg),withheld=int(hold.sum()),fitted=int(inl.sum()),residuals=roll,fit_residuals=quality(err[~hold]),delta=[dict(frame=n,err_m=v,excluded_from_fit=bool(h)) for n,v,h in zip(names,err,hold)],cameras=table,hashes=metric_hashes(out))
     save(root/'alignment.json',rec);log('alignment',rec['projection']['source'],roll['xyz'],table)
     return reg
 def checkmap(p,w,h,k):
@@ -69,9 +72,9 @@ def verify_maps(root, names):
 
 def verify_alignment(root, source):
     record = load(root / "alignment.json")
-    require(source == record["source"] and record["model_sha"] == sha(root / "models.json")
-            and all(sha(root / "metric" / name) == h for name, h in record["hashes"].items()),
+    require(source == record["source"] and record["model_sha"] == sha(root / "models.json"),
             "alignment mismatch")
+    verify_metric(root / "metric", record.get("hashes"))
 
 
 def verify_completed(root):
@@ -141,6 +144,7 @@ def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
         require(vis.is_file() and not vis.is_symlink() and vis.stat().st_size > 0,
                 "current fusion did not produce visibility")
         visibility = sha(vis)
+        verify_alignment(root, src['digest'])
         verify_images(root, names)
         verify_maps(root, names)
         require(config == fusion_selection(d, names)

@@ -42,7 +42,6 @@ class TestReference(unittest.TestCase):
         self.assertTrue(review(src)['warning'])
         seq[0]['name']='other'
         with self.assertRaises(ValueError):review(src)
-if __name__=='__main__':unittest.main()
 
 class ReferenceClockTests(unittest.TestCase):
     def test_iso_offsets_precision_and_gap(self):
@@ -54,3 +53,50 @@ class ReferenceClockTests(unittest.TestCase):
             with self.subTest(stamp=stamp):
                 self.assertEqual(len(segments([dict(dt='2026-01-02T04:00:00Z'), dict(dt=stamp)])), count)
         self.assertIsNone(sec('2026:01:02 04:00:01+01:60'))
+
+
+class AlignedReferenceTests(unittest.TestCase):
+    def test_preflight_reopens_signed_vertical_errors_by_segment(self):
+        import tempfile
+        from unittest.mock import patch
+        from integrated import preflight
+        seq=sample()
+        origin=dict(alt='rel_alt')
+        src=dict(origin=origin, files=seq, digest=fingerprint(seq))
+        # Two synthetic flight segments. Opposite offsets distinguish the sign
+        # of the recorded vertical residual from its Euclidean magnitude.
+        align=dict(source=src["digest"], projection=origin, delta=[
+            dict(frame=t["name"], excluded_from_fit=i%4==0,
+                 err_m=[0.,0.,-2. if i < 12 else 3.])
+            for i,t in enumerate(seq)])
+        with tempfile.TemporaryDirectory() as tmp, patch("reference_audit.path_for", return_value=Path(tmp)):
+            p=Path(tmp)
+            save(p/"source.json",src)
+            result=preflight("sample","trial",p)
+            self.assertNotIn("alternative",result)
+            save(p/"alignment.json",align)
+            result=preflight("sample","trial",p)
+            self.assertEqual(result,load(p/"diagnostics/reference.json"))
+            self.assertEqual(result,preflight("sample","trial",p))
+            self.assertEqual(result["alignment"],fingerprint(align))
+            self.assertEqual(len(result["blocks"]),2)
+            for block,offset in zip(result["blocks"],(-2.,3.)):
+                self.assertEqual((block["registered_tags"],block["check"]),(12,3))
+                self.assertEqual(block["errors"]["xyz"]["n"],3)
+                self.assertEqual(block["errors"]["z"]["p50"],abs(offset))
+                self.assertEqual(block["vertical_signed"]["p50"],offset)
+            align["delta"][0]["err_m"][2]=0.
+            save(p/"alignment.json",align)
+            with self.assertRaisesRegex(ValueError,"different diagnostic"):
+                preflight("sample","trial",p)
+
+    def test_invalid_clock_suffixes_do_not_invent_a_time(self):
+        for field, value in [("original_subseconds",1), ("original_subseconds","0O1"),
+                             ("original_offset",True), ("original_offset","+2359")]:
+            with self.subTest(field=field,value=value):
+                result=dji_meta.capture_time("2026:01:02 03:04:05",None,None,**{field:value})
+                self.assertFalse(result["dt_sort"])
+
+
+if __name__ == "__main__":
+    unittest.main()

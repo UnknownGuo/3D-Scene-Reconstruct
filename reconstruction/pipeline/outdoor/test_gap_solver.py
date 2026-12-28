@@ -88,3 +88,24 @@ class SolveAndReopen(unittest.TestCase):
                 gap_results.assess(work, "global", primary, missing)
             f.write_bytes(original)
         self.assertEqual(summaries, solve())
+
+    def test_same_settings_cannot_substitute_a_different_parent(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        survey(root)
+        work = root / "local_recovery"
+        params = [3., 27, .8, .7]
+        gap_survey.run(root, "local1", 900)
+        guided.check(root, "local1", "guide1", params)
+        global_diagnostic.run_diagnostic(root, "local1", "guide1", "all1")
+        # These are independent real solves, not renamed or re-signed handoffs.
+        gap_survey.run(root, "local2", 900)
+        guided.check(root, "local1", "guide2", params)
+        for tag, file in (("local", "plan.json"), ("guide", "input.json")):
+            self.assertEqual(sha(work/(tag+"1")/file), sha(work/(tag+"2")/file))
+        primary = gap_results.diagnostic.Registration(root)
+        for labels in (("local2", "guide1", "all1"), ("local1", "guide2", "all1")):
+            with self.subTest(labels=labels), self.assertRaises(ValueError):
+                gap_results.read_group(work, labels, primary)
+        data, _, _ = gap_results.read_group(work, ("all1", "local1", "guide1"), primary)
+        self.assertEqual([v["binding"] for v in data["records"]], ["verified"]*3)
+        self.assertEqual(load(root/"models.json")["registered"], 12)

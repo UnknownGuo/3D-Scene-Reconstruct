@@ -80,10 +80,44 @@ def checked_frame(path, name, digest, key, shape, row):
     return det, p
 
 
+def producer_inputs(images):
+    """Resolve the current offline detector snapshot, SAM, ADE, code and package versions."""
+    import t07_semantics as t
+    from aux import WEIGHTS
+    caps = [area_limit(c) for c in t.VOCAB]
+    net='IDEA-Research/grounding-dino-base'
+    from huggingface_hub import snapshot_download
+    gp=Path(snapshot_download(net,local_files_only=True))
+    weights=sorted(set(gp.glob('*.safetensors'))|set(gp.glob('*.bin'))|set(gp.glob('*.json')))
+    require(any(x.suffix in ('.safetensors','.bin') for x in weights),'missing detection model')
+    modules=[Path(t.__file__),P/'src/rc5/macro7.py',P/'src/rc5/matcher.py',P/'src/rc5/aux.py',Path(__file__),P/'configs/scene_vocab_macro7.json']
+    models=[*weights,Path(t.SAM_CKPT),WEIGHTS/'model.safetensors',WEIGHTS/'config.json',WEIGHTS/'preprocessor_config.json']
+    code={str(v.relative_to(P)):sha(v) for v in modules}
+    binding=dict(code=code,area_caps=caps,weights={str(p):sha(p) for p in models},names=images,version={k:pkg.version(k) for k in ['torch','transformers','numpy','pillow']},prompt=t.PROMPT_OVERRIDE,building=.30,woody=.40,disabled=disabled_channels(t.VOCAB))
+    return binding, gp
+
+
 def verify_completed(root):
-    """Validate a complete semantic stage on CPU, including every signed frame."""
+    """A managed rerun must match the active producer, even from the geometry interpreter."""
     images = load(root / "undistorted.json")["images"]
+    if GP == Path(sys.executable):
+        key = fingerprint(producer_inputs(images)[0])
+    else:
+        # The geometry runtime need not have torch or the model cache resolver.
+        # No inference, writes or GPU access are needed for this check.
+        child_env = env()
+        child_env["CUDA_VISIBLE_DEVICES"] = ""
+        result = subprocess.run([GP, X / "semantic.py", "--binding", root],
+                                env=child_env, cwd=X, stdout=subprocess.PIPE, text=True)
+        require(result.returncode == 0, "cannot verify active segmentation model")
+        key = result.stdout.strip()
+    verify_frames(root, images, key)
+
+
+def verify_frames(root, images, key):
+    """Read-only consumers of archived observations use signed_frames, not a new producer."""
     batch, frames = signed_frames(root, images)
+    require(batch["source"] == key, "mask cache mismatch")
     for name, digest in images.items():
         image = root / "mvs/images" / name
         require(sha(image) == digest, "wrong input " + name)
@@ -97,22 +131,13 @@ def predict(root):
     import t07_semantics as t
     from aux import LABELS,WEIGHTS,probs
     import torch
-    caps = [area_limit(c) for c in t.VOCAB]
     t.MAX_BOXES=t.MAX_PER_CLASS=float("inf")
     d=root/'mvs'; images=load(root/'undistorted.json')['images']
     check_split(root, images)
     m = root / "masks"
     require(not m.is_symlink(), "linked mask directory")
     m.mkdir(exist_ok=True)
-    net='IDEA-Research/grounding-dino-base'
-    from huggingface_hub import snapshot_download
-    gp=Path(snapshot_download(net,local_files_only=True))
-    weights=sorted(set(gp.glob('*.safetensors'))|set(gp.glob('*.bin'))|set(gp.glob('*.json')))
-    require(any(x.suffix in ('.safetensors','.bin') for x in weights),'missing detection model')
-    modules=[Path(t.__file__),P/'src/rc5/macro7.py',P/'src/rc5/matcher.py',P/'src/rc5/aux.py',Path(__file__),P/'configs/scene_vocab_macro7.json']
-    models=[*weights,Path(t.SAM_CKPT),WEIGHTS/'model.safetensors',WEIGHTS/'config.json',WEIGHTS/'preprocessor_config.json']
-    code={str(v.relative_to(P)):sha(v) for v in modules}
-    binding=dict(code=code,area_caps=caps,weights={str(p):sha(p) for p in models},names=images,version={k:pkg.version(k) for k in ['torch','transformers','numpy','pillow']},prompt=t.PROMPT_OVERRIDE,building=.30,woody=.40,disabled=disabled_channels(t.VOCAB))
+    binding, gp = producer_inputs(images)
     key=fingerprint(binding)
     record = m / 'binding.json'
     manifest = root / 'semantic.json'
@@ -123,7 +148,7 @@ def predict(root):
         require(not manifest.exists() and not any(m.glob("*.npz*")), "missing mask binding")
         save(record, binding)
     if manifest.exists():
-        return verify_completed(root)
+        return verify_frames(root, images, key)
     totals=Counter();per=[];before=time.monotonic();networks=False
     for i,(name,digest) in enumerate(images.items()):
         q=d/'images'/name;require(sha(q)==digest,'wrong input '+name)
@@ -179,7 +204,12 @@ def predict(root):
         totals.update(cnt)
         per.append(dict(name=name,counts=cnt,sha256=frame_sha))
         if i%5==0 or i+1==len(images):log('frame',i+1,'of',len(images),'masks',dict(totals),'sec',round(time.monotonic()-before))
+    require(fingerprint(producer_inputs(images)[0]) == key, "segmentation inputs changed")
     save(manifest,dict(source=key,frames=per,counts=totals,peak_MiB=torch.cuda.max_memory_allocated()/2**20))
 if __name__=='__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == "--binding":
+        image_map = load(Path(sys.argv[2]) / "undistorted.json")["images"]
+        print(fingerprint(producer_inputs(image_map)[0]))
+        sys.exit(0)
     root=path_for(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else 'first')
     with exclusive(root,'semantic'),gpu():predict(root)

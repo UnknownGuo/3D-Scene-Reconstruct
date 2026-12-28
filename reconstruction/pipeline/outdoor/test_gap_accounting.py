@@ -14,18 +14,7 @@ from diagnose_gaps import check
 from gap_survey import run
 from gap_results import summarize, assess
 from paired import associate
-
-
-def write_metric(root, names):
-    metric = root / "metric"
-    metric.mkdir(exist_ok=True)
-    (metric / "cameras.txt").write_text("1 SIMPLE_RADIAL 256 192 240 128 96 0\n")
-    (metric / "points3D.txt").touch()
-    rows = [f"{i+1} 0 1 0 0 {-i%3-2} {i//3} 40 1 {n}\n\n" for i, n in enumerate(names)]
-    (metric / "images.txt").write_text("".join(rows))
-    save(root / "alignment.json", dict(model_sha=sha(root / "models.json"),
-         source=load(root / "source.json")["digest"], registered=len(names),
-         hashes={p.name:sha(p) for p in metric.iterdir()}))
+from test_job_fixtures import write_metric
 
 
 class Diagnostics(unittest.TestCase):
@@ -416,3 +405,21 @@ class DiagnosticRuns(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(self.path, "base")
         self.assertFalse((self.folder / "base/summary.json").exists())
+
+    def test_damaged_sqlite_is_a_rejected_diagnostic(self):
+        tile = self.setup_run()
+        (tile / "features.db").write_bytes(b"truncated sqlite")
+        with self.assertRaisesRegex(ValueError, "invalid diagnostic database"):
+            run(self.path, "base")
+        self.assertEqual(sha(self.path/"models.json"), self.primary)
+
+    def test_unresolved_target_cannot_be_supported(self):
+        from scene_pipeline.diagnostic_pose import component
+        group = dict(targets=["target"], references=["ref"])
+        state = dict(name="target", resolved=False, supported=False)
+        value = dict(transform=dict(anchors=1, ok=False), observations=[state],
+                     mean_reprojection_px=0., registered=1)
+        self.assertEqual(component(value, ["target"], group), [])
+        state["supported"] = True
+        with self.assertRaisesRegex(ValueError, "unresolved diagnostic pose"):
+            component(value, ["target"], group)

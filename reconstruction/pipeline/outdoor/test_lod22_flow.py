@@ -1,6 +1,7 @@
 """Synthetic, nonzero XY origin. Use real COLMAP text, geometric depths and fused PLY."""
 
 import tempfile
+import json
 from test_job_fixtures import depth_job, semantic_job
 import unittest
 from pathlib import Path
@@ -173,6 +174,34 @@ class Lod22Flow(unittest.TestCase):
             save(receipt, good)
             save(manifest, original)
         self.assertEqual(Survey(root).proof["point_count"], 4389)
+
+    def test_signed_mask_minimum_applies_to_video_and_survey(self):
+        from observation import Scene
+        root = survey(self.work / "batch")
+        path = root / "masks/a.npz"
+        with np.load(path, allow_pickle=False) as f:
+            original = dict(f)
+        side = path.with_suffix(".npz.receipt.json")
+        for pixels in (0, 1, 99, 100):
+            packed = np.packbits(np.arange(100) < pixels).tobytes().hex()
+            det = dict(cid=7, cls="vehicle", score=.9, box=[0,0,10,10],
+                       mask=dict(x=0, y=0, w=10, h=10, data=packed, px=pixels))
+            np.savez(path, **dict(original, dets=json.dumps([det])))
+            save(side, dict(load(side), sha256=sha(path)))
+            m = load(root/"semantic.json")
+            frame = next(row for row in m["frames"] if row["name"] == "a.jpg")
+            frame.update(sha256=sha(path), counts={"7": 1})
+            m["counts"] = {"7": 1}
+            save(root/"semantic.json", m)
+            def video():
+                return Scene(root, check=False).video("a.jpg")[2]
+            if pixels < 100:
+                for reader in (video, lambda: Survey(root)):
+                    with self.subTest(count=pixels, reader=reader.__name__), self.assertRaises(ValueError):
+                        reader()
+            else:
+                self.assertEqual(np.count_nonzero(video()), 100)
+                self.assertEqual(Survey(root).proof["point_count"], 4389)
 
     def test_changed_sensor_inputs_are_fatal(self):
         root = survey(self.work / "batch")
