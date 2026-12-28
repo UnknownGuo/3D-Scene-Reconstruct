@@ -2,6 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import trimesh
@@ -26,7 +27,8 @@ class PrepareClosedVehicle(unittest.TestCase):
         off = np.cumsum([0] + [len(p.vertices) for p in pieces[:-1]])
         faces = np.concatenate([p.faces + j for p,j in zip(pieces,off)])
         np.savez(raw/"car.npz", v=verts, f=faces, rgb=mats, contacts=contacts, names=names)
-        save(raw/"library.json", {"choices":{"car":{"sha256":sha(raw/"car.npz"),"dims":[1,2,3]}}})
+        extent = np.ptp(verts, axis=0).tolist()
+        save(raw/"library.json", {"choices":{"car":{"sha256":sha(raw/"car.npz"),"dims":extent,"span":extent}}})
         payload, rows = dict(n=5, contacts=contacts), []
         for i, mesh in enumerate(pieces):
             f = mesh.faces[1:] if open_body and not i else mesh.faces
@@ -37,10 +39,27 @@ class PrepareClosedVehicle(unittest.TestCase):
                                                 combined=dict(faces=sum(r["faces"] for r in rows),vertices=len(verts)))})
         return raw,ref,sha(ref/"manifest.json"),root/"out",contacts,verts,faces
 
+    def approve(self, raw, ref):
+        # Trusted nominal dimensions need not equal the occupied mesh bounds.
+        spec, proof = load(raw / "library.json"), load(ref / "manifest.json")
+        car = spec["choices"]["car"]
+        car["dims"] = [1, 2, 3]
+        save(raw / "library.json", spec)
+        proof["unused"] = {}
+        save(ref / "manifest.json", proof)
+        digest = sha(ref / "manifest.json")
+        catalog = raw.parent / "catalog.json"
+        save(catalog, dict(closed_manifest_sha256=digest, choices={"car": dict(
+            dims=car["dims"], span=car["span"], source_asset_sha256=car["sha256"],
+            closed_asset_sha256=proof["car"]["sha"])}))
+        self.enterContext(patch("prepare_lod22_vehicle_library.CATALOG", catalog))
+        return digest
+
     def test_geometry_contact_and_source_lineage_are_preserved(self):
         with TemporaryDirectory() as t:
-            raw,ref,proof,out,c,v,f=self.fixtures(Path(t))
-            prepare(raw,ref,proof,out)
+            raw,ref,_,out,c,v,f=self.fixtures(Path(t))
+            proof = self.approve(raw, ref)
+            prepare(raw, ref, proof, out, require_catalog=True)
             with np.load(out/"car.npz",allow_pickle=False) as payload:
                 np.testing.assert_array_equal(payload["contacts"],c)
                 np.testing.assert_array_equal(payload["v"],v)
@@ -51,8 +70,68 @@ class PrepareClosedVehicle(unittest.TestCase):
             self.assertEqual(row["closed_asset_sha256"],sha(ref/"car.npz"))
             self.assertEqual(row["sha256"],sha(out/"car.npz"))
             self.assertEqual(row["dims"],[1,2,3])
+            self.assertEqual(row["span"], np.ptp(v, axis=0).tolist())
             with self.assertRaisesRegex(ValueError,"destination must be new"):
                 prepare(raw,ref,proof,out)
+
+    def test_unverified_dimensions_cannot_override_mesh(self):
+        with TemporaryDirectory() as t:
+            raw, ref, proof, out, *_ = self.fixtures(Path(t))
+            path = raw / "library.json"
+            source = load(path)
+            for key in ("dims", "span"):
+                for value in (None, [0] * 3, [999] * 3, [1, 2], [True, 2, 3]):
+                    with self.subTest(key=key, value=value):
+                        row = dict(source["choices"]["car"])
+                        if value is None:
+                            del row[key]
+                        else:
+                            row[key] = value
+                        save(path, {"choices": {"car": row}})
+                        with self.assertRaisesRegex(ValueError, key):
+                            prepare(raw, ref, proof, out)
+                        self.assertFalse(out.exists())
+
+    def test_catalog_requires_full_roster_and_original_metadata(self):
+        with TemporaryDirectory() as t:
+            raw, ref, _, out, *_ = self.fixtures(Path(t))
+            proof = self.approve(raw, ref)
+            path = raw / "library.json"
+            spec = load(path)
+            for field in ("dims", "span"):
+                with self.subTest(field=field):
+                    row = dict(spec["choices"]["car"])
+                    row[field] = [1.2, 1.3, 1.4]
+                    save(path, {"choices": {"car": row}})
+                    with self.assertRaisesRegex(ValueError, field):
+                        prepare(raw, ref, proof, out)
+                    self.assertFalse(out.exists())
+            save(path, spec)
+            catalog = raw.parent / "catalog.json"
+            for field in ("source_asset_sha256", "closed_asset_sha256"):
+                with self.subTest(field=field):
+                    data = load(catalog)
+                    original = data["choices"]["car"][field]
+                    data["choices"]["car"][field] = "0" * 64
+                    save(catalog, data)
+                    with self.assertRaisesRegex(ValueError, "catalog digest"):
+                        prepare(raw, ref, proof, out)
+                    self.assertFalse(out.exists())
+                    data["choices"]["car"][field] = original
+                    save(catalog, data)
+            data = load(catalog)
+            data["choices"]["unused"] = {}
+            save(catalog, data)
+            with self.assertRaisesRegex(ValueError, "roster"):
+                prepare(raw, ref, proof, out)
+            self.assertFalse(out.exists())
+
+    def test_production_requires_catalog_even_with_valid_geometry(self):
+        with TemporaryDirectory() as t:
+            raw, ref, proof, out, *_ = self.fixtures(Path(t))
+            with self.assertRaisesRegex(ValueError, "catalog"):
+                prepare(raw, ref, proof, out, require_catalog=True)
+            self.assertFalse(out.exists())
 
     def test_open_part_rejected_even_with_digest_and_claimed_proof(self):
         with TemporaryDirectory() as t:

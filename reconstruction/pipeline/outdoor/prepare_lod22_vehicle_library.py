@@ -11,9 +11,11 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from scipy.spatial import cKDTree
 
-from coreio import load, require, save, sha
+from coreio import P, load, require, save, sha
 from scene_pipeline.bridge.components import closed
 from triangulate import stable_faces
+
+CATALOG = P / "assets/vehicles/library.json"
 
 
 def template_file(root, filename):
@@ -87,7 +89,23 @@ def pack(raw, repaired, proof):
     }
 
 
-def prepare(raw, repaired, expected, dest):
+def validate_metadata(key, row, proof, vertices, approved):
+    # Nominal size (classification) can differ from occupied span (collision).
+    # Only a catalog bound to both input meshes can authorize nominal overrides.
+    if approved is not None:
+        require(row["sha256"] == approved["source_asset_sha256"]
+                and proof["sha"] == approved["closed_asset_sha256"], f"vehicle catalog digest mismatch: {key}")
+    extent = np.ptp(vertices, axis=0).tolist() if approved is None else None
+    for name in ("dims", "span"):
+        values = row.get(name)
+        reference = extent if approved is None else approved[name]
+        require(isinstance(values, list) and len(values) == 3
+                and all(type(x) in (int, float) and 0 < x < float("inf") for x in values)
+                and values == reference, f"invalid vehicle {name}: {key}")
+
+
+def prepare(raw, repaired, expected, dest, *, require_catalog=False):
+    """The CLI requires the checked-in catalog. Independent libraries need full, mesh-derived metadata."""
     raw, repaired = (Path(p).resolve(strict=True) for p in (raw, repaired))
     target = Path(dest)
     require(not target.is_symlink(), "destination must be new")
@@ -101,6 +119,11 @@ def prepare(raw, repaired, expected, dest):
     spec, old = load(source), load(reference)
     config = spec["choices"]
     require(bool(config) and config.keys() <= old.keys(), "missing expected closed vehicles")
+    catalog = load(CATALOG)
+    pinned = expected == catalog["closed_manifest_sha256"]
+    require(pinned or not require_catalog, "closed manifest differs from vehicle catalog")
+    roster = catalog["choices"] if pinned else old
+    require(config.keys() == roster.keys(), "vehicle library roster mismatch")
     require(dest.parent.is_dir(), "create the destination parent first")
     with TemporaryDirectory(prefix=".vehicle-library-", dir=dest.parent) as tmp:
         stage = Path(tmp) / "ready"
@@ -115,6 +138,7 @@ def prepare(raw, repaired, expected, dest):
             require(sha(b) == proof["sha"], f"closed vehicle digest mismatch: {key}")
             with np.load(a, allow_pickle=False) as x, np.load(b, allow_pickle=False) as y:
                 arrays, details = pack(x, y, proof)
+                validate_metadata(key, row, proof, x["v"], roster[key] if pinned else None)
             output = stage / (key + ".npz")
             np.savez(output, **arrays)
             result[key] = dict(row, source_asset_sha256=row["sha256"], closed_asset_sha256=proof["sha"],
@@ -134,5 +158,5 @@ if __name__ == "__main__":
     ap.add_argument("--closed-manifest-sha", required=True)
     ap.add_argument("--dest", type=Path, required=True)
     args = ap.parse_args()
-    result = prepare(args.raw, args.closed, args.closed_manifest_sha, args.dest)
+    result = prepare(args.raw, args.closed, args.closed_manifest_sha, args.dest, require_catalog=True)
     print(f"Verified {len(result)} closed templates; converted library: {args.dest}")

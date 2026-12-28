@@ -75,7 +75,16 @@ bash pipeline/outdoor/run_outdoor.sh --id my_site --batch r01 \
 | 车辆 | [library.json](pipeline/assets/vehicles/library.json) 记录八种米制模板的名称、出处、尺寸和 SHA-256。须把匹配的 `<车型>.npz` 放在同一目录，包含 `v`、`f`、`rgb`、`names`、`contacts`。原型以 Kenney Car Kit（CC0）为基础，另含参数化客车。LoD2.2 需要分别闭合的车体与四个车轮，旧仅供显示的开口模板不满足此契约；不在对象交换阶段补洞或删车。 |
 | 可选单栋试验 | [工具流程](pipeline/outdoor/AGENT_FRAMEWORK.md) 只对选中的建筑尝试精修。需要 [固定版本](pipeline/outdoor/models/Qwen3-VL-4B-Instruct/PINNED.json) 的本地 Qwen3-VL 模型。可使用 `--building B001` 指定清单中的实际编号。证据不足时工具可以放弃。 |
 
-仓库不附模型二进制。若本地拥有按原始模板摘要绑定的已验闭合资产库，可用 `pipeline/outdoor/prepare_lod22_vehicle_library.py --raw "$RAW_LIBRARY" --closed "$CLOSED_LIBRARY" --closed-manifest-sha "$PRODUCER_MANIFEST_SHA" --dest "$PACKED"` 在新目录转换为当前格式。`PRODUCER_MANIFEST_SHA` 必须取自此前的可信生产回执。检查 `$PACKED/library.json` 与本仓清单是否一致后再安装；转换不改变已验闭合件的顶点、三角面或轮胎接触点。切换车辆库必须新建批次。
+仓库不附模型二进制。转换车辆库时，`RAW_LIBRARY` 应包含旧版原始模板和对应的原始 `library.json`，`CLOSED_LIBRARY` 应包含已验闭合件和生产清单。`PRODUCER_MANIFEST_SHA` 取自可信生产回执，`PACKED` 指向尚不存在的新目录。在 `reconstruction/` 下运行以下命令。
+
+```bash
+source pipeline/outdoor/runtime.sh
+"$V" "$X/prepare_lod22_vehicle_library.py" --raw "$RAW_LIBRARY" \
+    --closed "$CLOSED_LIBRARY" --closed-manifest-sha "$PRODUCER_MANIFEST_SHA" \
+    --dest "$PACKED"
+```
+
+保留仓库随附的车辆清单作为核对依据。命令会核对全部车型、两端资产摘要、名义尺寸 `dims` 和实际占地 `span`，并验证分件与整车在原精度和 Blender 单精度下的几何。转换不改变已验闭合件的顶点、三角面或轮胎接触点。安装前对照 `$PACKED/library.json` 与仓库清单，切换车辆库后新建批次。
 
 [公开样例清单](pipeline/outdoor/sources.json) 保存工业区、葡萄园和 Plymouth 的上游仓库、版本、文件大小、摘要及来源信息。可选择运行 `python pipeline/outdoor/fetch.py vineyard`，按上游授权使用数据。默认写入 `public_uav/vineyard/images/` 及同级的归属和校验记录。更改根目录时在下载和运行前统一设置 `U` 与 `RECON_UAV_DIR`。航片、相机、重建结果、权重、登录凭据和私有评测清单均应留在本地。
 
