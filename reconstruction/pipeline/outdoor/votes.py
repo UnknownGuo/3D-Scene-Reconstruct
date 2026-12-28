@@ -1,6 +1,7 @@
 """Memory-bounded views of the DSM and ground. One vote per image per cell, independent of source resolution."""
 from observation import *
 from domain import grade
+from scene_pipeline.water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M
 from surface_classes import labelling
 from scipy.interpolate import LinearNDInterpolator
 from collections import Counter
@@ -129,13 +130,13 @@ def water(q,p):
         can=keep(can,24)
         if not can.any():rejected.append(dict(cells=a.sum(),reason='inconsistent level'));continue
         # Check opposing shoreline sectors independently. Unsupported water stays provisional.
-        contacts=nd.binary_dilation(can,iterations=2)&~can&good&(np.abs(z-h)<.52)
+        contacts=nd.binary_dilation(can,iterations=2)&~can&good&(np.abs(z-h)<SHORE_CONTACT_M)
         y,x=np.where(contacts);sector=[]
         if len(x):
             theta=np.arctan2(y-y.mean(),x-x.mean())
             sectors=np.floor((theta+np.pi)*4/np.pi).astype(int)%8
             sector=[np.median(z[y[sectors==t],x[sectors==t]]) for t in range(8) if (sectors==t).sum()>=8]
-        stable=len(sector)>=3 and np.ptp(sector)<=.45 and targets.sum()>=30 and (sam[can]>=2).mean()>.15 and (ade[can]>=2).mean()>.15
+        stable=len(sector)>=3 and np.ptp(sector)<=SHORE_SPAN_M and targets.sum()>=30 and (sam[can]>=2).mean()>.15 and (ade[can]>=2).mean()>.15
         code[can]=2 if stable else 4;level[can]=h;body[can]=len(records)+1
         records.append(dict(id=len(records)+1,level=h,cells=int(can.sum()),source='inferred' if stable else 'temporary',sectors=sector,sam2=int((sam[can]>=2).sum()),ade2=int((ade[can]>=2).sum()),positive_views=stats(wet[can])))
     un=(wet>=1)&(wet*3>=seen)&~good&(code==0)

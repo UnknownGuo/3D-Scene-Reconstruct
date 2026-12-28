@@ -2,7 +2,7 @@
 keep the rejected masks, and never remove measured ground solely because of one segmenter."""
 from continuity import *
 import continuity
-from scene_pipeline.water_ledger import check_body_ledger
+from scene_pipeline.water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M, check_body_ledger
 
 
 def screen(codes,log0,p):
@@ -27,8 +27,8 @@ def screen(codes,log0,p):
         shore = np.asarray(entry['sectors'])
         require(shore.ndim == 1 and shore.dtype.kind in 'iuf' and np.isfinite(shore).all(),
                 'invalid shore sectors ' + str(idx))
-        level_evidence = (shore.size >= 3 and np.ptp(shore) <= .45
-                          and np.all(np.abs(shore - entry['level']) < .52))
+        level_evidence = (shore.size >= 3 and np.ptp(shore) <= SHORE_SPAN_M
+                          and np.all(np.abs(shore - entry['level']) < SHORE_CONTACT_M))
         both=int(double.sum())>=max(4,int(np.ceil(.15*entry['cells'])))
         record.update(coincident=int(double.sum()),consistent_shore=bool(level_evidence))
         if entry['source']=='temporary' and not (level_evidence or both):

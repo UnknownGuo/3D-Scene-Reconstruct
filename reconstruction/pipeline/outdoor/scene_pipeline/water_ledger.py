@@ -5,6 +5,10 @@ import numpy as np
 
 from coreio import require
 
+# Keep the original producer and readback constraints in metres in one place.
+SHORE_CONTACT_M = 0.52
+SHORE_SPAN_M = 0.45
+
 
 def check_body_ledger(water, records, total, stage):
     """Check JSON records against the grid without allocating up to the largest ID."""
