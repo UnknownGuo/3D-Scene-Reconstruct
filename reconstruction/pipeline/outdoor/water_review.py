@@ -1,5 +1,6 @@
 """Guarded, late water correction for a coarse model. No editing of upstream observations or object solids."""
 from coreio import *
+from scene_pipeline.water_ledger import check_body_ledger
 from observation import arrays,persist,extend
 from builders import floor_test
 from structure_pass import input_links
@@ -226,35 +227,6 @@ def plan(root,tag):
     return delta,items,ref,(a,w,p,g,mat),raw
 
 
-def check_body_ledger(water, records, total, stage):
-    """Check JSON records against the grid without allocating up to the largest ID."""
-    body, level, wet = water['body'], water['level'], water['w'] > 0
-    require(body.shape == level.shape == wet.shape and body.dtype.kind in 'iu',
-            stage + ' water grid shape or ID type')
-    require((body >= 0).all() and np.array_equal(body > 0, wet),
-            stage + ' water ID mask')
-    require(type(total) is int and total == int(wet.sum()), stage + ' water total')
-    by_id = {}
-    for record in records:
-        key, cells, z = record['id'], record['cells'], record['level']
-        require(type(key) is int and key > 0 and key not in by_id,
-                stage + ' invalid or duplicate water ID ' + str(key))
-        require(type(cells) is int and cells > 0 and type(z) in (int, float)
-                and math.isfinite(z), stage + ' invalid water record ' + str(key))
-        by_id[key] = record
-    ids, inverse, counts = np.unique(body[wet], return_inverse=True, return_counts=True)
-    keys = ids.tolist()
-    require(set(keys) == set(by_id), stage + ' water ID mismatch')
-    for key, count in zip(keys, counts.tolist()):
-        require(by_id[key]['cells'] == count, stage + ' water cell count ' + str(key))
-    # The producer stores a float level per body in JSON and casts it into the grid.
-    require(level.dtype.kind == 'f', stage + ' water level dtype')
-    heights = np.array([by_id[key]['level'] for key in keys], dtype=level.dtype)
-    z = level[wet]
-    require(np.isfinite(z).all() and np.array_equal(z, heights[inverse.ravel()]),
-            stage + ' mixed water levels')
-
-
 def run(root,dest,tag):
     require(not dest.exists(),'new output directory required')
     mutable(dest)
@@ -297,7 +269,8 @@ def run(root,dest,tag):
         persist(out/'land.npz',**aft);persist(out/'materials.npz',**covered);persist(out/'water.npz',**water)
         persist(out/'water_evidence.npz',**changes)
         stats0=dict(parent=root.name,parent_sha=sha(base/'Scene.blend'),record=ref,
-                    code=sha(__file__),detail=items,old_water=int((a['w']>0).sum()),old_disputed=int(a['ambig'].sum()),
+                    code=sha(__file__),ledger=sha(X/'scene_pipeline/water_ledger.py'),
+                    detail=items,old_water=int((a['w']>0).sum()),old_disputed=int(a['ambig'].sum()),
                     new_water=int((aft['w']>0).sum()),new_disputed=int(aft['ambig'].sum()),
                     added=int(primary.sum()),returned_bed=int(bed.sum()),shifted=int(changes['adjust'].sum()),
                     former_ground=int(changes['prior_anchor'].sum()),retained_ground=int(np.isin(aft['src'],[1,3]).sum()),

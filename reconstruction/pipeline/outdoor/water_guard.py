@@ -2,23 +2,33 @@
 keep the rejected masks, and never remove measured ground solely because of one segmenter."""
 from continuity import *
 import continuity
+from scene_pipeline.water_ledger import check_body_ledger
+
+
 def screen(codes,log0,p):
+    check_body_ledger(codes, log0.get('bodies'), log0.get('cells'), 'before screen')
     ans={k:v.copy() for k,v in codes.items()}
     discarded=np.zeros(codes['w'].shape,bool)
     records=[];weak=[]
     for entry in log0['bodies']:
         idx=entry['id'];used=codes['body']==idx
-        require(used.sum()==entry['cells'],'wet support changed')
+        expected = {'temporary': 4, 'inferred': 2}.get(entry.get('source'))
+        require(expected is not None and np.all(codes['w'][used] == expected),
+                'water source mismatch ' + str(idx))
         y,x=np.where(used&p['good'])
         record=dict(entry)
         if len(x)>=12:
             D=np.stack([.5*(x-x.mean()),.5*(y-y.mean()),np.ones(len(x))],1)
             Y=p['z'][y,x].astype(float);a=np.linalg.lstsq(D,Y,rcond=None)[0]
             plane=D@a;record.update(tilt=np.linalg.norm(a[:2]),vertical_span=float(np.ptp(plane)),points=len(x),residual=stats(abs(plane-Y)))
-        support=p['v'][:,:,4][used]
         double=(p['v'][:,:,6][used]>=2)&(p['v'][:,:,7][used]>=2)
         # Require co-located repeated semantic support or agreement of separated shore sectors.
-        level_evidence=len(entry['sectors'])>=3 and np.ptp(entry['sectors'])<=.45
+        # Every sector must also satisfy the original contact rule in votes.water.
+        shore = np.asarray(entry['sectors'])
+        require(shore.ndim == 1 and shore.dtype.kind in 'iuf' and np.isfinite(shore).all(),
+                'invalid shore sectors ' + str(idx))
+        level_evidence = (shore.size >= 3 and np.ptp(shore) <= .45
+                          and np.all(np.abs(shore - entry['level']) < .52))
         both=int(double.sum())>=max(4,int(np.ceil(.15*entry['cells'])))
         record.update(coincident=int(double.sum()),consistent_shore=bool(level_evidence))
         if entry['source']=='temporary' and not (level_evidence or both):
@@ -30,7 +40,10 @@ def screen(codes,log0,p):
     ans['disputed']=discarded
     prior=codes['w']==2
     require(np.all(ans['w'][prior]==2) and np.array_equal(ans['level'][prior],codes['level'][prior]),'previous stable water changed')
-    return ans,dict(bodies=records,rejected=log0['rejected']+weak,cells=int((ans['w']>0).sum()),disputed_cells=int(discarded.sum()),before=int((codes['w']>0).sum()))
+    total = int((ans['w'] > 0).sum())
+    check_body_ledger(ans, records, total, 'after screen')
+    return ans, dict(bodies=records, rejected=log0['rejected'] + weak, cells=total,
+                     disputed_cells=int(discarded.sum()), before=log0['cells'])
 def copy_inputs(root,newroot):
     require(root!=newroot and not (newroot/'freeze.json').exists() and not (newroot/'evaluation').exists(),'invalid new run')
     require((root/'assembly/qa.json').exists(),'missing first assembly')
@@ -42,7 +55,8 @@ def copy_inputs(root,newroot):
         if not d.is_symlink():
             require(not d.exists(),'nonempty destination');d.symlink_to(root/item)
         require(d.resolve()==(root/item).resolve(),'foreign processing version')
-    plan=dict(parent=str(root),source=src['digest'],pilot=sha(root/'assembly/Scene.blend'),surface=sha(X/'continuity.py'),guard=sha(__file__),purpose='Development after baseline. Identical cameras, depths, scores. No query images.')
+    plan=dict(parent=str(root),source=src['digest'],pilot=sha(root/'assembly/Scene.blend'),surface=sha(X/'continuity.py'),guard=sha(__file__),
+              ledger=sha(X/'scene_pipeline/water_ledger.py'),purpose='Development after baseline. Identical cameras, depths, scores. No query images.')
     if (newroot/'variant.json').is_file():require(load(newroot/'variant.json')==plan,'new settings require a fresh run')
     else:save(newroot/'variant.json',plan)
     d=newroot/'map'

@@ -46,7 +46,9 @@ class Water(unittest.TestCase):
         y,x=np.mgrid[:9,:25]
         state=np.where(x<8,2,np.where(x<17,4,0));ids=np.where(x<8,1,np.where(x<17,2,0))
         d=dict(w=state,body=ids,level=np.where(ids>0,.4,np.nan),un=np.zeros_like(state,bool))
-        info=dict(bodies=[dict(id=j,cells=int((ids==j).sum()),source='temporary' if j==2 else 'inferred',sectors=[]) for j in [1,2]],rejected=[])
+        info=dict(bodies=[dict(id=j,cells=int((ids==j).sum()),level=.4,
+                              source='temporary' if j==2 else 'inferred',sectors=[])
+                          for j in [1,2]],rejected=[],cells=int((ids>0).sum()))
         p=dict(good=np.ones_like(state,bool),z=x*.03,v=np.zeros((*x.shape,8)))
         p['v'][:,:,7]=9
         return d,info,p
@@ -64,7 +66,7 @@ class Water(unittest.TestCase):
         self.assertTrue(np.array_equal(dst['w'],d['w']))
         self.assertEqual(rec['disputed_cells'],0)
     def test_corresponding_shore(self):
-        d,info,p=self.fixture();info['bodies'][1]['sectors']=[4.5,4.4,4.6]
+        d,info,p=self.fixture();info['bodies'][1]['sectors']=[.5,.4,.6]
         dst,rec=screen(d,info,p)
         self.assertTrue(np.array_equal(dst['w'],d['w']))
         self.assertEqual(rec['disputed_cells'],0)

@@ -9,6 +9,7 @@ def inspect(site,parent,child):
     proof=load(q/'surface.json')
     require(proof['parent']==parent and proof['parent_sha']==sha(base/'Scene.blend'),'parent changed')
     require(proof['code']==sha(X/'water_review.py') and proof['evidence']==sha(out/'water_evidence.npz'),'revision changed')
+    require(proof.get('ledger') == sha(X/'scene_pipeline/water_ledger.py'), 'water ledger revision changed')
     for k in ['inventory.json','solids.npz','domain.json','grid.npz','plane.npz','semantic_votes.npz','evidence.json',
               'vehicle_audit.json','buildings.json','built.npy','trees.json','vehicles.json','facades.json']:
         require(sha(base/k)==sha(out/k),'unrelated change '+k)
