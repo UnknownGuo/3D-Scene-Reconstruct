@@ -7,6 +7,7 @@ import numpy as np
 
 from coreio import load, outputs_match, require, save, sha
 
+from ..contact import point_summary
 from ..lod22.snapshot import Inputs, resolve
 from .coordinates import chart
 from .readback import Render, inventory, receipts
@@ -48,10 +49,10 @@ def _assemble(root, stage, inputs):
     terrain_sha = sha(ground)
     save(ground.parent / "ready.json", {"site": inputs.site, "sha256": terrain_sha, "faces": n})
     for directory, items in ((inputs.base, base), (inputs.objects, objects)):
-        save(
-            directory / inputs.site / "ready.json",
-            {"site": inputs.site, "terrain_sha": terrain_sha, "n": len(items), "objects": items},
-        )
+        book = dict(site=inputs.site, terrain_sha=terrain_sha, n=len(items), objects=items)
+        if directory == inputs.objects:
+            book["vehicle_contacts"] = point_summary(qa)
+        save(directory / inputs.site / "ready.json", book)
     snapshot = resolve(inputs)
     save(
         stage / "exchange.json",

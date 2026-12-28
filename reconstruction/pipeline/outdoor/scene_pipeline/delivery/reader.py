@@ -7,6 +7,7 @@ from collections import Counter
 
 import numpy as np
 
+from ..contact import contact_limit
 from .artifacts import digest, verified_inventory
 from .checks import SurfaceChecks, check_solid, ground_sampler
 
@@ -216,7 +217,7 @@ def verify_scene(style, path, site):
         moved=targets,
         contact=wheel,
         missing=missing,
-        over=int((errors > 0.15).sum()),
+        over=int((errors > contact_limit()).sum()),
         abs_wheel=quantiles,
         tree_base_open_or_gt40=unsupported,
     )

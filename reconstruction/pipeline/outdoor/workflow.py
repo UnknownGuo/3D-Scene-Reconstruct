@@ -100,6 +100,7 @@ def dependency():
         P / "src/dji_meta.py",
         P / "src/t07_semantics.py",
         P / "configs/scene_vocab_macro7.json",
+        P / "configs/v5p/study.json",
         P / "assets/vehicles/library.json",
         P / "releases/v5-01/viewport.blend",
     ]

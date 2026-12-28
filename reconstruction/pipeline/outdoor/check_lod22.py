@@ -122,6 +122,10 @@ def check(job, directory, args, case):
     summary = load(work / "complete.json")
     tires = output / "tire_clearance.json"
     require(summary["tire_clearance_sha"] == sha(tires), "unbound tire report")
+    gate = summary["a5_vehicle_contact"]
+    require(summary["paired_export"] == "PASS" and gate == manifest["a5_vehicle_contact"]
+            and gate["status"] == "PASS" and gate["expected"] == 8,
+            "synthetic vehicle contact has not passed")
     assembly = job / case / "assembly"
     original = from_render(assembly / "render.npz", load(assembly / "inventory.json"))
     require(

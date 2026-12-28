@@ -45,6 +45,7 @@ class Snapshot:
     decision_sha: str | None
     terrain_replay: dict | None
     geo_sha: str
+    vehicle_contacts: dict | None = None
 
 
 def _index(root, site, role, receipts):
@@ -95,7 +96,7 @@ def resolve(inputs: Inputs) -> Snapshot:
     terrain = sha(ground["Terrain"])
     require(terrain == ground_book["sha256"], "terrain identity")
     base, buildings, rows = _parts(inputs.base, site, "building", receipts, terrain)
-    _, objects, others = _parts(inputs.objects, site, "objects", receipts, terrain)
+    object_book, objects, others = _parts(inputs.objects, site, "objects", receipts, terrain)
     require(
         len(set(ground) | set(buildings) | set(objects)) == 1 + len(buildings) + len(objects),
         "overlapping IDs",
@@ -104,6 +105,7 @@ def resolve(inputs: Inputs) -> Snapshot:
     geo_sha = sha(inputs.geo_transform)
     decisions, replacements, selected = {}, {}, {}
     decision_sha = replay = None
+    contacts = None
     if inputs.lod22 is not None:
         source_receipts = receipts.copy()
         book, replacements, selected = _parts(inputs.lod22, site, "replacement", receipts, terrain)
@@ -119,9 +121,18 @@ def resolve(inputs: Inputs) -> Snapshot:
         # downgrade a review of inherited obstacles if its binding goes missing.
         if "exchange_sha" in proof or "inherited" in proof.get("post", {}):
             checked_exchange(inputs, source_receipts, geo_sha, proof.get("exchange_sha"))
+            contacts = object_book.get("vehicle_contacts")
         decisions = resolve_updates(rows, selected, proof, book["n_source"])
         if "recheck_sha" in proof:
             replay = {k: proof[k] for k in ("source_terrain_sha", "terrain_sha", "recheck_sha")}
+
+    elif "vehicle_contacts" in object_book:
+        # A direct LoD1 export has no review to bind the object receipt. Missing
+        # exchanges (legacy or still under construction) cannot prove contact.
+        exchange = inputs.base.parent / "exchange.json"
+        if exchange.is_file():
+            checked_exchange(inputs, receipts, geo_sha, sha(exchange))
+            contacts = object_book["vehicle_contacts"]
 
     parts = [Part(ground["Terrain"], terrain, "terrain", "inherited")]
     for key, path in buildings.items():
@@ -133,4 +144,4 @@ def resolve(inputs: Inputs) -> Snapshot:
             parts.append(Part(path, rows[key]["sha256"], rows[key].get("kind"), "base"))
     for key, path in objects.items():
         parts.append(Part(path, others[key]["sha256"], others[key].get("kind"), "inherited"))
-    return Snapshot(inputs, tuple(parts), decisions, receipts, decision_sha, replay, geo_sha)
+    return Snapshot(inputs, tuple(parts), decisions, receipts, decision_sha, replay, geo_sha, contacts)

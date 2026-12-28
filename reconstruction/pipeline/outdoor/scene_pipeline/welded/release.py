@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from coreio import load, require, sha
+from coreio import fingerprint, load, require, sha
 from ..lod22.snapshot import Inputs, resolve
 from .compiler import SOURCE, compile_scene
 from .reopen import VERTEX_LIMIT_M
@@ -76,9 +76,16 @@ def check_pair(work: Path):
     stamp = sha(work / "rt/manifest.json")
     tires = work / "tire_clearance.json"
     require(
-        tires.is_file() and sha(tires) == options.get("tire_clearance_sha256")
-        and load(tires)["manifest_sha256"] == stamp,
+        tires.is_file() and sha(tires) == options.get("tire_clearance_sha256"),
         "missing or changed tire clearance report",
+    )
+    clearance = load(tires)
+    require(
+        clearance["manifest_sha256"] == stamp
+        and manifest.get("tire_result_sha256") == fingerprint(clearance["result"])
+        and manifest.get("a5_vehicle_contact") is not None
+        and manifest["a5_vehicle_contact"] == clearance.get("a5_vehicle_contact"),
+        "unbound tire clearance or A5 vehicle contact",
     )
     require(
         stamp
@@ -140,7 +147,9 @@ def publish(
     work.mkdir(parents=True, exist_ok=False)
     compile_scene(snapshot, work, trace_root=trace_root)
     _run_checks(work, tools)
-    check_pair(work)
+    manifest = check_pair(work)
+    gate = manifest["a5_vehicle_contact"]
+    print("A5 vehicle contact", gate["status"], gate["reasons"], flush=True)
     tires = load(work / "tire_clearance.json")["result"]
     print("Tire clearance", tires["status"], "negative", tires["negative"],
           "fully covered", tires["fully_covered"], "expected", tires["expected"], flush=True)

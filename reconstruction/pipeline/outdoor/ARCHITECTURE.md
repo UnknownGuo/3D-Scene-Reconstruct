@@ -79,7 +79,9 @@ bash run_outdoor.sh --id my_site --batch r01 --images "${PHOTOS:?}" \
 
 保留 `assembly/qa.json` 中的四点接触误差。常规几何环境下，`diagnostics/health.json` 的 `tire_clearance` 使用 Blender 复开后记录的世界坐标三角面。双端装配另从焊接版 PLY 回读，在交付目录写出 `tire_clearance.json`。报告中的 `manifest_sha256` 对应 `rt/manifest.json`，`result` 按车和轮胎列出结果。两次测量共用 [clearance.py](scene_pipeline/clearance.py)。
 
-每辆可见车辆含四轮，计入复核车辆，排除未交付候选。按实际三角面投影逐片裁剪，保留竖直胎侧，排除水面与竖直岸壁。每轮的 `min_clearance_m` 是重叠区域内轮胎与地面的最小垂向高差，负值表示局部穿地。无重叠时该值为 `null`。核对 `negative` 时始终保留 `expected` 分母，并同时检查 `identified` 和 `fully_covered`。缺少标签或覆盖不完整时标为 `UNVERIFIED`，已观测的负值照计。无车时标为 `N/A`。覆盖完整时，有负值标为 `REVIEW`，否则为 `CLEAR`。此项诊断不移动网格、不替代车辆支撑验收。
+每辆可见车辆含四轮，计入复核车辆，排除未交付候选。按实际三角面投影逐片裁剪，保留竖直胎侧，排除水面与竖直岸壁。每轮的 `min_clearance_m` 是重叠区域内轮胎与地面的最小垂向高差，负值表示局部穿地。无重叠时该值为 `null`。核对 `negative` 时始终保留 `expected` 分母，并同时检查 `identified` 和 `fully_covered`。缺少标签或覆盖不完整时标为 `UNVERIFIED`，已观测的负值照计。无车时标为 `N/A`。覆盖完整时，有负值标为 `REVIEW`，否则为 `CLEAR`。此项诊断不移动网格，不替代车辆支撑验收。
+
+`a5_vehicle_contact` 单列 A5 的车辆接地子项。穿地、全覆盖轮胎的最小净距超过 `road.contact_m`，或预设接触点的绝对误差超过该值，均记为 `FAIL`。证据不足且未见已知超差时记为 `UNVERIFIED`，无车记为 `N/A`。前两种情况的 `review_required` 为真，生成的双端文件保留供复核。核对 `rt/manifest.json`、`tire_clearance.json` 和私有 `complete.json` 中的子项结果。`paired_export` 只记录双端出件与回读状态，不能据此判定整景验收。
 
 复核旧的本地交付时可只读调用以下命令。先加载 `runtime.sh`，将 `RT_DIR` 指向含 `manifest.json` 的焊接目录。旧件如无明确车轮标签，不靠材质名猜测部件。
 

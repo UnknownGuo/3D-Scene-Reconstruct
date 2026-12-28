@@ -327,6 +327,17 @@ class ReleaseTests(unittest.TestCase):
         tires.write_bytes(original + b" ")
         with self.assertRaisesRegex(ValueError, "tire clearance"):
             check_pair(work)
+        options = work / "load_options.json"
+        settings = load(options)
+        for field in ("result", "a5_vehicle_contact"):
+            with self.subTest(tampered=field):
+                report = json.loads(original)
+                report[field]["status"] = "PASS"
+                save(tires, report)
+                save(options, dict(settings, tire_clearance_sha256=sha(tires)))
+                with self.assertRaisesRegex(ValueError, "unbound tire"):
+                    check_pair(work)
+        save(options, settings)
         tires.write_bytes(original)
         for name in (
             "materials.json",

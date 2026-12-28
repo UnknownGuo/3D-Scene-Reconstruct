@@ -100,6 +100,8 @@ def finish(coarse: Path, run: Run) -> Path:
             model_sha=sha(output / "model.blend"),
             rt_check_sha=sha(output / "rt_check.json"),
             blend_check_sha=sha(output / "blend_check.json"),
+            paired_export="PASS",
+            a5_vehicle_contact=load(output / "tire_clearance.json")["a5_vehicle_contact"],
             tire_clearance_sha=sha(output / "tire_clearance.json"),
         ),
     )

@@ -1,6 +1,7 @@
 """Report uncertainty, supported contact and geometric coverage independently of display colours."""
 from coreio import *
 from observation import arrays
+from scene_pipeline.contact import point_summary, vehicle_contact
 from scene_pipeline.clearance import from_render
 from view import writepic
 from scipy import ndimage as nd
@@ -118,6 +119,7 @@ def inspect(root):
         vehicle_no_direct_center=obscured,building_records=structures,no_nearby_anchor=sum(q0['edge_cells']==0 for q0 in structures),unrasterized=isolated,
         supported_windows=windows(a,p))
     results['tire_clearance'] = from_render(out / 'render.npz', inv)
+    results['a5_vehicle_contact'] = vehicle_contact(results['tire_clearance'], point_summary(qa))
     save(d/'health.json',results)
     palette=np.array([[241,244,246],[36,133,127],[223,172,68],[116,173,91],[210,136,108]])
     image0=palette[a['src']];image0[water]=[49,117,187];image0[a['w']==4]=[166,128,195]

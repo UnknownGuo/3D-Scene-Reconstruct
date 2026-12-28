@@ -4,7 +4,8 @@ from pathlib import Path
 import shutil
 
 import json
-from coreio import require, save as save_private, sha
+from coreio import fingerprint, require, save as save_private, sha
+from ..contact import vehicle_contact
 from ..lod22.snapshot import Snapshot
 from .exchange import EV, MAT, default
 from .facets import PARTS
@@ -110,11 +111,14 @@ def compile_scene(snapshot: Snapshot, work: Path, *, trace_root: Path | None = N
         },
     )
     _attach_decisions(snapshot, manifest)
+    report = from_welded(rt, manifest)
+    gate = vehicle_contact(report, snapshot.vehicle_contacts)
+    manifest["a5_vehicle_contact"] = gate
+    manifest["tire_result_sha256"] = fingerprint(report)
     _write_json(rt / "manifest.json", manifest)
     manifest_sha = sha(rt / "manifest.json")
     tires = work / "tire_clearance.json"
-    report = from_welded(rt, manifest)
-    _write_json(tires, dict(manifest_sha256=manifest_sha, result=report))
+    _write_json(tires, dict(manifest_sha256=manifest_sha, result=report, a5_vehicle_contact=gate))
     _write_json(
         work / "load_options.json",
         dict(
