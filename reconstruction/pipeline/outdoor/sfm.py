@@ -27,7 +27,14 @@ def extract(root,src):
     camera=pc.CameraMode.SINGLE if len(set(t['camera'] for t in seq))==1 else pc.CameraMode.PER_IMAGE
     db=root/'matches.db'; photos=root/'photos'
     for q in ('features','matches','models'):
-        if (root/(q+'.json')).exists():require(load(root/(q+'.json'))['source']==src['digest'],'stale output')
+        path=root/(q+'.json')
+        if path.exists():
+            receipt=load(path)
+            require(receipt['source']==src['digest'],'stale output')
+            if q=='matches':
+                # Older runs wrote a success receipt even when matching failed.
+                count=receipt.get('verified15')
+                require(type(count) is int and count>0,'no matches in cached receipt')
     t0=time.time()
     if not (root/'features.json').exists():
         op=pc.FeatureExtractionOptions(num_threads=8,max_image_size=1600);op.sift.max_num_features=3200
@@ -48,8 +55,8 @@ def extract(root,src):
         with sqlite3.connect(db) as c:
             valid=c.execute('select count(*) from two_view_geometries where rows>=15').fetchone()[0]
             total=c.execute('select count(*) from matches').fetchone()[0]
-        save(root/'matches.json',dict(source=src['digest'],sec=time.time()-t0,schedule=method,requested=n,tested=total,verified15=valid))
         require(valid>0,'no matches')
+        save(root/'matches.json',dict(source=src['digest'],sec=time.time()-t0,schedule=method,requested=n,tested=total,verified15=valid))
     if not (root/'models.json').exists():
         opts=pc.IncrementalPipelineOptions();opts.num_threads=8;opts.random_seed=73;opts.mapper.random_seed=73;opts.triangulation.random_seed=73
         if len(seq)>450:
