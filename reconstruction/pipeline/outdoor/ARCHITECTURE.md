@@ -29,7 +29,7 @@ bash run_outdoor.sh --id my_site --batch r01 --images "${PHOTOS:?}" \
 | `$RUN/private/lod1/exchange.json` | 结构回执、完整和可见清单、候选对象与三角面分母 |
 | `$RUN/private/lod22/my_site/reviews/` | 各栋的固定观测、原网格残差、各模式结果和拒绝原因 |
 | `$RUN/private/lod22/my_site/decisions.json` | 全部可见建筑、替换数、拒绝原因计数、联合碰撞与回退后复查 |
-| `$RUN/delivery/my_site/` | `model.blend`、焊接 `rt/scene.xml`、加载参数和两份独立读取报告 |
+| `$RUN/delivery/my_site/` | `model.blend`、焊接 `rt/scene.xml`、加载参数、两份独立读取报告和 `tire_clearance.json` |
 | `$RUN/private/complete.json` | 两端校验通过后，关联运行参数、来源、决定和最终文件的摘要 |
 
 原始图像、相机、派生场景、私有台账与本地路径均留在获授权的工作环境。导出失败时可利用私有工作目录中的已完成交换件重试下方的独立装配，不覆盖失败现场。工作目录中的 `lod1/{terrain,base,objects}`、`lod1/geo_transform.json` 和 `lod22` 分别对应独立装配参数。
@@ -74,6 +74,25 @@ bash run_outdoor.sh --id my_site --batch r01 --images "${PHOTOS:?}" \
 2. 对象交换件使用 [exchange.py](scene_pipeline/welded/exchange.py) 的编码。顶点和三角面分别为 N×3 与 M×3。每面有材质、证据和分组。地形根目录下的 `SITE/` 包含 `Terrain.npz` 和摘要回执。建筑、其他对象和替换根目录下分别有 `SITE/ready.json` 与对应 ID 的 NPZ，坐标变换单独传入。
 3. 第二阶段的 `SITE/decisions.json` 要覆盖底座的整个建筑集合，包含未晋级的对象。替换集必须与获批 ID 一致。缺行、重复、摘要变化和地形版本不符会中止。已拒绝的对象继续使用LoD1 网格和拒绝原因。无建筑时使用完整的空台账。
 4. `rt/manifest.json` 保留对象、面范围、来源、原型和晋级信息。闭合实体保留焊接网格，材质标签按面保存。地形另有统一拓扑和分组索引。`model.blend` 直接使用这一版网格，复开时核对浏览、编辑、来源三个视图层。材质参数是工程等效值。
+
+## 轮胎离地净距
+
+保留 `assembly/qa.json` 中的四点接触误差。常规几何环境下，`diagnostics/health.json` 的 `tire_clearance` 使用 Blender 复开后记录的世界坐标三角面。双端装配另从焊接版 PLY 回读，在交付目录写出 `tire_clearance.json`。报告中的 `manifest_sha256` 对应 `rt/manifest.json`，`result` 按车和轮胎列出结果。两次测量共用 [clearance.py](scene_pipeline/clearance.py)。
+
+每辆可见车辆含四轮，计入复核车辆，排除未交付候选。按实际三角面投影逐片裁剪，保留竖直胎侧，排除水面与竖直岸壁。每轮的 `min_clearance_m` 是重叠区域内轮胎与地面的最小垂向高差，负值表示局部穿地。无重叠时该值为 `null`。核对 `negative` 时始终保留 `expected` 分母，并同时检查 `identified` 和 `fully_covered`。缺少标签或覆盖不完整时标为 `UNVERIFIED`，已观测的负值照计。无车时标为 `N/A`。覆盖完整时，有负值标为 `REVIEW`，否则为 `CLEAR`。此项诊断不移动网格、不替代车辆支撑验收。
+
+复核旧的本地交付时可只读调用以下命令。先加载 `runtime.sh`，将 `RT_DIR` 指向含 `manifest.json` 的焊接目录。旧件如无明确车轮标签，不靠材质名猜测部件。
+
+```bash
+"$V" -B - "$RT_DIR" <<'PY'
+import json, sys
+from pathlib import Path
+from coreio import load
+from scene_pipeline.welded.tires import from_welded
+rt = Path(sys.argv[1])
+print(json.dumps(from_welded(rt, load(rt / "manifest.json")), indent=2))
+PY
+```
 
 ## 用冻结对象装配
 

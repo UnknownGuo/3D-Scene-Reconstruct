@@ -11,6 +11,7 @@ from .facets import PARTS
 from .materials import palette
 from .meshes import write_meshes
 from .rtmodel import FACETS, emit_xml, validate_xml
+from .tires import from_welded
 
 SOURCE = Path(__file__).resolve().parent
 
@@ -110,6 +111,10 @@ def compile_scene(snapshot: Snapshot, work: Path, *, trace_root: Path | None = N
     )
     _attach_decisions(snapshot, manifest)
     _write_json(rt / "manifest.json", manifest)
+    manifest_sha = sha(rt / "manifest.json")
+    tires = work / "tire_clearance.json"
+    report = from_welded(rt, manifest)
+    _write_json(tires, dict(manifest_sha256=manifest_sha, result=report))
     _write_json(
         work / "load_options.json",
         dict(
@@ -117,7 +122,8 @@ def compile_scene(snapshot: Snapshot, work: Path, *, trace_root: Path | None = N
             merge_shapes=False,
             path_solver=manifest["solver_options"],
             scene_sha256=sha(rt / "scene.xml"),
-            manifest_sha256=sha(rt / "manifest.json"),
+            manifest_sha256=manifest_sha,
+            tire_clearance_sha256=sha(tires),
         ),
     )
     if trace_root is not None:

@@ -16,6 +16,7 @@ from PIL import Image
 
 from coreio import X, fingerprint, load, require, save, sha
 from runner import revision
+from scene_pipeline.clearance import from_render
 from scene_pipeline.welded.compiler import SOURCE
 from scene_pipeline.welded.release import check_pair
 from test_exchange_bridge import _seal
@@ -119,6 +120,14 @@ def check(job, directory, args, case):
     output = dest / job.name
     manifest = check_pair(output)
     summary = load(work / "complete.json")
+    tires = output / "tire_clearance.json"
+    require(summary["tire_clearance_sha"] == sha(tires), "unbound tire report")
+    assembly = job / case / "assembly"
+    original = from_render(assembly / "render.npz", load(assembly / "inventory.json"))
+    require(
+        original == load(tires)["result"] and original["status"] == "CLEAR"
+        and original["fully_covered"] == 8, "synthetic wheel count or clearance changed",
+    )
     require(summary["run_meta_sha"] == sha(work / "run_meta.json"), "wrong run configuration")
     book = work / "lod22" / job.name / "decisions.json"
     require(

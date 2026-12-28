@@ -1,6 +1,7 @@
 """Report uncertainty, supported contact and geometric coverage independently of display colours."""
 from coreio import *
 from observation import arrays
+from scene_pipeline.clearance import from_render
 from view import writepic
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
@@ -116,6 +117,7 @@ def inspect(root):
         visible=dict(cnt),candidates=candidates,classes=qa['summary'],layers={k:d0['visible'] for k,d0 in ui.items()},wheels=stats(wh),missing_contacts=qa['missing'],wheel_gt20cm=int((wh>.2).sum()),wheel_gt15cm=int((wh>.15).sum()),tree_gt40cm=qa['tree_base_open_or_gt40'],
         vehicle_no_direct_center=obscured,building_records=structures,no_nearby_anchor=sum(q0['edge_cells']==0 for q0 in structures),unrasterized=isolated,
         supported_windows=windows(a,p))
+    results['tire_clearance'] = from_render(out / 'render.npz', inv)
     save(d/'health.json',results)
     palette=np.array([[241,244,246],[36,133,127],[223,172,68],[116,173,91],[210,136,108]])
     image0=palette[a['src']];image0[water]=[49,117,187];image0[a['w']==4]=[166,128,195]

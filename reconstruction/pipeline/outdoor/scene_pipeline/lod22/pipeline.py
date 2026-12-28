@@ -100,6 +100,7 @@ def finish(coarse: Path, run: Run) -> Path:
             model_sha=sha(output / "model.blend"),
             rt_check_sha=sha(output / "rt_check.json"),
             blend_check_sha=sha(output / "blend_check.json"),
+            tire_clearance_sha=sha(output / "tire_clearance.json"),
         ),
     )
     log("LoD2.2", output / "model.blend", output / "rt/scene.xml")

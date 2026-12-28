@@ -292,6 +292,12 @@ class ReleaseTests(unittest.TestCase):
             ),
         )
         check_pair(work)
+        tires = work / "tire_clearance.json"
+        original = tires.read_bytes()
+        tires.write_bytes(original + b" ")
+        with self.assertRaisesRegex(ValueError, "tire clearance"):
+            check_pair(work)
+        tires.write_bytes(original)
         for name in (
             "materials.json",
             "geo_transform.json",

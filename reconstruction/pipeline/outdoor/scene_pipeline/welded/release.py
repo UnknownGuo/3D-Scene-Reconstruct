@@ -67,6 +67,12 @@ def check_pair(work: Path):
         "unverified scene geometry",
     )
     stamp = sha(work / "rt/manifest.json")
+    tires = work / "tire_clearance.json"
+    require(
+        tires.is_file() and sha(tires) == options.get("tire_clearance_sha256")
+        and load(tires)["manifest_sha256"] == stamp,
+        "missing or changed tire clearance report",
+    )
     require(
         stamp
         == rt["file_sha256"]["manifest.json"]
@@ -128,6 +134,9 @@ def publish(
     compile_scene(snapshot, work, trace_root=trace_root)
     _run_checks(work, tools)
     check_pair(work)
+    tires = load(work / "tire_clearance.json")["result"]
+    print("Tire clearance", tires["status"], "negative", tires["negative"],
+          "fully covered", tires["fully_covered"], "expected", tires["expected"], flush=True)
     require(not output.exists() and not output.is_symlink(), "destination appeared during assembly")
     work.rename(output)
     return output
