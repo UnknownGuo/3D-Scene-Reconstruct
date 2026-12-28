@@ -1,7 +1,6 @@
 """Check flight-dependent elevation references, with no photo decoding or mutation of the metric reconstruction."""
 from coreio import *
 import datetime
-from dense import quality,estimate
 def sec(s):
     if not s:return None
     try:return datetime.datetime.strptime(s[:19],'%Y:%m:%d %H:%M:%S').replace(tzinfo=datetime.timezone.utc).timestamp()
@@ -34,6 +33,7 @@ def metadata(seq):
     warn=bool((span is not None and span>2) or (spread and spread['p95']-spread['p05']>2))
     return dict(blocks=values,span=span,overall=spread,warning=warn,gap_s=60,scope='Training times only. Time segments separated by >60s; these are not necessarily unique flights. Inspect differing takeoff origins or altitude references if flagged.')
 def options(seq,alignment):
+    from dense import quality,estimate
     # The baseline pose minus recorded residual is its geotag. Recover the same estimated
     # camera centres and compare alternative fits using EXACTLY the original fitting indices.
     rows={r['name']:r for r in chosen(seq)}

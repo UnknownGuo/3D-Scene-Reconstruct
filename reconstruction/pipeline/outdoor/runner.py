@@ -4,6 +4,7 @@ import subprocess
 
 import integrated
 import product
+import workflow
 from coreio import P, V, X, env, exclusive, load, log, path_for, require, save, sha
 from lock_scene import mutable, verify
 from scene_pipeline.contracts import STRUCTURE_OUTPUTS
@@ -60,14 +61,34 @@ def verify_round(root):
     check_handover(root, revision, path_for)
 
 
-def reserve(root, spec):
+def inspection_revision():
+    code = workflow.inspection_dependency()
+    names = (
+        "run_outdoor.sh", "runner.py", "scene_pipeline/rounds.py", "outdoor.sh",
+        "integrated.py", "reference_audit.py", "survey.sh", "product.py",
+    )
+    code.update({str((X / f).relative_to(P)): sha(X / f) for f in names})
+    return code
+
+
+def reserve(root, spec, *, through=None):
     path = root / "instance.json"
+    previous = None
     if path.exists():
-        require(load(path) == spec, "inputs or revision changed, use a new batch")
-    else:
-        mutable(root)
-        require(not any(p for p in root.iterdir() if p.name != ".runner.lock"), "batch is in use")
-        save(path, spec)
+        previous = load(path)
+        require(isinstance(previous, dict), "invalid instance record")
+    if through is not None:
+        spec = workflow.stage_spec(
+            spec, previous, through, key="revision", inspect=inspection_revision, production=revision,
+        )
+    elif previous is not None:
+        require(previous == spec, "inputs or revision changed, use a new batch")
+    if previous == spec:
+        return
+    mutable(root)
+    allowed = {".runner.lock", "instance.json"} if previous is not None else {".runner.lock"}
+    require(all(p.name in allowed for p in root.iterdir()), "batch is in use")
+    save(path, spec)
 
 
 def independent_diagnostics(root, grade):
@@ -131,9 +152,8 @@ def main():
             images=str(raw),
             pilot=trial,
             floor=grade.name,
-            revision=revision(),
         )
-        reserve(root, spec)
+        reserve(root, spec, through=a.through)
         signed = (root / "freeze.json").exists()
         phase = "coarse" if coarse else a.through
         if signed:

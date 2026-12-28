@@ -27,6 +27,36 @@ from scene_pipeline.receipts import CHAIN, record_step
 from scene_pipeline.revisions import package_hashes
 
 
+def inspection_dependency():
+    """Only code used to index original images, including the receipt checks."""
+    names = (
+        "runtime.sh", "reconstruct.sh", "workflow.py", "coreio.py", "lock_scene.py",
+        "ingest.py", "preflight.py", "scene_pipeline/__init__.py", "scene_pipeline/plan.py",
+        "scene_pipeline/contracts.py", "scene_pipeline/revisions.py", "scene_pipeline/receipts.py",
+    )
+    parts = [X / name for name in names] + [P / "src/dji_meta.py"]
+    return {str(f.relative_to(P)): sha(f) for f in parts}
+
+
+def stage_spec(fields, previous, goal, *, key, inspect, production):
+    """Only an unchanged inspection can advance. Never downgrade a production job."""
+    inspecting = previous.get("scope") == "inspect" if previous is not None else goal == "inspect"
+    if inspecting:
+        narrow = {**fields, "scope": "inspect", key: inspect()}
+        require(
+            previous is None or previous == narrow,
+            "inspection inputs or code changed. Choose a new batch.",
+        )
+        if goal == "inspect":
+            return narrow
+    full = {**fields, key: production()}
+    require(
+        inspecting or previous is None or previous == full,
+        "code or input changed. Choose another --batch.",
+    )
+    return full
+
+
 def dependency():
     parts = [
         X / n
@@ -104,14 +134,35 @@ def pipeline(root, key, batch, images, goal, subject):
         return
     mutable(root)
     job = root / "workflow.json"
-    spec = dict(key=key, batch=batch, folder=str(images), inputs=dependency())
+    fields = dict(key=key, batch=batch, folder=str(images))
+    record = None
     if job.exists():
-        require(load(job)["spec"] == spec, "code or input changed. Choose another --batch.")
-    else:
+        record = load(job)
+        require(
+            isinstance(record, dict) and isinstance(record.get("spec"), dict),
+            "invalid workflow record",
+        )
+        if "index_spec" in record:
+            require(
+                "scope" not in record["spec"]
+                and record["index_spec"] == dict(fields, scope="inspect", inputs=inspection_dependency()),
+                "inspection inputs or code changed. Choose a new batch.",
+            )
+    previous = record["spec"] if record is not None else None
+    spec = stage_spec(
+        fields, previous, goal,
+        key="inputs", inspect=inspection_dependency, production=dependency,
+    )
+    if record is None:
         require(
             not (root / "source.json").exists(), "unmanaged working directory. Use a fresh --batch."
         )
-        save(job, dict(spec=spec, started=stamp()))
+        record = dict(spec=spec, started=stamp())
+        save(job, record)
+    elif previous != spec:
+        # Keep the original index receipt intact. Store the full revision before
+        # the first downstream command and include it in the next signature.
+        record.update(index_spec=previous, spec=spec)
     stages = survey_plan(
         source=X,
         python=V,
@@ -122,7 +173,7 @@ def pipeline(root, key, batch, images, goal, subject):
         subject=subject,
         through=goal,
     )
-    prior = fingerprint(spec)
+    prior = fingerprint(record.get("index_spec", spec))
     for stage in stages:
         command = list(stage.command)
         signature = fingerprint(dict(upstream=prior, command=command))
@@ -149,7 +200,12 @@ def pipeline(root, key, batch, images, goal, subject):
                     {f["rel_path"] for f in manifest["files"]} == actual, "folder contents changed"
                 )
             log("reused", stage.name)
-        prior = fingerprint(receipt)
+        if stage.name == "index" and "index_spec" in record:
+            if previous != spec:
+                save(job, record)
+            prior = fingerprint(dict(index=receipt, production=spec))
+        else:
+            prior = fingerprint(receipt)
     log("reached", goal, root)
 
 
