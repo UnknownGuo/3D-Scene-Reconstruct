@@ -3,6 +3,26 @@ from coreio import *
 from collections import Counter
 import importlib.metadata as pkg
 from PIL import Image
+from macro7 import disabled_channels, validate_ade, validate_detections
+
+
+def read_frame(path, name, digest, key, shape, expected_sha):
+    """Use only a previously recorded digest, never a hash of untrusted cached bytes."""
+    with path.open('rb') as stream:
+        require(hashlib.file_digest(stream, 'sha256').hexdigest() == expected_sha, 'different mask ' + name)
+        stream.seek(0)
+        with np.load(stream, allow_pickle=False) as rec:
+            require(str(rec['binding']) == key and str(rec['input_sha']) == digest and
+                    str(rec['name']) == name, 'stale frame ' + name)
+            rgb = rec['rgb_shape']
+            require(rgb.shape == (3,) and rgb.dtype.kind in 'iu' and tuple(rgb) == (*shape, 3),
+                    'mask dimension ' + name)
+            det, p = json.loads(str(rec['dets'])), rec['p']
+    validate_detections(shape, det, name)
+    validate_ade(p, name)
+    return det, p
+
+
 def predict(root):
     import t07_semantics as t
     from aux import LABELS,WEIGHTS,probs
@@ -17,22 +37,39 @@ def predict(root):
     gp=Path(snapshot_download(net,local_files_only=True))
     weights=sorted(set(gp.glob('*.safetensors'))|set(gp.glob('*.bin'))|set(gp.glob('*.json')))
     require(any(x.suffix in ('.safetensors','.bin') for x in weights),'missing detection model')
-    modules=[Path(t.__file__),P/'src/rc5/matcher.py',P/'src/rc5/aux.py',Path(__file__),P/'configs/scene_vocab_macro7.json']
+    modules=[Path(t.__file__),P/'src/rc5/macro7.py',P/'src/rc5/matcher.py',P/'src/rc5/aux.py',Path(__file__),P/'configs/scene_vocab_macro7.json']
     models=[*weights,Path(t.SAM_CKPT),WEIGHTS/'model.safetensors',WEIGHTS/'config.json',WEIGHTS/'preprocessor_config.json']
     code={str(v.relative_to(P)):sha(v) for v in modules}
-    binding=dict(code=code,weights={str(p):sha(p) for p in models},names=images,version={k:pkg.version(k) for k in ['torch','transformers','numpy','pillow']},prompt=t.PROMPT_OVERRIDE,building=.30,woody=.40)
+    binding=dict(code=code,weights={str(p):sha(p) for p in models},names=images,version={k:pkg.version(k) for k in ['torch','transformers','numpy','pillow']},prompt=t.PROMPT_OVERRIDE,building=.30,woody=.40,disabled=disabled_channels(t.VOCAB))
     key=fingerprint(binding)
     if (m/'binding.json').exists():require(fingerprint(load(m/'binding.json'))==key,'mask cache mismatch')
     else:save(m/'binding.json',binding)
+    manifest = root / 'semantic.json'
+    completed = None
+    if manifest.exists():
+        batch = load(manifest)
+        require(batch['source'] == key, 'semantic cache mismatch')
+        completed = frame_index(batch['frames'], images, 'semantic.json')
     totals=Counter();per=[];before=time.monotonic();networks=False
     for i,(name,digest) in enumerate(images.items()):
         q=d/'images'/name;require(sha(q)==digest,'wrong input '+name)
         out=m/(Path(name).stem+'.npz')
+        receipt = out.with_suffix('.npz.receipt.json')
         if out.is_file():
-            with np.load(out,allow_pickle=False) as rec:
-                require(str(rec['binding'])==key and str(rec['input_sha'])==digest and str(rec['name'])==name,'stale frame')
-                det=json.loads(str(rec['dets']))
+            # A complete manifest can predate per-frame receipts. Keep it read-only.
+            if completed is not None:
+                frame_sha = completed[name]['sha256']
+            else:
+                require(receipt.is_file(), 'unverified mask ' + name)
+                row = load(receipt)
+                require(row['name'] == name and row['source'] == key and row['input_sha'] == digest,
+                        'stale mask receipt ' + name)
+                frame_sha = row['sha256']
+            with Image.open(q) as pic:
+                shape = (pic.height, pic.width)
+            det, _ = read_frame(out, name, digest, key, shape, frame_sha)
         else:
+            require(completed is None, 'missing completed mask ' + name)
             if not networks:
                 torch.manual_seed(73);torch.set_num_threads(4)
                 proc=t.AutoProcessor.from_pretrained(str(gp),local_files_only=True)
@@ -55,6 +92,7 @@ def predict(root):
                 pp=probs(seg(x).logits,ids)
                 require(torch.isfinite(pp).all().item() and pp.sum(1).max().item()<=1.001,'invalid ADE')
                 prob=pp[0].mul(255).round().byte().cpu().numpy()
+                prob[disabled_channels(t.VOCAB)] = 0
                 if det:sam.set_image(arr)
                 count=Counter()
                 for ob in det:
@@ -67,14 +105,20 @@ def predict(root):
                     y,x0=np.where(a);xi,yi=int(x0.min()),int(y.min())
                     cut=a[yi:y.max()+1,xi:x0.max()+1]
                     ob['mask']=dict(x=xi,y=yi,w=cut.shape[1],h=cut.shape[0],q=float(sc[0]),px=int(cut.sum()),data=np.packbits(cut).tobytes().hex())
+            validate_detections((h, w), det, name)
+            validate_ade(prob, name)
             tmp=out.with_suffix('.npz.part')
             with tmp.open('wb') as f:
                 np.savez_compressed(f,name=name,dets=json.dumps(det,allow_nan=False),candidates=json.dumps(raw,allow_nan=False),rgb_shape=arr.shape,p=prob,input_sha=digest,binding=key)
+            # Publish the digest first. An interrupted write never leaves an unsigned final NPZ.
+            frame_sha = sha(tmp)
+            save(receipt, dict(name=name, source=key, input_sha=digest, sha256=frame_sha))
             tmp.replace(out)
         cnt=Counter(t['cid'] for t in det if 'mask' in t);totals.update(cnt)
-        per.append(dict(name=name,counts=cnt,sha256=sha(out)))
+        per.append(dict(name=name,counts=cnt,sha256=frame_sha))
         if i%5==0 or i+1==len(images):log('frame',i+1,'of',len(images),'masks',dict(totals),'sec',round(time.monotonic()-before))
-    save(root/'semantic.json',dict(source=key,frames=per,counts=totals,peak_MiB=torch.cuda.max_memory_allocated()/2**20))
+    if completed is None:
+        save(manifest,dict(source=key,frames=per,counts=totals,peak_MiB=torch.cuda.max_memory_allocated()/2**20))
 if __name__=='__main__':
     root=path_for(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else 'first')
     with exclusive(root,'semantic'),gpu():predict(root)

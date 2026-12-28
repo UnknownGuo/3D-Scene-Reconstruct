@@ -1,0 +1,237 @@
+"""Macro7 contracts and interrupted inference. Only the model runtimes are stand-ins."""
+from contextlib import nullcontext
+import json
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import MagicMock, patch
+
+import numpy as np
+from PIL import Image
+
+from coreio import load, save, sha
+from observation import Scene, arrays
+import semantic
+from vote3d import masks
+
+
+def detection(**updates):
+    obj = dict(cls="vehicle", cid=7, score=.99, box=[0, 0, 10, 10],
+               mask=dict(x=0, y=0, w=2, h=2, px=4, data="f0"))
+    return dict(obj, **updates)
+
+
+class Bitmaps(unittest.TestCase):
+    def test_valid_and_legacy_id_only(self):
+        car = detection()
+        np.testing.assert_array_equal(masks((2, 2), [car, detection(cls="building", cid=1)]), 65)
+        del car["cls"]
+        np.testing.assert_array_equal(masks((2, 2), [car]), 64)
+
+    def test_class_and_bit_agree_even_before_cap(self):
+        for obj in (detection(cid=1), detection(cls="building"), detection(cid=8),
+                    detection(cid=True, cls="building"), detection(cid=1, cap5=False)):
+            with self.subTest(obj=obj), self.assertRaises(ValueError):
+                masks((2, 2), [obj])
+
+    def test_invalid_dimensions_or_packed_length(self):
+        for changes in (dict(w=0), dict(h=3), dict(w=1.5), dict(data=""), dict(data="f000"),
+                        dict(data="  "), dict(px=2)):
+            obj = detection()
+            obj["mask"].update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                masks((2, 2), [obj])
+
+
+class Inputs(dict):
+    input_ids = None
+
+    def to(self, device):
+        return self
+
+
+class ModelStandins(unittest.TestCase):
+    def setUp(self):
+        modules = {k: MagicMock() for k in ("torch", "transformers", "sam2", "sam2.build_sam",
+                                            "sam2.sam2_image_predictor", "huggingface_hub")}
+        self.enterContext(patch.dict(sys.modules, modules))
+        torch = modules["torch"]
+        torch.inference_mode = torch.no_grad = nullcontext
+        torch.autocast.return_value = nullcontext()
+        torch.isfinite.return_value.all.return_value.item.return_value = True
+        torch.cuda.max_memory_allocated.return_value = 0
+        # Import the real detector functions against isolated runtime doubles.
+        for key in ("t07_semantics", "aux"):
+            sys.modules.pop(key, None)
+        import t07_semantics
+        import aux
+        self.t = t07_semantics
+        self.aux = aux
+
+
+class Enabled(ModelStandins):
+    def test_prompts_filter_and_bits_follow_enabled_without_renumbering(self):
+        t = self.t
+        proc = MagicMock(return_value=Inputs())
+        output = proc.post_process_grounded_object_detection.return_value = [
+            dict(boxes=MagicMock(), scores=MagicMock(), text_labels=["residential building"])]
+        output[0]["boxes"].detach().cpu().numpy.return_value = np.array([[0, 0, 16, 16]])
+        output[0]["scores"].detach().cpu().numpy.return_value = np.array([.99])
+        args = (np.zeros((16, 16, 3), np.uint8), proc, MagicMock())
+        raw = t.detect(*args, t.VOCAB, True, True)
+        self.assertTrue(t.filtering(raw, .30))
+        proc.reset_mock()
+        with patch.dict(t.VOCAB[0], enabled=False):
+            selected = t.detect(*args, t.VOCAB, True, True)
+            with self.subTest("prompt"):
+                self.assertFalse(any("building" in c.kwargs["text"][0] for c in proc.call_args_list))
+            with self.subTest("detector"):
+                self.assertFalse(selected)
+            with self.subTest("filter"):
+                self.assertEqual([r["cid"] for r in t.filtering(raw + [detection()], .30)], [7])
+            with self.subTest("bitmap"), self.assertRaises(ValueError):
+                masks((2, 2), [detection(cls="building", cid=1)])
+            np.testing.assert_array_equal(masks((2, 2), [detection()]), 64)
+
+
+class Cache(ModelStandins):
+    def setUp(self):
+        super().setUp()
+        self.root = root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.name = "camera.jpg"
+        frame = root / "mvs/images" / self.name
+        frame.parent.mkdir(parents=True)
+        Image.new("RGB", (16, 16)).save(frame)
+        self.images = {self.name: sha(frame)}
+        save(root / "undistorted.json", dict(images=self.images))
+        save(root / "source.json", dict(files=[dict(name=self.name, role="model")]))
+        save(root / "dense_plan.json", dict(images=[self.name]))
+        self.out = root / "masks/camera.npz"
+        self.manifest = root / "semantic.json"
+        weights = root / "standins"
+        weights.mkdir()
+        for name in ("model.safetensors", "config.json", "sam.pt"):
+            (weights / name).write_bytes(b"standin")
+        save(weights / "preprocessor_config.json", dict(image_mean=[0]*3, image_std=[1]*3))
+        sys.modules["huggingface_hub"].snapshot_download.return_value = weights
+        self.t.SAM_CKPT = str(weights / "sam.pt")
+        self.aux.WEIGHTS = weights
+        self.enterContext(patch.object(semantic.pkg, "version", return_value="standin"))
+        self.enterContext(patch.object(semantic, "log"))
+        # Satisfy only the pinned model precondition. All frame/code digests are real.
+        self.enterContext(patch.object(semantic, "sha", lambda path:
+            "6ae39addd01de6b1b8bde2cf677d43a5cd733424b8d186de3f95d1c51fee23f9"
+            if Path(path) == weights / "model.safetensors" else sha(path)))
+        seg = self.t.SegformerForSemanticSegmentation.from_pretrained.return_value.cuda.return_value.eval.return_value
+        seg.config.id2label = {i: row[0] for i, row in enumerate(self.aux.LABELS)}
+        self.aux.probs = MagicMock()
+        probs = self.aux.probs.return_value
+        probs.sum.return_value.max.return_value.item.return_value = .9
+        probs[0].mul.return_value.round.return_value.byte.return_value.cpu.return_value.numpy.return_value = (
+            np.full((7, 3, 4), 10, np.uint8))
+        self.t.detect = MagicMock(return_value=[dict(cls="vehicle", cid=7, score=.99, box=[0, 0, 10, 10])])
+        mask = np.zeros((1, 16, 16), bool)
+        mask[0, :10, :10] = True
+        self.t.SAM2ImagePredictor.return_value.predict.return_value = mask, [.8], None
+
+    def scene(self):
+        s = Scene.__new__(Scene)
+        s.semantic = load(self.manifest)
+        s.hashes = {self.name: s.semantic["frames"][0]["sha256"]}
+        s.mask_dir = self.out.parent
+        s.approved = self.images
+        s.fs = {self.name: (16, 16)}
+        return s
+
+    def test_interrupted_publish_reuses_bytes_without_model_calls(self):
+        def interrupt(path, rows):
+            if path == self.manifest:
+                raise InterruptedError
+            save(path, rows)
+
+        with patch.object(semantic, "save", interrupt), self.assertRaises(InterruptedError):
+            semantic.predict(self.root)
+        before = sha(self.out)
+        self.t.detect.reset_mock()
+        semantic.predict(self.root)
+        self.t.detect.assert_not_called()
+        self.assertEqual(self.scene().hashes[self.name], before)
+        self.assertEqual(sha(self.out), before)
+
+    def test_legacy_manifest_without_sidecars_remains_readable(self):
+        semantic.predict(self.root)
+        for p in self.out.parent.iterdir():
+            if p.name not in ("binding.json", self.out.name):
+                p.unlink()
+        self.t.detect.reset_mock()
+        before = self.manifest.read_bytes()
+        semantic.predict(self.root)
+        self.t.detect.assert_not_called()
+        self.assertEqual(self.manifest.read_bytes(), before)
+        self.assertEqual(self.scene().packet(self.name)[0][0]["cid"], 7)
+        self.manifest.unlink()
+        with self.assertRaisesRegex(ValueError, self.name):
+            semantic.predict(self.root)
+        self.assertFalse(self.manifest.exists())
+
+    def test_interrupted_resume_rejects_changed_payload_even_if_plausible(self):
+        semantic.predict(self.root)
+        original = arrays(self.out)
+        dets = json.loads(str(original["dets"]))
+        for label, changes in (
+            ("score", dict(dets=json.dumps([dict(dets[0], score=.98)]))),
+            ("class", dict(dets=json.dumps([dict(dets[0], cid=1)]))),
+            ("probability", dict(p=original["p"] + 1)),
+            ("shape", dict(rgb_shape=[16, 17, 3])),
+            ("input", dict(input_sha="other")),
+        ):
+            self.manifest.unlink(missing_ok=True)
+            np.savez_compressed(self.out, **dict(original, **changes))
+            with self.subTest(label=label):
+                with self.assertRaisesRegex(ValueError, self.name):
+                    semantic.predict(self.root)
+                self.assertFalse(self.manifest.exists())
+
+    def test_complete_manifest_cannot_be_replaced_after_drift(self):
+        semantic.predict(self.root)
+        before = self.manifest.read_bytes()
+        data = arrays(self.out)
+        data["p"] += 1
+        np.savez_compressed(self.out, **data)
+        with self.assertRaisesRegex(ValueError, self.name):
+            semantic.predict(self.root)
+        self.assertEqual(self.manifest.read_bytes(), before)
+
+    def test_packet_checks_even_previously_receipted_payloads(self):
+        semantic.predict(self.root)
+        original = arrays(self.out)
+        row = json.loads(str(original["dets"]))[0]
+        id_only = dict(row)
+        del id_only["cls"]
+        for changes in (dict(dets=json.dumps([dict(row, cid=1)])), dict(dets=json.dumps([id_only])),
+                        dict(rgb_shape=[15, 16, 3]), dict(rgb_shape=16),
+                        dict(p=np.zeros((6, 3, 4), np.uint8)), dict(p=np.full((7, 3, 4), 255, np.uint8)),
+                        dict(p=original["p"].astype(float))):
+            np.savez_compressed(self.out, **dict(original, **changes))
+            scene = self.scene()
+            scene.hashes[self.name] = sha(self.out)
+            with self.subTest(fields=list(changes)), self.assertRaisesRegex(ValueError, self.name):
+                scene.packet(self.name)
+
+    def test_packet_rechecks_bytes_after_open(self):
+        semantic.predict(self.root)
+        scene = self.scene()
+        data = arrays(self.out)
+        data["p"] += 1
+        np.savez_compressed(self.out, **data)
+        with self.assertRaisesRegex(ValueError, self.name):
+            scene.packet(self.name)
+
+    def test_disabled_channel_stays_in_place_and_zero(self):
+        with patch.dict(self.t.VOCAB[5], enabled=False):
+            semantic.predict(self.root)
+            det, p = self.scene().packet(self.name)
+            self.assertEqual(det[0]["cid"], 7)
+            np.testing.assert_array_equal(p[:, 0, 0], [10, 10, 10, 10, 10, 0, 10])

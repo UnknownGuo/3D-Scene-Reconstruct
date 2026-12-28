@@ -1,14 +1,15 @@
 """Deduplicate votes per image/point/class, keep the two first witnesses of each winner."""
 from geometry import *
+from macro7 import validate_detections, disabled_channels, VOCAB
 import cv2
 def unpack(m):
  return np.unpackbits(np.frombuffer(bytes.fromhex(m['data']),np.uint8),count=m['h']*m['w']).reshape(m['h'],m['w'])
-def masks(shape,dets,cap=True):
+def masks(shape,dets,cap=True,*,name=None):
+ validate_detections(shape,dets,name)
  a=np.zeros(shape,np.uint8)
  for q in dets:
   if 'mask' not in q or (cap and not q.get('cap5',True)):continue
   m=q['mask'];x,y,w,h=[m[k] for k in 'xywh']
-  check(0<=x and 0<=y and x+w<=shape[1] and y+h<=shape[0],'invalid mask bounds')
   a[y:y+h,x:x+w]|=unpack(m)<<(q['cid']-1)
  return a
 def winner(v):
@@ -20,7 +21,8 @@ def frame_data(root,n,shape,seg):
  q=np.load(root/'aux'/stem);p=q['p']
  a=np.load(seg/stem);check(str(a['name'])==n and tuple(a['rgb_shape'][:2])==shape,'image binding')
  dd=json.loads(str(a['dets']))
- return masks(shape,dd),masks(shape,[t for t in dd if t['cid']==1 and t['score']>=.45]),p
+ p[disabled_channels(VOCAB)]=0
+ return masks(shape,dd,name=n),masks(shape,[t for t in dd if t['cid']==1 and t['score']>=.45],name=n),p
 def run(s,mode='trial',batch='rc5-dev'):
  root=work(s,batch);d,mp,c,dp=dense(s,root)
  out=root/mode;out.mkdir(exist_ok=True);seg=root/'seg'

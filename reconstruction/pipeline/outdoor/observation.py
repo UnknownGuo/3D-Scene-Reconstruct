@@ -7,6 +7,7 @@ from plyfile import PlyData
 from PIL import Image
 from geometry import frame,project,depth
 from vote3d import masks
+from semantic import read_frame
 from core import clip8,cellxy,extend,keep,img
 from skimage.morphology import disk
 
@@ -50,11 +51,9 @@ class Scene:
         self.size=int(np.prod(self.shape))
     def read_depth(self,n):return depth(self.depth/(n+'.geometric.bin'))
     def packet(self,n):
-        with np.load(self.mask_dir/(Path(n).stem+'.npz')) as a:
-            require(str(a['name'])==n and str(a['input_sha'])==self.approved[n] and str(a['binding'])==self.semantic['source'],'frame '+n)
-            w,h=self.fs[n][-2:]
-            require(tuple(a['rgb_shape'][:2])==(h,w),'mask dimension')
-            return json.loads(str(a['dets'])),a['p']
+        path = self.mask_dir / (Path(n).stem + '.npz')
+        w, h = self.fs[n][-2:]
+        return read_frame(path, n, self.approved[n], self.semantic['source'], (h, w), self.hashes[n])
     def dets(self,s,n,mode='new'):
         require(self.key==s,'task mismatch')
         return self.packet(n)[0]

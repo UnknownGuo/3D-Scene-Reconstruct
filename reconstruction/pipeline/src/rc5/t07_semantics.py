@@ -1,5 +1,6 @@
 from common import *
 from matcher import match
+from macro7 import VOCAB
 import json, os, sys, time
 from pathlib import Path
 
@@ -15,7 +16,6 @@ from sam2.build_sam import build_sam2
 from sam2.sam2_image_predictor import SAM2ImagePredictor
 
 PIPE = P
-VOCAB = json.loads((PIPE / "configs/scene_vocab_macro7.json").read_text())["classes"]
 SAM_CKPT = str(Path(os.environ.get("RECON_SAM2",PIPE/"assets/sam2/sam2.1_hiera_large.pt")).expanduser())
 SAM_CFG = "configs/sam2.1/sam2.1_hiera_l.yaml"
 CHUNK, TXT_TH, TILE_SIZE, TILE_FRAC, N_TILES = 3, 0.25, 1024, 0.6, 2
@@ -57,6 +57,8 @@ def detect(rgb, proc, gd, classes,building,woody):
     with torch.autocast("cuda", dtype=torch.float16):
         classes_use=[]
         for c in classes:
+            if not c["enabled"]:
+                continue
             c=dict(c)
             if (c['class_id']==1 and building) or (c['class_id']==3 and woody):
                 c['prompt']=PROMPT_OVERRIDE[c['label']]
@@ -104,9 +106,10 @@ def detect(rgb, proc, gd, classes,building,woody):
                                 "box": [round(float(v), 1) for v in bx]})
     return out
 def filtering(raw,b,w=.4):
-    limits={q['class_id']:q['threshold'] for q in VOCAB}
-    limits.update({1:b,3:w})
-    out=[dict(q) for q in raw if q['score']>=limits[q['cid']]]
+    overrides = {1: b, 3: w}
+    limits = {c["class_id"]: overrides.get(c["class_id"], c["threshold"]) for c in VOCAB}
+    disabled = {c["class_id"] for c in VOCAB if not c["enabled"]}
+    out = [dict(q) for q in raw if q["cid"] not in disabled and q["score"] >= limits[q["cid"]]]
     kept, cnt = [], {}
     out.sort(key=lambda d: -d["score"])
     for d in out:
