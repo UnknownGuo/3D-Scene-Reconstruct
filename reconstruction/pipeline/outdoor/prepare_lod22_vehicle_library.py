@@ -36,6 +36,13 @@ def validate_solid(v, f):
     require(not len(hits), "self-intersecting vehicle shell")
 
 
+def validate_views(v, f):
+    """Check source precision and Blender's retessellated float32 view."""
+    validate_solid(v, f)
+    g, _ = stable_faces(v, f)
+    validate_solid(v.astype(np.float32).astype(float), g)
+
+
 def pack(raw, repaired, proof):
     raw_vertices = raw["v"]
     raw_faces = raw["f"]
@@ -58,10 +65,7 @@ def pack(raw, repaired, proof):
         require(len(v) == row["vertices"] and len(f) == row["faces"]
                 and row["open_edges"] == row["non_manifold_edges"] == row["cgal"] == 0,
                 "closed part differs from producer receipt")
-        validate_solid(v, f)
-        # Blender saves float32 positions and may retessellate skinny adjacent faces.
-        g, _ = stable_faces(v, f)
-        validate_solid(v.astype(np.float32).astype(float), g)
+        validate_views(v, f)
         original = wheels if i else ~wheels
         nearest = cKDTree(raw_vertices[original]).query(v)[1]
         vertices.append(v)
@@ -73,7 +77,8 @@ def pack(raw, repaired, proof):
     v, f = np.concatenate(vertices), np.concatenate(faces)
     require(len(f) == proof["combined"]["faces"] and len(v) == proof["combined"]["vertices"],
             "closed combined mesh differs from producer receipt")
-    validate_solid(v, f)
+    # Rounding can create intersections between independently valid parts.
+    validate_views(v, f)
     return dict(v=v, f=f, rgb=np.concatenate(rgb), names=np.asarray(labels), contacts=contact), {
         "source_faces": len(raw_faces), "output_faces": len(f), "parts": sections,
         "bounds_delta_m": float(abs(np.stack([v.min(0), v.max(0)])

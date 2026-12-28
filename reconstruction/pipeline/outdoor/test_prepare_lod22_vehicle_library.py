@@ -61,6 +61,29 @@ class PrepareClosedVehicle(unittest.TestCase):
                 prepare(raw,ref,proof,out)
             self.assertFalse(out.exists())
 
+    def test_float32_contact_between_closed_parts_is_rejected(self):
+        with TemporaryDirectory() as t:
+            raw, ref, _, out, *_ = self.fixtures(Path(t))
+            with np.load(raw / "car.npz") as a, np.load(ref / "car.npz") as b:
+                src, fixed = dict(a), dict(b)
+            # A 1 nm gap disappears at Blender precision. No individual part self-intersects.
+            shift = 0.08 - 1e-9
+            src["v"][src["names"] == "wheel-1", 1] += shift
+            fixed["v1"][:, 1] += shift
+            for data in (src, fixed):
+                data["contacts"][0, 1] += shift
+            np.savez(raw / "car.npz", **src)
+            np.savez(ref / "car.npz", **fixed)
+            spec, proof = load(raw / "library.json"), load(ref / "manifest.json")
+            extent = np.ptp(src["v"], axis=0).tolist()
+            spec["choices"]["car"].update(sha256=sha(raw / "car.npz"), dims=extent, span=extent)
+            proof["car"].update(origin_sha=sha(raw / "car.npz"), sha=sha(ref / "car.npz"))
+            save(raw / "library.json", spec)
+            save(ref / "manifest.json", proof)
+            with self.assertRaisesRegex(ValueError, "self-intersecting vehicle shell"):
+                prepare(raw, ref, sha(ref / "manifest.json"), out)
+            self.assertFalse(out.exists())
+
     def test_refuses_changed_archive(self):
         with TemporaryDirectory() as t:
             raw,ref,proof,out,*_=self.fixtures(Path(t))
