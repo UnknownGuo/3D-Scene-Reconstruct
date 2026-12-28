@@ -9,9 +9,19 @@ import dji_meta
 def num(v):
     try:v=float(v);return v if np.isfinite(v) else None
     except (TypeError,ValueError,ZeroDivisionError):return None
-def dms(v,sign):
-    if v is None or len(v)!=3 or any(num(x) is None for x in v):return None
-    return (-1. if sign in ('S','W',b'S',b'W') else 1.)*sum(float(q)/60**i for i,q in enumerate(v))
+def dms(v, sign, refs='NSWE'):
+    if isinstance(sign, bytes):
+        sign = sign.decode('ascii', 'replace')
+    if not isinstance(sign, str) or len(sign) != 1 or sign not in refs:
+        return None
+    if not isinstance(v, (tuple, list)) or len(v) != 3:
+        return None
+    d, m, s = map(num, v)
+    if None in (d, m, s) or d < 0 or not (0 <= m < 60 and 0 <= s < 60):
+        return None
+    return (-1. if sign in 'SW' else 1.) * (d + m / 60 + s / 3600)
+
+
 def index_one(p,root):
     t=dji_meta.parse_one(p,root)
     with Image.open(p) as f:
@@ -22,11 +32,16 @@ def index_one(p,root):
         sub=ex.get_ifd(34665) if 34665 in ex else {}
         t['f35']=t['f35'] or num(sub.get(41989))
         require(int(ex.get(274,1))==1,'rotate EXIF orientation explicitly first')
-    x0,y0=num(t['lon']),num(t['lat'])
-    if x0 is None or y0 is None or not (-180<=x0<=180 and -90<=y0<=90) or (x0==0 and y0==0):
-        t.update(lon=dms(gps.get(4),gps.get(3)),lat=dms(gps.get(2),gps.get(1)),method='EXIF')
-    else:t.update(lon=x0,lat=y0,method='XMP')
-    t['old_ok']=t.pop('ok')
+    t['old_ok'] = t.pop('ok')
+    if t['old_ok']:
+        t['method'] = 'XMP'
+    else:
+        lat = dms(gps.get(2), gps.get(1), 'NS')
+        lon = dms(gps.get(4), gps.get(3), 'EW')
+        if dji_meta.valid_position(lat, lon):
+            t.update(lat=lat, lon=lon, method='EXIF')
+        else:
+            t.update(lat=None, lon=None, method='missing')
     for k in ('rtk_flag','rel_alt','abs_alt','gimbal_pitch','gimbal_yaw','gimbal_roll','flight_yaw'):t[k]=num(t.get(k))
     if t['abs_alt'] is None and num(gps.get(6)) is not None:
         t['abs_alt']=(-1 if gps.get(5) in [1,b'\1'] else 1)*float(gps[6])

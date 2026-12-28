@@ -34,7 +34,7 @@ def _xmp_all(buf: bytes) -> dict:
 
 
 def _exif(buf: bytes) -> dict:
-    """Minimal TIFF/EXIF walk: DateTimeOriginal, Make, Model, FocalLength(35mm)."""
+    """Minimal TIFF/EXIF walk: DateTime, Make, Model, FocalLength(35mm)."""
     res = {"dt": None, "make": None, "model": None, "f35": None, "w": None, "h": None}
     if buf[:2] != b"\xff\xd8":
         return res
@@ -56,55 +56,53 @@ def _exif(buf: bytes) -> dict:
 
 
 def _walk_tiff(t: bytes) -> dict:
-    le = t[:2] == b"II"
-    end = "<" if le else ">"
-    base = struct.unpack_from(end + "I", t, 4)[0]
+    """Read the primary IFD and its ExifIFD, never the thumbnail directory."""
+    if len(t) < 8 or t[:2] not in (b"II", b"MM"):
+        return {}
+    end = "<" if t[:2] == b"II" else ">"
+    magic, ifd0 = struct.unpack_from(end + "HI", t, 2)
+    if magic != 42:
+        return {}
+
+    def entries(offset):
+        if offset < 8 or offset + 2 > len(t):
+            return
+        n = struct.unpack_from(end + "H", t, offset)[0]
+        start = offset + 2
+        if start + n * 12 > len(t):
+            return
+        for i in range(n):
+            pos = start + i * 12
+            tag, typ, count = struct.unpack_from(end + "HHI", t, pos)
+            yield tag, typ, count, pos + 8
+
     out = {}
-    ifd0 = struct.unpack_from(end + "I", t, 8)[0]
-    ifds = []
-    seen = set()
-    cur = ifd0
-    while cur and cur not in seen and cur + 2 <= len(t):
-        seen.add(cur)
-        n = struct.unpack_from(end + "H", t, cur)[0]
-        sub = None
-        for k in range(n):
-            e = cur + 2 + k * 12
-            if e + 12 > len(t):
-                break
-            tag, typ, cnt = struct.unpack_from(end + "HHI", t, e)
-            if tag == 0x8769:
-                sub = struct.unpack_from(end + "I", t, e + 4)[0]
-        ifds.append((cur, n))
-        nxt = struct.unpack_from(end + "I", t, cur + 2 + n * 12)[0] if cur + 2 + n * 12 + 4 <= len(t) else 0
-        if sub:
-            ifds.append((sub, None))
-        cur = nxt
-    for off, n in ifds:
-        if n is None:
-            n = struct.unpack_from(end + "H", t, off)[0]
-        for k in range(n):
-            e = off + 2 + k * 12
-            if e + 12 > len(t):
-                break
-            tag, typ, cnt = struct.unpack_from(end + "HHI", t, e)
-            valoff = e + 8
-            if typ == 2:  # ASCII
-                if valoff + 4 <= len(t):
-                    vo = struct.unpack_from(end + "I", t, valoff)[0] if cnt > 4 else valoff
-                    s = t[vo:vo + cnt]
-                    txt = s.split(b"\x00")[0].decode("ascii", "replace")
-                    if tag == 0x0132:
-                        out["dt"] = txt
-                    elif tag == 0x010F:
-                        out["make"] = txt
-                    elif tag == 0x0110:
-                        out["model"] = txt
-            elif typ == 3 and cnt == 1:  # SHORT
-                v = struct.unpack_from(end + "H", t, valoff)[0]
-                if tag == 0xA405:
-                    out["f35"] = v
+    text_tags = {0x010F: "make", 0x0110: "model", 0x0132: "dt"}
+    sub = None
+    for tag, typ, count, field in entries(ifd0):
+        if tag == 0x8769 and typ == 4 and count == 1:
+            # The four-byte count precedes the actual ExifIFD pointer.
+            sub = struct.unpack_from(end + "I", t, field)[0]
+        elif tag in text_tags and typ == 2 and count:
+            pos = field if count <= 4 else struct.unpack_from(end + "I", t, field)[0]
+            if pos >= 8 and pos + count <= len(t):
+                value = t[pos:pos + count].split(b"\x00", 1)[0]
+                out[text_tags[tag]] = value.decode("ascii", "replace")
+        elif tag == 0xA405 and typ == 3 and count == 1:
+            out["f35"] = struct.unpack_from(end + "H", t, field)[0]
+    if sub and sub != ifd0:
+        for tag, typ, count, field in entries(sub):
+            if tag == 0xA405 and typ == 3 and count == 1:
+                out["f35"] = struct.unpack_from(end + "H", t, field)[0]
     return out
+
+
+def valid_position(lat, lon):
+    """Use the ingest coordinate domain, including its missing-fix (0, 0) sentinel."""
+    return (lat is not None and lon is not None
+            and math.isfinite(lat) and math.isfinite(lon)
+            and -90 <= lat <= 90 and -180 <= lon <= 180
+            and (lat != 0 or lon != 0))
 
 
 def parse_one(p: Path, root: Path) -> dict:
@@ -126,8 +124,10 @@ def parse_one(p: Path, root: Path) -> dict:
         try:
             rec[k] = _F(v) if v is not None else None
         except ValueError:
-            rec[k] = v
-    rec["ok"] = rec["lat"] is not None and rec["lon"] is not None
+            rec[k] = None if k in ("lat", "lon") else v
+    rec["ok"] = valid_position(rec["lat"], rec["lon"])
+    if not rec["ok"]:
+        rec["lat"] = rec["lon"] = None
     return rec
 
 
