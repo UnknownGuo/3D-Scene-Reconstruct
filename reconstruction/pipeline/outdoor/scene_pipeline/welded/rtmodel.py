@@ -2,6 +2,7 @@
 
 import hashlib
 import math
+import os
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -15,23 +16,26 @@ def digest(a):
     return hashlib.sha256(memoryview(np.ascontiguousarray(a)).cast("B")).hexdigest()
 
 
+def _header(nv, nf):
+    return (
+        "ply\nformat binary_little_endian 1.0\n"
+        f"element vertex {nv}\n"
+        "property float x\nproperty float y\nproperty float z\n"
+        f"element face {nf}\n"
+        "property list uchar int vertex_indices\nend_header\n"
+    ).encode("ascii")
+
+
 def storemesh(path, v, f):
     v = np.ascontiguousarray(v, "<f4")
     f = np.ascontiguousarray(f, "<i4")
-    h = (
-        "ply\nformat binary_little_endian 1.0\n"
-        f"element vertex {len(v)}\n"
-        "property float x\nproperty float y\nproperty float z\n"
-        f"element face {len(f)}\n"
-        "property list uchar int vertex_indices\nend_header\n"
-    )
     q = np.empty(len(f), DT)
     q["n"] = 3
     q["f"] = f
     p = Path(path)
     p.parent.mkdir(exist_ok=True, parents=True)
     with p.open("wb") as w:
-        w.write(h.encode("ascii"))
+        w.write(_header(len(v), len(f)))
         v.tofile(w)
         q.tofile(w)
     return {"vertices": len(v), "faces": len(f), "xyz_sha256": digest(v), "tri_sha256": digest(f)}
@@ -39,14 +43,23 @@ def storemesh(path, v, f):
 
 def readmesh(path):
     with open(path, "rb") as f:
-        lines = [f.readline().decode("ascii").strip() for _ in range(9)]
-        if lines[:2] != ["ply", "format binary_little_endian 1.0"] or lines[-1] != "end_header":
+        # Only accept the writer's exact layout. Decoded array hashes alone
+        # cannot distinguish reordered properties or different scalar types.
+        lines = [f.readline(128) for _ in range(9)]
+        nv = int(lines[2].removeprefix(b"element vertex "))
+        nf = int(lines[6].removeprefix(b"element face "))
+        header = _header(nv, nf)
+        if nv < 0 or nf < 0 or b"".join(lines) != header:
             raise ValueError("unexpected PLY header")
-        nv = int(lines[2].split()[-1])
-        nf = int(lines[6].split()[-1])
+        size = len(header) + nv * 3 * np.dtype("<f4").itemsize + nf * DT.itemsize
+        if os.fstat(f.fileno()).st_size != size:
+            raise ValueError("incorrect PLY payload size")
         v = np.fromfile(f, "<f4", count=3 * nv).reshape(nv, 3)
         t = np.fromfile(f, DT, count=nf)
-        if len(t) != nf or not (t["n"] == 3).all() or f.read(1):
+        if not np.isfinite(v).all():
+            raise ValueError("nonfinite PLY vertices")
+        if (len(t) != nf or not (t["n"] == 3).all() or f.read(1)
+                or (nf and (t["f"].min() < 0 or t["f"].max() >= nv))):
             raise ValueError("invalid triangle data")
         return v, t["f"].copy()
 

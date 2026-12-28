@@ -167,6 +167,22 @@ class ReleaseTests(unittest.TestCase):
         with np.load(rt / "topology/prototypes.npz") as z:
             self.assertEqual(z.files, ["tree"])
 
+    def test_ply_rejects_invalid_counts_and_body(self):
+        from scene_pipeline.welded.rtmodel import storemesh
+
+        path = self.root / "test.ply"
+        storemesh(path, np.eye(3), [[0, 1, 2]])
+        raw = path.read_bytes()
+        for bad in (raw.replace(b"vertex 3", b"vertex -1"),
+                    raw.replace(b"vertex 3", b"vertex 99999999999999"),
+                    raw.replace(b"face 1", b"face 0"),
+                    raw[:-13] + b"\x02" + raw[-12:],
+                    raw[:-4] + np.array([3], "<i4").tobytes(),
+                    raw[:-49] + np.array([np.nan], "<f4").tobytes() + raw[-45:]):
+            path.write_bytes(bad)
+            with self.assertRaises(ValueError):
+                readmesh(path)
+
     def test_empty_building_roster(self):
         spec = fixture(self.root / "empty", buildings=False)
         md = compile_scene(resolve(spec), self.root / "out")
@@ -330,6 +346,26 @@ class ReleaseTests(unittest.TestCase):
                         check_pair(work)
                 finally:
                     path.write_bytes(before)
+        for name in ("meshes/First.ply", "topology/Terrain.ply"):
+            path = rt / name
+            raw = path.read_bytes()
+            for changed in (
+                raw.replace(b"float x", b"float z").replace(b"float z\nelement", b"float x\nelement"),
+                raw.replace(b"float y", b"int y"),
+                raw.replace(b"uchar int", b"uchar uint"),
+                raw.replace(b"element vertex", b"element points"),
+                raw.replace(b"element face", b"element quad"),
+                raw[:-1],
+                raw + b"extra",
+            ):
+                with self.subTest(mesh=name, header=changed[:170]):
+                    self.assertNotEqual(changed, raw)
+                    path.write_bytes(changed)
+                    try:
+                        with self.assertRaises(ValueError):
+                            check_pair(work)
+                    finally:
+                        path.write_bytes(raw)
         options = work / "load_options.json"
         old = load(options)
         for name, value in [("xml", "other.xml"), ("merge_shapes", True), ("path_solver", {})]:
