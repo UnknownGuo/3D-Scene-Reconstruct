@@ -1,7 +1,7 @@
 """Independent, in-split local mapping for gaps in a single outdoor flight. Does not write parent poses."""
 from coreio import *
 import sqlite3,pycolmap as pc
-from diagnose_gaps import footprint
+from diagnose_gaps import footprint, registration_ledger
 from dense import estimate
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
@@ -70,14 +70,32 @@ def compare_global(world,m,new,refs):
     return dict(transform=h,observations=tests,registered=len(loc),points=m.num_points3D(),mean_reprojection_px=err)
 def run(root,label,side=3360,features=11000):
     s=load(root/'source.json');first=load(root/'models.json')
-    rows={f['name']:f for f in s['files'] if f['role']=='model'}
+    rows = registration_ledger(s, first)
+    main = sha(root / "models.json")
     plans=group_jobs(s,first)
     require(re.fullmatch('[a-zA-Z0-9_-]+',label),'bad diagnostic name')
     folder=root/'local_recovery'/label;folder.mkdir(exist_ok=True,parents=True)
     spec=dict(source=s['digest'],aligned=sha(root/'alignment.json'),clusters=plans,side=side,features=features,program=sha(__file__),policy=sha(X/'COVERAGE.md'))
     if (folder/'plan.json').exists():require(load(folder/'plan.json')==spec,'changed context')
     else:save(folder/'plan.json',spec)
-    if not plans:log('nothing eligible for local checks');save(folder/'summary.json',dict(usable=[],episodes=[]));return
+    planned = [n for plan in plans for n in plan["targets"]]
+    require(len(planned) == len(set(planned)) and set(planned) <= set(first["missing"]),
+            "overlapping local target groups")
+
+    def finish(usable, episodes):
+        require(main == sha(root / "models.json") and spec == load(folder / "plan.json"),
+                "local diagnostic inputs changed")
+        status = "complete" if plans else ("no_eligible_reference_group" if first["missing"] else "no_gaps")
+        save(folder / "summary.json", dict(
+            usable=sorted(usable), episodes=episodes, missing=first["missing"],
+            registered=first["registered"], main_hash=main, input_hash=sha(folder / "plan.json"),
+            planned=sorted(planned), unplanned=sorted(set(first["missing"]) - set(planned)),
+            status=status, scope="Diagnostic poses only. No change to primary dense geometry."))
+
+    if not plans:
+        log("nothing eligible for local checks")
+        finish([], [])
+        return
     master=pc.Reconstruction(root/'metric')
     refs={master.images[i].name:master.images[i] for i in master.reg_image_ids()}
     require(set(refs)==set(rows)-set(first['missing']),'registered mismatch')
@@ -121,7 +139,7 @@ def run(root,label,side=3360,features=11000):
         outcomes.append(dict(targets=plan['targets'],results=data,pairs=load(d/'pairs.json')))
         log('outcome',j,sorted(success))
     require(not set(refs)&success,'unexpected secondary shot')
-    save(folder/'summary.json',dict(usable=sorted(success),episodes=outcomes,missing=first['missing'],registered=first['registered'],main_hash=sha(root/'models.json'),scope='Diagnostic poses only. No change to primary dense geometry.'))
+    finish(success, outcomes)
     log('local poses',len(success),len(first['missing']))
 if __name__=='__main__':
     a,b,c,*params=sys.argv[1:]

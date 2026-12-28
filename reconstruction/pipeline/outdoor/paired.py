@@ -41,6 +41,9 @@ def associate(kind,a,b,oa,ob):
             if r['cls']==kind and r['status']!='candidate':
                 require(r['id'] not in out,'duplicate id')
                 out[r['id']]=r
+    # The solver breaks exact ties by its matrix indices. Canonical IDs
+    # retain the existing objective even for arbitrarily close costs.
+    va, vb = (dict(sorted(records.items())) for records in (va, vb))
     one=list(va);two=list(vb)
     if one and two:
         pa=np.array([t['center'] for t in va.values()])[:,:2]+oa

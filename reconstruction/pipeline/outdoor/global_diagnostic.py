@@ -42,6 +42,6 @@ def run_diagnostic(path,origin,graph_id,variant):
         result.append(entries)
         save(target/'models.json',entries)
     accepted=sorted({t['name'] for subset in result for v in subset.values() for t in v['observations'] if t['supported']})
-    save(folder/'summary.json',dict(usable=accepted,results=result,missing=m['missing'],registered=m['registered'],main_hash=sha(path/'models.json'),role='diagnostic position estimates only'))
+    save(folder/'summary.json',dict(usable=accepted,results=result,missing=m['missing'],registered=m['registered'],main_hash=sha(path/'models.json'),input_hash=sha(folder/'input.json'),role='diagnostic position estimates only'))
     log('supported diagnostic views',len(accepted),len(m['missing']))
 if __name__=='__main__':run_diagnostic(path_for(*sys.argv[1:3]),*sys.argv[3:])

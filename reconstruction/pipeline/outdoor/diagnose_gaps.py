@@ -41,16 +41,31 @@ def gap_map(root,missing):
         with Image.open(file) as im:
             im.draft('RGB',(w-6,h-6));im.thumbnail((w-6,h-6));img.paste(im,((i%nx)*w+(w-im.width)//2,(i//nx)*h+(h-im.height)//2))
     img.save(dst/'unregistered.jpg',quality=92)
+def registration_ledger(src, model):
+    require(model["source"] == src["digest"] == fingerprint(src["files"]), "wrong model")
+    frames = [row for row in src["files"] if row["role"] == "model"]
+    allowed = {row["name"]: row for row in frames}
+    missing, count, total = model.get("missing"), model.get("registered"), model.get("total")
+    require(len(allowed) == len(frames) and isinstance(missing, list) and
+            all(isinstance(n, str) and n in allowed for n in missing) and
+            len(set(missing)) == len(missing), "invalid registration frame IDs")
+    require(type(count) is int and type(total) is int and count >= 0
+            and count + len(missing) == total == len(allowed), "registration denominator")
+    return allowed
+
+
 def check(root):
     out=root/'diagnostics/gaps.json'
     src=load(root/'source.json');model=load(root/'models.json')
-    require(model['source']==src['digest']==fingerprint(src['files']),'wrong model')
-    allowed={t['name']:t for t in src['files'] if t['role']=='model'}
-    missing=model['missing'];require(set(missing)<=set(allowed),'not a training photograph')
-    if not missing:save(out,dict(count=0,registered=model['registered'],total=len(allowed),rows=[]));return
+    allowed = registration_ledger(src, model)
+    missing = model["missing"]
+    if not missing:
+        save(out, dict(source=src["digest"], count=0, registered=model["registered"],
+                       total=len(allowed), rows=[], state={}, script=sha(__file__)))
+        return
     gap_map(root,missing)
     rec=pc.Reconstruction(root/'metric');m={rec.images[j].name:rec.images[j] for j in rec.reg_image_ids()}
-    require(set(allowed)-set(m)==set(missing),'model ledger')
+    require(set(m) == set(allowed) - set(missing) and len(m) == len(rec.reg_image_ids()), 'model ledger')
     reg=[r for r in allowed.values() if r['name'] in m]
     with sqlite3.connect('file:'+str(root/'matches.db')+'?mode=ro&immutable=1',uri=True) as c:
         db_info=graph(c,missing,m)

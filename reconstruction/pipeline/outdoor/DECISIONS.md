@@ -89,3 +89,9 @@
 [通用规则] #43、#83。沿用 [SAM 2](https://github.com/facebookresearch/sam2/blob/main/sam2/automatic_mask_generator.py)（Apache-2.0）和现有整帧配置，按前景真像素统计，不按框或裁窗估面积。参考 [COCO 掩膜面积](https://github.com/cocodataset/cocoapi/blob/master/common/maskApi.c)（BSD），维持现有位图编码以免换格式。超限保留检测和拒绝原因，不能用于投票。重读核验已登记字节、帧名、侧账及类别计数，历史不合规缓存拒绝使用。
 
 [通用规则] #44。遵循 [OpenGL 齐次裁剪规则](https://registry.khronos.org/OpenGL/specs/gl/glspec46.core.pdf)并对照 [PBRT 三角网格](https://www.pbr-book.org/4ed/Shapes/Triangle_Meshes)的原始图元和重心坐标。使用共享的 C 裁剪实现，复用两种 CPU 光栅入口，保留各自原有深度单位和近面。未引入 GPU 图形上下文或 PBRT 运行时。增加跨面时的局部剖分计算，避免丢弃整个相交三角形。
+
+## E4 · 诊断分母和确定性配对
+
+[通用规则] #259、#260、#261。对照 [COLMAP 注册图像语义](https://colmap.github.io/format.html)（BSD-3-Clause），每轮保留模型总数、缺帧身份、计划对齐关系和空计划原因。使用 [Python 严格配对](https://docs.python.org/3.12/library/functions.html#zip)（PSF）核对对应项，避免静默截短。输出按方法分列，保留早期末轮结果作对照。历史材料缺签时标记 legacy，不得说成当时已签名。
+
+[通用规则] #262。比较 [SciPy 线性指派](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html) 和 [NetworkX 最大权匹配](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.matching.max_weight_matching.html)（均 BSD-3-Clause）。现有任务是稠密二分指派，按稳定 ID 排序后保留原代价矩阵，实现行序无关。没有叠加可能改变近似并列最优解的微小偏置，也没有引入一般图匹配的对象和依赖开销。对跨求解器或跨版本的同优选择不作承诺。
