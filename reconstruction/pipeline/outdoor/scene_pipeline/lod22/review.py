@@ -37,7 +37,7 @@ def _terrain(root, snapshot):
     return Terrain(fields)
 
 
-def assess(context, contacts):
+def assess(context, contacts, inherited):
     """Keep the same comparison samples for every proposal, including failed trials."""
     masks = context["masks"]
     cues = masks["roof_with_cues"]
@@ -76,7 +76,11 @@ def assess(context, contacts):
                 )
             )
             continue
-        trial.update(mode=mode, neighbors=contacts.check(candidate))
+        trial.update(
+            mode=mode,
+            neighbors=contacts.check(candidate),
+            inherited_neighbors=inherited.check(candidate, subtract=context["q"]),
+        )
         trial.update(decision(candidate, context, trial, before))
         results.append(trial)
         if trial["eligible"] and (winner is None or priority(trial) < priority(winner[0])):
@@ -126,13 +130,20 @@ def _review(coarse, snapshot, stage, binding):
     survey = Survey(coarse) if rows else None
     surface = _terrain(coarse, snapshot) if rows else None
     contacts = Contacts(objects)
+    fixed = {}
+    for part in snapshot.parts:
+        if part.assembly != "inherited" or part.kind == "terrain":
+            continue
+        obj = _read(part, site, coded=True)
+        fixed[obj["oid"]] = {k: obj[k] for k in ("oid", "kind", "v", "f")}
+    inherited = Contacts(fixed)
     picks, best, decisions = {}, {}, {}
     counts = Counter()
     for key in sorted(rows):
         q = objects[key]
         points, rays = survey.for_building(q, objects)
         context = prepare(q, points, rays, surface)
-        trials, winner = assess(context, contacts)
+        trials, winner = assess(context, contacts, inherited)
         reasons = [r for t in trials for r in t["reasons"]]
         counts.update(reasons)
         report = folder / "reviews" / (key + ".json")
@@ -168,6 +179,17 @@ def _review(coarse, snapshot, stage, binding):
         if winner:
             best[key], picks[key] = winner
     bad, simultaneous, post = replay(objects, picks)
+    final_inherited = [
+        inherited.check(picks[key], subtract=objects[key])
+        for key in sorted(picks.keys() - bad)
+    ]
+    require(not any(r["intersections"] for r in final_inherited), "post-swap inherited intrusion")
+    post["inherited"] = dict(
+        n_scene=len(fixed),
+        kinds=Counter(q["kind"] for q in fixed.values()),
+        checked_pairs=sum(r["checked_pairs"] for r in final_inherited),
+        intersections=[hit for r in final_inherited for hit in r["intersections"]],
+    )
     selected = []
     for key, obj in picks.items():
         if key in bad:

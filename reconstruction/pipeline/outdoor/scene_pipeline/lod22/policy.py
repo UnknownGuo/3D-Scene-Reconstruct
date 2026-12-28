@@ -39,6 +39,8 @@ def decision(q, c, res, before):
         blockers.append("coarse_curved_span")
     if res["neighbors"]["intersections"]:
         blockers.append("neighbor_intrusion")
+    if res["inherited_neighbors"]["intersections"]:
+        blockers.append("inherited_object_intrusion")
     if res["foot"]["added_ground"]["road"] or res["foot"]["added_ground"]["wet"]:
         blockers.append("road_or_water_occupation")
     t = res["rays"]["totals"]["all"]

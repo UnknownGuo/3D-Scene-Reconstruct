@@ -17,10 +17,14 @@ def _solid(obj, single):
     return body
 
 
-def pair(a, b):
+def pair(a, b, *, subtract=None):
     volumes = {}
     for key, single in (("volume_m3", False), ("float32_m3", True)):
         contact = _solid(a, single) ^ _solid(b, single)
+        require(contact.status() == mf.Error.NoError, "intersection kernel")
+        if subtract is not None and not contact.is_empty():
+            # Test newly occupied obstacle volume, not net change in the overlap.
+            contact = contact - _solid(subtract, single)
         volume = contact.volume()
         require(contact.status() == mf.Error.NoError and np.isfinite(volume), "intersection kernel")
         volumes[key] = float(volume)
@@ -57,7 +61,9 @@ class Contacts:
             if obj["oid"] != key and low[2] <= b and high[2] >= a:
                 yield key
 
-    def check(self, obj=None):
+    def check(self, obj=None, *, subtract=None):
+        require(subtract is None or (obj is not None and obj["oid"] == subtract["oid"]),
+                "contact baseline must match the candidate")
         active = [obj] if obj is not None else [self.objects[k] for k in self.keys]
         hits = []
         count = 0
@@ -66,7 +72,7 @@ class Contacts:
                 if obj is None and key >= first["oid"]:
                     continue
                 count += 1
-                item = pair(first, self.objects[key])
+                item = pair(first, self.objects[key], subtract=subtract)
                 if item["positive"]:
                     hits.append(item)
         return dict(n_scene=len(self.keys), checked_pairs=count, intersections=hits)

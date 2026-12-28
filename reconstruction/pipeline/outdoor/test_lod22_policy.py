@@ -12,7 +12,9 @@ class AdmissionTests(unittest.TestCase):
     def proposal(self, roof=3.0):
         q = house(roof)
         c, result, old = evaluate(house(2.5), q, cloud(), observations(), grid())
-        result.update(mode="planes", neighbors={"intersections": []})
+        result.update(
+            mode="planes", neighbors={"intersections": []}, inherited_neighbors={"intersections": []}
+        )
         return q, c, result, old
 
     def test_improvement_requires_every_gate(self):
