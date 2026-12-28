@@ -4,11 +4,27 @@ from PIL import Image
 import ctypes as ct
 lib=ct.CDLL(str(P/'releases/rc5-dev/raster.so'))
 lib.raster.argtypes=[ct.c_int]*3+[ct.c_void_p]*4;lib.raster.restype=None
-def render(tri,colors,f):
- w,h=f[-2:];uv,z,ok=project(tri.reshape(-1,3),f);geo=np.ascontiguousarray(np.c_[uv,z],np.float64);clr=np.ascontiguousarray(colors,np.uint8)
- dep=np.full((h,w),1e8,'f');buf=np.full((h,w,3),[27,36,46],'u1')
- check(len(tri)==len(colors) and tri.shape[1:]==(3,3),'triangle shape')
- lib.raster(len(tri),w,h,geo.ctypes.data,clr.ctypes.data,dep.ctypes.data,buf.ctypes.data);return buf,dep
+lib.raster_camera.argtypes = lib.raster.argtypes
+lib.raster_camera.restype = None
+
+
+def render(tri, colors, f):
+    R, t, _, K, w, h = f
+    tri = np.asarray(tri, dtype=float)
+    clr = np.ascontiguousarray(colors, np.uint8)
+    if (tri.ndim != 3 or tri.shape[1:] != (3, 3) or clr.shape != (len(tri), 3)
+            or not (0 < w < 2**31 and 0 < h < 2**31 and len(tri) < 2**31)):
+        raise ValueError("invalid evidence array")
+    camera = tri.reshape(-1, 3) @ R.T + t
+    geo = np.ascontiguousarray(camera @ K.T, np.float64)
+    if not np.isfinite(geo).all():
+        raise ValueError("nonfinite projection")
+    dep = np.full((h, w), 1e8, "f")
+    buf = np.full((h, w, 3), [27, 36, 46], "u1")
+    lib.raster_camera(len(tri), w, h, geo.ctypes.data, clr.ctypes.data, dep.ctypes.data, buf.ctypes.data)
+    return buf, dep
+
+
 def create(s,mode):
  root=work(s);out=root/mode;d,mp,c,_=dense(s,root);m=load(out/'mesh.json')
  mesh=np.load(out/'triangles.npz');x,X,y,Y=rect(s)

@@ -1,6 +1,6 @@
 from common import *
 from matcher import match
-from macro7 import VOCAB
+from macro7 import VOCAB, attach_mask
 import json, os, sys, time
 from pathlib import Path
 
@@ -159,10 +159,7 @@ def run(s,d,mp,out,names,proc,gd,pred,experiment):
     q['cap5']=bool(cnt[q['cid']]<=5 or q['cid']==7)
     if not experiment and not q['cap5']:continue
     m,iou,_=pred.predict(box=np.asarray(q['box'],np.float32),multimask_output=False)
-    a=m[0]>0
-    if a.sum()<100:continue
-    y,x=np.where(a);X,Y=int(x.min()),int(y.min());h=a[Y:y.max()+1,X:x.max()+1]
-    q['mask']=dict(x=X,y=Y,w=h.shape[1],h=h.shape[0],q=float(iou[0]),px=int(h.sum()),data=np.packbits(h).tobytes().hex())
+    attach_mask(q, m[0] > 0, iou[0], rgb.shape[:2])
   target.parent.mkdir(exist_ok=True,parents=True)
   with open(str(target)+'.part','wb') as f:np.savez_compressed(f,dets=json.dumps(det),name=n,rgb_shape=rgb.shape,candidates=json.dumps(raw))
   os.replace(str(target)+'.part',target)

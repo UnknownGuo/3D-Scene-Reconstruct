@@ -98,6 +98,8 @@ def dependency():
     parts += sorted(p for k in ["v5", "v5p", "rc5"] for p in (P / "src" / k).glob("*.py"))
     parts += [
         P / "src/dji_meta.py",
+        P / "src/rc5/camera_clip.h",
+        P / "src/rc5/raster.c",
         P / "src/t07_semantics.py",
         P / "configs/scene_vocab_macro7.json",
         P / "configs/v5p/study.json",

@@ -246,3 +246,66 @@ class Cache(ModelStandins):
             det, p = self.scene().packet(self.name)
             self.assertEqual(det[0]["cid"], 7)
             np.testing.assert_array_equal(p[:, 0, 0], [10, 10, 10, 10, 10, 0, 10])
+
+    def resized(self, shape, pixels):
+        frame = self.root / "mvs/images" / self.name
+        Image.new("RGB", shape[::-1]).save(frame)
+        self.images[self.name] = sha(frame)
+        save(self.root / "undistorted.json", dict(images=self.images))
+        a = np.zeros(shape, bool)
+        a.flat[:pixels] = True
+        self.t.SAM2ImagePredictor.return_value.predict.return_value = a[None], [.8], None
+
+    def test_area_is_the_full_frame_not_box_or_crop(self):
+        self.resized((20, 30), 180)
+        semantic.predict(self.root)
+        q = json.loads(str(arrays(self.out)["dets"]))[0]
+        self.assertEqual(q["mask"]["px"], 180)
+        self.assertEqual((masks((20, 30), [q, q]) == 64).sum(), 180)
+
+    def test_just_over_cap_retained_as_rejected_detection(self):
+        self.resized((20, 30), 181)
+        semantic.predict(self.root)
+        q = json.loads(str(arrays(self.out)["dets"]))[0]
+        self.assertNotIn("mask", q)
+        self.assertEqual(q["mask_rejection"], dict(reason="area_cap", px=181, frame_px=600, cap=.3))
+        self.assertFalse(masks((20, 30), [q]).any())
+        self.assertEqual(load(self.manifest)["counts"], {})
+
+    def test_full_frame_candidate_never_becomes_vehicle_vote(self):
+        self.resized((64, 64), 4096)
+        semantic.predict(self.root)
+        q = json.loads(str(arrays(self.out)["dets"]))[0]
+        self.assertFalse(masks((64, 64), [q]).any())
+        self.assertEqual(q["mask_rejection"]["px"], 4096)
+        self.assertEqual(len(json.loads(str(arrays(self.out)["candidates"]))), 1)
+
+    def test_count_types_and_sidecar_consistency(self):
+        self.resized((20, 30), 120)
+        semantic.predict(self.root)
+        body = self.manifest.read_bytes()
+        for field in ("frames", "batch"):
+            for value in (True, 1.0, "1"):
+                summary = json.loads(body)
+                target = summary[field][0] if field == "frames" else summary
+                target["counts"]["7"] = value
+                save(self.manifest, summary)
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    semantic.predict(self.root)
+        self.manifest.write_bytes(body)
+        side = self.out.with_suffix(".npz.receipt.json")
+        good = load(side)
+        for k in ("name", "sha256", "source", "input_sha"):
+            save(side, {**good, k: "different"})
+            with self.subTest(k=k), self.assertRaises(ValueError):
+                semantic.predict(self.root)
+        save(side, good)
+        semantic.predict(self.root)
+
+    def test_zero_based_or_nonfinite_area_cap_never_authorizes_prediction(self):
+        self.resized((20, 30), 120)
+        for bad in (True, 0, float("nan"), 1.01, -1):
+            with self.subTest(cap=bad), patch.dict(self.t.VOCAB[-1], area_cap=bad):
+                with self.assertRaises(ValueError):
+                    semantic.predict(self.root)
+                self.assertFalse(self.manifest.exists())

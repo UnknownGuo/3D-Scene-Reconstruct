@@ -81,3 +81,11 @@
 [通用规则] S-02、S-03、S-04、#238、#240、#243、#244。深度文件按 [COLMAP 混合格式](https://colmap.github.io/format.html#depth-and-normal-maps)（BSD-3-Clause）从实际头尾位置计算载荷长度。图像、计数、三角索引和分组在强制转换前用 [NumPy 整数范围](https://numpy.org/doc/stable/reference/generated/numpy.iinfo.html)（BSD-3-Clause）校验。投票为 uint16，面号与标签为有符号 int32。盲目扩容会改变已有交换格式。
 
 [通用规则] 缺省频率与无效频率有不同含义。没有可移除对象时明确记录不适用，其余载入和物理检查仍执行。复开 [Blender 视图层](https://docs.blender.org/api/current/bpy.types.ViewLayer.html)（GPL-2.0-or-later）后先激活依赖图，再检查编辑层、证据层和渲染层的世界坐标。只比较数据块或矩阵近似值会漏掉长基线上的微小比例变化。代价是多层顶点读回。保留原误差上限和严格布尔标记，不把合成场景的注入量作为参数。
+
+## E3 · 观测来源、掩膜和近面裁剪
+
+[通用规则] #298。按 EXIF 拍摄、EXIF 文件时间、设备 XMP 的顺序取有效值，保留原文字、来源和时钟基准。对照 [Adobe 的 XMP 字段](https://developer.adobe.com/xmp/docs/xmp-namespaces/xmp/)和 [Python 时间解析](https://docs.python.org/3/library/datetime.html#datetime.datetime.fromisoformat)（PSF），没有偏移时不推断时区。旧帧身份、去重和测试角色先冻结，之后重排。混合时钟只允许按各自表读数排，不能宣称已对齐绝对时间。
+
+[通用规则] #43、#83。沿用 [SAM 2](https://github.com/facebookresearch/sam2/blob/main/sam2/automatic_mask_generator.py)（Apache-2.0）和现有整帧配置，按前景真像素统计，不按框或裁窗估面积。参考 [COCO 掩膜面积](https://github.com/cocodataset/cocoapi/blob/master/common/maskApi.c)（BSD），维持现有位图编码以免换格式。超限保留检测和拒绝原因，不能用于投票。重读核验已登记字节、帧名、侧账及类别计数，历史不合规缓存拒绝使用。
+
+[通用规则] #44。遵循 [OpenGL 齐次裁剪规则](https://registry.khronos.org/OpenGL/specs/gl/glspec46.core.pdf)并对照 [PBRT 三角网格](https://www.pbr-book.org/4ed/Shapes/Triangle_Meshes)的原始图元和重心坐标。使用共享的 C 裁剪实现，复用两种 CPU 光栅入口，保留各自原有深度单位和近面。未引入 GPU 图形上下文或 PBRT 运行时。增加跨面时的局部剖分计算，避免丢弃整个相交三角形。

@@ -50,7 +50,12 @@ def validate_detections(shape, detections, name=None):
             raise ValueError(f"{frame}: invalid mask hex") from error
         if len(packed) != length or packed[-1] & ((1 << (-pixels % 8)) - 1):
             raise ValueError(f"{frame}: invalid packed mask or padding")
-        if "px" in m and (type(m["px"]) is not int or m["px"] != int.from_bytes(packed, "big").bit_count()):
+        active = int.from_bytes(packed, "big").bit_count()
+        if name is not None and active / (int(shape[0])*int(shape[1])) > area_limit(c):
+            raise ValueError(f"{frame}: mask exceeds configured area_cap")
+        if "mask_rejection" in det:
+            raise ValueError(f"{frame}: rejected mask still present")
+        if "px" in m and (type(m["px"]) is not int or m["px"] != active):
             raise ValueError(f"{frame}: wrong mask pixel count")
 
 
@@ -60,3 +65,37 @@ def validate_ade(p, name):
     # The producer permits sum <= 1.001 before independent nearest-byte rounding.
     if (p.sum(0) > 255 * 1.001 + len(VOCAB) / 2).any() or p[disabled_channels(VOCAB)].any():
         raise ValueError(f"{name}: invalid ADE probabilities")
+
+
+def area_limit(entry):
+    value = entry.get("area_cap")
+    if type(value) not in (int, float) or not 0 < value <= 1:
+        raise ValueError("invalid macro7 area_cap")
+    return value
+
+
+def attach_mask(det, mask, quality, shape):
+    """Area is measured before cropping, in the registered full image."""
+    if mask.shape != tuple(shape) or mask.dtype != np.bool_:
+        raise ValueError("unexpected SAM mask shape or dtype")
+    cid = det["cid"]
+    if type(cid) is not int or not 1 <= cid <= len(VOCAB):
+        raise ValueError("unknown macro7 class")
+    cap = area_limit(VOCAB[cid-1])
+    px = int(np.count_nonzero(mask))
+    frame_px = int(mask.size)
+    det.pop("mask", None)
+    det.pop("mask_rejection", None)
+    if not frame_px:
+        raise ValueError("empty mask frame")
+    if px / frame_px > cap:
+        det["mask_rejection"] = dict(reason="area_cap", px=px, frame_px=frame_px, cap=cap)
+        return
+    if px < 100:  # same minimum as both existing SAM consumers
+        det["mask_rejection"] = dict(reason="minimum_pixels", px=px, frame_px=frame_px)
+        return
+    y, x = np.where(mask)
+    left, top = int(x.min()), int(y.min())
+    cut = mask[top:y.max()+1, left:x.max()+1]
+    det["mask"] = dict(x=left, y=top, w=cut.shape[1], h=cut.shape[0], q=float(quality), px=px,
+                       data=np.packbits(cut).tobytes().hex())

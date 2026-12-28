@@ -45,7 +45,12 @@ def index_one(p,root):
     for k in ('rtk_flag','rel_alt','abs_alt','gimbal_pitch','gimbal_yaw','gimbal_roll','flight_yaw'):t[k]=num(t.get(k))
     if t['abs_alt'] is None and num(gps.get(6)) is not None:
         t['abs_alt']=(-1 if gps.get(5) in [1,b'\1'] else 1)*float(gps[6])
-    t.update(w=w,h=h,sha256=sha(p),bytes=p.stat().st_size,focal=num(sub.get(37386)),dt=str(sub.get(36867) or t.get('dt') or ''))
+    original = sub.get(36867)
+    # Keep the old split key exactly, including missing or malformed EXIF.
+    t["split_dt"] = str(original or t.get("exif_dt") or "")
+    t["original_dt"] = original if isinstance(original, str) else t.get("original_dt")
+    t.update(dji_meta.capture_time(t["original_dt"], t.get("exif_dt"), t.get("dji_dt")))
+    t.update(w=w,h=h,sha256=sha(p),bytes=p.stat().st_size,focal=num(sub.get(37386)))
     t['group']=str((t['model'],w,h,round(t['focal'] or 0,2),t['f35']))
     return t
 def split(rows):
@@ -62,6 +67,25 @@ def split(rows):
             count=max(1,round(len(ids)*.06));mid=len(ids)//2-count//2
             for j in ids[mid:mid+count]:seq[j]['role']='check'
     return rows
+
+def chronological_split(rows):
+    """Freeze legacy names, duplicate links and check roles before time ordering."""
+    rows.sort(key=lambda t: (t["split_dt"], t["rel_path"]))
+    split(rows)
+    # Compare offsets in UTC only when all dated frames are zoned. For mixed
+    # clocks use local clock readings and retain each frame's explicit basis.
+    mixed = len({r["dt_basis"] for r in rows if r["dt"]}) > 1
+
+    def order(row):
+        value = row["dt_sort"]
+        if mixed and row["dt_basis"] == "UTC":
+            value = dji_meta.capture_time(None, None, re.sub(r"(?:Z|[+-]\d\d:?\d\d)$", "", row["dt"]))["dt_sort"]
+        return value, row["rel_path"]
+
+    rows.sort(key=order)
+    return rows
+
+
 def localize(rows):
     valid=[t for t in rows if t['role']=='model' and t['lat']!=None and t['lon']!=None and -90<t['lat']<90 and -180<=t['lon']<=180 and (abs(t['lat'])+abs(t['lon']))>0]
     require(len(valid)>=6,'Not enough geotags for metric orienting. Supply positions or ground control.')
@@ -88,7 +112,8 @@ def stage(task,raw,root):
     if whitelist is not None:require(set(str(p.relative_to(raw)) for p in paths)==set(whitelist),'source inventory changed')
     with concurrent.futures.ThreadPoolExecutor(5) as pool:rows=list(pool.map(lambda p:index_one(p,raw),paths))
     if whitelist:require(all(t['sha256']==whitelist[t['rel_path']] for t in rows),'source mismatch')
-    rows.sort(key=lambda t:(t['dt'],t['rel_path']));split(rows);origin=localize(rows)
+    chronological_split(rows)
+    origin=localize(rows)
     rec=dict(key=task,root=raw,files=rows,origin=origin,counts=dict(Counter(t['role'] for t in rows)),resolutions=dict(Counter(f"{t['w']}x{t['h']}" for t in rows)),sources=dict(Counter(t['method'] for t in rows)),cameras=dict(Counter(t['group'] for t in rows)),legacy_missing_gps=sum(not t['old_ok'] for t in rows),digest=fingerprint(rows))
     if (root/'source.json').exists():require(load(root/'source.json')['digest']==rec['digest'] and load(root/'source.json')['root']==str(raw),'input changed; select new run')
     else:save(root/'source.json',rec)

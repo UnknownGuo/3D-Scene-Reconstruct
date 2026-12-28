@@ -6,6 +6,7 @@ Never decodes pixels. Sealed images must never be passed here (caller guards).
 from __future__ import annotations
 import json, math, re, struct, sys, time
 from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 
 HEADER = 1 << 18  # 256 KiB
@@ -92,7 +93,11 @@ def _walk_tiff(t: bytes) -> dict:
             out["f35"] = struct.unpack_from(end + "H", t, field)[0]
     if sub and sub != ifd0:
         for tag, typ, count, field in entries(sub):
-            if tag == 0xA405 and typ == 3 and count == 1:
+            if tag == 0x9003 and typ == 2 and count > 4:
+                offset = struct.unpack_from(end + "I", t, field)[0]
+                if offset >= 8 and offset + count <= len(t):
+                    out["original_dt"] = t[offset:offset+count].split(b"\0", 1)[0].decode("ascii", "replace")
+            elif tag == 0xA405 and typ == 3 and count == 1:
                 out["f35"] = struct.unpack_from(end + "H", t, field)[0]
     return out
 
@@ -105,6 +110,29 @@ def valid_position(lat, lon):
             and (lat != 0 or lon != 0))
 
 
+def capture_time(original, modified, created):
+    """Keep source text, ordering value and clock basis separate. Never infer a zone."""
+    candidates = (("EXIF:DateTimeOriginal", original), ("EXIF:DateTime", modified),
+                  ("drone-dji:CreateDate", created))
+    for source, raw in candidates:
+        if not isinstance(raw, str):
+            continue
+        text = raw.strip().rstrip("\0")
+        if not re.fullmatch(r"\d{4}([:-])\d{2}\1\d{2}[ T]\d{2}:\d{2}:\d{2}"
+                            r"(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?", text):
+            continue
+        try:
+            value = datetime.fromisoformat(text[:10].replace(":", "-") + text[10:])
+            aware = value.tzinfo is not None
+            if aware:
+                value = value.astimezone(timezone.utc).replace(tzinfo=None)
+        except (ValueError, OverflowError):
+            continue
+        return dict(dt=text, dt_source=source, dt_sort=value.isoformat(timespec="microseconds"),
+                    dt_basis="UTC" if aware else "camera")
+    return dict(dt="", dt_source="missing", dt_sort="", dt_basis="unknown")
+
+
 def parse_one(p: Path, root: Path) -> dict:
     with p.open("rb") as stream:
         buf = stream.read(HEADER)
@@ -114,7 +142,10 @@ def parse_one(p: Path, root: Path) -> dict:
         "rel_path": str(p.relative_to(root)),
         "batch": p.parent.name,
         "filename": p.name,
-        "dt": e.get("dt"),
+        "dji_dt": x["dji_dt"],
+        "original_dt": e.get("original_dt"),
+        "exif_dt": e.get("dt"),
+        **capture_time(e.get("original_dt"), e.get("dt"), x["dji_dt"]),
         "make": e.get("make"),
         "model": e.get("model"),
         "f35": e.get("f35"),
@@ -139,7 +170,8 @@ def build_index(root: Path, out_csv: Path, workers: int = 12) -> list:
     import csv as _csv
     cols = ["rel_path", "batch", "filename", "dt", "make", "model", "f35",
             "rtk_flag", "lat", "lon", "abs_alt", "rel_alt",
-            "flight_yaw", "gimbal_yaw", "gimbal_pitch", "gimbal_roll", "ok"]
+            "flight_yaw", "gimbal_yaw", "gimbal_pitch", "gimbal_roll", "ok",
+            "dji_dt", "original_dt", "exif_dt", "dt_source", "dt_sort", "dt_basis"]
     with open(out_csv, "w", newline="") as f:
         w = _csv.DictWriter(f, fieldnames=cols)
         w.writeheader()

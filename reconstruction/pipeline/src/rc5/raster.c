@@ -1,20 +1,56 @@
 #include <math.h>
+#include <stddef.h>
 #include <stdint.h>
-void raster(int n,int w,int h,const double *ptr,const unsigned char *colors,float *depth,unsigned char *image) {
- for(int i=0;i<n;i++){
- const double *a=ptr+i*9,*b=a+3,*c=b+3;
- if(a[2]<=0 || b[2]<=0 || c[2]<=0)continue;
- double det=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);
- if(fabs(det)<1e-8)continue;
- int x0=fmax(0,floor(fmin(a[0],fmin(b[0],c[0])))),x1=fmin(w,ceil(fmax(a[0],fmax(b[0],c[0]))));
- int y0=fmax(0,floor(fmin(a[1],fmin(b[1],c[1])))),y1=fmin(h,ceil(fmax(a[1],fmax(b[1],c[1]))));
- for(int y=y0;y<y1;y++) for(int x=x0;x<x1;x++){
- double u=((b[1]-c[1])*(x+.5-c[0])+(c[0]-b[0])*(y+.5-c[1]))/det;
- double v=((c[1]-a[1])*(x+.5-c[0])+(a[0]-c[0])*(y+.5-c[1]))/det;
- if(u<0 || v<0 || u+v>1) continue;
- float z=1./(u/a[2]+v/b[2]+(1-u-v)/c[2]);
- int j=y*w+x;
- if(z<depth[j]) {depth[j]=z;for(int k=0;k<3;k++)image[3*j+k]=colors[3*i+k];}
- }
- }
+#include "camera_clip.h"
+
+static void draw(ClipVertex a, ClipVertex b, ClipVertex c, int w, int h,
+                 const unsigned char *color, float *depth, unsigned char *image) {
+    double det=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);
+    if (!isfinite(det) || fabs(det)<1e-8) return;
+    double lx=fmin(a.x,fmin(b.x,c.x)), hx=fmax(a.x,fmax(b.x,c.x));
+    double ly=fmin(a.y,fmin(b.y,c.y)), hy=fmax(a.y,fmax(b.y,c.y));
+    if (lx>=w || ly>=h || hx<0 || hy<0) return;
+    int x0=fmax(0,floor(lx)), x1=fmin(w,ceil(hx));
+    int y0=fmax(0,floor(ly)), y1=fmin(h,ceil(hy));
+    for(int y=y0;y<y1;y++) for(int x=x0;x<x1;x++){
+        double u=((b.y-c.y)*(x+.5-c.x)+(c.x-b.x)*(y+.5-c.y))/det;
+        double v=((c.y-a.y)*(x+.5-c.x)+(a.x-c.x)*(y+.5-c.y))/det;
+        if (u<0 || v<0 || u+v>1) continue;
+        float z=1./(u/a.z+v/b.z+(1-u-v)/c.z);
+        size_t j=(size_t)y*w+x;
+        if(z>0 && z<depth[j]) {
+            depth[j]=z;
+            for(int k=0;k<3;k++) image[3*j+k]=color[k];
+        }
+    }
+}
+
+static void render(int n,int w,int h,const double *p,const unsigned char *color,
+                   float *depth,unsigned char *image,int homogeneous) {
+    for(int i=0;i<n;i++,p+=9,color+=3) {
+        if (p[2]<=0 && p[5]<=0 && p[8]<=0) continue;
+        ClipVertex v[CLIP_LIMIT];
+        int count=3;
+        if (p[2]>0 && p[5]>0 && p[8]>0) {
+            for (int k=0;k<3;k++) {
+                const double *a=p+3*k;
+                double s=homogeneous ? a[2] : 1.;
+                v[k]=(ClipVertex){a[0]/s,a[1]/s,a[2],0,0};
+            }
+        } else {
+            count=clip_image(p,w,h,0,homogeneous,v);
+        }
+        for (int k=2;k<count;k++) draw(v[0],v[k-1],v[k],w,h,color,depth,image);
+    }
+}
+
+/* Retain the entry point used by existing projected/orthographic callers. */
+void raster(int n,int w,int h,const double *p,const unsigned char *color,
+            float *depth,unsigned char *image) {
+    render(n,w,h,p,color,depth,image,0);
+}
+
+void raster_camera(int n,int w,int h,const double *p,const unsigned char *color,
+                   float *depth,unsigned char *image) {
+    render(n,w,h,p,color,depth,image,1);
 }

@@ -26,9 +26,14 @@ def filter_tri(tri,cam):
     # Clip back-lying triangles before projection in bounded slabs. Keep triangles crossing the frustum.
     R,t,C,K,w,h=cam;sel=[]
     for pos in range(0,len(tri),120000):
-        u=camera_xyz(tri[pos:pos+120000].astype('d'),cam)
-        x,y,z=u[:,:,0],u[:,:,1],u[:,:,2]
-        excluded=(z<.02).any(1)|(x<0).all(1)|(y<0).all(1)|(x>=w).all(1)|(y>=h).all(1)
+        # All vertices must be outside the same homogeneous half-space.
+        # Dividing by a negative depth would reverse the inequalities.
+        vertices = tri[pos:pos+120000].astype(float) @ R.T + t
+        z = vertices[:, :, 2]
+        x = vertices[:, :, 0] * K[0, 0] + K[0, 2] * z
+        y = vertices[:, :, 1] * K[1, 1] + K[1, 2] * z
+        excluded = ((z < .02).all(1) | (x < 0).all(1) | (y < 0).all(1)
+                    | (x >= w*z).all(1) | (y >= h*z).all(1))
         sel.extend(np.flatnonzero(~excluded)+pos)
     return np.asarray(sel,dtype=int)
 def distance(real):

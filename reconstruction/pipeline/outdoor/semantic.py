@@ -3,11 +3,32 @@ from coreio import *
 from collections import Counter
 import importlib.metadata as pkg
 from PIL import Image
-from macro7 import disabled_channels, validate_ade, validate_detections
+from macro7 import attach_mask, area_limit, disabled_channels, validate_ade, validate_detections
+
+
+def counts_match(record, actual):
+    return (isinstance(record, dict) and all(type(v) is int for v in record.values())
+            and record == {str(k): v for k, v in actual.items()})
+
+
+def sidecar(path, name, key, digest, expected):
+    # A completed legacy manifest may predate sidecars. If both exist, check both.
+    receipt = path.with_suffix(".npz.receipt.json")
+    if receipt.exists() or receipt.is_symlink() or expected is None:
+        require(receipt.is_file() and not receipt.is_symlink(), "unverified mask " + name)
+        row = load(receipt)
+        require(isinstance(row, dict) and row.get("name") == name and row.get("source") == key
+                and row.get("input_sha") == digest and isinstance(row.get("sha256"), str)
+                and (expected is None or row["sha256"] == expected), "stale mask receipt " + name)
+        return row["sha256"]
+    return expected
 
 
 def read_frame(path, name, digest, key, shape, expected_sha):
     """Use only a previously recorded digest, never a hash of untrusted cached bytes."""
+    require(path.is_file() and not path.is_symlink() and isinstance(expected_sha, str),
+            "unverified mask " + name)
+    sidecar(path, name, key, digest, expected_sha)
     with path.open('rb') as stream:
         require(hashlib.file_digest(stream, 'sha256').hexdigest() == expected_sha, 'different mask ' + name)
         stream.seek(0)
@@ -27,6 +48,7 @@ def predict(root):
     import t07_semantics as t
     from aux import LABELS,WEIGHTS,probs
     import torch
+    caps = [area_limit(c) for c in t.VOCAB]
     t.MAX_BOXES=t.MAX_PER_CLASS=float("inf")
     d=root/'mvs'; images=load(root/'undistorted.json')['images']
     allowed={r['name'] for r in load(root/'source.json')['files'] if r['role']=='model'}
@@ -40,7 +62,7 @@ def predict(root):
     modules=[Path(t.__file__),P/'src/rc5/macro7.py',P/'src/rc5/matcher.py',P/'src/rc5/aux.py',Path(__file__),P/'configs/scene_vocab_macro7.json']
     models=[*weights,Path(t.SAM_CKPT),WEIGHTS/'model.safetensors',WEIGHTS/'config.json',WEIGHTS/'preprocessor_config.json']
     code={str(v.relative_to(P)):sha(v) for v in modules}
-    binding=dict(code=code,weights={str(p):sha(p) for p in models},names=images,version={k:pkg.version(k) for k in ['torch','transformers','numpy','pillow']},prompt=t.PROMPT_OVERRIDE,building=.30,woody=.40,disabled=disabled_channels(t.VOCAB))
+    binding=dict(code=code,area_caps=caps,weights={str(p):sha(p) for p in models},names=images,version={k:pkg.version(k) for k in ['torch','transformers','numpy','pillow']},prompt=t.PROMPT_OVERRIDE,building=.30,woody=.40,disabled=disabled_channels(t.VOCAB))
     key=fingerprint(binding)
     if (m/'binding.json').exists():require(fingerprint(load(m/'binding.json'))==key,'mask cache mismatch')
     else:save(m/'binding.json',binding)
@@ -60,11 +82,7 @@ def predict(root):
             if completed is not None:
                 frame_sha = completed[name]['sha256']
             else:
-                require(receipt.is_file(), 'unverified mask ' + name)
-                row = load(receipt)
-                require(row['name'] == name and row['source'] == key and row['input_sha'] == digest,
-                        'stale mask receipt ' + name)
-                frame_sha = row['sha256']
+                frame_sha = sidecar(out, name, key, digest, None)
             with Image.open(q) as pic:
                 shape = (pic.height, pic.width)
             det, _ = read_frame(out, name, digest, key, shape, frame_sha)
@@ -100,11 +118,7 @@ def predict(root):
                     box=np.array(ob['box'],np.float32);box=np.clip(box,[0,0,0,0],[w,h,w,h])
                     if min(box[2:]-box[:2])<1:continue
                     masks,sc,_=sam.predict(box=box.astype('f'),multimask_output=False)
-                    a=masks[0]>0
-                    if a.sum()<100:continue
-                    y,x0=np.where(a);xi,yi=int(x0.min()),int(y.min())
-                    cut=a[yi:y.max()+1,xi:x0.max()+1]
-                    ob['mask']=dict(x=xi,y=yi,w=cut.shape[1],h=cut.shape[0],q=float(sc[0]),px=int(cut.sum()),data=np.packbits(cut).tobytes().hex())
+                    attach_mask(ob, masks[0] > 0, sc[0], (h, w))
             validate_detections((h, w), det, name)
             validate_ade(prob, name)
             tmp=out.with_suffix('.npz.part')
@@ -116,13 +130,13 @@ def predict(root):
             tmp.replace(out)
         cnt = Counter(ob['cid'] for ob in det if 'mask' in ob)
         if completed is not None:
-            require(completed[name].get('counts') == {str(k): v for k, v in cnt.items()},
+            require(counts_match(completed[name].get('counts'), cnt),
                     'mask counts differ for ' + name)
         totals.update(cnt)
         per.append(dict(name=name,counts=cnt,sha256=frame_sha))
         if i%5==0 or i+1==len(images):log('frame',i+1,'of',len(images),'masks',dict(totals),'sec',round(time.monotonic()-before))
     if completed is not None:
-        require(batch.get('counts') == {str(k): v for k, v in totals.items()}, 'batch mask counts differ')
+        require(counts_match(batch.get('counts'), totals), 'batch mask counts differ')
     else:
         save(manifest,dict(source=key,frames=per,counts=totals,peak_MiB=torch.cuda.max_memory_allocated()/2**20))
 if __name__=='__main__':

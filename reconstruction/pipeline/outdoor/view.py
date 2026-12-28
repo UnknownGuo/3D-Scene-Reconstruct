@@ -4,7 +4,9 @@ import ctypes as ct
 import cv2
 from PIL import Image
 def build():
-    f=X/'zbuffer.c'; p=X/'native'/('zbuffer-'+sha(f)[:20]+'.so')
+    f = X / "zbuffer.c"
+    source = fingerprint([sha(f), sha(P / "src/rc5/camera_clip.h")])
+    p = X / "native" / ("zbuffer-" + source[:20] + ".so")
     p.parent.mkdir(exist_ok=True)
     if not p.exists():
         tmp=p.with_suffix('.'+str(os.getpid())+'.so')
@@ -31,7 +33,10 @@ def flat(xyz,base=(183,174,157)):
 def camera_xyz(points,cam):
     R,t,C,K,w,h=cam
     m=points@R.T+t
-    m[...,:2]=m[...,:2]/np.maximum(1e-4,m[...,2:])*K.diagonal()[:2]+K[:2,2]
+    # Preserve signed projection so clipping can reconstruct the camera ray.
+    # At z=0 the buffer takes the homogeneous numerator directly.
+    z = m[..., 2:]
+    m[..., :2] = m[..., :2] / np.where(z == 0, 1., z) * K.diagonal()[:2] + np.where(z == 0, 0., K[:2, 2])
     return m
 def look(pts,angle=30,elevation=39,w=1152,h=760,pad=.08):
     a,e=np.radians([angle,elevation])
