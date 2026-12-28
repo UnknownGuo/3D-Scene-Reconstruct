@@ -82,6 +82,7 @@ def checked_frame(path, name, digest, key, shape, row):
 
 def producer_inputs(images):
     """Resolve the current offline detector snapshot, SAM, ADE, code and package versions."""
+    import sam2
     import t07_semantics as t
     from aux import WEIGHTS
     caps = [area_limit(c) for c in t.VOCAB]
@@ -91,10 +92,21 @@ def producer_inputs(images):
     weights=sorted(set(gp.glob('*.safetensors'))|set(gp.glob('*.bin'))|set(gp.glob('*.json')))
     require(any(x.suffix in ('.safetensors','.bin') for x in weights),'missing detection model')
     modules=[Path(t.__file__),P/'src/rc5/macro7.py',P/'src/rc5/matcher.py',P/'src/rc5/aux.py',Path(__file__),P/'configs/scene_vocab_macro7.json']
-    models=[*weights,Path(t.SAM_CKPT),WEIGHTS/'model.safetensors',WEIGHTS/'config.json',WEIGHTS/'preprocessor_config.json']
+    # The installed Hydra search root is pkg://sam2. Bind its actual YAML
+    # alongside the weights and distribution used by build_sam2.
+    sam_config = Path(sam2.__file__).parent / t.SAM_CFG
+    models=[*weights,Path(t.SAM_CKPT),sam_config,WEIGHTS/'model.safetensors',WEIGHTS/'config.json',WEIGHTS/'preprocessor_config.json']
     code={str(v.relative_to(P)):sha(v) for v in modules}
-    binding=dict(code=code,area_caps=caps,weights={str(p):sha(p) for p in models},names=images,version={k:pkg.version(k) for k in ['torch','transformers','numpy','pillow']},prompt=t.PROMPT_OVERRIDE,building=.30,woody=.40,disabled=disabled_channels(t.VOCAB))
+    binding=dict(code=code,area_caps=caps,weights={str(p):sha(p) for p in models},names=images,version={k:pkg.version(k) for k in ['torch','transformers','numpy','pillow','SAM-2']},prompt=t.PROMPT_OVERRIDE,building=.30,woody=.40,disabled=disabled_channels(t.VOCAB))
     return binding, gp
+
+
+def producer_state(binding, snapshot):
+    """Cheap in-process guard between full digests. Never used as a cache key."""
+    # Check the detector directory too, since a new file can change loader selection.
+    paths = [snapshot, *map(Path, binding["weights"]), *(P / rel for rel in binding["code"])]
+    return [(s.st_dev, s.st_ino, s.st_size, s.st_ctime_ns, s.st_mtime_ns)
+            for s in (path.stat() for path in paths)]
 
 
 def verify_completed(root):
@@ -149,6 +161,7 @@ def predict(root):
         save(record, binding)
     if manifest.exists():
         return verify_frames(root, images, key)
+    initial_state = producer_state(binding, gp)
     totals=Counter();per=[];before=time.monotonic();networks=False
     for i,(name,digest) in enumerate(images.items()):
         q=d/'images'/name;require(sha(q)==digest,'wrong input '+name)
@@ -170,6 +183,10 @@ def predict(root):
                 ids=[[k for k,c in seg.config.id2label.items() if c in lab] for lab in LABELS]
                 require(all(ids),'incomplete class map')
                 cfg=load(WEIGHTS/'preprocessor_config.json');mu=np.array(cfg['image_mean'],'f');std=np.array(cfg['image_std'],'f')
+                # A load that sees a different model cannot seed a valid retry.
+                require(fingerprint(producer_inputs(images)[0]) == key
+                        and producer_state(binding, gp) == initial_state,
+                        "segmentation inputs changed during model loading")
                 networks=True
             with Image.open(q) as pic:
                 rgb=pic.convert('RGB')
@@ -198,6 +215,10 @@ def predict(root):
                 np.savez_compressed(f,name=name,dets=json.dumps(det,allow_nan=False),candidates=json.dumps(raw,allow_nan=False),rgb_shape=arr.shape,p=prob,input_sha=digest,binding=key)
             # Publish the digest first. An interrupted write never leaves an unsigned final NPZ.
             frame_sha = sha(tmp)
+            # Guard each new receipt, including when a later frame or the
+            # final manifest fails. Earlier verified frames remain resumable.
+            require(producer_state(binding, gp) == initial_state,
+                    "segmentation inputs changed during prediction")
             save(receipt, dict(name=name, source=key, input_sha=digest, sha256=frame_sha))
             tmp.replace(out)
         cnt = Counter(ob['cid'] for ob in det if 'mask' in ob)

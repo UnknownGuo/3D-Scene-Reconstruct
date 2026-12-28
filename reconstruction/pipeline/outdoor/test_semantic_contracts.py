@@ -117,6 +117,11 @@ class Cache(ModelStandins):
         save(weights / "preprocessor_config.json", dict(image_mean=[0]*3, image_std=[1]*3))
         sys.modules["huggingface_hub"].snapshot_download.return_value = weights
         self.t.SAM_CKPT = str(weights / "sam.pt")
+        package = weights/"sam2"
+        sys.modules["sam2"].__file__ = str(package/"__init__.py")
+        self.sam_config = package/self.t.SAM_CFG
+        self.sam_config.parent.mkdir(parents=True)
+        self.sam_config.write_bytes(b"sam config")
         self.aux.WEIGHTS = weights
         self.enterContext(patch.object(semantic.pkg, "version", return_value="standin"))
         self.enterContext(patch.object(semantic, "log"))
@@ -393,6 +398,119 @@ class Cache(ModelStandins):
         with self.assertRaisesRegex(ValueError, "linked mask"):
             semantic.predict(self.root)
         self.assertFalse(list(elsewhere.iterdir()))
+
+    def test_load_cannot_switch_back_to_original_before_signing(self):
+        weights = Path(self.t.SAM_CKPT)
+        original = weights.read_bytes()
+
+        def transient(*args, **kwargs):
+            # Both content checks see A, but the loader saw B at the same path.
+            saved = weights.with_suffix(".saved")
+            weights.rename(saved)
+            weights.write_bytes(b"different")
+            self.assertEqual(weights.read_bytes(), b"different")
+            restored = weights.with_suffix(".restore")
+            restored.write_bytes(saved.read_bytes())
+            restored.replace(weights)
+            return object()
+
+        self.t.build_sam2.side_effect = transient
+        with self.assertRaisesRegex(ValueError, "changed"):
+            semantic.predict(self.root)
+        self.assertFalse(self.manifest.exists())
+        self.assertFalse(self.out.exists())
+        self.assertEqual(weights.read_bytes(), original)
+        self.t.build_sam2.side_effect = None
+        semantic.predict(self.root)
+        semantic.verify_completed(self.root)
+        self.assertEqual(self.t.detect.call_count, 1)
+
+    def test_model_swapped_on_load_cannot_succeed_after_retry(self):
+        # A clean load has no detection. The other model would add one.
+        self.resized((64, 64), 100)
+        weights = Path(self.t.SAM_CKPT)
+        original = weights.read_bytes()
+        loaded = []
+
+        def switch(*args, **kwargs):
+            if not loaded:
+                weights.write_bytes(b"model B")
+            loaded.append(weights.read_bytes())
+            self.t.detect.return_value = [] if loaded[-1] == original else [
+                dict(cls="vehicle", cid=7, score=.99, box=[0, 0, 10, 10])]
+            return object()
+
+        self.t.build_sam2.side_effect = switch
+        with self.assertRaisesRegex(ValueError, "changed"):
+            semantic.predict(self.root)
+        self.assertFalse(self.manifest.exists())
+        weights.write_bytes(original)
+        semantic.predict(self.root)
+        semantic.verify_completed(self.root)
+        self.assertEqual(load(self.manifest)["counts"], {})
+        self.assertEqual(loaded, [b"model B", original])
+        self.assertEqual(self.scene().packet(self.name)[0], [])
+
+    def two_frame_scene(self):
+        other = "later.jpg"
+        f = self.root/"mvs/images"/other
+        Image.new("RGB", (16, 16)).save(f)
+        images = dict(self.images, **{other: sha(f)})
+        save(self.root/"undistorted.json", dict(images=images))
+        save(self.root/"source.json", dict(files=[dict(name=n, role="model") for n in images]))
+        save(self.root/"dense_plan.json", dict(images=list(images)))
+        return images
+
+    def test_inference_drift_and_retry_keep_only_prior_valid_frame(self):
+        images = self.two_frame_scene()
+        weights = Path(self.t.SAM_CKPT)
+        original = weights.read_bytes()
+
+        def drift(*args):
+            if self.t.detect.call_count == 2:
+                weights.write_bytes(b"model B")
+            return []
+
+        self.t.detect.side_effect = drift
+        with self.assertRaisesRegex(ValueError, "changed"):
+            semantic.predict(self.root)
+        self.assertFalse(self.manifest.exists())
+        trusted = sha(self.out)
+        weights.write_bytes(original)
+        semantic.predict(self.root)
+        semantic.verify_completed(self.root)
+        self.assertEqual(self.t.detect.call_count, 3)
+        self.assertEqual(sha(self.out), trusted)
+        self.assertEqual([f["name"] for f in load(self.manifest)["frames"]], list(images))
+
+    def test_ordinary_interruption_resumes_after_first_verified_frame(self):
+        self.two_frame_scene()
+        self.t.detect.side_effect = [[], InterruptedError(), []]
+        with self.assertRaises(InterruptedError):
+            semantic.predict(self.root)
+        trusted = sha(self.out)
+        semantic.predict(self.root)
+        semantic.verify_completed(self.root)
+        self.assertEqual(self.t.detect.call_count, 3)
+        self.assertEqual(sha(self.out), trusted)
+
+    def test_current_sam_package_and_config_required_for_reuse(self):
+        semantic.predict(self.root)
+        digest = sha(self.manifest)
+        config = self.sam_config
+        original = config.read_bytes()
+        for change in ("yaml", "version"):
+            with self.subTest(change=change):
+                if change == "yaml":
+                    config.write_bytes(b"different config")
+                with patch.object(semantic.pkg, "version", side_effect=lambda name:
+                                  "v2" if change == "version" and name == "SAM-2" else "standin"):
+                    with self.assertRaisesRegex(ValueError, "cache mismatch"):
+                        semantic.verify_completed(self.root)
+                config.write_bytes(original)
+                semantic.verify_completed(self.root)
+                self.assertEqual(sha(self.manifest), digest)
+        self.assertEqual(self.t.detect.call_count, 1)
 
     def test_changed_weights_during_inference_block_manifest(self):
         def replace(*args):

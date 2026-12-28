@@ -27,6 +27,12 @@ def _header(nv, nf):
     ).encode("ascii")
 
 
+def require_unmasked(value):
+    """Conversion with asarray would expose a missing element's storage value."""
+    if np.ma.is_masked(value):
+        raise ValueError("masked values cannot be encoded")
+
+
 def numeric_array(value):
     """Require real scalars before mixed booleans or imaginary parts can be lost."""
     def check(item):
@@ -34,6 +40,7 @@ def numeric_array(value):
             for child in item:
                 check(child)
         elif isinstance(item, np.ndarray):
+            require_unmasked(item)
             if item.dtype.kind not in "fiu":
                 raise ValueError("expected a real numeric array")
         elif isinstance(item, (bool, np.bool_)) or not isinstance(item, Real):

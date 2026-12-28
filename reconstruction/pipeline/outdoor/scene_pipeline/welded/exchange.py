@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .rtmodel import numeric_array
+from .rtmodel import numeric_array, require_unmasked
 
 EV = ("observed", "inferred", "placeholder", "unknown")
 MAT = [
@@ -62,7 +62,8 @@ def normalize(x, allowed, n):
         return np.full(n, allowed.index(x), np.uint8)
     # Inspect the original elements of mixed sequences. Element 0 in EV
     # means observed, so accepting False as an integer would fabricate evidence.
-    a = x if isinstance(x, np.ndarray) else np.asarray(x, dtype=object)
+    require_unmasked(x)
+    a = np.asarray(x) if isinstance(x, np.ndarray) else np.asarray(x, dtype=object)
     if a.dtype.kind in "SU" or (a.dtype.kind == "O" and
                                 all(isinstance(v, (str, bytes)) for v in a.flat)):
         if a.shape != (n,):

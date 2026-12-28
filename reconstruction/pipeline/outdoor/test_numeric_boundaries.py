@@ -175,6 +175,27 @@ class Encoding(unittest.TestCase):
             storemesh(dest, xyz, self.faces)
         self.assertFalse(dest.exists())
 
+    def test_masked_elements_are_not_numeric_data(self):
+        base = dict(root=self.path, site="example", oid="Missing", kind="terrain",
+                    v=self.v, f=self.faces, mat=[1, 3], evidence=[0, 3])
+        for key, values in (("v", self.v), ("f", self.faces), ("transform", np.eye(4)),
+                            ("mat", [1, 3]), ("mat", ["brick", "tile"]), ("groups", [5, 7]),
+                            ("evidence", ["observed", "unknown"]), ("evidence", [0, 3])):
+            missing = np.ma.array(values, mask=False)
+            missing.mask.flat[0] = True
+            with self.subTest(key=key, dtype=missing.dtype):
+                oid = "Missing" + key + missing.dtype.kind
+                with self.assertRaisesRegex(ValueError, "masked"):
+                    exchange.put(**dict(base, oid=oid, **{key: missing}))
+                self.assertFalse((self.path/"example"/(oid+".npz")).exists())
+        for masked in (np.ma.masked, np.ma.array(0., mask=True)):
+            vertices = [[masked, 0, 0]] + self.v[1:].tolist()
+            with self.subTest(nested=type(masked).__name__), self.assertRaisesRegex(
+                    ValueError, "masked"):
+                storemesh(self.path/"absent.ply", vertices, self.faces)
+        storemesh(self.path/"complete.ply", np.ma.array(self.v, mask=False), self.faces)
+        self.assertTrue((self.path/"complete.ply").is_file())
+
     def test_original_types_checked_before_label_coordinate_and_pose_casts(self):
         kwargs = dict(root=self.path, site="example", oid="Bad", kind="terrain",
                       v=self.v, f=self.faces, mat=[1, 3], evidence=[0, 3])
@@ -206,6 +227,21 @@ class Encoding(unittest.TestCase):
                 for coded in (True, False):
                     with self.subTest(key=key, dtype=value.dtype, coded=coded), self.assertRaises(ValueError):
                         exchange.read(path, coded=coded)
+
+    def test_encoded_evidence_uses_the_exact_dictionary_and_shape(self):
+        from fractions import Fraction
+        for values in (np.array([["observed"], ["unknown"]]), [2**80, 1], [Fraction(1, 2), 1]):
+            with self.subTest(values=repr(values)), self.assertRaises(ValueError):
+                exchange.normalize(values, exchange.EV, 2)
+        p = self.put(0)
+        with np.load(p, allow_pickle=False) as record:
+            parts = dict(record)
+        for key in ("materials", "evidence"):
+            header = json.loads(str(parts["header"]))
+            header[key].reverse()
+            np.savez(p, **dict(parts, header=json.dumps(header)))
+            with self.subTest(reversed=key), self.assertRaisesRegex(ValueError, "dictionary"):
+                exchange.read(p, coded=True)
 
     def test_frequency_must_be_finite_and_positive_after_conversion(self):
         from fractions import Fraction

@@ -174,6 +174,28 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(sorted(labels["material"]), [1, 3])
             self.assertEqual(sorted(labels["evidence"]), [0, 3])
 
+    def test_missing_faces_never_contribute_observed_area(self):
+        for tag, values, flags in (
+                ("zero", [0, 3], [True, False]), ("nonzero", [0, 3], [False, True]),
+                ("names", ["observed", "unknown"], [True, False])):
+            dest = self.root/tag
+            with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "masked"):
+                source = fixture(dest, trees=False, buildings=False, ground_material=[1, 3],
+                                 ground_evidence=np.ma.array(values, mask=flags))
+                report = compile_scene(resolve(source), dest/"export")
+                self.fail("compiled incomplete evidence " + str(report["terrain"]["evidence"]))
+            with self.subTest(tag=tag, published=True):
+                self.assertFalse((dest/"export/rt/manifest.json").exists())
+
+        for i, data in enumerate(([0, 3], ["observed", "unknown"])):
+            dest = self.root/("complete"+str(i))
+            source = fixture(dest, trees=False, buildings=False,
+                             ground_material=np.ma.array([1, 3], mask=False),
+                             ground_evidence=np.ma.array(data, mask=False))
+            report = compile_scene(resolve(source), dest/"export")
+            self.assertEqual(report["terrain"]["evidence"]["area_fraction"]["observed"], .5)
+            self.assertEqual(report["terrain"]["evidence"]["faces"]["unknown"], 1)
+
     def test_welded_face_layout(self):
         md = compile_scene(resolve(self.spec), self.root / "out")
         rt = self.root / "out/rt"

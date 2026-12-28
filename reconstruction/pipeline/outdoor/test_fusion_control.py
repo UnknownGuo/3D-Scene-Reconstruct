@@ -407,7 +407,7 @@ class FusionScope(unittest.TestCase):
             native()
         invoke.assert_called_once()
 
-    def managed_geometry(self, *, mapped=False):
+    def managed_geometry(self, *, mapped=False, init_cache=None):
         import workflow
         from coreio import fingerprint
         from test_job_fixtures import matched_db
@@ -461,11 +461,15 @@ class FusionScope(unittest.TestCase):
                 # evaluation and the pinned ADE checkpoint are stand-ins.
                 from test_semantic_contracts import Cache
                 import semantic
-                cache = Cache()
-                self.addCleanup(cache.doCleanups)
-                cache.setUp()
-                self.segmentation = cache
-                cache.t.detect.return_value = []
+                cache = getattr(self, "segmentation", None)
+                if cache is None:
+                    cache = Cache()
+                    self.addCleanup(cache.doCleanups)
+                    cache.setUp()
+                    self.segmentation = cache
+                    cache.t.detect.return_value = []
+                    if init_cache is not None:
+                        init_cache(cache)
                 semantic.predict(root)
             elif step == "observation.py":
                 raise ReachedObservation
@@ -637,6 +641,39 @@ class FusionScope(unittest.TestCase):
                 run("coarse")
             self.assertEqual(sha(self.root/"receipts/semantics.json"), before)
         self.segmentation.t.detect.assert_not_called()
+
+    def semantic_drift_recovery(self, mapped):
+        loaded = []
+
+        def change_once(cache):
+            path = Path(cache.t.SAM_CKPT)
+            original = path.read_bytes()
+            def build(*args, **kwargs):
+                if not loaded:
+                    path.write_bytes(b"alternative weights")
+                loaded.append(path.read_bytes())
+                return object()
+            cache.t.build_sam2.side_effect = build
+            self.restore_weights = lambda: path.write_bytes(original)
+
+        run = self.managed_geometry(mapped=mapped, init_cache=change_once)
+        with self.assertRaisesRegex(ValueError, "changed"):
+            run("coarse")
+        self.assertFalse((self.root/"receipts/semantics.json").exists())
+        self.assertFalse((self.root/"semantic.json").exists())
+        self.restore_weights()
+        for _ in range(2):
+            with self.assertRaises(ReachedObservation):
+                run("coarse")
+        self.assertEqual(loaded, [b"alternative weights", b"standin"])
+        self.assertEqual(self.segmentation.t.detect.call_count, len(self.fixture.names))
+        self.assertEqual(len(load(self.root/"semantic.json")["frames"]), len(self.fixture.names))
+
+    def test_native_drift_cannot_reuse_uncertain_predictions(self):
+        self.semantic_drift_recovery(False)
+
+    def test_mapped_drift_cannot_reuse_uncertain_predictions(self):
+        self.semantic_drift_recovery(True)
 
     def test_native_reuse_requires_current_semantic_weights(self):
         self.semantic_reuse(False)

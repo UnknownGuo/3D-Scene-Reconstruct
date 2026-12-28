@@ -115,3 +115,9 @@
 - **CP02c-M2、m1**。对照 [Hugging Face Hub 离线快照解析](https://huggingface.co/docs/huggingface_hub/en/package_reference/file_download)（Apache-2.0）与 [Python 文件摘要](https://docs.python.org/3/library/hashlib.html#file-hashing)（PSF）。仅复核历史路径清单会漏掉新快照和新增文件。由原分割环境离线枚举实际依赖并复算摘要，几何环境只核对结果，避免安装第二份模型栈。每次复用增加模型读取与必要的解释器启动。历史观测独立读回不补签。完整帧入库和复读均沿用原 100 像素下限，局部位图不受此限制。
 - **CP02c-M3**。参照 [DVC 的依赖状态](https://dvc.org/doc/command-reference/status)（Apache-2.0）及 [SLSA 的执行与实际输入记录](https://slsa.dev/spec/v1.2/provenance)（仅借鉴公开规范，无新依赖）。同样配置可以产生不同求解结果。核实本组实际父运行的标识和输出清单摘要，再比较组间参数。旧记录单列，禁止与完整凭证拼组。没有改变初始模型或诊断纳入标准。
 - **CP02c-M4**。比较 [NumPy 数组推断](https://numpy.org/doc/stable/reference/generated/numpy.asarray.html) 与 [安全转换规则](https://numpy.org/doc/stable/reference/generated/numpy.can_cast.html)（BSD-3-Clause）。转换后检查类型无法区分已被提升为整数 0 的布尔值。对列表保留原元素类型，坐标和变换要求实数，标签按名称或整数编码分别校验，写入和读回共用值域检查。大数组仍使用向量化校验。未改变字典、材料编号和实测证据含义。
+
+## CP02　终轮补修边界
+
+- **CP02d-M1**。推理结束时才核验全量摘要，失败的帧在复原权重后仍能混入重试。比较 [Python 文件摘要](https://docs.python.org/3/library/hashlib.html#file-hashing)及[文件状态](https://docs.python.org/3/library/os.html#os.stat_result)（PSF-2.0）。逐帧读遍全部大模型的成本高，只把结果暂存到整批结束才发布还会损失中断前的可用进度。保留每次运行前后的内容摘要，模型实际载入后再核一次。当前进程在每帧签认前检查已绑定权重、配置、代码及检测器目录的设备、文件号、大小、元数据和内容修改时刻。新进程始终重算摘要。文件状态只作为进程内变动信号，不能单独证明相同内容，也不承诺跨主机或所有文件系统上的瞬时变动均可检出。同一调用中只改时间也可能保守拒绝，恢复原内容后可续跑。实际两解释器核验一致，446 次状态核查约 0.075 秒，这一项不含推理。
+- **CP02d-m1**。对照 [SAM 2 加载实现](https://github.com/facebookresearch/sam2/blob/main/sam2/build_sam.py)（Apache-2.0）和 [Hydra 配置组合](https://hydra.cc/docs/advanced/compose_api/)（MIT）。本环境实际解析路径为 SAM 2 包内 YAML。核实载入配置与包内模型定义相同，登记该文件内容及发行包版本，保留已有的权重摘要。未新增对配置系统的调用或联网加载。其他自定义搜索路径需要独立核验。
+- **CP02d-M2**。比较 NumPy（BSD-3-Clause）的[缺失项检查](https://numpy.org/doc/stable/reference/generated/numpy.ma.is_masked.html)和[显式填充](https://numpy.org/doc/stable/reference/generated/numpy.ma.MaskedArray.filled.html)。同一写入接口处理标签、坐标和索引，常数填充会伪造来源或几何。遇到实际缺失即拒绝，保留全部有效的掩码数组和显式 unknown。双三角地形、数值、名称、面组及变换分别验证。以上仅防止同批已复现的错误复用和隐式转换，不新增建模策略。
