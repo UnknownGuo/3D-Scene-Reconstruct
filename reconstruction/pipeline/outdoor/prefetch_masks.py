@@ -3,11 +3,13 @@
 Run only after the stereo job released the shared GPU. The original foreground
 stage still checks every mask, the binding, and the inputs before use.
 """
-from coreio import (X, load, save, require, stamp, path_for, fingerprint, sha,
+from coreio import (COL, X, load, save, require, stamp, path_for, fingerprint, sha,
                     log, gpu, exclusive)
 from pathlib import Path
 import sys
 import semantic
+import json
+from scene_pipeline.stereo import command, check_terminal
 
 
 def binding(root):
@@ -78,6 +80,24 @@ def verify(root, work):
         round(manifest['peak_MiB'],1),'cache validation peak MiB',round(installed['peak_MiB'],1))
 
 
+def stereo_receipt(root):
+    """Read safe_run's append-only records. A torn tail never revives an earlier success."""
+    path = root / 'mvs.log.steps'
+    before = sha(path)
+    with path.open(encoding="utf-8") as f:
+        events = [json.loads(line) for line in f]
+    version = sha(root / 'dense_plan.json')
+    plan = load(root / 'dense_plan.json')
+    require(plan.get('binary') == sha(COL), 'stereo engine changed')
+    expected = command(COL, root / 'mvs', plan['iterations'], plan['samples'])
+    check_terminal(events, expected)
+    binding = dict(plan=version, binary=plan["binary"])
+    require(events[-1].get("binding") == binding, "unbound stereo event")
+    require(before == sha(path) and version == sha(root / 'dense_plan.json'),
+            'stereo history changed while reading')
+    return dict(log=before, **binding)
+
+
 def main(action, site, batch, label):
     root = path_for(site,batch)
     path_for(site,label)
@@ -87,11 +107,8 @@ def main(action, site, batch, label):
     if action == 'verify':
         return verify(root,work)
     require(action == 'prepare', 'unknown mode')
-    steps = root/'mvs.log.steps'
-    event = load(steps)
-    require(event['exit']==0 and event['cmd'][1]=='patch_match_stereo' and
-            event['cmd'][3]==str(root/'mvs'), 'stereo not finished successfully')
     with exclusive(base, 'prefetch-'+label), gpu():
+        ticket = stereo_receipt(root)
         if not available(root):
             log('regular pipeline already owns the output')
             return
@@ -99,6 +116,7 @@ def main(action, site, batch, label):
         info = prepare(root,work)
         log('independent photo path',info['frames'])
         semantic.predict(work)
+        require(stereo_receipt(root) == ticket, "stereo history changed before publication")
         publish(root,work)
 
 

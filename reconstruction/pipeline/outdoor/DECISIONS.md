@@ -64,3 +64,14 @@
 |屋顶与回退|[SciPy 有界最小二乘](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html)（BSD-3-Clause）候选含两端点及水平脊。以实际三角网复验，保留原候选和原晋级门槛。|[roofer](https://github.com/3DBAG/roofer)（GPL-3.0）需适配输入、证据和提交协议。[直骨架](https://doc.cgal.org/latest/Straight_skeleton_2/index.html) 不直接约束实测脊高。|
 |交付与实物|[Blender](https://www.blender.org/about/license/)（GPL-2.0-or-later）在独立进程复开，逐层检查世界坐标和实际编辑效果。[Sionna RT](https://github.com/NVlabs/sionna-rt)（Apache-2.0）按原设置求解，代价为逐站射线时间。|[Mitsuba](https://mitsuba.readthedocs.io/en/stable/src/api_reference.html)（BSD 系列）适合几何遮挡和位置检查，单独求交不能证明无线电路径存在。|
 |模块边界|[Python AST](https://docs.python.org/3/library/ast.html) 及 [graphlib](https://docs.python.org/3/library/graphlib.html)（PSF）便于离线检查导入边，动态导入另行冷启验证。|[Import Linter](https://github.com/import-linter/import-linter)（BSD-2-Clause）可声明分层限制，启用前需处理单文件分发和历史入口。|
+
+## E1 · 匹配、深度与融合的复用边界
+
+[通用规则] #27、#28、#78、#79、#82、S-05。重复运行只认能复核的任务身份、输入与完成记录。缺签的历史数据可保留核查，不能以更新回执的方式获得跳步资格。
+
+- 匹配库坚持使用 [COLMAP 两张匹配表](https://colmap.github.io/database.html)（BSD-3-Clause）和 [SQLite 文件协议](https://sqlite.org/wal.html)（公有领域），数据库关闭、无未归并日志时才启用 [immutable](https://www.sqlite.org/uri.html)。匹配对的整数类型、对应关系、计数与数据库字节都要复核。保留原有 15 个内点的统计口径。另一方案是运行时备份活动库，增加存储和快照一致性成本，且与独占批次模型不符。
+- 采用 [Python 标准库](https://docs.python.org/3/library/hashlib.html)（PSF）逐项校验，原生和映射发布共用验收函数。对照 [DVC](https://dvc.org/doc/user-guide/project-structure/internal-files)（Apache-2.0）与 [Snakemake](https://snakemake.readthedocs.io/en/stable/executing/cli.html)（MIT），当前引入完整工作流会额外迁移锁、外部命令及历史批次。现有固定前缀对照和全量运行方式不变，代价是发布前后增加顺序读。实测完整暂存核验可达分钟级，不能只查文件大小或修改时间。
+- 生产流程可通过 [pathlib](https://docs.python.org/3/library/pathlib.html)（PSF）逐级核对结构、地面或水面变体共享的同景父目录。验证整组直连输入与末端实物，不能单靠目标文件同名、规范化路径或字节相同。Linux [openat2](https://man7.org/linux/man-pages/man2/openat2.2.html) 可约束内核查找，但需要平台适配，单独禁用符号链接会误拒合法交接。本次假设独占批次，未提供对抗并发恶意文件替换的事务隔离。
+- 日志采用最后一次任务的确认状态，外层和直接入口都检查执行返回码、参数、程序与输入。映射控制要求输入、探针、重复结果和输出一一一致。沿用原融合算法、物理单位、帧角色、缓存选择和验收阈值，旧记录没有完整证明时明确报错。
+- E1e-M1 按 [pathlib 的直接链接读取](https://docs.python.org/3.12/library/pathlib.html#pathlib.Path.readlink)（PSF）逐级复核。声明父级或部分共享都触发整组校验。只比较三个相机目录的同一性不能排除点云和回执被单独更换。
+- E1e-M2。核对 [COLMAP 3.12.6 的清单生成](https://github.com/colmap/colmap/blob/3.12.6/src/colmap/image/undistortion.cc)与[实际融合读取](https://github.com/colmap/colmap/blob/3.12.6/src/colmap/mvs/fusion.cc)（BSD-3-Clause）。实际进程在缺一帧时仍可能成功。仅比较前后摘要会接受从开始就错误的清单，纯集合又会丢失重复信息。全量入口共用唯一注册帧和有重复计数的排序校验，允许起始顺序不同。新回执同时保存原始字节摘要，旧回执只可证明现时集合。代价为线性读和排序，不修改求解器。限帧探针始终独立。

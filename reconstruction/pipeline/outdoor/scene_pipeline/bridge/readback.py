@@ -7,6 +7,7 @@ import numpy as np
 from coreio import load, outputs_match, require, sha
 
 from ..contracts import STRUCTURE_OUTPUTS
+from ..receipts import successful
 
 KINDS = ("building", "tree", "vehicle")
 EXTRA = (
@@ -22,7 +23,7 @@ EXTRA = (
 def receipts(root):
     hashes = {name: sha(root / name) for name in EXTRA}
     receipt = load(root / "timeline/structure.json")
-    require(receipt.get("execution", {}).get("exit") == 0, "failed structure stage")
+    require(successful(receipt.get("execution")), "failed structure stage")
     require(outputs_match(root, receipt.get("sha"), STRUCTURE_OUTPUTS), "structure outputs changed")
     hashes.update(receipt["sha"])
     run = load(root / "structure.json")

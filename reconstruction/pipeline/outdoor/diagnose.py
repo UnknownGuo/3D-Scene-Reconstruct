@@ -1,4 +1,5 @@
 """Report uncertainty, supported contact and geometric coverage independently of display colours."""
+from scene_pipeline.calibration import checked_depth
 from coreio import *
 from observation import arrays
 from scene_pipeline.contact import point_summary, vehicle_contact
@@ -48,7 +49,7 @@ def tile_map(arr,path,span=1800):
 def inspect(root):
     out=root/'assembly';d=root/'diagnostics';d.mkdir(exist_ok=True)
     source=load(root/'source.json');m=load(root/'models.json');al=load(root/'alignment.json')
-    derived=load(root/'dense_plan.json');depth=load(root/'depth.json')['frames']
+    derived=load(root/'dense_plan.json');depth=checked_depth(root)['frames']
     names=set(derived['images']);training={r['name'] for r in source['files'] if r['role']=='model'}
     check={r['name'] for r in source['files'] if r['role']=='check'}
     require(not names&check and names<=training and len(names)==m['registered'],'invalid evaluation separation')

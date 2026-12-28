@@ -1,0 +1,404 @@
+import json
+import shutil
+import numpy as np
+from plyfile import PlyData, PlyElement
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import fusion_probe
+import fusion_resume
+from coreio import load, save, sha
+
+
+def result(program, model, dest):
+    cmd = [str(program), "stereo_fusion", "--workspace_path", str(model), "--input_type",
+           "geometric", "--output_path", str(dest), "--StereoFusion.num_threads", "6",
+           "--StereoFusion.use_cache", "1", "--StereoFusion.cache_size", "6"]
+    vis = Path(str(dest) + ".vis")
+    vis.write_bytes(b"visibility")
+    return dict(exit=0, cmd=cmd), dict(
+        points=PlyData.read(dest)["vertex"].count, cloud=sha(dest), visibility=sha(vis),
+        cameras=len((model / "stereo/fusion.cfg").read_text().splitlines()))
+
+
+class FusionScope(unittest.TestCase):
+    def setUp(self):
+        from test_recovery_bindings import WorkingSet
+        fixture = WorkingSet()
+        fixture.names = [f"frame{i}.jpg" for i in range(9)]
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        self.fixture = fixture
+        self.root = fixture.root
+        self.folder = fixture.path
+        self.control = self.folder / "checks/site/trial"
+        (self.folder / "fusion_probe.py").write_bytes(Path(fusion_probe.__file__).read_bytes())
+        for k in ("inputs.json", "ready.json"):
+            save(self.root / k, {"test": "fixture"})
+        self.native = self.folder / "native"
+        self.engine = self.folder / "mapped"
+        self.native.write_bytes(b"native")
+        self.engine.write_bytes(b"mapped")
+        save(self.folder / "verified.json", {"program": sha(self.engine)})
+        for module in [fusion_probe, fusion_resume]:
+            for name, value in {"COL": self.native, "X": self.folder,
+                                "path_for": lambda *args: self.root,
+                                "binary": lambda build: self.engine}.items():
+                self.enterContext(patch.object(module, name, value))
+
+        def invoke(engine, model, dest, log):
+            vertices = np.zeros(5, dtype=[(k, "f4") for k in ("x", "y", "z", "nx", "ny", "nz")])
+            PlyData([PlyElement.describe(vertices, "vertex")]).write(dest)
+            return result(engine, model, dest)
+
+        self.enterContext(patch.object(fusion_probe, "invoke", invoke))
+        self.invoke = self.enterContext(patch.object(fusion_resume, "invoke", side_effect=invoke))
+        self.stage = self.fixture.staged()
+
+    def probe(self):
+        fusion_probe.probe("site", "batch", "build", "trial", "direct", 0)
+
+    def execute(self):
+        fusion_resume.execute("site", self.root.name, "cache", "build", "run", "site/trial")
+
+    def test_same_site_is_not_authority_for_a_different_trial(self):
+        self.probe()
+        self.invoke.side_effect = AssertionError("fusion invoked with stale comparison")
+        original = self.control / "comparison.json"
+        proof = json.loads(original.read_text())
+        for field in ("source", "config", "code", "scope"):
+            save(original, {**proof, field: "wrong"})
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.execute()
+            self.invoke.assert_not_called()
+        save(original, proof)
+        for filename in ("depth.json", "dense_plan.json", "mvs/stereo/fusion.cfg"):
+            path = self.root / filename
+            data = path.read_bytes()
+            path.write_bytes(data + (b" " if filename.endswith(".json") else b"c.jpg\n"))
+            with self.subTest(filename=filename), self.assertRaises(ValueError):
+                self.execute()
+            path.write_bytes(data)
+            self.invoke.assert_not_called()
+        old = self.root
+        self.root = self.root.rename(self.root.with_name("other"))
+        with self.assertRaises(ValueError):
+            self.execute()
+        self.root = self.root.rename(old)
+        self.invoke.assert_not_called()
+
+    def test_current_control_executes_and_publishes(self):
+        self.probe()
+        self.execute()
+        self.invoke.assert_called_once()
+        self.assertEqual(json.loads((self.root / "fusion.json").read_text())["points"], 5)
+
+    def test_mapped_publication_reopens_as_lod22_survey(self):
+        import pycolmap
+        import fusion_storage
+        from scene_pipeline.calibration import calibration
+        from scene_pipeline.lod22.observations import Survey
+        from test_lod22_flow import survey
+        self.root = root = survey(self.root.with_name("survey"), site="site")
+        mvs = root / "mvs"
+        before = Survey(root)
+        native = (mvs / "fused.ply").rename(self.folder / "fixture.ply")
+        (root / "fusion.json").unlink()
+        pycolmap.Reconstruction(mvs / "sparse").write_binary(mvs / "sparse")
+        undistorted = root / "undistorted.json"
+        save(undistorted, dict(load(undistorted), calibration=calibration(mvs)))
+        normals = mvs / "stereo/normal_maps"
+        normals.mkdir()
+        depth = load(root / "depth.json")
+        for r in depth["frames"]:
+            normal = normals / (r["name"] + ".geometric.bin")
+            normal.write_bytes(b"256&256&3&" + np.zeros((3, 256, 256), "<f4").tobytes())
+            r["n_sha"] = sha(normal)
+        save(root / "depth.json", depth)
+        cfg = mvs / "stereo/fusion.cfg"
+        cfg.write_text("".join(n + "\n" for n in load(root / "dense_plan.json")["images"]))
+        self.fixture.root, self.fixture.model = root, mvs
+        cache = self.fixture.staged()
+        # The NVMe staging format selects the binary reconstruction only.
+        for txt in (cache / "mvs/sparse").glob("*.txt"):
+            txt.unlink()
+        self.assertEqual(fusion_storage.ready(root, "cache"), cache)
+
+        def produce(engine, model, dest, log):
+            shutil.copyfile(native, dest)
+            return result(engine, model, dest)
+
+        with patch.object(fusion_probe, "invoke", produce):
+            self.probe()
+        self.invoke.side_effect = produce
+        self.execute()
+        after = Survey(root)
+        for key in ("point_count", "n_cameras", "calibration_sha", "cloud_sha"):
+            self.assertEqual(before.proof[key], after.proof[key])
+
+    def test_only_real_outputs_and_serialized_commands_authorize_run(self):
+        self.probe()
+        original = self.control / "comparison.json"
+        proof = load(original)
+        for index, field, bad in (("output", "cloud", None), ("output", "visibility", ""),
+                                  ("command", "cmd", ["echo", "success"]),
+                                  ("output", "points", 6), ("output", "points", 5.0)):
+            trial = load(original)
+            for entry in trial["tests"].values():
+                entry[index][field] = bad
+            save(original, trial)
+            with self.subTest(field=field, bad=bad), self.assertRaises(ValueError):
+                self.execute()
+            save(original, proof)
+        for f in ("original.ply", "mapped.ply", "original.ply.vis", "mapped.ply.vis"):
+            path = self.control / f
+            old = path.read_bytes()
+            path.write_bytes(old + b"x")
+            with self.subTest(file=f), self.assertRaises(ValueError):
+                self.execute()
+            path.write_bytes(old)
+        self.invoke.assert_not_called()
+
+    def test_mutation_during_direct_or_staged_probe(self):
+        invoke = fusion_probe.invoke
+        for mode, base in (("direct", self.root), ("cache", self.stage)):
+            path = base / "mvs/stereo/depth_maps/frame0.jpg.geometric.bin"
+            original = path.read_bytes()
+
+            def mutate(*args):
+                out = invoke(*args)
+                path.write_bytes(b"changed")
+                return out
+
+            with patch.object(fusion_probe, "invoke", mutate), self.subTest(mode=mode):
+                with self.assertRaises(ValueError):
+                    fusion_probe.probe("site", "batch", "build", mode, mode, 0)
+                self.assertFalse((self.control.parent / mode / "comparison.json").exists())
+            path.write_bytes(original)
+
+    def test_selected_prefix_is_useful_but_not_a_whole_reference(self):
+        fusion_probe.probe("site", "batch", "build", "trial", "cache", 8)
+        with self.assertRaises(ValueError):
+            fusion_resume.repeat("site", "batch", "trial", "build", "repeat")
+        self.invoke.assert_not_called()
+        self.execute()
+        self.invoke.assert_called_once()
+
+    def test_repeat_validates_its_reference_and_native_pair(self):
+        self.probe()
+        fusion_resume.repeat("site", "batch", "trial", "build", "repeat")
+        proof = self.control / "comparison.json"
+        data = proof.read_bytes()
+        proof.write_bytes(data + b"\n")
+        args = ("site", "batch", "cache", "build", "release", "site/repeat")
+        with self.assertRaises(ValueError):
+            fusion_resume.execute(*args)
+        proof.write_bytes(data)
+        fusion_resume.execute(*args)
+        self.assertEqual(self.invoke.call_count, 2)
+
+    def test_repeat_rehashes_planes_before_invocation(self):
+        self.probe()
+        path = self.root / "mvs/stereo/depth_maps/frame0.jpg.geometric.bin"
+        path.write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            fusion_resume.repeat("site", "batch", "trial", "build", "repeat")
+        self.invoke.assert_not_called()
+
+    def test_nested_repeat_records_keep_exact_types(self):
+        self.probe()
+        fusion_resume.repeat("site", "batch", "trial", "build", "repeat")
+        path = self.control.parent / "repeat/comparison.json"
+        original = path.read_bytes()
+        for section,key,bad in [("command","exit",False),("output","points",5.0),
+                                ("output","cameras",9.0)]:
+            trial = json.loads(original)
+            trial["tests"]["original"][section][key]=bad
+            save(path,trial)
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                fusion_resume.execute("site","batch","cache","build","release","site/repeat")
+        self.invoke.assert_called_once()
+
+    def test_physical_sources_rechecked_even_with_valid_staging(self):
+        self.probe()
+        for rel in ["images/frame0.jpg", "stereo/depth_maps/frame0.jpg.geometric.bin",
+                    "stereo/normal_maps/frame0.jpg.geometric.bin"]:
+            p = self.root / "mvs" / rel
+            old = p.read_bytes()
+            p.write_bytes(old[:-1]+bytes([old[-1]^1]))
+            with self.subTest(file=rel), self.assertRaises(ValueError):
+                self.execute()
+            p.write_bytes(old)
+        self.invoke.assert_not_called()
+
+    def test_drift_during_mapped_execution_prevents_publication(self):
+        self.probe()
+        invoke = self.invoke.side_effect
+        def drift(*args):
+            reply = invoke(*args)
+            p = self.root / "mvs/stereo/normal_maps/frame0.jpg.geometric.bin"
+            p.write_bytes(b"drift")
+            return reply
+        self.invoke.side_effect = drift
+        with self.assertRaises(ValueError):
+            self.execute()
+        self.assertFalse((self.root / "fusion.json").exists())
+        self.assertFalse((self.root / "mvs/fused.ply").exists())
+
+    def test_stale_depth_plan_cannot_start_staging_or_control(self):
+        from fusion_storage import manifest
+        path = self.root / "dense_plan.json"
+        save(path, dict(load(path), iterations=4))
+        with self.assertRaises(ValueError):
+            manifest(self.root)
+        with self.assertRaises(ValueError):
+            self.probe()
+        self.invoke.assert_not_called()
+
+    def test_reject_damaged_secondary_and_invalid_trial_keys(self):
+        self.probe()
+        for extra in ("unknown", "site/trial", "site/../trial", "../site", "other/missing"):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                fusion_resume.execute("site","batch","cache","build","start","site/trial",extra)
+        proof = self.control / "comparison.json"
+        original = proof.read_bytes()
+        for path, change in (("model", "other"), ("identical", 1), ("tests", {}),
+                            ("mode", "../cache"), ("label", "elsewhere"), ("binding", None)):
+            row = json.loads(original)
+            row[path] = change
+            save(proof,row)
+            with self.subTest(field=path), self.assertRaises(ValueError):
+                self.execute()
+        proof.write_bytes(original)
+        self.invoke.assert_not_called()
+
+    def test_staged_provenance_binds_the_original_program_and_command(self):
+        from scene_pipeline.calibration import checked_depth
+        from fusion_storage import manifest
+        receipt = self.root / "depth.json"
+        data = load(receipt)
+        cmd = data["execution"]["cmd"]
+        legacy = dict(data, execution=dict(exit=0, cmd=cmd))
+        save(receipt, legacy)
+        self.assertEqual(checked_depth(self.root), legacy)
+        self.assertNotIn("binding", load(receipt)["execution"])
+        for command in ([], ["echo", "ok"], cmd[:-2], cmd[:3]+["/missing"]+cmd[4:]):
+            save(receipt, dict(legacy, execution=dict(exit=0, cmd=command)))
+            with self.subTest(command=command), self.assertRaises(ValueError):
+                manifest(self.root)
+
+    def test_control_output_changes_during_execution_prevent_publication(self):
+        self.probe()
+        invoke=self.invoke.side_effect
+        def damage(*args):
+            reply=invoke(*args)
+            (self.control / "original.ply.vis").write_bytes(b"other")
+            return reply
+        self.invoke.side_effect=damage
+        with self.assertRaises(ValueError):
+            self.execute()
+        self.assertFalse((self.root/"fusion.json").exists())
+
+    def test_program_change_after_invocation_prevents_publication(self):
+        self.probe()
+        invoke=self.invoke.side_effect
+        def change(*args):
+            reply=invoke(*args)
+            self.engine.write_bytes(b"another program")
+            return reply
+        self.invoke.side_effect=change
+        with self.assertRaises(ValueError):
+            self.execute()
+        self.assertFalse((self.root/"fusion.json").exists())
+
+    def native_run(self):
+        import dense
+        from types import SimpleNamespace
+        from test_job_fixtures import depth_job
+
+        root = self.root
+        source = load(root / "source.json")
+        save(root / "models.json", {})
+        save(root / "alignment.json", dict(source=source["digest"], hashes={},
+                                          model_sha=sha(root / "models.json")))
+        plan = root / "dense_plan.json"
+        save(plan, dict(load(plan), binary=sha(self.native), algorithm="photometric-geometric",
+                        alignment=sha(root / "alignment.json"), numsrc=10, dim=1440))
+        save(root / "depth.json", dict(frames=self.fixture.rows, execution=depth_job(root, self.native)))
+        cameras = {i: SimpleNamespace(name=n) for i, n in enumerate(self.fixture.names)}
+        model = SimpleNamespace(images=cameras, reg_image_ids=lambda: cameras.keys())
+        self.enterContext(patch.object(dense, "COL", self.native))
+        self.enterContext(patch.object(dense, "verified", return_value=(source, source["files"])))
+        self.enterContext(patch("pycolmap.Reconstruction", return_value=model))
+
+        def run(cmd, log, env):
+            dst = self.fixture.model / "output.part.ply"
+            vertices = np.zeros(5, dtype=[(k, "f4") for k in ("x", "y", "z", "nx", "ny", "nz")])
+            PlyData([PlyElement.describe(vertices, "vertex")]).write(dst)
+            dst.with_suffix(".ply.vis").write_bytes(b"visibility")
+            return dict(exit=0, cmd=list(map(str, cmd)))
+
+        invoke = self.enterContext(patch.object(dense, "safe_run", side_effect=run))
+        return lambda: dense.run(root), invoke
+
+    def test_native_and_mapped_require_full_selection_before_launch(self):
+        from fusion_storage import manifest
+
+        native, invoke = self.native_run()
+        names, cfg = self.fixture.names, self.fixture.cfg
+        for rows in (names[:-1], names[:-1] + names[:1], names[:-1] + ["other.jpg"],
+                     names + names[:1], ["\v".join(names)], [], None):
+            # Keep negatives independent even when testing a broken publisher.
+            for dest in (self.root / "fusion.json", self.fixture.model / "fused.ply",
+                         self.fixture.model / "fused.ply.vis"):
+                dest.unlink(missing_ok=True)
+            invoke.reset_mock()
+            with self.subTest(rows=rows):
+                if rows is None:
+                    cfg.unlink()
+                else:
+                    cfg.write_text("".join(n + "\n" for n in rows))
+                with self.assertRaises(ValueError):
+                    manifest(self.root)
+                with self.assertRaises(ValueError):
+                    native()
+                invoke.assert_not_called()
+                self.assertFalse((self.root / "fusion.json").exists())
+                self.assertFalse((self.fixture.model / "fused.ply").exists())
+
+    def test_unordered_selection_then_stale_selection(self):
+        from fusion_storage import manifest
+
+        native, invoke = self.native_run()
+        names, cfg = self.fixture.names, self.fixture.cfg
+        cfg.write_text("".join(n + "\n" for n in reversed(names)))
+        self.assertEqual(manifest(self.root)["frames"], len(names))
+        native()
+        invoke.assert_called_once()
+        self.assertEqual(load(self.root / "fusion.json")["points"], 5)
+        native()
+        cfg.write_text("".join(n + "\n" for n in names[:-1]))
+        with self.assertRaises(ValueError):
+            native()
+        invoke.assert_called_once()
+
+    def test_untrusted_link_to_selection(self):
+        from fusion_storage import manifest
+
+        native, invoke = self.native_run()
+        cfg = self.fixture.cfg
+        cfg.symlink_to(cfg.rename(self.folder / "foreign.cfg"))
+        for op in (native, lambda: manifest(self.root)):
+            with self.subTest(op=op), self.assertRaises(ValueError):
+                op()
+        invoke.assert_not_called()
+
+    def test_reopen_binds_exact_configuration_of_new_fusion(self):
+        native, invoke = self.native_run()
+        native()
+        cfg = self.fixture.cfg
+        cfg.write_text("".join(n + "\n" for n in reversed(self.fixture.names)))
+        with self.assertRaises(ValueError):
+            native()
+        invoke.assert_called_once()

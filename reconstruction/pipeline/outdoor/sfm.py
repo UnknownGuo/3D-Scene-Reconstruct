@@ -1,6 +1,8 @@
 from ingest import *
+import contextlib
 import pycolmap as pc,sqlite3
 from scipy.spatial import cKDTree
+from scene_pipeline.match_store import match_counts, verify_matches
 def pairs(seq):
     world=np.array([[t.get('x',np.nan),t.get('y',np.nan)] for t in seq])
     footprints=world.copy()
@@ -21,6 +23,8 @@ def pairs(seq):
             for i,row in zip(ii,ii[nbr]):
                 for j in row:link(i,j)
     return [(seq[i]['name'],seq[j]['name']) for i,j in sorted(edge)]
+
+
 def extract(root,src):
     seq=[t for t in src['files'] if t['role']=='model']
     log('SIFT',len(seq))
@@ -32,14 +36,12 @@ def extract(root,src):
             receipt=load(path)
             require(receipt['source']==src['digest'],'stale output')
             if q=='matches':
-                # Older runs wrote a success receipt even when matching failed.
-                count=receipt.get('verified15')
-                require(type(count) is int and count>0,'no matches in cached receipt')
+                verify_matches(root, src["digest"], receipt)
     t0=time.time()
     if not (root/'features.json').exists():
         op=pc.FeatureExtractionOptions(num_threads=8,max_image_size=1600);op.sift.max_num_features=3200
         pc.extract_features(db,photos,camera_mode=camera,extraction_options=op,device=pc.Device.cpu)
-        with sqlite3.connect(db) as c: k=dict(c.execute('select images.name,keypoints.rows from images join keypoints using(image_id)'))
+        with contextlib.closing(sqlite3.connect(db)) as c: k=dict(c.execute('select images.name,keypoints.rows from images join keypoints using(image_id)'))
         require(set(k)==set(t['name'] for t in seq),'incomplete features')
         save(root/'features.json',dict(source=src['digest'],frames=k,sec=time.time()-t0,pycolmap=pc.__version__,camera=str(camera)))
     if not (root/'matches.json').exists():
@@ -52,11 +54,9 @@ def extract(root,src):
             pth.write_text(''.join(f'{i} {j}\n' for i,j in m));log(method,n)
             opt=pc.ImportedPairingOptions(match_list_path=pth,block_size=512)
             pc.match_image_pairs(db,matching_options=matching,pairing_options=opt,device=pc.Device.cpu)
-        with sqlite3.connect(db) as c:
-            valid=c.execute('select count(*) from two_view_geometries where rows>=15').fetchone()[0]
-            total=c.execute('select count(*) from matches').fetchone()[0]
-        require(valid>0,'no matches')
-        save(root/'matches.json',dict(source=src['digest'],sec=time.time()-t0,schedule=method,requested=n,tested=total,verified15=valid))
+        valid,total = match_counts(db)
+        require(0 < valid <= total,'no matches or inconsistent database')
+        save(root/'matches.json',dict(source=src['digest'],sec=time.time()-t0,schedule=method,requested=n,tested=total,verified15=valid,database=sha(db)))
     if not (root/'models.json').exists():
         opts=pc.IncrementalPipelineOptions();opts.num_threads=8;opts.random_seed=73;opts.mapper.random_seed=73;opts.triangulation.random_seed=73
         if len(seq)>450:

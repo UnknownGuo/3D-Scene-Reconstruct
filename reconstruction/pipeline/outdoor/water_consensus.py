@@ -2,6 +2,7 @@
 from observation import Scene, arrays, persist, masks, project
 from coreio import *
 from scipy import ndimage as nd
+from scene_pipeline.calibration import checked_depth
 
 
 def footprint(plane,water):
@@ -52,7 +53,7 @@ def projected(scene, footprint, height):
     logbook=[]
     if len(ids):
         require(len(scene.names)<65535 and np.isfinite(points).all(),'unsupported projection dimensions')
-        rows = frame_index(load(scene.root/'depth.json')['frames'], scene.fs, 'depth.json')
+        rows = frame_index(checked_depth(scene.root)['frames'], scene.fs, 'depth.json')
         depths = {name: row['z_sha'] for name, row in rows.items()}
         for name,f in scene.fs.items():
             R,t,C,K,W,H=f
@@ -93,6 +94,7 @@ def projected(scene, footprint, height):
 
 
 def bind(root):
+    checked_depth(root)
     names=['source.json','semantic.json','depth.json','undistorted.json','dense_plan.json','geometry/extent.json',
            'map/plane.npz','map/water.npz','map/water.json']
     return {n:sha(root/n)for n in names}

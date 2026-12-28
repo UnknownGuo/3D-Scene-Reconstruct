@@ -7,6 +7,7 @@ import pycolmap as pc
 from PIL import Image
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from scene_pipeline.calibration import checked_depth
 from coreio import X, path_for, load, save, sha, fingerprint, log, require, stamp
 from evidence_tools import local, frame, depth, Body
 from view import raster, camera_xyz, norm, normals
@@ -214,7 +215,7 @@ def camera_bundle(root, records, decision):
     rec = pc.Reconstruction(d/'sparse')
     cams = {im.name: local(frame(im),origin) for im in rec.images.values() if im.has_pose}
     require(sorted(cams) == dense['images'], 'camera list')
-    status = {k['name']:k for k in load(root/'depth.json')['frames']}
+    status = {k['name']:k for k in checked_depth(root)['frames']}
     for r in records:
         name = r['name']
         require(name in cams and r['input'] == train[name] and name == Path(name).name, 'changed camera')

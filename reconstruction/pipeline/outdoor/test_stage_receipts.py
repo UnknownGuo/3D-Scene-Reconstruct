@@ -1,5 +1,6 @@
 """Exercise stage reuse on temporary outputs. No images, models or external jobs."""
 import runpy
+from test_job_fixtures import matched_db
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,7 +45,8 @@ class StageReceipts(unittest.TestCase):
                 save(self.root / 'source.json', dict(files=[], digest=fingerprint([])))
             else:
                 self.assertEqual(Path(cmd[1]).name, 'sfm.py')
-                for name in ['features', 'matches', 'models']:
+                matched_db(self.root)
+                for name in ['features', 'models']:
                     save(self.root / (name + '.json'), {'name': name})
             return {'exit': 0}
 
@@ -53,6 +55,30 @@ class StageReceipts(unittest.TestCase):
             workflow.pipeline(self.root, 'sample', 'batch', images, 'sparse', None)
             return execute.call_count
 
+    def test_outer_sparse_reuse_detects_pending_wal_even_when_main_file_is_unchanged(self):
+        import sqlite3
+        from contextlib import closing
+        self.assertEqual(self.run_workflow(), 3)
+        p = self.root / "matches.db"
+        old = sha(p)
+        with closing(sqlite3.connect(p)) as writer:
+            writer.executescript("DELETE FROM matches; DELETE FROM two_view_geometries;")
+            self.assertGreater((self.root / "matches.db-wal").stat().st_size, 0)
+            self.assertEqual(sha(p), old)
+            with self.assertRaises(ValueError):
+                self.run_workflow()
+        with self.assertRaises(ValueError):
+            self.run_workflow()
+
+    def test_outer_sparse_rollback_journal(self):
+        self.run_workflow()
+        path = self.root / "matches.db-journal"
+        path.write_bytes(b"open transaction")
+        with self.assertRaises(ValueError):
+            self.run_workflow()
+        path.unlink()
+        self.assertEqual(self.run_workflow(), 0)
+
     def test_workflow_valid_reuse(self):
         self.assertEqual(self.run_workflow(), 3)
         self.assertEqual(self.run_workflow(), 0)
@@ -60,7 +86,7 @@ class StageReceipts(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_workflow()
 
-    def check_structure(self, drop_key=False):
+    def check_structure(self, drop_key=False, status=0, browse=None):
         # The no-edit path deliberately shares assembly files with the floor batch.
         root = self.root
         raw = root.parent / 'images'
@@ -85,7 +111,11 @@ class StageReceipts(unittest.TestCase):
         if drop_key:
             record.pop('assembly/land.npz')
             (assembly / 'land.npz').unlink()
-        save(root / 'timeline/structure.json', {'sha': record})
+        save(root / "timeline/structure.json", {'sha': record, 'execution': {'exit': status}})
+        if browse is not None:
+            (root / "Browse.html").write_text("test")
+            save(root / "timeline/browse.json", dict(
+                sha={"Browse.html": sha(root / "Browse.html")}, execution={"exit": browse}))
         # No geometry or Blender imports needed to check a receipt.
         verify = runpy.run_path(str(X / 'runner.py'))['verify_round']
         with patch.dict(verify.__globals__, revision=lambda: {},
@@ -140,7 +170,7 @@ class StageReceipts(unittest.TestCase):
                      'evidence.json', 'semantic_votes.npz']
         upstream = {
             'preflight.py': ['source.json'],
-            'sfm.py': ['features.json', 'matches.json', 'models.json'],
+            'sfm.py': ['features.json', 'matches.json', 'matches.db', 'models.json'],
             'dense.py': ['alignment.json', 'dense_plan.json', 'depth.json', 'fusion.json',
                          'mvs/fused.ply'],
             'semantic.py': ['semantic.json', 'masks/binding.json'],
@@ -154,6 +184,11 @@ class StageReceipts(unittest.TestCase):
                 raise EndOfFixture
             for name in upstream[step]:
                 save(self.root / name, {'synthetic': name})
+            if step == "preflight.py":
+                save(self.root / "source.json", dict(files=[], digest=fingerprint([])))
+            elif step == "sfm.py":
+                (self.root / "matches.db").unlink()
+                matched_db(self.root)
             return {'exit': 0}
 
         with patch.object(workflow, 'dependency', return_value={}), \
@@ -164,3 +199,48 @@ class StageReceipts(unittest.TestCase):
         for name in map_files:
             path = 'map/' + name
             self.assertEqual(receipt['outputs'].get(path), sha(self.root / path))
+
+    def test_changed_database_rejects_outer_sparse_reuse(self):
+        self.run_workflow()
+        (self.root / "matches.db").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "changed sparse results"):
+            self.run_workflow()
+
+    def test_rejected_command_is_not_a_successful_stage(self):
+        from scene_pipeline.receipts import CHAIN, TIMELINE, record_step
+
+        for layout in (CHAIN, TIMELINE):
+            for status in (13, -1, True, False, 0.0, "0", None):
+                with self.subTest(layout=layout.folder, status=status):
+                    path = self.root / layout.folder / "bad.json"
+                    path.unlink(missing_ok=True)
+                    event = {"exit": status, "cmd": ["example"]}
+                    args = (self.root, "bad", layout, "sig", lambda: [],
+                            lambda log: event, "mismatch")
+                    with self.assertRaises(ValueError):
+                        record_step(*args)
+                    self.assertFalse(path.exists())
+                    save(path, {layout.signature: "sig", layout.hashes: {}, layout.execution: event})
+                    with self.assertRaises(ValueError):
+                        record_step(*args)
+
+    def test_rejects_broken_execution_even_when_hashes_match(self):
+        self.run_workflow()
+        path = self.root / 'receipts/sparse.json'
+        original = load(path)
+        for step in (None, {}, {"cmd": ["arg"]}, {"exit": 13}, {"exit": False}):
+            save(path, dict(original, step=step))
+            with self.subTest(step=step), self.assertRaises(ValueError):
+                self.run_workflow()
+        del original["step"]
+        save(path, original)
+        with self.assertRaises(ValueError):
+            self.run_workflow()
+
+    def test_no_edit_still_needs_successful_structure(self):
+        with self.assertRaisesRegex(ValueError, "failed structure"):
+            self.check_structure(status=13)
+
+    def test_failed_viewer_is_not_reusable(self):
+        with self.assertRaisesRegex(ValueError, "failed viewer"):
+            self.check_structure(browse=False)

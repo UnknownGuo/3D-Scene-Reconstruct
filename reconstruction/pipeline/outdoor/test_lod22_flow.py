@@ -1,6 +1,7 @@
 """Synthetic, nonzero XY origin. Use real COLMAP text, geometric depths and fused PLY."""
 
 import tempfile
+from test_job_fixtures import depth_job
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -30,6 +31,7 @@ def survey(root, *, observed=True, buildings=True, site="synthetic"):
         d.mkdir(parents=True)
     src = load(root / "source.json")
     names = [r["name"] for r in src["files"]]
+    (mvs / "stereo/fusion.cfg").write_text("".join(n + "\n" for n in names))
     (mvs / "sparse/cameras.txt").write_text("1 PINHOLE 256 256 160 160 128 128\n")
     (mvs / "sparse/points3D.txt").touch()
     poses = []
@@ -57,13 +59,13 @@ def survey(root, *, observed=True, buildings=True, site="synthetic"):
         frames.append(dict(name=name, z_sha=sha(path), size=[256, 256]))
     (mvs / "sparse/images.txt").write_text("".join(poses))
     save(root / "undistorted.json", dict(images=images, calibration=calibration(mvs)))
-    save(root / "depth.json", dict(frames=frames))
     save(root / "masks/binding.json", {})
     save(root / "semantic.json", dict(source=fingerprint({}), frames=masks))
     save(
         root / "dense_plan.json",
         dict(images=names, source=src["digest"], alignment=sha(root / "alignment.json")),
     )
+    save(root / "depth.json", dict(frames=frames, execution=depth_job(root)))
     y, x = np.mgrid[1.2:6.9:0.1, 1.2:8.9:0.1]
     xyz = np.column_stack([x.ravel(), y.ravel(), np.full(x.size, 5.5)]) + origin
     vertices = np.empty(len(xyz), dtype=[(k, "f4") for k in "xyz"])
@@ -74,7 +76,7 @@ def survey(root, *, observed=True, buildings=True, site="synthetic"):
     save(
         root / "fusion.json",
         dict(
-            points=len(vertices),
+            points=len(vertices), execution={"exit": 0},
             params=sha(root / "dense_plan.json"),
             cloud=sha(file),
             inputs=dense_sources(root),

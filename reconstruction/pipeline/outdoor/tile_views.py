@@ -60,7 +60,7 @@ def find_tiles(q,key=None,limit=4):
         pts=samples(b[0])
         groups.append((r,pts,[],np.median(pts,axis=0)))
     if not groups:return []
-    expected={r['name']:r['z_sha'] for r in load(q.root/'depth.json')['frames']}
+    expected={r['name']:r['z_sha'] for r in q.depths.values()}
     for n,cam in q.fs.items():
         f=local(cam,q.o);w,h=f[-2:];d=None
         for r,pts,bucket,mid in groups:

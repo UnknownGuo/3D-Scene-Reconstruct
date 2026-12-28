@@ -81,7 +81,7 @@ def inspect(key,batch,complete=True):
     require(all(set(t['frames'])<=registered for t in load(root/'assembly/inventory.json')),'foreign object support')
     mask=load(root/'masks/binding.json')
     require(set(mask['names'])==registered and set(q.semantic['frames'][j]['name'] for j in range(len(q.semantic['frames'])))==registered,'segmentation coverage')
-    for t in load(root/'depth.json')['frames']:
+    for t in q.depths.values():
         require(t['n_sha']==sha(root/'mvs/stereo/normal_maps'/(t['name']+'.geometric.bin')),'normals changed')
     info=dict(site=key,batch=batch,total=len(src['files']),model=len(seq),registered=len(registered),queries=len(queries),counts=Counter(t['role'] for t in src['files']),source=src['digest'],input=master['sha256'],preliminary=baseline(base),final=baseline(root))
     if complete:info['agent']=check_agent(root,training,registered)

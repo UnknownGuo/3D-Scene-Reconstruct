@@ -72,11 +72,13 @@ def exclusive(root,key):
     with (root/('.'+key+'.lock')).open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         yield
-def safe_run(cmd,logfile,env=None,cwd=None):
+def safe_run(cmd,logfile,env=None,cwd=None,*,binding=None):
     log('run',*[str(v) for v in cmd][:8]);t=time.time()
     with open(logfile,'ab') as f:
         r=subprocess.run(list(map(str,cmd)),stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,env=env,cwd=cwd)
     info=dict(time=stamp(),cmd=list(map(str,cmd)),exit=r.returncode,duration=time.time()-t)
+    if binding is not None:
+        info["binding"] = binding
     with open(str(logfile)+'.steps','a') as f:f.write(json.dumps(info)+'\n')
     if r.returncode:raise RuntimeError((str(logfile),r.returncode))
     return info

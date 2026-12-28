@@ -1,5 +1,6 @@
 """Read-only NVMe working set for a dense survey. Never copy unregistered photos."""
 from coreio import *
+from scene_pipeline.calibration import checked_depth, fusion_selection, verify_calibration
 import shutil
 
 
@@ -20,23 +21,24 @@ def manifest(root):
     allowed={t['name'] for t in train['files'] if t['role']=='model'}
     spec=load(root/'dense_plan.json')
     names=spec['images']
-    frames=load(root/'depth.json')['frames']
-    require(sorted(images)==names==[r['name'] for r in frames] and set(names)<=allowed,'wrong source set')
+    verify_calibration(root)
+    frames=checked_depth(root)['frames']
+    frame_index(frames, names, 'fusion depth')
+    require(sorted(images)==names and set(names)<=allowed,'wrong source set')
     require(len(allowed)>=len(names)>0 and train['digest']==spec['source'],'unbound inputs')
-    files={}
-    for f in sorted((model/'sparse').glob('*.bin'))+[model/'stereo/fusion.cfg']:
+    files={'stereo/fusion.cfg': fusion_selection(model, names)}
+    for f in sorted((model/'sparse').glob('*.bin')):
         files[str(f.relative_to(model))]=sha(f)
     require('sparse/images.bin'in files and 'sparse/cameras.bin'in files,'missing sparse reconstruction')
-    table=(model/'stereo/fusion.cfg').read_text().splitlines()
-    require(sorted(table)==names,'different frame selection')
     for item in frames:
         n=item['name']
         require(n==Path(n).name,'unsafe image name')
         files['images/'+n]=images[n]
         files['stereo/depth_maps/'+n+'.geometric.bin']=item['z_sha']
         files['stereo/normal_maps/'+n+'.geometric.bin']=item['n_sha']
-    require(all((model/p).is_file() and not (model/p).is_symlink()for p in files),'missing input')
-    return dict(root=str(root),dense=sha(root/'dense_plan.json'),depth=sha(root/'depth.json'),files=files,frames=len(names))
+    require(all((model/p).is_file() and (model/p).resolve()==model/p for p in files),
+            'missing or linked input')
+    return dict(root=str(root),undistorted=sha(root / "undistorted.json"),dense=sha(root/'dense_plan.json'),depth=sha(root/'depth.json'),files=files,frames=len(names))
 
 
 def stage(root,label):
@@ -76,10 +78,36 @@ def stage(root,label):
         log('verified all',len(files),total)
 
 
+def check_files(model, files, *, exact=False):
+    """COLMAP also discovers auxiliary files. Staging must contain only the declared set."""
+    require(model.is_dir() and model.resolve() == model, 'unsafe working set')
+    if exact:
+        entries = list(model.rglob('*'))
+        require(all(not p.is_symlink() and (p.is_file() or p.is_dir()) for p in entries),
+                'unsafe cache member')
+        actual = {str(p.relative_to(model)) for p in entries if p.is_file()}
+        require(actual == files.keys(), 'different working set members')
+    total = 0
+    for relative, expected in files.items():
+        path = model / relative
+        require(path.is_relative_to(model) and path.resolve() == path and path.is_file(),
+                'missing or linked fusion input ' + relative)
+        require(sha(path) == expected, 'changed fusion input ' + relative)
+        total += path.stat().st_size
+    return total
+
+
 def ready(root,label):
     path=staging(root,label)
-    require(load(path/'ready.json')['index']==sha(path/'inputs.json') and
-            load(path/'inputs.json')==manifest(root),'stale working set')
+    receipt, index = path/'ready.json', path/'inputs.json'
+    require(all(f.is_file() and not f.is_symlink() for f in (receipt, index)),
+            'missing or linked working set receipt')
+    done, table = load(receipt), load(index)
+    require(done['index'] == sha(index) and table == manifest(root), 'stale working set')
+    total = check_files(path/'mvs', table['files'], exact=True)
+    require(type(done.get('n')) is int and done['n'] == len(table['files'])
+            and type(done.get('size')) is int and done['size'] == total,
+            'working set accounting mismatch')
     return path
 
 

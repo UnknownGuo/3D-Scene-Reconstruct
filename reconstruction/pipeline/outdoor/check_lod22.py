@@ -20,6 +20,8 @@ from scene_pipeline.clearance import from_render
 from scene_pipeline.welded.compiler import SOURCE
 from scene_pipeline.welded.release import check_pair
 from test_exchange_bridge import _seal
+from test_job_fixtures import depth_job
+from scene_pipeline.calibration import FUSION_INPUTS, dense_sources
 from test_lod22_flow import survey
 
 
@@ -37,8 +39,9 @@ def checkpoint(job, raw, case, blender):
         row.update(rel_path=name, sha256=sha(raw / name))
     digest = fingerprint(flight["files"])
     flight.update(root=str(raw), digest=digest)
-    for parent in (root, grade, pilot):
-        save(parent / "source.json", flight)
+    save(root / "source.json", flight)
+    grade.mkdir()
+    pilot.mkdir()
     (grade / "assembly").mkdir()
     shutil.copyfile(root / "assembly/Scene.blend", grade / "assembly/Scene.blend")
     for name, attrs in [
@@ -49,8 +52,17 @@ def checkpoint(job, raw, case, blender):
         save(root / name, dict(load(root / name), **attrs))
     plan = root / "dense_plan.json"
     save(plan, dict(load(plan), alignment=sha(root / "alignment.json")))
-    fusion = root / "fusion.json"
-    save(fusion, dict(load(fusion), params=sha(plan)))
+    # The synthetic image root and alignment now have their final identities.
+    # Exercise the actual two-hop layout, including the physical pilot workspace.
+    for name in FUSION_INPUTS:
+        (root / name).rename(pilot / name)
+        (grade / name).symlink_to(pilot / name)
+        (root / name).symlink_to(grade / name)
+    save(grade / "variant.json", dict(source=digest, parent=str(pilot)))
+    depth = pilot / "depth.json"
+    save(depth, dict(load(depth), execution=depth_job(pilot)))
+    fusion = pilot / "fusion.json"
+    save(fusion, dict(load(fusion), params=sha(plan), inputs=dense_sources(root)))
     subprocess.run(
         [
             blender,

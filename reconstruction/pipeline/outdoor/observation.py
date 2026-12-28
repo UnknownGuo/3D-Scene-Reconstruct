@@ -33,13 +33,14 @@ class Scene:
             indexed = frame_index(self.semantic['frames'], self.names, 'semantic.json')
             self.hashes = {name: row['sha256'] for name, row in indexed.items()}
             require(self.names==sorted(self.hashes) and self.semantic['source']==fingerprint(load(self.mask_dir/'binding.json')),'semantic cache mismatch')
+        from scene_pipeline.calibration import checked_depth, verify_fusion
+        self.depths = frame_index(checked_depth(self.root)['frames'], self.fs, 'depth.json')
         if check:
             rec=load(self.root/'fusion.json')
-            require(rec['cloud']==sha(self.cloud) and rec['params']==sha(self.root/'dense_plan.json'),'fusion mismatch')
+            verify_fusion(self.root, rec)
             plan=load(self.root/'dense_plan.json')
             require(plan['images']==self.names and plan['source']==self.source['digest'] and plan['alignment']==sha(self.root/'alignment.json'),'plan mismatch')
-            depths = frame_index(load(self.root/'depth.json')['frames'], self.fs, 'depth.json')
-            for n, row in depths.items():
+            for n, row in self.depths.items():
                 require(sha(self.pictures/n)==self.approved[n] and sha(self.depth/(n+'.geometric.bin'))==row['z_sha'],'geometry changed '+n)
                 require(row['size']==list(self.fs[n][-2:]),'geometry dimensions')
                 if semantic:require(sha(self.mask_dir/(Path(n).stem+'.npz'))==self.hashes[n],'different mask '+n)

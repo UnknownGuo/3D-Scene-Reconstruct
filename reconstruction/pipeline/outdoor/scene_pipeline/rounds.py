@@ -5,12 +5,14 @@ from pathlib import Path
 from coreio import fingerprint, load, outputs_match, require, sha
 
 from .contracts import STRUCTURE_OUTPUTS
+from .receipts import successful
 
 
 def check_handover(root, revision, path_for):
     m = load(root / "instance.json")
     require(m["revision"] == revision(), "new source revision, start a separate batch")
     receipt = load(root / "timeline/structure.json")
+    require(successful(receipt.get("execution")), "failed structure stage")
     require(outputs_match(root, receipt.get("sha"), STRUCTURE_OUTPUTS), "scene changed")
     run = load(root / "structure.json")
     src = load(root / "source.json")
@@ -52,4 +54,6 @@ def check_handover(root, revision, path_for):
         )
     view = root / "timeline/browse.json"
     if view.exists():
-        require(outputs_match(root, load(view).get("sha"), ["Browse.html"]), "viewer changed")
+        viewer = load(view)
+        require(successful(viewer.get("execution")), "failed viewer stage")
+        require(outputs_match(root, viewer.get("sha"), ["Browse.html"]), "viewer changed")

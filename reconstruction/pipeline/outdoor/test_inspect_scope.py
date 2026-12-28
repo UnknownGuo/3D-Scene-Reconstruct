@@ -14,6 +14,7 @@ import integrated
 import product
 import runner
 import test_surveys
+from test_job_fixtures import matched_db
 import workflow
 from coreio import P, X, load, save, sha
 
@@ -135,7 +136,8 @@ class InspectionScope(unittest.TestCase):
 
         def execute(cmd, *args):
             if Path(cmd[1]).name == "sfm.py":
-                for name in ("features.json", "matches.json", "models.json"):
+                matched_db(root)
+                for name in ("features.json", "models.json"):
                     save(root / name, {"synthetic": name})
             elif "--features" not in cmd:
                 ingest.stage("sample", self.raw, root)

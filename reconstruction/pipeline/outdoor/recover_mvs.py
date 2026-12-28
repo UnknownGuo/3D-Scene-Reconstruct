@@ -1,5 +1,6 @@
 """Audit an interrupted stereo computation. Quarantine only incomplete files from this batch, retain originals."""
 from coreio import *
+from scene_pipeline.calibration import checked_depth
 from lock_scene import mutable
 from PIL import Image
 def one(path,shape,c):
@@ -98,12 +99,30 @@ def quarantine(root,label):
         log('quarantined',len(moved))
 def post(root,label):
     base=root/'restart'/label
-    require(sha(base/'geometric.json')==load(base/'verified.json')['stages']['geometric'],'changed recovery audit')
-    current=load(root/'depth.json')['frames']
+    require(base.resolve() == base and base.parent == root / "restart", "invalid audit directory")
+    verified = load(base / "verified.json")
+    first = load(base / "start.json")
+    require(verified.get("start") == sha(base / "start.json")
+            and first.get("input") == sha(root / "dense_plan.json")
+            and first.get("audit") == sha(__file__), "changed recovery ticket")
+    require(sha(base/'geometric.json') == verified['stages']['geometric'], 'changed recovery audit')
+    current = checked_depth(root)['frames']
     prior=load(base/'geometric.json')
+    # A frame belongs to exactly one original class. Count each final
+    # observation once, independently of the order in which jobs finished.
+    expected = [*prior['ok'], *prior['invalid'], *prior['absent']]
+    require(expected, 'empty recovery audit')
+    planned = load(root/'dense_plan.json')['images']
+    require(len(planned) == len(set(planned)) and set(planned) == set(expected),
+            'changed recovery frame set')
+    indexed = frame_index(current, expected, 'recovery depth')
     reuse=0;changes=[]
-    for k in current:
+    for k in indexed.values():
         name=k['name']
+        require(name == Path(name).name, "invalid recovery frame")
+        for path, field in zip(paths(root / "mvs/stereo", name, "geometric"), ("z_sha", "n_sha")):
+            require(path.is_file() and path.resolve() == path and sha(path) == k.get(field),
+                    "missing or changed recovered observation")
         if name in prior['ok']:
             original=prior['ok'][name]
             if (k['z_sha'],k['n_sha'])==(original['z'],original['normal']):reuse+=1

@@ -30,7 +30,7 @@ def survey_plan(*, source, python, segmentation_python, key, batch, images, subj
             "sparse",
             "sparse",
             py("sfm.py", images),
-            ("features.json", "matches.json", "models.json"),
+            ("features.json", "matches.json", "matches.db", "models.json"),
         ),
         Stage(
             "geometry",

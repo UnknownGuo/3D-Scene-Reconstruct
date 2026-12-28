@@ -1,0 +1,54 @@
+"""One database contract for direct matching and orchestrated stage reuse."""
+import contextlib
+import sqlite3
+
+from coreio import require, sha
+
+
+def match_counts(db):
+    """Check a *closed* COLMAP database under the survey lock.
+
+    Never disregard an uncheckpointed WAL or create SQLite sidecars in archived inputs.
+    Pair IDs and counts are SQLite values, not merely column declarations.
+    """
+    require(db.is_file() and db.resolve() == db, "missing match database")
+    for suffix in ("-wal", "-journal"):
+        journal = db.with_name(db.name + suffix)
+        require(not journal.is_symlink() and (not journal.exists() or journal.stat().st_size == 0),
+                "uncommitted matching database")
+    try:
+        uri = db.as_uri() + "?mode=ro&immutable=1"
+        with contextlib.closing(sqlite3.connect(uri, uri=True)) as c:
+            valid, total = c.execute(
+                "SELECT (SELECT count(*) FROM two_view_geometries WHERE rows>=15),"
+                " (SELECT count(*) FROM matches)"
+            ).fetchone()
+            if not valid or not total:
+                return valid, total
+            invalid = c.execute("""
+                SELECT 1 FROM (
+                    SELECT pair_id, rows FROM matches
+                    UNION ALL SELECT pair_id, rows FROM two_view_geometries
+                ) WHERE typeof(rows) != 'integer' OR rows < 0
+                    OR typeof(pair_id) != 'integer' OR pair_id <= 0 LIMIT 1
+            """).fetchone()
+            require(not invalid, "invalid pair or match count")
+            mismatch = c.execute("""
+                SELECT 1 FROM two_view_geometries AS g LEFT JOIN matches AS m USING(pair_id)
+                WHERE m.pair_id IS NULL OR g.rows > m.rows LIMIT 1
+            """).fetchone()
+            require(not mismatch, "geometries without corresponding matches")
+            return valid, total
+    except sqlite3.Error as exc:
+        raise ValueError("unreadable match database") from exc
+
+
+def verify_matches(root, source, receipt):
+    require(receipt.get("source") == source, "foreign match source")
+    db = root / "matches.db"
+    count = receipt.get("verified15")
+    require(type(count) is int and count > 0, "no matches in cached receipt")
+    tested = receipt.get("tested")
+    require(type(tested) is int and tested >= count
+            and (count, tested) == match_counts(db)
+            and receipt.get("database") == sha(db), "match database changed")

@@ -1,6 +1,9 @@
 from ingest import *
 import shutil
-from scene_pipeline.calibration import calibration, dense_sources, verify_calibration
+from scene_pipeline.calibration import (
+    calibration, checked_depth, dense_sources, fusion_selection, publish_fusion,
+    verify_calibration, verify_fusion,
+)
 def quality(d):
     return {k:stats(a) for k,a in zip(['x','y','z','xy','xyz'],[*(np.abs(d).T),np.linalg.norm(d[:,:2],axis=1),np.linalg.norm(d,axis=1)])}
 def read_cam(p):
@@ -46,6 +49,24 @@ def checkmap(p,w,h,k):
     a=np.memmap(p,offset=offset,dtype='<f4',mode='r')
     require(np.isfinite(a).all(),'non-finite data')
     return int((a>0).sum()) if k==1 else None
+def verify_images(root, names):
+    images = root / 'mvs/images'
+    bound = load(root / 'undistorted.json')
+    require(sorted(p.name for p in images.iterdir()) == names and
+            outputs_match(images, bound['images'], names), 'changed image')
+    if 'calibration' in bound:
+        verify_calibration(root)
+
+
+def verify_maps(root, names):
+    rows = frame_index(checked_depth(root)['frames'], names, 'depth.json')
+    for folder, key in [('depth_maps', 'z_sha'), ('normal_maps', 'n_sha')]:
+        maps = root / 'mvs/stereo' / folder
+        hashes = {name + '.geometric.bin': row[key] for name, row in rows.items()}
+        require(outputs_match(maps, hashes, {p.name for p in maps.glob('*.geometric.bin')}),
+                'missing, alien or changed ' + folder)
+
+
 def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
     import pycolmap as pc
     from plyfile import PlyData
@@ -67,14 +88,13 @@ def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
         save(root/'undistorted.json',dict(metadata=r,images={n:sha(d/'images'/n) for n in names},
                                            calibration=calibration(d)))
     else:
-        require(sorted(p.name for p in (d/'images').iterdir()) == names and
-                outputs_match(d/'images', load(root/'undistorted.json')['images'], names),
-                'changed image')
-        if 'calibration' in load(root/'undistorted.json'):
-            verify_calibration(root)
+        verify_images(root, names)
     if not (root/'depth.json').exists():
         with gpu():
-            q=safe_run([COL,'patch_match_stereo','--workspace_path',d,'--PatchMatchStereo.gpu_index',0,'--PatchMatchStereo.geom_consistency',1,'--PatchMatchStereo.cache_size',4,'--PatchMatchStereo.num_iterations',steps,'--PatchMatchStereo.num_samples',samples],root/'mvs.log',env())
+            from scene_pipeline.stereo import command
+            binding = dict(plan=sha(flag), binary=spec["binary"])
+            q = safe_run(command(COL, d, steps, samples), root/'mvs.log', env(), binding=binding)
+            require(binding == dict(plan=sha(flag), binary=sha(COL)), "changed stereo job")
         checks=[];dp=d/'stereo/depth_maps';npth=d/'stereo/normal_maps'
         for path in [dp,npth]:require(set(p.name for p in path.glob('*.geometric.bin'))=={n+'.geometric.bin' for n in names},'missing or alien depth/normal')
         for n in names:
@@ -84,26 +104,32 @@ def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
             checks.append(dict(name=n,pixels=w*h,positive=pos,z_sha=sha(f),n_sha=sha(g),size=[w,h]))
         save(root/'depth.json',dict(frames=checks,execution=q,valid_fraction=sum(i['positive'] for i in checks)/sum(i['pixels'] for i in checks)))
     else:
-        rows = frame_index(load(root/'depth.json')['frames'], names, 'depth.json')
-        for folder, key in [('depth_maps', 'z_sha'), ('normal_maps', 'n_sha')]:
-            maps = d / 'stereo' / folder
-            hashes = {name + '.geometric.bin': row[key] for name, row in rows.items()}
-            require(outputs_match(maps, hashes, {p.name for p in maps.glob('*.geometric.bin')}),
-                    'missing, alien or changed ' + folder)
+        verify_maps(root, names)
     if not (root/'fusion.json').exists():
+        params, inputs = sha(flag), dense_sources(root)
+        config = fusion_selection(d, names)
         dst=d/'fused.ply';tmp=d/'output.part.ply'
+        vis = tmp.with_suffix(".ply.vis")
+        published_vis = dst.with_suffix(".ply.vis")
+        require(not any(f.exists() or f.is_symlink() for f in (tmp, vis, dst, published_vis)),
+                "preserve incomplete fusion before restarting")
         q=safe_run([COL,'stereo_fusion','--workspace_path',d,'--input_type','geometric','--output_path',tmp,'--StereoFusion.num_threads',6,'--StereoFusion.use_cache',int(len(names)>200),'--StereoFusion.cache_size',6],root/'fusion.log',env())
+        require(tmp.is_file() and not tmp.is_symlink(), 'missing fusion output')
         a=PlyData.read(tmp)['vertex']
         require(a.count>0 and all(np.isfinite(a[k]).all() for k in ['x','y','z','nx','ny','nz']),'invalid fusion')
-        tmp.replace(dst);vis=Path(str(tmp)+'.vis')
-        if vis.exists():vis.replace(str(dst)+'.vis')
-        save(root/'fusion.json',dict(params=sha(flag),points=a.count,cloud=sha(dst),execution=q,
-                                     inputs=dense_sources(root)))
+        require(vis.is_file() and not vis.is_symlink() and vis.stat().st_size > 0,
+                "current fusion did not produce visibility")
+        visibility = sha(vis)
+        verify_images(root, names)
+        verify_maps(root, names)
+        require(config == fusion_selection(d, names)
+                and sha(flag) == params and dense_sources(root) == inputs, 'fusion inputs changed')
+        tmp.replace(dst)
+        vis.replace(published_vis)
+        publish_fusion(root, params=params, points=a.count, cloud=sha(dst), execution=q,
+                       inputs=inputs, visibility=visibility, selection=config)
     fusion = load(root/'fusion.json')
-    if 'inputs' in fusion:
-        require(fusion['inputs']==dense_sources(root),'changed dense sources')
-    require(fusion.get('params') == sha(flag), 'changed fusion plan')
-    require(sha(d/'fused.ply') == fusion['cloud'], 'changed fused cloud')
+    verify_fusion(root, fusion)
     log('done', root, fusion['points'])
 if __name__=='__main__':
     task=sys.argv[1];root=path_for(task,sys.argv[2] if len(sys.argv)>2 else 'first')

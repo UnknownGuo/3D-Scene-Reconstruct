@@ -54,6 +54,7 @@ def step(root, tag, cmd, files):
         lambda: files,
         lambda logfile: safe_run(cmd, logfile, env(), X),
         "inconsistent stage " + tag,
+        command=True,
     )
     if reused:
         log("reuse", tag)

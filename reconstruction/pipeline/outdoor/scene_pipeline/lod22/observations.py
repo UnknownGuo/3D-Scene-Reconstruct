@@ -81,7 +81,7 @@ class Survey:
             plan_sha=fusion["params"],
             extent_sha=sha(root / "geometry/extent.json"),
         )
-        depths = {r["name"]: r["z_sha"] for r in load(root / "depth.json")["frames"]}
+        depths = {r["name"]: r["z_sha"] for r in scene.depths.values()}
 
         @lru_cache(maxsize=2)
         def depth(name):
