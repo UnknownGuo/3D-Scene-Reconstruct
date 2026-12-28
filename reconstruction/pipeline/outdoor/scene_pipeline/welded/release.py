@@ -8,6 +8,7 @@ import subprocess
 from coreio import load, require, sha
 from ..lod22.snapshot import Inputs, resolve
 from .compiler import SOURCE, compile_scene
+from .reopen import VERTEX_LIMIT_M
 from .rtmodel import digest, readmesh
 
 
@@ -65,6 +66,12 @@ def check_pair(work: Path):
         and blend["colors_match"]
         and blend["terrain_all_faces_once"],
         "unverified scene geometry",
+    )
+    worst = blend.get("max_vertex_m")
+    require(
+        blend.get("finite_geometry") is True
+        and type(worst) in (int, float) and 0 <= worst < VERTEX_LIMIT_M,
+        "unverified Blender vertex distances, rerun reopen.py",
     )
     stamp = sha(work / "rt/manifest.json")
     tires = work / "tire_clearance.json"

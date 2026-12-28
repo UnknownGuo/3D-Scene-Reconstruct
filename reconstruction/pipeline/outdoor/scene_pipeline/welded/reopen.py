@@ -10,6 +10,9 @@ from pathlib import Path
 import numpy as np
 
 
+VERTEX_LIMIT_M = 0.0005
+
+
 def _rtmodel():
     """Use the reader installed alongside this script, even for Blender -P."""
     if __package__:
@@ -52,6 +55,7 @@ def geo(ob, v, f, attr):
     )
     x = take(m.vertices, "co", np.float32, 3)
     a = np.asarray(ob.matrix_world)
+    req(a.shape == (4, 4) and np.isfinite(a).all(), (ob.name, "invalid transform"))
     tri = take(m.loops, "vertex_index", np.int32).reshape(-1, 3)
     req(np.array_equal(tri, f), ("face index changed", ob.name))
     req(
@@ -63,9 +67,14 @@ def geo(ob, v, f, attr):
     maxd = 0.0
     n = 80000
     for i in range(0, len(x), n):
-        err = np.linalg.norm(x[i : i + n] @ a[:3, :3].T + a[:3, 3] - v[i : i + n], axis=1)
+        local, target = x[i : i + n], v[i : i + n]
+        req(np.isfinite(local).all() and np.isfinite(target).all(),
+            (ob.name, "nonfinite vertex", i))
+        err = np.linalg.norm(local @ a[:3, :3].T + a[:3, 3] - target, axis=1)
+        # A single NaN would hide every other displacement in this reduction.
+        req(np.isfinite(err).all(), (ob.name, "nonfinite vertex error", i))
         maxd = max(maxd, float(np.max(err)))
-    req(maxd < 0.0005, (ob.name, maxd))
+    req(maxd < VERTEX_LIMIT_M, (ob.name, maxd))
     for k, key in zip(
         ("source_code", "region_id", "radio_class", "surface_role"),
         ("evidence", "group", "material", "role"),
@@ -212,7 +221,9 @@ def _terrain(md, rt, src, reader, edit, ev):
             "missing or repeated terrain face",
         )
     error = geo(edit["Terrain"], v, f, att)
-    req(ev["Terrain"].data == edit["Terrain"].data, "master reference")
+    req(ev["Terrain"].data == edit["Terrain"].data
+        and np.allclose(np.array(ev["Terrain"].matrix_world),
+                        np.array(edit["Terrain"].matrix_world), atol=0.00005), "master reference")
     evcheck(ev["Terrain"])
     return error
 
@@ -279,6 +290,7 @@ def run(candidate):
         "edits": len(tested),
         "checked_prototypes": sorted(tested),
         "separate_edit_meshes": independent,
+        "finite_geometry": True,
         "max_vertex_m": worst,
         "terrain_all_faces_once": True,
         "colors_match": True,
@@ -287,7 +299,7 @@ def run(candidate):
         "model_sha256": nonce,
     }
     Path(os.environ.get("P12_BLENDER_AUDIT", here / "blend_check.json")).write_text(
-        json.dumps(summary, indent=1, ensure_ascii=False) + "\n"
+        json.dumps(summary, indent=1, ensure_ascii=False, allow_nan=False) + "\n"
     )
     print("VERIFIED", md["site"], len(full), "objects", len(tested), "edits", worst, "m")
     return summary

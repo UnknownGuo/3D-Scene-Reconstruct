@@ -1,6 +1,7 @@
 """Synthetic exchange products, with no dependency on images, GPU tools, or archived scripts."""
 
 from dataclasses import replace
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -286,12 +287,25 @@ class ReleaseTests(unittest.TestCase):
                 manifest_sha256=hashes["manifest.json"],
                 rt_faces=md["faces"],
                 full=md["object_count"],
+                finite_geometry=True,
+                max_vertex_m=0.,
                 topology_match=True,
                 colors_match=True,
                 terrain_all_faces_once=True,
             ),
         )
         check_pair(work)
+        report = work / "blend_check.json"
+        verified = load(report)
+        legacy = dict(verified)
+        del legacy["finite_geometry"]
+        for change in [legacy, *(dict(verified, max_vertex_m=v)
+                                for v in (None, False, -1, 0.0005, 3., np.nan, np.inf))]:
+            with self.subTest(report=change):
+                report.write_text(json.dumps(change))
+                with self.assertRaisesRegex(ValueError, "vertex"):
+                    check_pair(work)
+        save(report, verified)
         tires = work / "tire_clearance.json"
         original = tires.read_bytes()
         tires.write_bytes(original + b" ")
