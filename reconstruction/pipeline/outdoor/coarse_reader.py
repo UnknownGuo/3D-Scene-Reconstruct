@@ -90,6 +90,10 @@ def prepare(key, record, output):
     if (root/'surface.json').exists():
         survey=load(root/'surface.json')
         audit=load(root/'diagnostics/water_checked.json')
+        from water_review import artifacts
+        require(audit.get('artifacts') == artifacts(root/'assembly')
+                and audit['checker']==sha(X/'check_water_review.py')
+                and survey['code']==sha(X/'water_review.py'), 'water audit expired')
         require(audit['sha']==qa['sha'] and audit['source']==sha(root/'surface.json'),'invalid water release')
         require(survey['new_water']==rec['water'] and audit['provisional']==rec['provisional'],'water totals')
         rec['review']={k:survey[k] for k in ['added','returned_bed','former_ground','old_disputed','new_disputed',

@@ -1,33 +1,19 @@
 """Re-observe only supported water groups at their proposed level. No held-out or unregistered photos."""
+import hashlib
+
 from observation import Scene, arrays, persist, masks, project
 from coreio import *
-from scipy import ndimage as nd
 from scene_pipeline.calibration import checked_depth
+from scene_pipeline.water_ledger import check_body_ledger
+from scene_pipeline.water_pools import footprint
 
 
-def footprint(plane,water):
-    vis,occ,seen,depth,positive,conflict,sam,ade=plane['v'].astype('i').transpose(2,0,1)
-    candidate=(positive*2>=seen)&(positive>=4)&(6*conflict<=seen)&(sam>=3)&((ade>=2)|(sam*3>=seen*2))&(occ<=seen)&plane['e']
-    old=water['w']>0
-    groups,_=nd.label(candidate|old,np.ones((3,3)))
-    ids=np.unique(groups[old])
-    out=np.zeros_like(groups)
-    levels=np.full(groups.shape,np.nan,'f4')
-    records=[]
-    for j in ids:
-        here=groups==j
-        stable=here&(water['w']==2)
-        prior=here&old
-        values=np.unique(water['level'][stable])
-        require(np.isfinite(water['level'][prior]).all(),'water without a level')
-        if len(values)>1 or np.ptp(water['level'][prior])>.65 or prior.sum()<24:continue
-        level=values[0] if len(values) else np.median(water['level'][prior])
-        code=len(records)+1
-        out[here]=code
-        levels[here]=level
-        records.append(dict(id=code,support=int(here.sum()),seed=int(prior.sum()),stable=int(stable.sum()),
-                            initial=[int(k)for k in np.unique(water['body'][prior])],level=float(level)))
-    return out,levels,records
+def drivers():
+    files = ('water_consensus.py', 'scene_pipeline/water_pools.py',
+             'scene_pipeline/water_regions.py', 'scene_pipeline/water_ledger.py',
+             'scene_pipeline/water_shores.py', 'water_guard.py',
+             'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
+    return {name: sha(X/name) for name in files}
 
 
 def classify(m,B,observation,z):
@@ -93,10 +79,33 @@ def projected(scene, footprint, height):
     return dict(indices=ids,count=counters,azimuth=sectors,yes=pos),logbook
 
 
+def pool_observations(groups, refs, raw):
+    """Count and bind the votes and directions of each pool, including zero-ray pools."""
+    ids = raw['indices']
+    require(np.array_equal(ids, np.flatnonzero(groups)), 'observation support changed')
+    owner = groups.ravel()[ids]
+    records = []
+    for ref in refs:
+        selected = owner == ref['id']
+        counts = raw['count'][selected]
+        digest = hashlib.sha256()
+        for col in ('indices', 'count', 'azimuth', 'yes'):
+            values = raw[col][selected]
+            digest.update(str((col, values.dtype.str, values.shape)).encode())
+            digest.update(values.tobytes())
+        records.append(dict(body=ref['initial'][0], projected=int(selected.sum()),
+                            observed=int((counts[:,1] > 0).sum()),
+                            totals=counts.sum(axis=0,dtype=np.int64).tolist(),
+                            digest=digest.hexdigest()))
+    return records
+
+
 def bind(root):
     checked_depth(root)
     names=['source.json','semantic.json','depth.json','undistorted.json','dense_plan.json','geometry/extent.json',
-           'map/plane.npz','map/water.npz','map/water.json']
+           'alignment.json','map/plane.npz','map/grid.npz','map/water.npz','map/water.json']
+    sparse = root/'mvs/sparse'
+    names.extend('mvs/sparse/'+f.name for f in sorted(sparse.iterdir()) if f.is_file())
     return {n:sha(root/n)for n in names}
 
 
@@ -108,13 +117,17 @@ def collect(site,batch,tag):
     with exclusive(dest,'observe-water'):
         manifest=bind(root)
         water=arrays(root/'map/water.npz')
-        groups,z,refs=footprint(arrays(root/'map/plane.npz'),water)
+        ledger=load(root/'map/water.json')
+        check_body_ledger(water,ledger['bodies'],ledger['cells'],'projection')
+        audit={}
+        groups,z,refs=footprint(arrays(root/'map/plane.npz'),water,audit=audit)
         log('groups',refs)
         reads,frames=projected(Scene(root,check=False),groups,z)
         require(bind(root)==manifest,'changed inputs')
         output=dest/'observation.npz'
         persist(output,**reads,groups=groups,level=z)
         save(dest/'record.json',dict(time=stamp(),site=site,run=batch,binding=manifest,groups=refs,views=frames,
+             accounting=audit,drivers=drivers(),pools=pool_observations(groups,refs,reads),
              data=sha(output),driver=sha(__file__),contract=sha(X/'SURFACE_REVIEW.md')))
         log('groups',len(refs),'view count',len(frames),'projected cells',len(reads['indices']))
 

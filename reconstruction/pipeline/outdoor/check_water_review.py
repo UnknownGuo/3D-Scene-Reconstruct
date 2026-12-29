@@ -3,6 +3,43 @@ from coreio import *
 from observation import arrays
 from scipy import ndimage as nd
 
+import water_review as review
+
+
+def check_levels(level, delta):
+    a, c, target = (delta[k] for k in ('add', 'adjust', 'plane'))
+    require(a.shape == c.shape == target.shape == level.shape and a.dtype == c.dtype == bool
+            and level.dtype.kind == target.dtype.kind == 'f' and not (a & c).any(),
+            'invalid level evidence')
+    used = a | c
+    require(np.isfinite(target[used]).all() and np.isfinite(level[used]).all()
+            and np.array_equal(level[used], target[used]), 'wrong provisional level')
+
+
+def replay(root, out, proof, delta, new, materials):
+    expected, items, ref, parts, raw = review.plan(root, proof['tag'])
+    require(ref == proof['record'] and items == proof['detail'], 'observation ledger changed')
+    review.require_same(expected, delta, 'unreproducible water decision')
+    a, w, p, g, mat = parts
+    land, water, covered = review.update(a,w,mat,p,g,arrays(out/'semantic_votes.npz'),expected)
+    old = load(root/'assembly/water.json')
+    rows = review.body_records(w,old,water,expected,items,raw['groups'])
+    actual = arrays(out/'water.npz')
+    ledger = load(out/'water.json')
+    review.check_body_ledger(actual, ledger['bodies'], ledger['cells'], 'reopened')
+    review.require_same(water, actual, 'reopened water')
+    review.require_same(land, new, 'reopened land')
+    review.require_same(covered, materials, 'reopened materials')
+    require(ledger == dict(review=proof, bodies=rows, cells=proof['new_water'], rejected=old['rejected']),
+            'reopened pool records changed')
+    totals = dict(old_water=old['cells'],new_water=int((new['w']>0).sum()),
+                  old_disputed=int(a['ambig'].sum()),new_disputed=int(new['ambig'].sum()),
+                  direct_preserved=int(mat['direct'].sum()),former_ground=int(delta['prior_anchor'].sum()),
+                  retained_ground=int(np.isin(new['src'],[1,3]).sum()),added=int(delta['add'].sum()),
+                  returned_bed=int(delta['retire'].sum()),shifted=int(delta['adjust'].sum()))
+    require(all(proof[k] == n for k, n in totals.items()), 'water audit counts')
+
+
 def inspect(site,parent,child):
     r=path_for(site,parent);q=path_for(site,child)
     base=r/'assembly';out=q/'assembly'
@@ -16,6 +53,8 @@ def inspect(site,parent,child):
     old,new=(arrays(k/'land.npz') for k in [base,out])
     oldm,newm=(arrays(k/'materials.npz') for k in [base,out])
     d=arrays(out/'water_evidence.npz')
+    check_levels(new['level'],d)
+    replay(r,out,proof,d,new,newm)
     a,b,c=d['add'],d['retire'],d['adjust']
     require(np.array_equal((new['w']>0)&(old['w']==0),a),'unexpected water gain')
     require(np.array_equal((new['w']==0)&(old['w']>0),b),'unexpected water loss')
@@ -54,6 +93,7 @@ def inspect(site,parent,child):
                 stable_water=int(stable.sum()),provisional=int((new['w']==4).sum()),road_protected=int(road.sum()),
                 same_solids=True,identical_contacts=True,retained_ground=int(obs.sum()),removed_anchors=int(displaced.sum()),
                 areas_m2=dict(new_water=.25*a.sum(),bed=.25*b.sum()),source=sha(q/'surface.json'),checker=sha(__file__))
+    report['artifacts'] = review.artifacts(out)
     save(q/'diagnostics/water_checked.json',report)
     log('water and terrain',gaps,'objects',after['visible'],'sha',z['sha'])
 if __name__=='__main__':inspect(*sys.argv[1:])
