@@ -6,7 +6,7 @@ from coreio import *
 from scene_pipeline import calibration
 from scene_pipeline.water_ledger import check_body_ledger
 from scene_pipeline.water_pools import footprint
-from scene_pipeline import water_authorization, water_rays
+from scene_pipeline import water_authorization, water_rays, water_survey
 
 
 def drivers():
@@ -14,7 +14,7 @@ def drivers():
              'scene_pipeline/water_regions.py', 'scene_pipeline/water_ledger.py',
              'scene_pipeline/water_authorization.py', 'scene_pipeline/water_rays.py',
              'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py', 'water_guard.py',
-             'scene_pipeline/calibration.py', 'scene_pipeline/stereo.py',
+             'scene_pipeline/calibration.py', 'scene_pipeline/stereo.py', 'scene_pipeline/water_survey.py',
              'scene_pipeline/receipts.py', 'scene_pipeline/buildings/handoff.py', 'semantic.py',
              'coreio.py', 'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
     return {name: sha(X/name) for name in files}
@@ -41,8 +41,6 @@ def _survey_domain(root, source, names):
             and extent.get('spacing') == .5 and size == [2*(y1-y0), 2*(x1-x0)]
             and all(type(n) is int and n > 0 for n in size)
             and domain.get('total') == size[0]*size[1], 'water grid extent or views mismatch')
-    require(domain.get('grid') == sha(root/'map/grid.npz')
-            and domain.get('plane') == sha(root/'map/plane.npz'), 'stale water map domain')
     return tuple(size)
 
 
@@ -86,6 +84,7 @@ def checked_depth(root, *, cameras=None, shape=None):
     require((root/'fusion.json').is_file(), 'missing water fusion record')
     calibration.verify_fusion(root, load(root/'fusion.json'))
     _survey_support(root, extent, len(plan['images']))
+    water_survey.verify(root, load(root/'map/domain.json'))
     if cameras is not None:
         rows = frame_index(data['frames'], cameras, 'depth.json')
         for name, frame in cameras.items():

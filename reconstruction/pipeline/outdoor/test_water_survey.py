@@ -1,12 +1,14 @@
 """Project a registered camera, a foreground pixel and a clear pixel on disk."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import unittest
 
 import numpy as np
 
 from coreio import fingerprint, load, save, sha
 from observation import Scene
+from scene_pipeline import water_survey
 from scene_pipeline.calibration import calibration, dense_sources, fusion_selection, publish_fusion
 from test_job_fixtures import depth_job, semantic_job
 import water_consensus as consensus
@@ -51,6 +53,21 @@ class Survey(unittest.TestCase):
         np.savez(root/'map/grid.npz', num=np.array([[0, 1]], 'i'), agree=np.ones((1, 2), 'u2'))
         save(root/'map/domain.json', dict(extent=[0, 1, 0, .5], total=2, views=[self.name],
                                           grid=sha(root/'map/grid.npz'), plane=sha(root/'map/plane.npz')))
+        self.grid()
+
+    def grid(self):
+        root = self.root
+        flag = np.ones((1, 2), bool)
+        height = np.zeros(flag.shape, 'f')
+        data = dict(good=flag, e=flag, num=np.array([[0, 1]], 'i'), cnt=flag.astype('u2'),
+                    agree=flag.astype('u2'), grade=height, z=height,
+                    rgb=np.zeros((1, 2, 3), 'u1'))
+        path = root/'geometry/cloud.npz'
+        np.savez(path, **data)
+        record = dict(water_survey.summary(data, 1), inputs=water_survey.inputs(root), cloud=sha(path))
+        save(root/'geometry/survey.json', record)
+        domain = root/'map/domain.json'
+        save(domain, dict(load(domain), survey=water_survey.vote_source(root, fingerprint(record))))
 
     def fuse(self, points=1):
         model = self.root/'mvs'
@@ -86,6 +103,7 @@ class Survey(unittest.TestCase):
                 op()
         self.register()
         self.fuse()
+        self.grid()
         self.assertNotEqual(consensus.projection_binding(self.root), before)
         np.testing.assert_array_equal(self.read()['count'][:, 8], [0, 0])
         save(self.root/'undistorted.json', dict(images=self.images))
@@ -95,11 +113,13 @@ class Survey(unittest.TestCase):
     def test_same_pixel_count_cannot_change_depth_stride(self):
         self.write_depth(header=b'48&8&1&')
         self.fuse()
+        self.grid()
         with self.assertRaisesRegex(ValueError, 'depth map'):
             self.read()
         for size in [None, (48, 8), (24., 16)]:
             self.write_depth(size=size)
             self.fuse()
+            self.grid()
             with self.subTest(size=size), self.assertRaisesRegex(ValueError, 'depth ledger'):
                 self.read()
 
@@ -136,6 +156,9 @@ class Survey(unittest.TestCase):
             self.read()
         document = self.root/'map/domain.json'
         save(document, dict(load(document), extent=moved))
+        with self.assertRaisesRegex(ValueError, 'survey'):
+            consensus.projection_binding(self.root)
+        self.grid()
         after = consensus.projection_binding(self.root)
         self.assertNotEqual(initial['map/domain.json'], after['map/domain.json'])
         np.testing.assert_array_equal(self.read()['count'][:, 8], [0, 0])
@@ -191,6 +214,9 @@ class Survey(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'dense sources'):
                 op()
         self.fuse()
+        with self.assertRaisesRegex(ValueError, 'survey'):
+            consensus.projection_binding(self.root)
+        self.grid()
         after = consensus.projection_binding(self.root)
         self.assertNotEqual(before['fusion.json'], after['fusion.json'])
         self.pose(0.)
@@ -198,6 +224,7 @@ class Survey(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'dense sources'):
             self.read()
         self.fuse()
+        self.grid()
         np.testing.assert_array_equal(self.read()['count'][:, 8], [0, 0])
 
     def test_unchanged_plane_cannot_hide_another_assembly_origin(self):
@@ -289,6 +316,9 @@ class Survey(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'vote source'):
             self.read()
         save(path, dict(record, binding=sha(self.root/'semantic.json')))
+        with self.assertRaisesRegex(ValueError, 'survey'):
+            consensus.projection_binding(self.root)
+        self.grid()
         after = consensus.projection_binding(self.root)
         self.assertNotEqual(first['map/evidence.json'], after['map/evidence.json'])
         out = self.root/'assembly'
@@ -386,6 +416,7 @@ class Survey(unittest.TestCase):
         extent = load(path)
         self.fuse(points=38)
         save(path, dict(extent, points=38, excluded=37))
+        self.grid()
         try:
             consensus.projection_binding(self.root)
         except ValueError as ex:
@@ -399,3 +430,106 @@ class Survey(unittest.TestCase):
             save(domain, dict(load(domain), grid=sha(grid)))
             with self.subTest(crop=crop), self.assertRaisesRegex(ValueError, 'point count'):
                 consensus.projection_binding(self.root)
+
+    def test_real_grid_producer_and_vote_consumer(self):
+        from PIL import Image
+        from plyfile import PlyData, PlyElement
+        from observation import survey
+        from votes import fuse
+
+        work = self.root/'geometry'
+        (work/'extent.json').unlink()
+        image = self.root/'mvs/images'/self.name
+        image.parent.mkdir()
+        Image.new('RGB', (24, 16)).save(image)
+        self.images = {self.name:sha(image)}
+        self.register()
+        semantic_job(self.root, self.images, 16, 24)
+        # Four by eight cells with 36 samples each. The camera sees only a subset.
+        y, x = np.indices((4, 8))
+        points = np.zeros(36*x.size, dtype=[('x', 'f4'), ('y', 'f4'), ('z', 'f4'),
+                                            ('red', 'u1'), ('green', 'u1'), ('blue', 'u1')])
+        for key, coords in [('x', x), ('y', y)]:
+            points[key] = np.repeat((coords + .5) * .5, 36)
+        PlyData([PlyElement.describe(points, 'vertex')]).write(self.root/'mvs/fused.ply')
+        self.fuse(len(points))
+        scene = Scene(self.root)
+        survey(scene, [0, 4, 0, 2])
+        self.assertEqual(load(work/'survey.json')['points'], x.size)
+        path = work/'cloud.npz'
+        raw = path.read_bytes()
+        path.write_bytes(raw + b' ')
+        with self.assertRaisesRegex(ValueError, 'measured grid'):
+            fuse(scene)
+        path.write_bytes(raw)
+        grid, plane = fuse(scene)
+        np.testing.assert_array_equal(grid['num'], np.full(x.shape, 36))
+        np.testing.assert_array_equal(plane['z'], np.zeros(x.shape))
+        self.assertTrue(plane['good'].all())
+        water_survey.check_map(scene)
+        consensus.projection_binding(self.root)
+
+    @patch('builders._assembly.assemble', side_effect=AssertionError('unverified map'))
+    def test_measured_grid_and_vote_sources_cannot_be_exchanged(self, assemble):
+        import builders
+        scene = Scene(self.root, check=False)
+        work = scene.work
+        data, digest = water_survey.read_grid(scene)
+        receipt = load(work/'survey.json')
+        self.assertEqual(digest, fingerprint(receipt))
+        np.testing.assert_array_equal(data['num'], [[0, 1]])
+        self.assertEqual(receipt['inputs'].keys(),
+                         {'fusion.json', 'depth.json', 'undistorted.json', 'geometry/extent.json',
+                          'source.json', 'dense_plan.json', 'alignment.json'})
+        for name in [*receipt['inputs'], 'geometry/cloud.npz', 'map/semantic_votes.npz',
+                     'map/evidence.json', 'map/grid.npz', 'map/plane.npz', 'semantic.json']:
+            path = self.root/name
+            before = path.read_bytes()
+            path.write_bytes(before + b' ')
+            for step in (lambda:builders.build(scene), lambda:consensus.projection_binding(self.root)):
+                with self.subTest(name=name, step=step), self.assertRaises(ValueError):
+                    step()
+            if name in receipt['inputs'] or name == 'geometry/cloud.npz':
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'measured grid'):
+                    water_survey.read_grid(scene)
+            path.write_bytes(before)
+            self.assertFalse((self.root/'base').exists())
+        assemble.assert_not_called()
+        water_survey.check_map(scene)
+
+    def test_missing_grid_or_changed_census_expires_the_votes(self):
+        scene = Scene(self.root, check=False)
+        path = self.root/'geometry/survey.json'
+        data = load(path)
+        path.unlink()
+        for step in (lambda:water_survey.read_grid(scene), lambda:consensus.projection_binding(self.root)):
+            with self.assertRaisesRegex(ValueError, 'missing measured grid'):
+                step()
+        for key in ('cells', 'observed', 'views', 'points', 'valid', 'D2'):
+            for value in (data[key] + 1, float(data[key])):
+                save(path, dict(data, **{key:value}))
+                with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, 'summary'):
+                    water_survey.read_grid(scene)
+                with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, 'binding'):
+                    consensus.projection_binding(self.root)
+        save(path, data)
+        scene.set_box([0, .5, 0, 1])
+        with self.assertRaisesRegex(ValueError, 'summary'):
+            water_survey.read_grid(scene)
+        scene.set_box([.5, 1.5, 0, .5])
+        with self.assertRaisesRegex(ValueError, 'summary'):
+            water_survey.read_grid(scene)
+
+    @patch('builders._assembly.assemble', side_effect=AssertionError('unverified map'))
+    def test_assembly_requires_the_original_vote_domain(self, assemble):
+        from builders import build
+        scene = Scene(self.root, check=False)
+        path = scene.out/'domain.json'
+        domain = load(path)
+        for change in (dict(views=[]), dict(total=1), dict(extent=[1, 2, 0, .5]),
+                       dict(survey={}), dict(survey=dict(domain['survey'], version=True))):
+            save(path, dict(domain, **change))
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'water'):
+                build(scene)
+            self.assertFalse((self.root/'base').exists())
+        assemble.assert_not_called()

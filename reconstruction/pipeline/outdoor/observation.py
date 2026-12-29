@@ -170,8 +170,11 @@ def pile(q,lists,qs,prefix):
     return k0.reshape(q.shape),agree.reshape(q.shape),out.reshape(len(qs),*q.shape)
 def survey(q,override=None):
     from domain import grade
+    from scene_pipeline import water_survey
     check_view_count(len(q.names))
+    sources = water_survey.inputs(q.root, extent=False)
     f,num,rgb=cloud_grid(q,override)
+    sources['geometry/extent.json'] = sha(q.work/'extent.json')
     log('cloud gridded',q.bounds,q.shape)
     lists=[];ptr=[0]
     for j,n in enumerate(q.names):
@@ -185,9 +188,12 @@ def survey(q,override=None):
     d=dict(f=f,num=num,cnt=cnt,agree=agree,rgb=rgb,lo=quant[0],mid=quant[1],hi=quant[2])
     d['e']=keep(nd.binary_closing((cnt>=2)|(num>0),disk(6))|((cnt>=2)|(num>0)),24)
     z,good,g=grade(d)
-    persist(q.work/'cloud.npz',**d,z=z,good=good,grade=g)
+    require(sources == water_survey.inputs(q.root), 'survey inputs changed during gridding')
+    d.update(z=z, good=good, grade=g)
+    persist(q.work/'cloud.npz',**d)
     img(q.work/'orthophoto.png',rgb)
-    save(q.work/'survey.json',dict(views=len(q.names),cells=q.size,D2=(cnt>=2).sum(),points=(num>0).sum(),valid=good.sum(),cloud=sha(q.work/'cloud.npz'),observed=d['e'].sum()))
+    save(q.work/'survey.json',dict(water_survey.summary(d, len(q.names)),
+                                   cloud=sha(q.work/'cloud.npz'), inputs=sources))
     log('survey done',q.bounds,int(good.sum()),q.size)
 if __name__=='__main__':
     root=path_for(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else 'first')

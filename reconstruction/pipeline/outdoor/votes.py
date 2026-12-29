@@ -2,6 +2,7 @@
 from observation import *
 from domain import grade
 from scene_pipeline.water_regions import initial_water
+from scene_pipeline import water_survey
 from surface_classes import labelling
 from scipy.interpolate import LinearNDInterpolator
 from collections import Counter
@@ -37,7 +38,12 @@ def check_vote_capacity(q):
     check_view_count(len(q.fs))
 def fuse(q):
     check_vote_capacity(q)
-    d=arrays(q.work/'cloud.npz')
+    # A standalone array calculation has no geometry stage and cannot
+    # produce a source binding accepted by the water review.
+    if q.work == q.out == q.root:
+        d, survey = arrays(q.work/'cloud.npz'), None
+    else:
+        d, survey = water_survey.read_grid(q)
     p={k:d.pop(k) for k in ['z','good','grade']}
     size=q.size; shape=q.shape
     rays=Rays(q,p['z'],p['good'])
@@ -103,7 +109,13 @@ def fuse(q):
     e=nd.binary_fill_holes(e)
     p.update(v=votes,rgb=rgb,aux=aux0,zl=zl[0],dist=dist,e=e)
     persist(q.out/'plane.npz',**p)
-    save(q.out/'domain.json',dict(views=q.names,extent=q.bounds,total=size,supported=int(e.sum()),height_quantiles=np.percentile(p['grade'],[1,10,50,90,99]),grid=sha(q.out/'grid.npz'),plane=sha(q.out/'plane.npz')))
+    domain = dict(views=q.names, extent=q.bounds, total=size, supported=int(e.sum()),
+                  height_quantiles=np.percentile(p['grade'], [1,10,50,90,99]),
+                  grid=sha(q.out/'grid.npz'), plane=sha(q.out/'plane.npz'))
+    if survey is not None:
+        domain['survey'] = water_survey.vote_source(q.root, survey)
+        water_survey.verify(q.root, domain)
+    save(q.out/'domain.json', domain)
     img(q.out/'diagnostic.png',np.hstack([d['rgb'],d['aux'][:,:,[0,2,5]],clip8(d['vote'][:,:,[0,2,5]]*255)]))
     return d,p
 def water(q,p):
