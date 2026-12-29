@@ -649,3 +649,75 @@ class Crests(unittest.TestCase):
                         p = plane(6.*rim+4.*arms+h*mid, votes)
                         p['v'][~votes] = [8, 0, 8, 8, 0, 0, 0, 0]
                         self.check_grids(p, expected, [0.]*(1+int(both))+[h], np.zeros_like(mid))
+
+    def test_junction_needs_a_second_arm_even_without_a_basin(self):
+        from scene_pipeline.water_crests import _junctions
+        y, x = np.indices((17, 23))
+        band = (y >= 7) & (y < 10)
+        upper, lower = (y < 7) & (x == 9), (y >= 10) & (x == 14)
+        z = (band | upper | lower)*4.
+        for arm in (upper, lower, upper | lower):
+            for good in (np.ones_like(arm), y != 8):
+                candidate = _junctions(arm, z, good)
+                np.testing.assert_array_equal(candidate, band & good.all() & (arm == (upper | lower)).all())
+
+    def test_clipped_channel_observed_across_two_arms(self):
+        from scipy import ndimage as nd
+        for mirror in (1, -1):
+            for k in range(4):
+                y, x = np.rot90(np.indices((39, 39))[:, :, ::mirror], k, axes=(1, 2))
+                for down in (True, False):
+                    if down:
+                        floor = (x >= 15) & (x < 23) & (y >= 15)
+                        hit = (y == 16) & (x == 14)
+                    else:
+                        floor = (y >= 15) & (y < 23) & (x < 23)
+                        hit = (y == 16) & (x == 23)
+                    rim = nd.binary_dilation(floor, np.ones((3, 3), bool)) & ~floor
+                    arms = (x == 18) & ((y < 14) | ((y >= 24) & (not down)))
+                    water = ~(arms | rim)
+                    sides = 1+(x > 18).astype(int) if down else np.where(x > 18, 2, 1+2*(y >= 24))
+                    values = [0.] * (2 if down else 3)
+                    expect = np.where(floor, len(values)+1, sides)*water
+                    for height in (3.4, 4., 4.5):
+                        with self.subTest(k=k, mirror=mirror, down=down, h=height):
+                            p = plane(6.*rim+4.*arms+height*floor, water | hit)
+                            p['v'][~(water | hit)] = [8, 0, 8, 8, 0, 0, 0, 0]
+                            self.check_grids(p, expect, values+[height], np.zeros_like(floor))
+
+    def test_extra_vote_outside_the_channel_cannot_overrule_its_measured_floor(self):
+        from scipy import ndimage as nd
+        import water_review as review
+        from test_water_pools import project
+        y, x = np.indices((39, 39))
+        floor = (y >= 15) & (y < 23) & (x < 23)
+        rim = nd.binary_dilation(floor, np.ones((3, 3), bool)) & ~floor
+        arms = (x == 18) & ((y < 14) | (y >= 24))
+        extra = floor & (x == 22)
+        whole = ~(arms | rim)
+        before = whole & ~extra
+        no = np.zeros_like(floor)
+        for hit in (no, (y == 16) & (x == 23)):
+            p = plane(6.*rim+4.*arms+4.*floor, before)
+            p['v'][~before] = [8, 0, 8, 8, 0, 0, 0, 0]
+            p['v'][extra | hit] = [12, 0, 12, 12, 8, 2, 8, 8]
+            parent, receipt = screen(*initial(p), p)
+            check_screen(parent, receipt, p)
+            np.testing.assert_array_equal(parent['w'] > 0, before)
+            h = np.where(before, np.nan, 0.).astype('f')
+            a = dict(w=parent['w'], level=parent['level'], ambig=parent['un'],
+                     src=(~before).astype('u1'), h=h, a=h, cls=before*6)
+            scores = np.zeros(h.shape+(7,), 'f')
+            grid = dict(num=12+no, agree=12+no, vote=scores)
+            parts = a, parent, p, grid, no, no
+            raw, refs = project(parts)
+            np.testing.assert_array_equal(raw['groups'] > 0, whole)
+            delta, items = review.classify(*parts, raw, refs)
+            np.testing.assert_array_equal(delta['add'], extra)
+            _, child, _ = review.update(a, parent, dict(direct=no, reason=no.astype('u1')),
+                                        p, grid, dict(scores=scores), delta)
+            rows = review.body_records(parent, receipt, child, delta, items, raw['groups'])
+            self.assertEqual(len(rows), 4)
+            np.testing.assert_array_equal(child['w'] > 0, whole)
+            np.testing.assert_array_equal(child['level'][floor], 4.)
+            np.testing.assert_array_equal(child['body'][floor], parent['body'][floor & before][0])

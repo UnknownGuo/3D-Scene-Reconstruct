@@ -381,6 +381,33 @@ def _troughs(trough, chain, area, valid, z, min_cells):
     return viable, chain | viable | continued, reference
 
 
+def _basin_floor(reference, ridge, z, valid):
+    """Do not propagate a crossing through the bottom of a real channel.
+
+    A clipped trough can be supported by the measured faces alone. Look
+    for a floor spanning a complete four-face cycle, or for measured
+    enclosing steps along both axes. An isolated linear furrow without
+    ends may also be a ripple on the raised arm. No exterior heights are
+    inferred. Restrict this distinction to the shared part of two arms.
+    """
+    if not reference.any():
+        return reference
+    area, n = nd.label(reference & ~ridge)
+    resolved = np.ones(n+1, bool)
+    for labels, h, observed in ((area, z, valid), (area.T, z.T, valid.T)):
+        walls = np.zeros(n+1, bool)
+        for step in (1, -1):
+            key, levels = labels[::step], h[::step]
+            rise = observed[::step][1:] & (levels[1:] > levels[:-1]+ABOVE_M)
+            walls[key[:-1][rise]] = True
+        resolved &= walls
+    corner = area[:-1, :-1]
+    square = (corner == area[1:, :-1]) & (corner == area[:-1, 1:]) & (corner == area[1:, 1:])
+    resolved[corner[square]] = True
+    resolved[0] = False
+    return resolved[area]
+
+
 def _interior_tops(ridge, z, valid):
     """Is a measured enclosure a high part of the ridge or a real basin?
 
@@ -531,7 +558,7 @@ def crest_cuts(area, valid, z, min_cells):
     # basins before considering the shared top between two raised arms.
     joint = _junctions(top & valid, z, valid) | _junctions(peak & valid.T, z.T, valid.T).T
     surface = complete | (local & ~valley)
-    basin = reference & ~complete & nd.binary_fill_holes(complete | (surface & valid))
+    basin = _basin_floor(reference, surface & valid, z, valid)
     surface |= joint & ~basin
     cut = area & (surface | _interior_tops(surface & valid, z, valid))
     sustained = cut & ~valid & (gap | long_arc | long_turn.T)
