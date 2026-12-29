@@ -738,3 +738,97 @@ class Survey(unittest.TestCase):
         with patch.object(scene, 'read_depth', return_value=np.zeros((24, 16), '<f4')):
             with self.assertRaisesRegex(ValueError, 'depth map differs from camera'):
                 consensus.projected(scene, np.ones((1, 2), int), np.zeros((1, 2)))
+
+    def test_w1_uses_the_registered_camera_for_gridding_and_votes(self):
+        import observation
+        scene, _ = self.grid_scene()
+        decode = observation.pc.Reconstruction
+        camera = self.sparse/'cameras.txt'
+        data = camera.read_bytes()
+        for name, old, new in [('cameras.txt', b'12 8', b'11 8'),
+                               ('images.txt', b'-0.5 ', b'-1.0 ')]:
+            src = self.sparse/name
+            primary = src.read_bytes()
+            other = primary.replace(old, new)
+            self.assertNotEqual(primary, other)
+            src.write_bytes(other)
+            for check, semantic in [(True, True), (True, False), (False, True)]:
+                with self.subTest(file=name, full=check, masks=semantic):
+                    with self.assertRaisesRegex(ValueError, 'calibration'):
+                        Scene(self.root, check=check, semantic=semantic)
+            src.write_bytes(primary)
+
+        def replacing(folder):
+            camera.write_bytes(data.replace(b'12 8', b'11 8'))
+            try:
+                return decode(folder)
+            finally:
+                camera.write_bytes(data)
+
+        with patch.object(observation.pc, 'Reconstruction', side_effect=replacing) as read:
+            same = Scene(self.root)
+        read.assert_called_once()
+        self.assertFalse(Path(read.call_args.args[0]).exists())
+        np.testing.assert_array_equal(same.fs[self.name][3], scene.fs[self.name][3])
+        camera.write_bytes(data.replace(b'12 8', b'11 8'))
+        self.register()
+        self.fuse(1152)
+        self.assertEqual(Scene(self.root).fs[self.name][3][0, 2], 11.)
+
+    def test_recalibration_never_updates_an_open_projection(self):
+        before = Scene(self.root, check=False)
+        self.pose(0.)
+        self.register()
+        self.fuse()
+        self.grid()
+        with self.assertRaisesRegex(ValueError, 'stale camera inputs'):
+            consensus.projected(before, np.ones((1, 2), int), np.zeros((1, 2)))
+        np.testing.assert_array_equal(self.read()['count'][:, 8], [0, 0])
+
+    def test_voting_cannot_mix_loaded_views_with_new_receipts(self):
+        from observation import survey
+        from votes import fuse
+        scene, _ = self.grid_scene()
+        survey(scene, [0, 4, 0, 2])
+        domain = scene.out/'domain.json'
+        domain.unlink()
+        for key in ('undistorted.json', 'depth.json', 'semantic.json'):
+            receipt = self.root/key
+            saved = receipt.read_bytes()
+            save(receipt, dict(load(receipt), generation=2))
+            if key != 'semantic.json':
+                self.fuse(1152)
+                survey(Scene(self.root), [0, 4, 0, 2])
+            with self.subTest(ledger=key), self.assertRaisesRegex(ValueError, 'stale camera inputs'):
+                fuse(scene)
+            self.assertFalse(domain.exists())
+            receipt.write_bytes(saved)
+            self.fuse(1152)
+            survey(Scene(self.root), [0, 4, 0, 2])
+        fuse(scene)
+        self.assertTrue(domain.is_file())
+
+    def test_undistorted_calibration_must_exist_before_decode(self):
+        import observation
+        moved = self.sparse.with_name('held')
+        self.sparse.rename(moved)
+        with patch.object(observation.pc, 'Reconstruction') as read:
+            with self.assertRaisesRegex(ValueError, 'missing undistorted calibration'):
+                Scene(self.root, check=False)
+            read.assert_not_called()
+        moved.rename(self.sparse)
+        # A camera receipt that expires during loading must not be
+        # captured as the input for a different, fresh survey.
+        self.grid_scene()
+        original = observation.pc.Reconstruction
+
+        def expired(folder):
+            model = original(folder)
+            self.pose(0.)
+            self.register()
+            self.fuse(1152)
+            return model
+
+        with patch.object(observation.pc, 'Reconstruction', side_effect=expired):
+            with self.assertRaisesRegex(ValueError, 'stale camera inputs'):
+                Scene(self.root)

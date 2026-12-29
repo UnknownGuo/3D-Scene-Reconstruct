@@ -113,6 +113,7 @@ def fuse(q):
                   height_quantiles=np.percentile(p['grade'], [1,10,50,90,99]),
                   grid=sha(q.out/'grid.npz'), plane=sha(q.out/'plane.npz'))
     if survey is not None:
+        q.check_views()
         domain['survey'] = water_survey.vote_source(q.root, survey)
         water_survey.verify(q.root, domain)
     save(q.out/'domain.json', domain)

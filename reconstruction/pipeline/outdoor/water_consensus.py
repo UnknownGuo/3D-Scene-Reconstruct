@@ -120,6 +120,8 @@ def projected(scene, footprint, height):
     if len(ids):
         require(len(scene.names)<65535 and np.isfinite(points).all(),'unsupported projection dimensions')
         depth = checked_depth(scene.root, cameras=scene.fs, shape=footprint.shape)
+        if (scene.root/'mvs/sparse').is_dir():
+            scene.check_views()
         rows = frame_index(depth['frames'], scene.fs, 'depth.json')
         depths = {name: row['z_sha'] for name, row in rows.items()}
         for name,f in scene.fs.items():

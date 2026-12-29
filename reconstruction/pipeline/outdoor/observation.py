@@ -11,6 +11,27 @@ from semantic import checked_frame, signed_frames
 from core import clip8,cellxy,extend,keep,img
 from skimage.morphology import disk
 
+def _reconstruction(mvs, record):
+    """Let the native reader see only the calibrated sparse files we checked."""
+    from tempfile import TemporaryDirectory
+    from scene_pipeline.calibration import calibration
+    source = mvs/'sparse'
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)/'sparse'
+        if not source.is_dir():
+            # Depth-only ledgers have no on-disk model. A native reader
+            # must fail without opening a late arrival at the source.
+            require('calibration' not in record, 'missing undistorted calibration')
+            return pc.Reconstruction(folder)
+        folder.mkdir()
+        for path in source.iterdir():
+            if path.is_file() and path.suffix in ('.txt', '.bin'):
+                shutil.copyfile(path, folder/path.name)
+        require(record.get('calibration') == calibration(folder.parent),
+                'missing or changed undistorted calibration')
+        return pc.Reconstruction(folder)
+
+
 class Scene:
     def __init__(self,root,check=True,semantic=True,*,pending_parent=None):
         require(pending_parent is None or (semantic and not check), "unpublished structure inputs")
@@ -23,10 +44,11 @@ class Scene:
         self.source=load(self.root/'source.json');self.floor=load(self.root/'alignment.json')['projection']
         self.allowed={v['name']:v for v in self.source['files'] if v['role']=='model'}
         require(fingerprint(self.source['files'])==self.source['digest'],'source list modified')
-        self.rec=pc.Reconstruction(self.d/'sparse')
+        record=load(self.root/'undistorted.json')
+        self.rec=_reconstruction(self.d, record)
         self.fs=dict(sorted([(im.name,frame(im)) for im in self.rec.images.values() if im.has_pose]))
         self.names=list(self.fs)
-        self.approved=load(self.root/'undistorted.json')['images']
+        self.approved=record['images']
         require(self.names==sorted(self.approved) and all(n in self.allowed for n in self.names),'camera binding')
         self.mask_dir=self.root/'masks';self.semantic=None;self.hashes={}
         if semantic:
@@ -34,12 +56,17 @@ class Scene:
                 self.root, self.approved, pending_parent=pending_parent)
             self.hashes = {name: row['sha256'] for name, row in self.mask_rows.items()}
         from scene_pipeline.calibration import checked_depth, verify_fusion
-        self.depths = frame_index(checked_depth(self.root)['frames'], self.fs, 'depth.json')
+        depth = checked_depth(self.root)
+        self.depths = frame_index(depth['frames'], self.fs, 'depth.json')
+        self.view_sources = {'undistorted.json':fingerprint(record), 'depth.json':fingerprint(depth)}
+        if semantic:
+            self.view_sources['semantic.json'] = fingerprint(self.semantic)
         self.point_source = None
         self.survey_sources = None
         if check:
             from scene_pipeline import water_survey
             self.survey_sources = water_survey.inputs(self.root, extent=False)
+            self.check_views()
             rec=load(self.root/'fusion.json')
             verify_fusion(self.root, rec)
             self.point_source = rec["cloud"]
@@ -51,6 +78,10 @@ class Scene:
                 if semantic:
                     self.packet(n)
         if (self.work/'extent.json').is_file():self.set_box(load(self.work/'extent.json')['bounds'])
+    def check_views(self):
+        """A fresh ledger on disk does not update an open Scene."""
+        for name, signature in self.view_sources.items():
+            require(fingerprint(load(self.root/name)) == signature, 'stale camera inputs: ' + name)
     def set_box(self,b):
         self.bounds=b;self.x0,self.x1,self.y0,self.y1=b
         self.o=np.array([b[0],b[2]],float)
