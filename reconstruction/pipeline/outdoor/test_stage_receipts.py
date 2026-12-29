@@ -46,8 +46,6 @@ class StageReceipts(unittest.TestCase):
             else:
                 self.assertEqual(Path(cmd[1]).name, 'sfm.py')
                 matched_db(self.root)
-                for name in ['features', 'models']:
-                    save(self.root / (name + '.json'), {'name': name})
             return {'exit': 0}
 
         with patch.object(workflow, 'dependency', return_value={}), \

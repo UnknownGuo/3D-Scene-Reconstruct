@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from .contracts import MAP_INPUTS
+from .contracts import MAP_INPUTS, SPARSE_OUTPUTS
 
 PHASES = ("inspect", "sparse", "geometry", "coarse", "refined", "audit")
 
@@ -30,7 +30,7 @@ def survey_plan(*, source, python, segmentation_python, key, batch, images, subj
             "sparse",
             "sparse",
             py("sfm.py", images),
-            ("features.json", "matches.json", "matches.db", "models.json"),
+            SPARSE_OUTPUTS,
         ),
         Stage(
             "geometry",

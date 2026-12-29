@@ -1,5 +1,8 @@
 """Artifact contracts shared by stage producers, consumers and receipt checks."""
 
+# The sparse directory expands to the exact solver inventory at publication.
+SPARSE_OUTPUTS = ("features.json", "matches.json", "matches.db", "models.json", "sparse")
+
 MAP_INPUTS = (
     "grid.npz",
     "plane.npz",

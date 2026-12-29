@@ -115,10 +115,10 @@ def dependency():
 
 def stage_outputs(root, name, targets):
     if name == "sparse":
-        # File hashes cannot see an uncheckpointed transaction in a WAL.
-        from scene_pipeline.match_store import verify_matches
+        from scene_pipeline.sparse import verify_sparse
         try:
-            verify_matches(root, load(root / "source.json")["digest"], load(root / "matches.json"))
+            _, files = verify_sparse(root, load(root / "source.json")["digest"])
+            return [item for name in targets for item in (files if name == "sparse" else (name,))]
         except (KeyError, ValueError, OSError) as exc:
             raise ValueError(f"changed sparse results: {exc}") from exc
     if name == "edit" and load(root / "agent/result.json")["status"] != "abstain":

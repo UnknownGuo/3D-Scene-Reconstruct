@@ -323,8 +323,8 @@ class FusionScope(unittest.TestCase):
 
         root = self.root
         source = load(root / "source.json")
-        save(root / "models.json", {})
-        from test_job_fixtures import write_metric
+        from test_job_fixtures import matched_db, write_metric
+        matched_db(root)
         write_metric(root, self.fixture.names)
         plan = root / "dense_plan.json"
         save(plan, dict(load(plan), binary=sha(self.native), algorithm="photometric-geometric",
@@ -410,8 +410,6 @@ class FusionScope(unittest.TestCase):
     def managed_geometry(self, *, mapped=False, init_cache=None):
         import workflow
         from coreio import fingerprint
-        from test_job_fixtures import matched_db
-
         root = self.root
         images = self.folder / "originals"
         images.mkdir()
@@ -448,8 +446,8 @@ class FusionScope(unittest.TestCase):
             if step == "preflight.py":
                 save(root / "source.json", source)
             elif step == "sfm.py":
-                save(root / "features.json", {})
-                matched_db(root)
+                # native_run prepared the complete synthetic handoff before patching the reader.
+                self.assertEqual(sha(root / "models.json"), sha(root / "sparse/manifest.json"))
             elif step == "dense.py":
                 if mapped:
                     self.probe()
@@ -587,6 +585,27 @@ class FusionScope(unittest.TestCase):
             dense.verify_completed(root)
             (root/"freeze.json").unlink()
             self.assertEqual(run(), 0)
+
+        relative = "sparse/0/frames.bin"
+        frames = root / relative
+        self.assertEqual(frozen["release"][relative], sha(frames))
+        data = frames.read_bytes()
+        frames.write_bytes(data + b"changed")
+        with self.assertRaises(ValueError):
+            dense.verify_completed(root)
+        with self.assertRaises(ValueError):
+            run()
+        save(root / "freeze.json", frozen)
+        with self.assertRaises(ValueError):
+            lock_scene.verify(root)
+        frames.write_bytes(data)
+        lock_scene.verify(root)
+        (root / "freeze.json").unlink()
+        alignment = root / "alignment.json"
+        save(alignment, dict(load(alignment), model_sha="other generation"))
+        with self.assertRaisesRegex(ValueError, "sparse alignment"):
+            lock_scene.lock(root)
+        self.assertFalse((root / "freeze.json").exists())
 
     def test_native_metric_shadow_and_freeze(self):
         self.metric_reuse(False)

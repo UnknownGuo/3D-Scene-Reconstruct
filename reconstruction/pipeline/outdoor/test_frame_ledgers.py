@@ -32,8 +32,8 @@ class FrameLedgers(unittest.TestCase):
         files = [dict(name=n, role="model") for n in names]
         source = dict(files=files, digest=fingerprint(files))
         save(root / "source.json", source)
-        save(root / "models.json", {})
-        from test_job_fixtures import write_metric
+        from test_job_fixtures import matched_db, write_metric
+        matched_db(root)
         write_metric(root, names)
         self.depth, self.semantic, images = [], [], {}
         for n in names:

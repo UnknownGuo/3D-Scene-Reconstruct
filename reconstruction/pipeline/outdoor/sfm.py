@@ -7,6 +7,9 @@ from scipy.spatial import cKDTree
 from scene_pipeline.match_store import (
     feature_digest, match_counts, require_unsigned, require_unpublished, verify_match_inputs, verify_matches,
 )
+from scene_pipeline.sparse import component_files, inventory, read_sparse, verify_sparse
+
+
 def pairs(seq):
     world=np.array([[t.get('x',np.nan),t.get('y',np.nan)] for t in seq])
     footprints=world.copy()
@@ -29,17 +32,49 @@ def pairs(seq):
     return [(seq[i]['name'],seq[j]['name']) for i,j in sorted(edge)]
 
 
-def map_snapshot(root, photos, sparse, options, receipt, matches_sha):
-    """Let the native mapper open a private copy, never the signed match store."""
-    # PyCOLMAP may update SQLite's change counter even when all rows are
-    # untouched. Keep the full file digest and the closed-store checks.
+def solve(root, photos, seq, receipt, matches_sha):
+    """Publish the closed native tree and its recovery record in one rename."""
+    opts = pc.IncrementalPipelineOptions()
+    opts.num_threads = 8
+    opts.random_seed = opts.mapper.random_seed = opts.triangulation.random_seed = 73
+    if len(seq) > 450:
+        opts.ba_global_frames_ratio = 1.25
+        opts.ba_global_points_ratio = 1.25
+    start = time.time()
     with TemporaryDirectory(dir=root, prefix=".mapper-") as staging:
+        # Mapping can update the SQLite change counter even if no row changes.
         snapshot = Path(staging) / "matches.db"
         shutil.copyfile(root / "matches.db", snapshot)
         require(sha(snapshot) == receipt["database"], "incomplete mapper copy")
-        models = pc.incremental_mapping(snapshot, photos, sparse, options=options)
-    verify_match_inputs(root, receipt["source"], matches_sha)
-    return models
+        sparse = Path(staging) / "sparse"
+        sparse.mkdir()
+        models = pc.incremental_mapping(snapshot, photos, sparse, options=opts)
+        verify_match_inputs(root, receipt["source"], matches_sha)
+        sizes = {str(i): model.num_reg_images() for i, model in models.items()}
+        if not sizes:
+            save(root / "failure.json", dict(stage="sparse", source=receipt["source"], model_counts=sizes))
+            raise ValueError("no reconstructed model")
+        files = inventory(sparse, sizes, published=False)
+        for key, model in models.items():
+            # Compare to the actual in-memory solve, never to a reloaded model
+            # (the reader can change serialization order).
+            reference = Path(staging) / str(key)
+            reference.mkdir()
+            model.write_binary(reference)
+            expected = {f"sparse/{key}/{k}": v for k, v in component_files(reference).items()}
+            require(expected.items() <= files.items(), "sparse solver output mismatch")
+        best = max(models, key=lambda i: sizes[str(i)])
+        m = models[best]
+        ids = {m.images[i].name for i in m.reg_image_ids()}
+        require(ids <= {t["name"] for t in seq}, "foreign image in model")
+        record = dict(source=receipt["source"], matches_sha=matches_sha, files=files, index=best,
+                      model_counts=sizes, registered=len(ids), total=len(seq),
+                      missing=[t["name"] for t in seq if t["name"] not in ids],
+                      sec=time.time()-start, points=m.num_points3D(),
+                      mean_reprojection_px=m.compute_mean_reprojection_error(),
+                      mean_track=m.compute_mean_track_length())
+        save(sparse / "manifest.json", record)
+        sparse.rename(root / "sparse")
 
 
 def extract(root,src):
@@ -59,8 +94,9 @@ def extract(root,src):
             require(isinstance(record, dict) and record.get("source") == src["digest"], "stale output")
             prior[name] = record
     match_receipt = prior.get("matches")
-    if "models" not in prior:
-        require_unpublished(root)
+    if "models" in prior:
+        return read_sparse(root, src["digest"])[0]
+    require_unpublished(root)
     if match_receipt is not None:
         verify_matches(root, src["digest"], match_receipt)
         require(feature_digest(root) == match_receipt.get("features_sha"), "changed feature receipt")
@@ -91,25 +127,18 @@ def extract(root,src):
         match_receipt = dict(source=src['digest'], features_sha=features_sha, sec=time.time()-t0, schedule=method,
                              requested=n, tested=total, verified15=valid, database=sha(db))
         save(root/'matches.json', match_receipt)
-    matches_sha = sha(root / "matches.json")
-    if "models" in prior:
-        require(prior["models"].get("matches_sha") == matches_sha, "changed model matching inputs")
-    else:
-        opts=pc.IncrementalPipelineOptions();opts.num_threads=8;opts.random_seed=73;opts.mapper.random_seed=73;opts.triangulation.random_seed=73
-        if len(seq)>450:
-            opts.ba_global_frames_ratio=1.25;opts.ba_global_points_ratio=1.25
-        t0=time.time()
-        sp=root/'sparse';sp.mkdir(exist_ok=True)
-        models = map_snapshot(root, photos, sp, opts, match_receipt, matches_sha)
-        sizes={i:model.num_reg_images() for i,model in models.items()}
-        if not sizes:
-            save(root/'failure.json',dict(stage='sparse',source=src['digest'],model_counts=sizes));raise ValueError('no reconstructed model')
-        best=max(sizes,key=sizes.get);m=models[best]
-        ids={m.images[i].name for i in m.reg_image_ids()}
-        require(ids<=set(t['name'] for t in seq),'foreign image in model')
-        rec=dict(source=src['digest'],matches_sha=matches_sha,index=best,model_counts=sizes,registered=len(ids),total=len(seq),missing=[t['name'] for t in seq if t['name'] not in ids],sec=time.time()-t0,points=m.num_points3D(),mean_reprojection_px=m.compute_mean_reprojection_error(),mean_track=m.compute_mean_track_length())
-        save(root/'models.json',rec);log('sparse',rec['registered'],rec['total'],rec['points'],rec['mean_reprojection_px'])
-    return pc.Reconstruction(root/'sparse'/str(load(root/'models.json')['index']))
+    sparse = root / "sparse"
+    require(not sparse.is_symlink() and (not sparse.exists() or sparse.is_dir()),
+            "invalid sparse destination")
+    if not sparse.exists() or not any(sparse.iterdir()):
+        solve(root, photos, seq, match_receipt, sha(root / "matches.json"))
+    # Only an intact, solver-issued manifest can bridge an interruption
+    # between the directory rename and publication of the public receipt.
+    record, _ = verify_sparse(root, src["digest"], recovering=True)
+    save(root / "models.json", record)
+    log("sparse", record["registered"], record["total"], record["points"], record["mean_reprojection_px"])
+    return read_sparse(root, src["digest"])[0]
+
 
 if __name__=='__main__':
     task=sys.argv[1];root=path_for(task,sys.argv[2] if len(sys.argv)>2 else 'first')

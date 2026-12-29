@@ -1,5 +1,6 @@
 """Signed synthetic inputs used by the stage and recovery integration tests."""
 import sqlite3
+import tempfile
 from contextlib import closing
 from pathlib import Path
 
@@ -17,8 +18,24 @@ def matched_db(root):
         INSERT INTO matches VALUES(2147483649, 18);
         INSERT INTO two_view_geometries VALUES(2147483649, 15);
         """)
-    save(root / "matches.json", dict(database=sha(p), source=load(root / "source.json")["digest"],
-                                     verified15=1, tested=1))
+    import pycolmap as pc
+    source = load(root / "source.json")
+    save(root / "features.json", dict(source=source["digest"]))
+    save(root / "matches.json", dict(database=sha(p), source=source["digest"],
+                                     features_sha=sha(root / "features.json"), verified15=1, tested=1))
+    # Receipt-only tests have an empty input index. Use a real, readable
+    # one-view COLMAP component for the stand-in solver in those cases.
+    names = [f["name"] for f in source["files"] if f.get("role") == "model"] or ["fixture.jpg"]
+    folder = root / "sparse/0"
+    folder.mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as work:
+        write_cameras(Path(work), names)
+        pc.Reconstruction(work).write_binary(folder)
+    files = {str(f.relative_to(root)): sha(f) for f in folder.iterdir()}
+    record = dict(source=source["digest"], matches_sha=sha(root / "matches.json"), index=0,
+                  model_counts={"0": len(names)}, registered=len(names), files=files)
+    save(root / "sparse/manifest.json", record)
+    save(root / "models.json", record)
 
 
 def depth_job(root, program=None):
@@ -52,13 +69,17 @@ def semantic_job(root, images, height, width):
     return rows
 
 
-def write_metric(root, names):
-    metric = root / "metric"
+def write_cameras(metric, names):
     metric.mkdir(exist_ok=True)
     (metric / "cameras.txt").write_text("1 SIMPLE_RADIAL 256 192 240 128 96 0\n")
     (metric / "points3D.txt").touch()
     rows = [f"{i+1} 0 1 0 0 {-i%3-2} {i//3} 40 1 {n}\n\n" for i, n in enumerate(names)]
     (metric / "images.txt").write_text("".join(rows))
+
+
+def write_metric(root, names):
+    metric = root / "metric"
+    write_cameras(metric, names)
     save(root / "alignment.json", dict(model_sha=sha(root / "models.json"),
          source=load(root / "source.json")["digest"], registered=len(names), projection={},
          hashes={p.name:sha(p) for p in metric.iterdir()}))

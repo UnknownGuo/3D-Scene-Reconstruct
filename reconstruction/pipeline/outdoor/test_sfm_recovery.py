@@ -13,7 +13,7 @@ from coreio import fingerprint, load, save, sha
 from test_gap_solver import survey
 
 
-class SparseRecovery(unittest.TestCase):
+class SparseFixture:
     @classmethod
     def setUpClass(cls):
         cls.folder = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
@@ -57,6 +57,8 @@ class SparseRecovery(unittest.TestCase):
     def snapshot(self, root):
         return {str(p.relative_to(root)): sha(p) for p in root.rglob("*") if p.is_file()}
 
+
+class SparseRecovery(SparseFixture, unittest.TestCase):
     def test_complete_inner_job_can_publish_then_reuse_without_native_writes(self):
         root = self.root
         before = self.snapshot(root)

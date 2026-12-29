@@ -1,5 +1,7 @@
 from ingest import *
 import shutil
+from tempfile import TemporaryDirectory
+from scene_pipeline.sparse import read_sparse, verify_sparse
 from scene_pipeline.calibration import (
     calibration, checked_depth, dense_sources, fusion_selection, publish_fusion,
     verify_calibration, verify_fusion, metric_hashes, verify_metric,
@@ -22,14 +24,11 @@ def estimate(a,b):
         take=new
     return tr,take
 def align(root):
-    import pycolmap as pc
-    src,seq=verified(root);model=load(root/'models.json')
-    require(model['source']==src['digest'],'bad model binding')
+    src,seq=verified(root)
     out=root/'metric'
     require(not out.is_symlink() and (not out.exists() or (out.is_dir() and not any(out.iterdir()))),
             "preserve existing metric files and use a fresh batch")
-    out.mkdir(exist_ok=True)
-    m=pc.Reconstruction(root/'sparse'/str(model['index']))
+    m, model_sha = read_sparse(root, src["digest"])
     reg={m.images[j].name:m.images[j] for j in m.reg_image_ids()}
     cams=[];gps=[];names=[]
     for q in seq:
@@ -39,10 +38,18 @@ def align(root):
     hold=np.arange(len(a))%4==0
     tr,inl=estimate(a[~hold],b[~hold]);err=a@tr.matrix()[:,:3].T+tr.translation-b
     span=np.linalg.norm(np.ptp(b[:,:2],0));require(span>1 and np.median(np.linalg.norm(err[hold],axis=1))<.2*span,'camera references inconsistent, metric unavailable')
-    m.transform(tr);m.write_text(out)
+    m.transform(tr)
     roll=quality(err[hold]);obs=[read_cam(root/'photos'/q['name']) for q in seq]
     table=[dict(profile=json.loads(n),n=count) for n,count in Counter(map(json.dumps,obs)).items()]
-    rec=dict(source=src['digest'],model_sha=sha(root/'models.json'),projection=src['origin'],scale=tr.scale,transform=tr.matrix(),total=len(a),registered=len(reg),withheld=int(hold.sum()),fitted=int(inl.sum()),residuals=roll,fit_residuals=quality(err[~hold]),delta=[dict(frame=n,err_m=v,excluded_from_fit=bool(h)) for n,v,h in zip(names,err,hold)],cameras=table,hashes=metric_hashes(out))
+    with TemporaryDirectory(dir=root, prefix=".alignment-") as staging:
+        metric = Path(staging) / "metric"
+        metric.mkdir()
+        m.write_text(metric)
+        hashes = metric_hashes(metric)
+        require(verify_sparse(root, src["digest"])[1]["sparse/manifest.json"] == model_sha,
+                "changed sparse inputs during alignment")
+        metric.rename(out)
+    rec=dict(source=src['digest'],model_sha=model_sha,projection=src['origin'],scale=tr.scale,transform=tr.matrix(),total=len(a),registered=len(reg),withheld=int(hold.sum()),fitted=int(inl.sum()),residuals=roll,fit_residuals=quality(err[~hold]),delta=[dict(frame=n,err_m=v,excluded_from_fit=bool(h)) for n,v,h in zip(names,err,hold)],cameras=table,hashes=hashes)
     save(root/'alignment.json',rec);log('alignment',rec['projection']['source'],roll['xyz'],table)
     return reg
 def checkmap(p,w,h,k):
@@ -74,6 +81,17 @@ def verify_alignment(root, source):
     record = load(root / "alignment.json")
     require(source == record["source"] and record["model_sha"] == sha(root / "models.json"),
             "alignment mismatch")
+    owner = root
+    if (root / "alignment.json").is_symlink():
+        # Paired resolution trials explicitly inherit one complete, read-only job.
+        owner = (root / "alignment.json").resolve().parent
+        link = root / "link.json"
+        require(link.is_file() and load(link).get("child") == source
+                and load(link).get("cameras") == sha(owner / "alignment.json")
+                and all((root / name).resolve() == owner / name for name in
+                        ("alignment.json", "metric", "models.json", "features.json",
+                         "matches.db", "matches.json", "sparse")), "split sparse handoff")
+    verify_sparse(owner, source)
     verify_metric(root / "metric", record.get("hashes"))
 
 

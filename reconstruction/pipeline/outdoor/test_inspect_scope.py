@@ -137,8 +137,6 @@ class InspectionScope(unittest.TestCase):
         def execute(cmd, *args):
             if Path(cmd[1]).name == "sfm.py":
                 matched_db(root)
-                for name in ("features.json", "models.json"):
-                    save(root / name, {"synthetic": name})
             elif "--features" not in cmd:
                 ingest.stage("sample", self.raw, root)
             return {"exit": 0}
