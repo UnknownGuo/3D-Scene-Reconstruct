@@ -516,3 +516,35 @@ class SparseArtifacts(SparseFixture, unittest.TestCase):
                         self.stage(root)
                 for rel in ("models.json", "sparse", "receipts/sparse.json"):
                     self.assertFalse((root / rel).exists())
+
+    def test_linked_solver_directory_never_gets_a_manifest(self):
+        from scene_pipeline.sparse import inventory
+
+        root = self.root
+        shutil.rmtree(root / "sparse")
+        (root / "models.json").unlink()
+        other = self.work / "other-solve"
+        (other / "0").mkdir(parents=True)
+        self.model.write_binary(other / "0")
+        counts = {"0": self.count}
+        files = inventory(other, counts, published=False)
+        self.assertEqual(len(files), 5)
+        before = self.snapshot(other)
+        alias = self.work / "linked"
+        alias.symlink_to(other)
+        with self.assertRaisesRegex(ValueError, "linked sparse directory"):
+            inventory(alias, counts, published=False)
+
+        def link(db, photos, staging, **kwargs):
+            staging.rmdir()
+            staging.symlink_to(other)
+            return {0: self.model}
+
+        with patch.object(pc, "incremental_mapping", side_effect=link) as solver:
+            with self.assertRaisesRegex(ValueError, "linked sparse directory"):
+                self.stage(root)
+            solver.assert_called_once()
+        self.assertEqual(self.snapshot(other), before)
+        for name in ("sparse", ".sparse-pending.json", "models.json", "receipts/sparse.json"):
+            self.assertFalse((root / name).exists())
+            self.assertFalse((root / name).is_symlink())

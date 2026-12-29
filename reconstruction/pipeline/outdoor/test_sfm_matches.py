@@ -218,8 +218,13 @@ class MatchReceipts(unittest.TestCase):
         for prior in (None, "partial pair list"):
             if prior is not None:
                 target.write_text(prior)
+                old = self.enterContext(target.open())
+                identity = target.stat()
             with self.assertRaisesRegex(InterruptedError, "before native matching"):
                 self.extract(self.root, source)
+            if prior is not None:
+                self.assertEqual(old.read(), prior)
+                self.assertNotEqual(identity.st_ino, target.stat().st_ino)
             self.assertEqual(target.read_text(), expected)
             self.assertEqual(self.pc.ImportedPairingOptions.call_args.kwargs["match_list_path"], target)
             self.assertFalse(self.receipt.exists())
@@ -280,6 +285,63 @@ class MatchReceipts(unittest.TestCase):
                     path.rmdir()
                 else:
                     path.unlink()
+
+    def test_feature_change_after_matching_blocks_mapper_reentry(self):
+        from coreio import sha
+
+        self.valid_pair()
+        with self.assertRaisesRegex(InterruptedError, "mapper reached"):
+            self.extract(self.root, self.src)
+        features = self.root / "features.json"
+        original = features.read_bytes()
+        db = self.root / "matches.db"
+        recorded = sha(self.receipt), sha(db)
+        self.pc.incremental_mapping.reset_mock()
+        save(features, dict(load(features), sec=123))
+        for _ in range(2):
+            try:
+                with self.assertRaisesRegex(ValueError, "changed feature receipt"):
+                    self.extract(self.root, self.src)
+            finally:
+                self.pc.incremental_mapping.assert_not_called()
+            self.assertEqual((sha(self.receipt), sha(db)), recorded)
+            self.assertFalse((self.root / "models.json").exists())
+        features.write_bytes(original)
+        with self.assertRaisesRegex(InterruptedError, "mapper reached"):
+            self.extract(self.root, self.src)
+        self.pc.incremental_mapping.assert_called_once()
+        self.pc.match_exhaustive.assert_called_once()
+
+    def test_special_files_are_not_writable_outputs(self):
+        import os
+        from scene_pipeline.match_store import local_output
+
+        for name in ("matches.db-wal", "matches.db-shm", "matches.db-journal", "pairs.txt"):
+            path = self.root / name
+            os.mkfifo(path)
+            with self.subTest(name=name):
+                self.assertEqual(path.stat().st_nlink, 1)
+                self.assertFalse(local_output(path))
+            path.unlink()
+
+    def test_last_exhaustive_frame_count_does_not_write_a_list(self):
+        rows = [dict(role="model", name=f"F{i:06d}.JPG", camera=0, w=256, h=192) for i in range(180)]
+        feature_inputs(self.root, self.src["digest"], rows)
+        self.pc.match_exhaustive.side_effect = InterruptedError("exhaustive")
+        with self.assertRaisesRegex(InterruptedError, "exhaustive"):
+            self.extract(self.root, dict(self.src, files=rows))
+        self.pc.match_exhaustive.assert_called_once()
+        self.pc.match_image_pairs.assert_not_called()
+        self.assertFalse((self.root / "pairs.txt").exists())
+        self.assertFalse(self.receipt.exists())
+
+    def test_receipt_format_has_stable_utf8_bytes(self):
+        import numpy as np
+
+        path = self.root / "reference.json"
+        save(path, {"分组": Path("images/synthetic"), "counts": np.array([1, 2]), "ok": True})
+        self.assertEqual(path.read_bytes(),
+                         '{\n "分组": "images/synthetic",\n "counts": [\n  1,\n  2\n ],\n "ok": true\n}'.encode("utf-8"))
 
     def test_raw_matching_reader_rejects_non_objects(self):
         from scene_pipeline.match_store import verify_matches

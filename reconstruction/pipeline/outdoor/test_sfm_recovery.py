@@ -857,3 +857,15 @@ class SparseRecovery(SparseFixture, unittest.TestCase):
                 self.stage(root)
             solve.assert_not_called()
         self.assertEqual(self.snapshot(root), before)
+
+    def test_malformed_feature_counts_do_not_authorize_publication(self):
+        import cameragroups
+
+        for fault, k, d in (("unequal", 4, 5), ("negative", -2, -2), ("real", 1.5, 1.5)):
+            root = self.clone(fault)
+            db = root / "matches.db"
+            with contextlib.closing(sqlite3.connect(db)) as c, c:
+                for table, count in (("keypoints", k), ("descriptors", d)):
+                    c.execute(f"UPDATE {table} SET rows=? WHERE image_id=1", (count,))
+            with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, "inconsistent feature counts"):
+                cameragroups.feature_tables(db)
