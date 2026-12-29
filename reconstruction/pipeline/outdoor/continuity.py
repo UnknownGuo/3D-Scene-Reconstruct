@@ -120,6 +120,9 @@ def development(root,newroot):
     out1.update(new_confirmed=int(added.sum()),new_heights=stats(abs(comp['h'][added]-now['h'][added])),base=load(root/'assembly/coarse.json')['visible'],active=load(out/'coarse.json')['visible'])
     save(out/'delta.json',out1);log('comparison',out1)
 if __name__=='__main__':
+    # Bind the same function object that builders checks on a screened map.
+    import continuity as module
     s,baseline,name=sys.argv[1:]
     root=path_for(s,baseline);variant=path_for(s,name)
-    with exclusive(variant,'development'):development(root,variant)
+    with exclusive(variant,'development'):
+        module.development(root,variant)
