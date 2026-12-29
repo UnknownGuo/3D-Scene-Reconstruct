@@ -14,7 +14,7 @@ def drivers():
              'scene_pipeline/water_regions.py', 'scene_pipeline/water_ledger.py',
              'scene_pipeline/water_state.py', 'scene_pipeline/water_authorization.py', 'scene_pipeline/water_rays.py',
              'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py',
-             'scene_pipeline/water_paths.py', 'water_guard.py',
+             'scene_pipeline/water_paths.py', 'scene_pipeline/water_channels.py', 'water_guard.py',
              'scene_pipeline/calibration.py', 'scene_pipeline/stereo.py', 'scene_pipeline/water_survey.py',
              'scene_pipeline/receipts.py', 'scene_pipeline/buildings/handoff.py', 'semantic.py',
              'scene_pipeline/buildings/assembly.py', 'scene_pipeline/layers.py',

@@ -267,6 +267,16 @@ def _above_opening(observed, seen, floor):
     return tip & seen
 
 
+def _clear_flanks(peaks, known, z):
+    """Reject proposals that would shift a ridge onto a measured flank."""
+    # Never shift a missing path onto the flank of a measured continuation.
+    # Broad relief can include a higher pool between two separate dams.
+    # Keep only shoulders reaching a nearby two-sided crest's height.
+    local = nd.minimum_filter(np.where(peaks, z, np.inf), (2*SPAN+1, 2*EDGE_CELLS+1))
+    shoulder = known & ((z+ABOVE_M >= local) | ~np.isfinite(local))
+    return ~nd.maximum_filter1d(peaks | shoulder, 5, axis=1)
+
+
 def missing_ridge(peaks, known, valid, current, z):
     """Return short crest interruptions, including piecewise-linear turns."""
     cut = np.zeros_like(valid)
@@ -290,12 +300,7 @@ def missing_ridge(peaks, known, valid, current, z):
         tips[:, edge] |= (valid[:, edge] & valid[:, adjacent]
                           & (z[:, edge] > z[:, adjacent]+ABOVE_M))
     widths = _starts(tips)
-    # Never shift a missing path onto the flank of a measured continuation.
-    # Broad relief can include a higher pool between two separate dams.
-    # Keep only shoulders reaching a nearby two-sided crest's height.
-    local = nd.minimum_filter(np.where(peaks, z, np.inf), (2*SPAN+1, 2*EDGE_CELLS+1))
-    shoulder = known & ((z+ABOVE_M >= local) | ~np.isfinite(local))
-    clear = ~nd.maximum_filter1d(peaks | shoulder, 5, axis=1)
+    clear = _clear_flanks(peaks, known, z)
     missing = ~valid
     absent_width = _starts(missing)
     uniform = np.zeros_like(valid)

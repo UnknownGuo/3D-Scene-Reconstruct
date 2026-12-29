@@ -8,6 +8,7 @@ import numpy as np
 from scipy import ndimage as nd
 
 from .water_paths import ABOVE_M, EDGE_CELLS, SPAN, _sustained, missing_ridge
+from .water_channels import narrow_channels
 
 
 def _crest(z, active):
@@ -641,6 +642,21 @@ def _low_pass(peaks, valid, z):
     return clear
 
 
+def _basin_rim(complete, basin, valley, area, peaks, z, vlink, hlink):
+    """Reconcile the measured rim and missing returns on a supported floor."""
+    if basin.any():
+        # A measured rim with a missing outer shoulder must touch a
+        # supported floor and stand above every nearby measured basin.
+        tall = nd.maximum_filter(np.where(basin, z, -np.inf), 2*EDGE_CELLS+1)
+        complete |= area & peaks & nd.binary_dilation(basin) & (z > tall+ABOVE_M)
+        # A pair of measured trough cells in the same direction
+        # supports the floor through a single missing return here.
+        floor = basin & valley
+        for cuts, bridge, bank in ((complete, vlink, floor), (complete.T, hlink, floor.T)):
+            cuts[1:-1] &= ~(bridge[1:-1] & bank[:-2] & bank[2:])
+    return complete
+
+
 def crest_cuts(area, valid, z, min_cells):
     """Combine both orientations before deciding on a missing flank."""
     row, strong = _relief(z, valid)
@@ -652,7 +668,8 @@ def crest_cuts(area, valid, z, min_cells):
     opening = np.zeros_like(valid)
     # A transverse profile may be on the floor of the higher pool.
     # Require a visible drop before adding it to this direction.
-    extra = peaks & ~_floor(z, valid)
+    exposed = valid & ~_floor(z, valid)
+    extra = peaks & exposed
     agreed = np.zeros_like(valid)
     straight, flank = _strip_ends(row | high | extra, valid, z, witnessed,
                                   measured_cuts=measured, opening=opening, agreed=agreed)
@@ -705,21 +722,14 @@ def crest_cuts(area, valid, z, min_cells):
     # basins before considering the shared top between two raised arms.
     joint = _junctions(top & valid, z, valid) | _junctions(peak & valid.T, z.T, valid.T).T
     basin = _basin_floor(low | dip.T, complete | (local & ~valid), z, valid, area, min_cells)
-    if basin.any():
-        # A measured rim with a missing outer shoulder must touch a
-        # supported floor and stand above every nearby measured basin.
-        tall = nd.maximum_filter(np.where(basin, z, -np.inf), 2*EDGE_CELLS+1)
-        complete |= area & peaks & nd.binary_dilation(basin) & (z > tall+ABOVE_M)
-        # A pair of measured trough cells in the same direction
-        # supports the floor through a single missing return here.
-        floor = basin & valley
-        for cuts, bridge, bank in ((complete, vlink, floor), (complete.T, hlink, floor.T)):
-            cuts[1:-1] &= ~(bridge[1:-1] & bank[:-2] & bank[2:])
+    complete = _basin_rim(complete, basin, valley, area, peaks, z, vlink, hlink)
     surface = complete | (((local & ~valley) | joint) & ~basin)
     spine = (missing_ridge(high, row, valid, surface, z)
              | missing_ridge(ridge, col, valid.T, surface.T, z.T).T)
     gap |= spine
     surface |= spine
+    surface = narrow_channels(surface, area, valid, z, (low, dip.T), basin,
+                              exposed, long_arc, long_turn, min_cells)
     cut = area & (surface | _interior_tops(surface & valid, z, valid))
     sustained = cut & ~valid & (gap | long_arc | long_turn.T | corner)
     # Only measured, complete sections may connect two parts of
