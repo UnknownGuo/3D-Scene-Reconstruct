@@ -364,6 +364,64 @@ class Cache(ModelStandins):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 self.scene().packet(self.name)
 
+    def test_rejected_mask_may_not_vote_even_with_matching_receipts(self):
+        shape = (20, 30)
+        self.resized(shape, 110)
+        semantic.predict(self.root)
+        original = arrays(self.out)
+        row = json.loads(str(original["dets"]))[0]
+        self.assertEqual(row["mask"]["px"], 110)
+        semantic.validate_detections(shape, [row], self.name)
+        self.assertEqual(np.count_nonzero(masks(shape, [row])), 110)
+        row["mask_rejection"] = dict(reason="area_cap", px=110, frame_px=600, cap=.3)
+        reason = "rejected mask still present"
+        for name, consume in (
+            ("named", lambda: semantic.validate_detections(shape, [row], self.name)),
+            ("bitmap", lambda: masks(shape, [row])),
+            ("bitmap without cap", lambda: masks(shape, [row], cap=False)),
+        ):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, reason):
+                consume()
+        np.savez_compressed(self.out, **dict(original, dets=json.dumps([row])))
+        side = self.out.with_suffix(".npz.receipt.json")
+        save(side, dict(load(side), sha256=sha(self.out)))
+        batch = load(self.manifest)
+        batch["frames"][0]["sha256"] = sha(self.out)
+        save(self.manifest, batch)
+        paths = self.out, side, self.manifest
+        before = [sha(p) for p in paths]
+        for name, read in (
+            ("packet", lambda: self.scene().packet(self.name)),
+            ("resume", lambda: semantic.predict(self.root)),
+            ("verify", lambda: semantic.verify_completed(self.root)),
+        ):
+            with self.subTest(reader=name), self.assertRaisesRegex(ValueError, reason):
+                read()
+            self.assertEqual([sha(p) for p in paths], before)
+
+    def test_named_frame_cap_checks_the_encoded_area(self):
+        shape = (20, 30)
+        for count in (99, 100, 180, 181):
+            pixels = np.zeros(shape, bool)
+            pixels.flat[:count] = True
+            row = detection(mask=dict(x=0, y=0, w=30, h=20, px=count,
+                                      data=np.packbits(pixels).tobytes().hex()))
+            self.assertEqual(np.count_nonzero(masks(shape, [row])), count)
+            if 100 <= count <= 180:
+                semantic.validate_detections(shape, [row], self.name)
+            else:
+                reason = "area_cap" if count > 180 else "minimum_pixels"
+                with self.subTest(count=count), self.assertRaisesRegex(ValueError, reason):
+                    semantic.validate_detections(shape, [row], self.name)
+
+    def test_unknown_class_cannot_produce_a_mask(self):
+        pixels = np.ones((20, 30), bool)
+        for value in (0, 8, True, 7.0):
+            det = dict(cid=value)
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "unknown macro7 class"):
+                semantic.attach_mask(det, pixels, .8, pixels.shape)
+            self.assertEqual(det, dict(cid=value))
+
     def test_packet_must_recount_a_plausible_mask(self):
         self.resized((20, 30), 120)
         semantic.predict(self.root)
@@ -608,6 +666,8 @@ class Cache(ModelStandins):
         observed = []
 
         def read(config, checkpoint, **kwargs):
+            self.assertEqual(config, self.t.SAM_CFG)
+            self.assertEqual(kwargs["device"], "cuda")
             self.assertEqual(checkpoint.tell(), 0)
             self.assertEqual(checkpoint.read(), path.read_bytes())
             observed.append(checkpoint)

@@ -84,7 +84,7 @@ class StageReceipts(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_workflow()
 
-    def check_structure(self, drop_key=False, status=0, browse=None):
+    def check_structure(self, drop_key=False, status=0, browse=None, changed_page=False):
         # The no-edit path deliberately shares assembly files with the floor batch.
         root = self.root
         raw = root.parent / 'images'
@@ -114,11 +114,20 @@ class StageReceipts(unittest.TestCase):
             (root / "Browse.html").write_text("test")
             save(root / "timeline/browse.json", dict(
                 sha={"Browse.html": sha(root / "Browse.html")}, execution={"exit": browse}))
+            if changed_page:
+                (root / "Browse.html").write_text("changed")
         # No geometry or Blender imports needed to check a receipt.
         verify = runpy.run_path(str(X / 'runner.py'))['verify_round']
         with patch.dict(verify.__globals__, revision=lambda: {},
                         path_for=lambda site, batch: root.parent / batch):
             verify(root)
+
+    def test_successful_viewer_cannot_sign_a_changed_page(self):
+        with self.assertRaisesRegex(ValueError, "viewer changed"):
+            self.check_structure(browse=0, changed_page=True)
+
+    def test_successful_viewer_reopens_an_intact_page(self):
+        self.check_structure(browse=0)
 
     def test_no_edit_handover(self):
         self.check_structure()

@@ -173,6 +173,44 @@ class FrameLedgers(unittest.TestCase):
                     read(self.root)
         self.dense.safe_run.assert_not_called()
 
+    def reject_stereo_drift(self, target):
+        from contextlib import nullcontext
+
+        plan = self.root / "dense_plan.json"
+        program = self.root / "stereo"
+        program.write_bytes(b"program")
+        self.dense.COL = program
+        save(plan, dict(load(plan), binary=sha(program)))
+        receipt = self.root / "depth.json"
+        receipt.unlink()
+        (self.root / "fusion.json").unlink()
+        (self.root / "mvs/fused.ply").unlink()
+        drift = plan if target == "plan" else program
+
+        def produce(command, logfile, environment, *, binding):
+            self.assertEqual(command[1], "patch_match_stereo")
+            self.assertEqual(binding, dict(plan=sha(plan), binary=sha(program)))
+            drift.write_bytes(drift.read_bytes() + b" ")
+            return dict(cmd=command, binding=binding, exit=0)
+
+        self.dense.safe_run.side_effect = produce
+        images = SimpleNamespace(open=Mock(side_effect=AssertionError("stale stereo read")))
+        with (patch.object(self.dense, "gpu", nullcontext),
+              patch.object(self.dense, "Image", images, create=True),
+              patch.object(self.dense, "checkmap") as check):
+            with self.assertRaisesRegex(ValueError, "changed stereo job"):
+                self.dense.run(self.root)
+            check.assert_not_called()
+        self.dense.safe_run.assert_called_once()
+        self.assertFalse(receipt.exists())
+        self.assertFalse((self.root / "fusion.json").exists())
+
+    def test_stereo_plan_drift_writes_no_depth(self):
+        self.reject_stereo_drift("plan")
+
+    def test_stereo_binary_drift_writes_no_depth(self):
+        self.reject_stereo_drift("binary")
+
     def test_native_restart_does_not_adopt_stale_visibility(self):
         dest = self.root / "mvs/fused.ply"
         dest.unlink()

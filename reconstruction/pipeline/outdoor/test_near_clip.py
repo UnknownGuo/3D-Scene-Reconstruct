@@ -1,5 +1,6 @@
 """Compare the C evidence and production depth buffers with analytic ray/triangle hits."""
 import unittest
+from unittest.mock import patch
 import numpy as np
 import t12_evidence as evidence
 import view
@@ -63,6 +64,21 @@ class CameraClip(unittest.TestCase):
                         self.assertAlmostEqual(float(dep[y, x]), d, places=6)
                         self.assertAlmostEqual(float(surface[y, x]), d, places=6)
                         np.testing.assert_allclose(bary[y, x], [beta, gamma], atol=1e-6)
+
+    def test_reject_invalid_evidence_buffers_before_native_call(self):
+        tri = self.tri[None]
+        cases = [(tri, np.zeros((1, 4), "u1"), camera()),
+                 (tri, np.tile(self.color, (2, 1)), camera()),
+                 (tri, self.color.ravel(), camera()),
+                 (tri[:, :2], self.color, camera()),
+                 (self.tri, self.color, camera()),
+                 (tri, self.color, camera(0))]
+        with patch.object(evidence.lib, "raster_camera") as draw:
+            for geometry, colors, pose in cases:
+                with self.subTest(shape=geometry.shape, rgb=colors.shape, size=pose[-1]):
+                    with self.assertRaisesRegex(ValueError, "invalid evidence array"):
+                        evidence.render(geometry, colors, pose)
+            draw.assert_not_called()
 
     def test_invalid_and_degenerate_before_cast(self):
         t = self.tri.copy()
