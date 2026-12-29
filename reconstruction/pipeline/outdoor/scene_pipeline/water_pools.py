@@ -5,7 +5,7 @@ from scipy import ndimage as nd
 
 from coreio import require
 from .water_shores import review_candidate
-from .water_regions import ABOVE_M, BELOW_M, CROSS, MIN_CELLS
+from .water_regions import ABOVE_M, BELOW_M, CROSS, MIN_CELLS, barriers, voted_water
 
 
 def veto(plane, water):
@@ -15,6 +15,15 @@ def veto(plane, water):
             field = water[key]
             require(field.shape == excluded.shape and field.dtype == bool, 'invalid water veto')
             excluded |= field
+    # Strong but conflicting votes can qualify only for review. W1 did
+    # not test those paths. Reapply the same physical cuts on the union
+    # without relaxing any existing veto or altering the parent grid.
+    if 'good' in plane and 'v' in plane:
+        prior = voted_water(plane['v'])
+        proposed = review_candidate(plane['v'])
+        if (proposed & ~prior).any():
+            measured = plane['good'] & np.isfinite(plane['z'])
+            excluded |= barriers(prior | proposed, measured, plane['z'])[0]
     return excluded
 
 
