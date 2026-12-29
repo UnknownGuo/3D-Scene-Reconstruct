@@ -433,12 +433,9 @@ class Survey(unittest.TestCase):
             with self.subTest(crop=crop), self.assertRaisesRegex(ValueError, 'point count'):
                 consensus.projection_binding(self.root)
 
-    def test_real_grid_producer_and_vote_consumer(self):
+    def grid_scene(self):
         from PIL import Image
         from plyfile import PlyData, PlyElement
-        from observation import survey
-        from votes import fuse
-
         work = self.root/'geometry'
         (work/'extent.json').unlink()
         image = self.root/'mvs/images'/self.name
@@ -455,7 +452,13 @@ class Survey(unittest.TestCase):
             points[key] = np.repeat((coords + .5) * .5, 36)
         PlyData([PlyElement.describe(points, 'vertex')]).write(self.root/'mvs/fused.ply')
         self.fuse(len(points))
-        scene = Scene(self.root)
+        return Scene(self.root), x
+
+    def test_real_grid_producer_and_vote_consumer(self):
+        from observation import survey
+        from votes import fuse
+        scene, x = self.grid_scene()
+        work = scene.work
         survey(scene, [0, 4, 0, 2])
         self.assertEqual(load(work/'survey.json')['points'], x.size)
         path = work/'cloud.npz'
@@ -471,8 +474,24 @@ class Survey(unittest.TestCase):
         water_survey.check_map(scene)
         consensus.projection_binding(self.root)
 
+    def dry_map(self):
+        # Use a valid empty partition. A downstream decoder error on
+        # placeholder bytes would mask a missing provenance check.
+        from observation import persist
+        from test_water_regions import plane, initial
+        folder = self.root/'map'
+        p = plane(np.zeros((1, 2)), np.zeros((1, 2), bool))
+        water, evidence = initial(p)
+        self.assertEqual(evidence['cells'], 0)
+        persist(folder/'plane.npz', **p)
+        persist(folder/'water.npz', **water)
+        save(folder/'water.json', evidence)
+        domain = folder/'domain.json'
+        save(domain, dict(load(domain), plane=sha(folder/'plane.npz')))
+
     @patch('builders._assembly.assemble', side_effect=AssertionError('unverified map'))
     def test_measured_grid_and_vote_sources_cannot_be_exchanged(self, assemble):
+        self.dry_map()
         import builders
         scene = Scene(self.root, check=False)
         work = scene.work
@@ -524,6 +543,7 @@ class Survey(unittest.TestCase):
 
     @patch('builders._assembly.assemble', side_effect=AssertionError('unverified map'))
     def test_assembly_requires_the_original_vote_domain(self, assemble):
+        self.dry_map()
         from builders import build
         scene = Scene(self.root, check=False)
         path = scene.out/'domain.json'
@@ -609,3 +629,106 @@ class Survey(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'W1 partition fields'):
             builders.build(scene)
         full.assert_not_called()
+
+    def test_actual_points_match_the_verified_fusion_during_decode(self):
+        import observation
+        from plyfile import PlyData
+        scene, _ = self.grid_scene()
+        old = scene.cloud.read_bytes()
+        read = PlyData.read
+        replacement = read(scene.cloud, mmap=False)
+        replacement['vertex']['z'][:] = 1.5
+        replacement.write(scene.cloud)
+        with self.assertRaisesRegex(ValueError, 'point cloud changed'):
+            scene.points()
+        scene.cloud.write_bytes(old)
+
+        def reopen(file, **kwargs):
+            # Swap only the path. A decoder reading the verified snapshot
+            # must still read the flat original.
+            replacement.write(scene.cloud)
+            return read(file, **kwargs)
+
+        with patch.object(PlyData, 'read', side_effect=reopen):
+            xyz, rgb = scene.points()
+        self.assertEqual(len(xyz), 1152)
+        self.assertEqual(xyz.shape, rgb.shape)
+        np.testing.assert_array_equal(xyz[:, 2], np.zeros(len(xyz)))
+        self.assertNotEqual(old, scene.cloud.read_bytes())
+        scene.cloud.write_bytes(old)
+        with self.assertRaisesRegex(ValueError, 'unverified point cloud'):
+            Scene(self.root, check=False).points()
+        save(self.root/'fusion.json', dict(load(self.root/'fusion.json'), tag='replaced'))
+        with self.assertRaisesRegex(ValueError, 'after verification'):
+            observation.survey(scene, [0, 4, 0, 2])
+
+    def test_changed_depth_after_camera_load_and_malformed_samples(self):
+        scene, _ = self.grid_scene()
+        initial = self.depth.read_bytes()
+        verified = scene.read_depth(self.name)
+        self.assertEqual(verified[6, 11], 7.)
+        self.depth.write_bytes(initial[:-4] + np.array([15], '<f4').tobytes())
+        with self.assertRaisesRegex(ValueError, 'depth changed'):
+            scene.read_depth(self.name)
+        for data in (initial[:-4], initial + b' ', initial[:-4] + np.array([np.nan], '<f4').tobytes()):
+            self.depth.write_bytes(data)
+            scene.depths[self.name]['z_sha'] = sha(self.depth)
+            with self.subTest(length=len(data)), self.assertRaisesRegex(ValueError, 'depth'):
+                scene.read_depth(self.name)
+
+    def test_sources_expiring_during_a_pass_cannot_publish_a_receipt(self):
+        import observation
+        import votes
+        scene, _ = self.grid_scene()
+        survey = scene.work/'survey.json'
+        domain = scene.out/'domain.json'
+        survey.unlink()
+        domain.unlink()
+        fusion = scene.root/'fusion.json'
+        verified = fusion.read_bytes()
+        grab = observation.grids_from_depth
+
+        def changed(*args):
+            fusion.write_bytes(verified + b' ')
+            return grab(*args)
+
+        with patch.object(observation, 'grids_from_depth', side_effect=changed):
+            with self.assertRaisesRegex(ValueError, 'during gridding'):
+                observation.survey(scene, [0, 4, 0, 2])
+        self.assertFalse(survey.exists())
+        fusion.write_bytes(verified)
+        observation.survey(scene, [0, 4, 0, 2])
+        video = scene.video
+        cloud = scene.work/'cloud.npz'
+
+        def switched(name):
+            cloud.write_bytes(cloud.read_bytes() + b' ')
+            return video(name)
+
+        with patch.object(scene, 'video', side_effect=switched):
+            with self.assertRaisesRegex(ValueError, 'measured grid'):
+                votes.fuse(scene)
+        self.assertFalse(domain.exists())
+
+    def test_grid_shape_and_single_open_are_independent(self):
+        scene = Scene(self.root, check=False)
+        scene.shape = (2, 1)
+        with self.assertRaisesRegex(ValueError, 'summary'):
+            water_survey.read_grid(scene)
+        scene.shape = (1, 2)
+        path = scene.work/'cloud.npz'
+        actual, digest = water_survey.read_grid(scene)
+        check = water_survey._checked
+
+        def replace(root, verified):
+            record = check(root, verified)
+            other = dict(actual, z=actual['z'] + 1.5)
+            np.savez(path, **other)
+            return record
+
+        with patch.object(water_survey, '_checked', side_effect=replace):
+            grid, current = water_survey.read_grid(scene)
+        self.assertEqual(current, digest)
+        np.testing.assert_array_equal(grid['z'], [[0., 0.]])
+        with self.assertRaisesRegex(ValueError, 'measured grid'):
+            water_survey.read_grid(scene)

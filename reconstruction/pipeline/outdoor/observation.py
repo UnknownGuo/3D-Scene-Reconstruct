@@ -35,9 +35,14 @@ class Scene:
             self.hashes = {name: row['sha256'] for name, row in self.mask_rows.items()}
         from scene_pipeline.calibration import checked_depth, verify_fusion
         self.depths = frame_index(checked_depth(self.root)['frames'], self.fs, 'depth.json')
+        self.point_source = None
+        self.survey_sources = None
         if check:
+            from scene_pipeline import water_survey
+            self.survey_sources = water_survey.inputs(self.root, extent=False)
             rec=load(self.root/'fusion.json')
             verify_fusion(self.root, rec)
+            self.point_source = rec["cloud"]
             plan=load(self.root/'dense_plan.json')
             require(plan['images']==self.names and plan['source']==self.source['digest'] and plan['alignment']==sha(self.root/'alignment.json'),'plan mismatch')
             for n, row in self.depths.items():
@@ -51,7 +56,18 @@ class Scene:
         self.o=np.array([b[0],b[2]],float)
         self.shape=(int(2*(b[3]-b[2])),int(2*(b[1]-b[0])))
         self.size=int(np.prod(self.shape))
-    def read_depth(self,n):return depth(self.depth/(n+'.geometric.bin'))
+    def read_depth(self,n):
+        from io import BytesIO
+        payload = (self.depth/(n+'.geometric.bin')).read_bytes()
+        require(hashlib.sha256(payload).hexdigest() == self.depths[n]['z_sha'], 'depth changed')
+        w, h = self.fs[n][-2:]
+        with BytesIO(payload) as stream:
+            stream.name = 'depth map ' + n
+            offset = map_payload_offset(stream, w, h, 1)
+        require(len(payload) == offset + w*h*4, 'depth map size changed')
+        data = np.frombuffer(payload, '<f4', offset=offset).reshape(h,w)
+        require(np.isfinite(data).all(), 'non-finite depth')
+        return data
     def packet(self,n):
         path = self.mask_dir / (Path(n).stem + '.npz')
         w, h = self.fs[n][-2:]
@@ -66,8 +82,21 @@ class Scene:
         dd,A=self.packet(n)
         return D,pic,masks((h,w),dd,False),A
     def points(self):
-        v=PlyData.read(self.cloud,mmap=True)['vertex']
-        return np.stack([v[q] for q in ('x','y','z')],1),np.stack([v[q] for q in ('red','green','blue')],1)
+        # Read the bytes checked against the original fusion manifest.
+        # PLY needs a real file descriptor for vectorized mapped reads.
+        from tempfile import TemporaryFile
+        require(self.point_source is not None, 'unverified point cloud')
+        digest = hashlib.sha256()
+        with self.cloud.open('rb') as source, TemporaryFile() as snapshot:
+            while block := source.read(1024*1024):
+                digest.update(block)
+                snapshot.write(block)
+            require(digest.hexdigest() == self.point_source, 'point cloud changed')
+            snapshot.seek(0)
+            v = PlyData.read(snapshot, mmap=True)['vertex']
+            xyz = np.stack([v[k] for k in ('x','y','z')], axis=1)
+            rgb = np.stack([v[k] for k in ('red','green','blue')], axis=1)
+            return xyz, rgb
     def geo(self,s):
         require(s==self.key,'scene mismatch')
         return self.d,self.approved,self.cloud,self.depth,self.fs
@@ -173,6 +202,7 @@ def survey(q,override=None):
     from scene_pipeline import water_survey
     check_view_count(len(q.names))
     sources = water_survey.inputs(q.root, extent=False)
+    require(sources == q.survey_sources, 'survey inputs changed after verification')
     f,num,rgb=cloud_grid(q,override)
     sources['geometry/extent.json'] = sha(q.work/'extent.json')
     log('cloud gridded',q.bounds,q.shape)

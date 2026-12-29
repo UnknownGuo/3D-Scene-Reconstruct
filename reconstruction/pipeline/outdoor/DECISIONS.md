@@ -491,3 +491,11 @@
 按地图的生产阶段从当前票面重建初选或复筛结果。复用 [NumPy array_equal](https://numpy.org/doc/stable/reference/generated/numpy.array_equal.html)（BSD 三条款）的逐格比较，另验类型与有序账本字段。与单看原有 [file_digest](https://docs.python.org/3/library/hashlib.html#hashlib.file_digest) 记录（PSF）相比，在脱离调度的装配入口多一次计算，能核对本批记录是否由本票面产生。复筛仍排除仅供展示、受数值库影响的斜率拟合统计。
 
 两组位置互换、两阶段和对照共 104 项。只验池内账本漏 96 项，检查候选归属后漏 64 项，复用宽容旧岸证缓存的复算仍漏 12 项，完整阶段检查 96 项全拒、8 项合法通过。合法与单件错位对照执行真实装配和几何入口，其他变体检到算子启动前。旧输入的兼容阅读不授予新装配权限。
+
+### CP03.2a · C 把校验与读取放在同一份输入上 [通用规则]
+
+点云在场景打开之后、格网生成时短暂被另一份等点数等范围的点云替换，结束前又恢复，会把两种边岸在补水中的 72 和 0 格互换。此例要求外部并发改写。两个测区各做平、高对照，打开时、解析前、深度采样时和投票时分别换件，另保留原件对照。共 20 项。解析前把路径原子替换时，即使读取前重算摘要，仍有 4 组裁决反转。用同一快照校验与解析保住 4 组对照和 4 组已取得正确快照的解析，其余 12 组在受影响的凭据生成前报错。与测量和投票的收尾检查共同使用。
+
+沿用 [plyfile](https://python-plyfile.readthedocs.io/en/latest/usage.html) 1.1.5（现有 GPLv3 依赖，本次不分发包）。对比 [BytesIO](https://docs.python.org/3/library/io.html#io.BytesIO) 和 [TemporaryFile](https://docs.python.org/3/library/tempfile.html#tempfile.TemporaryFile)（PSF）。大点云采用匿名临时文件，拷贝时流式计算摘要，保留映射解码，需要临时空间约一个点云。实测约 232 万点逐项字节流解析 23.34 秒，私有映射 0.41 秒。三种规模到约 2890 万点均与原读法的坐标、颜色数组逐字节一致。计时受缓存影响，不推断原读法更慢。单帧深度用 [NumPy frombuffer](https://numpy.org/doc/stable/reference/generated/numpy.frombuffer.html)（BSD 三条款）只读逐帧快照，核对来源、长宽、长度及有限性。未改变相机配准、解算方法或判据。完成后的文件仍需由上游保管。
+
+另将两项来源检查的空占位夹具换为合法空水域并保留原断言，避免前置判据缺失时只检测到下游读文件异常。原 27、16、本轮 7、11 项定向判据变异均由断言检出。
