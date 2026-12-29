@@ -543,7 +543,7 @@ def run(root,dest,tag):
     changes,items,ref,parts,raw=plan(root,tag,for_write=True)
     base=root/'assembly'
     a,w,p,g,mat=parts
-    if mapped and 'quality' in inputs:
+    if inputs is not None and 'quality' in inputs:
         _, _, reports = water_state.quality(root, inputs['parent']['Scene.blend'], a)
         require(reports == inputs['quality'], 'quality changed before water write')
     old=load(base/'water.json')

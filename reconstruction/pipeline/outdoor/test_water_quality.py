@@ -178,3 +178,20 @@ class Baseline(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'quality'):
                 water_review.run(self.parent, other, 'water')
         self.assertFalse((other/'surface.json').exists())
+
+    def test_reopen_checks_both_footprints_for_both_change_directions(self):
+        # A stem adds a keep-out beyond the original built footprint.
+        base = self.f.out
+        save(base/'inventory.json', [dict(cls='tree', center=[1.25, 1.25])])
+        save(base/'coarse.json', dict(load(base/'coarse.json'), inventory=sha(base/'inventory.json')))
+        self.stage()
+        with patch.object(check, 'check_occupants', wraps=check.check_occupants) as occupants:
+            self.inspect()
+        occupants.assert_called_once()
+        built, solid, add, retire = occupants.call_args.args
+        np.testing.assert_array_equal(built, np.load(base/'built.npy'))
+        self.assertTrue(solid[2, 2] and not built[2, 2])
+        np.testing.assert_array_equal(solid, arrays(self.out/'water_evidence.npz')['solid'])
+        np.testing.assert_array_equal(add, self.f.example.target)
+        self.assertFalse(retire.any())
+        self.assertEqual(self.reopen()[0]['added'], 24)
