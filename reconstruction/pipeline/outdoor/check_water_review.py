@@ -17,6 +17,11 @@ def check_levels(level, delta):
             and np.array_equal(level[used], target[used]), 'wrong provisional level')
 
 
+def check_occupants(built, solid, a, b):
+    require(not np.any(built & (a | b)),'new overlap with building')
+    require(not np.any(solid & (a | b)), 'changed surface at protected object')
+
+
 def replay(root, out, proof, delta, new, materials):
     require(not delta['adjust'].any(), 'adjustment disabled')
     expected, items, ref, parts, raw = review.plan(root, proof['tag'], for_write=True)
@@ -101,7 +106,7 @@ def inspect(site,parent,child):
     require(np.all(new['src'][b]==4) and np.isfinite(new['h'][b]).all() and np.all(new['level'][a]==d['plane'][a]),'wrong provisional surface')
     require(np.all(d['observations'][a]>=8) and np.all(5*d['wet'][a]>=3*d['observations'][a]) and
             np.all(d['directions'][a]>=3) and np.all(d['auxiliary'][a]>=3) and np.all(d['detector'][a]>=3),'unsupported extension')
-    require(not np.any(np.load(out/'built.npy') & a),'new overlap with building')
+    check_occupants(np.load(out/'built.npy'), d['solid'], a, b)
     o = load(base/'qa.json')
     z, checked['assembly/qa.json'] = read_layer(out/'qa.json')
     checked['assembly/Scene.blend'] = z['sha']

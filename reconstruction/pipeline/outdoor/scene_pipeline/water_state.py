@@ -59,6 +59,7 @@ def check_parent(out, land, height, materials):
 
 def buildings(out, blocked):
     """Use the same polygon union and pixel convention as both building writers."""
+    import shapely as sh
     from builders import objects
     from scene_pipeline.buildings.inventory import footprint
 
@@ -68,6 +69,11 @@ def buildings(out, blocked):
         require(read_layer(out/'coarse.json')[0]['inventory'] == digest, 'coarse inventory changed')
     group = [r for r in records if r['cls'] == 'building']
     if group:
-        expected = objects.raster(footprint(group), blocked.shape)
+        poly = footprint(group)
+        expected = objects.raster(poly, blocked.shape)
         require(not (expected & ~blocked).any(), 'lost building protection')
+        # Integer boundary rounding can omit a centre inside an
+        # oblique wall. Add that exact test to the local veto only.
+        y, x = np.ogrid[:blocked.shape[0], :blocked.shape[1]]
+        blocked |= sh.intersects_xy(poly, .5*(x+.5), .5*(y+.5))
     return records

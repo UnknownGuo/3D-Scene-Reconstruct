@@ -253,3 +253,26 @@ class Assembly(unittest.TestCase):
             archive.writestr('w.npy', archive.read('w.npy'))
         with self.assertRaisesRegex(ValueError, 'duplicate'):
             water_state.read_layer(path)
+
+    def test_material_approval_follows_the_exact_child(self):
+        _, _, road = self.parent()
+        child = self.staged()
+        site = child.parent.name
+        out = child/'assembly'
+        receipt = out/'coarse.json'
+        original = load(receipt)
+        self.assertEqual(original['water_inputs'],
+                         water_state.materials_signature(arrays(out/'materials.npz')))
+        wrong = load(self.out/'coarse.json')['water_inputs']
+        self.assertNotEqual(original['water_inputs'], wrong)
+        save(receipt, dict(original, water_inputs=wrong))
+        with self.assertRaisesRegex(ValueError, 'assembly changed'):
+            checker.inspect(site, self.root.name, child.name)
+        self.assertFalse((child/'diagnostics/water_checked.json').exists())
+        save(receipt, original)
+        checker.inspect(site, self.root.name, child.name)
+        accepted, _ = coarse_reader.water_receipts(child, sha(out/'Scene.blend'))
+        self.assertEqual(accepted['added'], 20)
+        self.assertEqual(accepted['direct_preserved'], 4)
+        np.testing.assert_array_equal(arrays(out/'water_evidence.npz')['add'],
+                                      self.example.target & ~road)

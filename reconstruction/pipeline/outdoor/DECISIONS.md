@@ -533,3 +533,9 @@
 比较 [Shapely 格心判定](https://shapely.readthedocs.io/en/stable/reference/shapely.contains_xy.html) 与两种装配路径共用的[多边形合并](https://shapely.readthedocs.io/en/stable/reference/shapely.union_all.html)和 [OpenCV 栅格化](https://docs.opencv.org/4.x/d6/d6e/group__imgproc__draw.html)。288 个解析矩形中 281 个的格心法和既有保护定义有差异，共少覆盖 2,567 格，多 12 格。核实原保护下限采用装配原规则，格心落在多边形内但栅格未覆盖的部分另查。沿用现有 Shapely 2.2（BSD，GEOS 为 LGPL）、OpenCV 5（Apache 2.0），增加每批一次足迹重建。两种原生装配布局 36 项，22 项错件全部在计划阶段拒绝，14 项合法均保留，含两次高岸零新增。前版错件有 18 项能签收。这组试验使用真实格网投票、初装、复筛、实体和写入，图像及场景复开摘要为合成输入。
 
 再次打开文件取摘要，会把回放后换入的新内容错误计入。对比 [文件摘要](https://docs.python.org/3/library/hashlib.html#hashlib.file_digest) 与一次读取后[内存解码](https://docs.python.org/3/library/io.html#io.BytesIO)并在签收前复验，采用后者（Python PSF、NumPy BSD 三条款），临时多持有一份当前压缩层。既验内容也验回放时使用的字节，场景、装配、质检、台账及父件随签收核对。两个布局 120 项中，旧版 108 项外部换件有 48 项产生签收，其中 10 项可被读者采用。现全部在签收前拒绝，12 次合法复开不变。该试验在规定边界注入单次外部替换，不宣称多文件具有任意并发事务保护。另核裸帧名、使用其他批计划时的来源、已开场景撤去测格和标定的负例。20 项变异逐一命中。复核 634 项格网、七景同源投票重筛与前版一致。
+
+### CP03.2a · C 补上参考格心落入斜墙的保护 [通用规则]
+
+装配原掩膜完整仍不一定覆盖建筑内所有格心。实景两处、五次重算共 15 个装配层，格心在建筑内而原保护未标记的 24 次差异对应 7 个位置，均非水格、无复核候选票也未被投影调度。另造 12 与 16 帧两种布局，7 种角度、两个偏移和两个方向，使用原生几何生成有效建筑，解析半平面和独立四邻遍历给真值。56 项中，旧结果 48 项正确，8 项各多写 1 格且通过签收。只要边斜过格心就可能重现，未观察到实际场景发生误写。
+
+对照 [Rasterio 栅格策略](https://rasterio.readthedocs.io/en/stable/api/rasterio.features.html#rasterio.features.rasterize) 的整格触碰与格心规则，既有保护下限加 [Shapely intersects_xy](https://shapely.readthedocs.io/en/stable/reference/shapely.intersects_xy.html) 判断。没有引入 Rasterio/GDAL（BSD/宽松许可），沿用已安装 Shapely 2.2，增加整景布尔网格和一次矢量判定。对照四邻扩一格会额外挡住 298 个合法格，未采用。现 56 项逐格正确，3,580 格合法新增全保留，覆盖 0。内部空院保留，确实触墙的格心受保护。复开核验原保护与本次实体保护均未被新增或撤回穿越，8 项变异均命中。仅改变复核时实体禁写范围，不改装配、建筑、道路和首轮水面。完整体素相交和物理水力关系未验证。
