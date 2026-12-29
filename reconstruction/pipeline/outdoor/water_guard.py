@@ -49,6 +49,7 @@ def _screen_plan(root):
         surface=sha(X/'continuity.py'), guard=sha(__file__),
         ledger=sha(X/'scene_pipeline/water_ledger.py'), regions=sha(X/'scene_pipeline/water_regions.py'),
         shores=sha(X/'scene_pipeline/water_shores.py'), crests=sha(X/'scene_pipeline/water_crests.py'),
+        paths=sha(X/'scene_pipeline/water_paths.py'),
         purpose='Development after baseline. Identical cameras, depths, scores. No query images.')
 
 

@@ -7,11 +7,7 @@ row. No missing elevation is ever interpolated into the height plane.
 import numpy as np
 from scipy import ndimage as nd
 
-# Original upper excursion in metres and shore radius in half-metre cells.
-ABOVE_M = .47
-EDGE_CELLS = 3
-# A two-sided interruption can use one shore radius from each end.
-SPAN = 2*EDGE_CELLS
+from .water_paths import ABOVE_M, EDGE_CELLS, SPAN, _sustained, missing_ridge
 
 
 def _crest(z, active):
@@ -300,24 +296,6 @@ def _relief(z, valid):
         return valid & (z > limit + ABOVE_M)
 
     return supported(peaks), supported(strong)
-
-
-def _sustained(mask):
-    """Require a continuous run through this cell, not a nearby peak.
-
-    Count forwards and backwards for at most a support span. For a
-    shorter scan the chain must span the entire array in this direction.
-    """
-    if not mask.any():
-        return mask
-
-    def depth(a):
-        length = a.astype(np.uint8)
-        for _ in range(min(len(a)-1, SPAN)):
-            length[1:] = a[1:] * (1 + nd.maximum_filter1d(length[:-1], 3, axis=1))
-        return length
-
-    return mask & (depth(mask)+depth(mask[::-1])[::-1] > min(len(mask), SPAN+1))
 
 
 def _opposite_sections(peaks, valid, measured):
@@ -697,6 +675,11 @@ def crest_cuts(area, valid, z, min_cells):
     for end_mask, wall, adjacent in ((end.T, row, flank), (straight.T, col, side)):
         aligned = np.zeros_like(wall)
         aligned[1:-1] = wall[:-2] & wall[1:-1] & wall[2:]
+        if len(wall) >= EDGE_CELLS:
+            # A crest reaching the boundary lacks an outer witness.
+            # Use the next inward step, allowing one lateral move.
+            for i, j, k in ((0, 1, 2), (-1, -2, -3)):
+                aligned[i] = wall[i] & wall[j] & nd.maximum_filter1d(wall[k], 3)
         end_mask &= ~(adjacent & nd.maximum_filter1d(aligned, 3, axis=1))
     gap = straight | end.T
     top, low, arc, long_arc = _profiles(high, valid, z, measured, strong)
@@ -733,6 +716,10 @@ def crest_cuts(area, valid, z, min_cells):
         for cuts, bridge, bank in ((complete, vlink, floor), (complete.T, hlink, floor.T)):
             cuts[1:-1] &= ~(bridge[1:-1] & bank[:-2] & bank[2:])
     surface = complete | (((local & ~valley) | joint) & ~basin)
+    spine = (missing_ridge(high, row, valid, surface, z)
+             | missing_ridge(ridge, col, valid.T, surface.T, z.T).T)
+    gap |= spine
+    surface |= spine
     cut = area & (surface | _interior_tops(surface & valid, z, valid))
     sustained = cut & ~valid & (gap | long_arc | long_turn.T | corner)
     # Only measured, complete sections may connect two parts of
