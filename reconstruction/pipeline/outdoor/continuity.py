@@ -53,12 +53,42 @@ def grow_valid(anc,veg,d,p,water):
     require(np.array_equal(new[old],anc[old]) and not np.any(plant&~np.isfinite(new)),'new observations changed prior evidence')
     require(not (change&water).any(),'crossed water')
     return new,plant,dict(new_anchors=change.sum(),vegetated=(change&leaf).sum(),previous=old.sum(),direct=int(smooth.sum()),seeds=seed.sum(),eligible=can.sum(),spread=stats((f[2]-f[0])[change]))
+
+
+def _screen_support(d, p, wet, masks):
+    """Keep both measured supports from the same grade and elevation plane.
+
+    Releasing a wet patch changes the input to the local roughness filter.
+    Even a dry neighbour can lose support. Replay the initial exclusion
+    before growing the active terrain. Never recover a display height.
+    """
+    current, cover = terrain.measure(d, p, wet)
+    if 'disputed' not in masks:
+        return current, cover, 0
+    disputed = masks['disputed']
+    retained = masks['w'] > 0
+    require(disputed.dtype == bool and disputed.shape == wet.shape
+            and not (disputed & retained).any()
+            and np.array_equal(wet, retained | masks['un'])
+            and 'initial_body' in masks
+            and np.array_equal(masks['initial_body'] > 0, retained | disputed),
+            'screened terrain exclusion')
+    if not (disputed & ~wet).any():
+        return current, cover, 0
+    previous, vegetation = terrain.measure(d, p, wet | disputed)
+    restored = np.isfinite(previous) & ~np.isfinite(current)
+    current[restored] = previous[restored]
+    cover[restored] = vegetation[restored]
+    return current, cover, int(restored.sum())
+
+
 def updated(q,out):
     S=builders.scope(q,out)
     if out.name=='assembly':
         def measure(d,p,wet):
-            old,veg=terrain.measure(d,p,wet)
+            old, veg, recovered = _screen_support(d, p, wet, arrays(out/'water.npz'))
             a,v,info=grow_valid(old,veg,d,p,wet)
+            info['restored_anchors'] = recovered
             save(out/'continuity.json',info);log('measured continuity',info)
             return a,v
         S.terrain=clone(terrain,rect=lambda s:q.bounds,folder=lambda s:out,measure=measure,sites=(q.key,))

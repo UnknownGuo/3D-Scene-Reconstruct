@@ -48,6 +48,8 @@ def _screened_map(folder):
         plan = load(variant) if variant.is_file() else {}
         if 'guard' in plan:
             require(plan['guard'] == sha(__file__), 'changed water guard')
+            if 'surface' in plan:
+                require(plan['surface'] == sha(continuity.__file__), 'changed terrain support')
             require(not folder.is_symlink(), 'screened batch must own its water map')
             return True
         if not plan and not folder.is_symlink():
@@ -79,6 +81,7 @@ def verify_assembly_water(folder):
     if screened:
         raw, initial = _screen(raw, initial, plane, candidate, history)
     _verify_native(codes, ledger, raw, initial, screened, assembly=True)
+    return screened
 
 
 def screen(codes, log0, p):

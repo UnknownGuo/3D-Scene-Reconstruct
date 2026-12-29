@@ -50,7 +50,11 @@ def build(q, *, scope_fn=None):
         from scene_pipeline.water_survey import check_map
         from water_guard import verify_assembly_water
         check_map(q)
-        verify_assembly_water(q.out)
+        if verify_assembly_water(q.out):
+            # A direct rebuild must use the same supports as water_guard.
+            from continuity import updated
+            require(scope_fn is None or scope_fn is updated, 'screened terrain scope')
+            scope_fn = updated
     return _assembly.assemble(
         q,
         inputs=inputs,
