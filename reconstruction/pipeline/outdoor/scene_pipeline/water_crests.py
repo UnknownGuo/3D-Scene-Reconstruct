@@ -378,7 +378,9 @@ def _troughs(trough, chain, area, valid, z, min_cells):
         ids = np.unique(labels[viable])
         centre = nd.median(z[viable], labels[viable], ids)
         reference[viable] = z[viable] <= centre[np.searchsorted(ids, labels[viable])] + ABOVE_M
-    return viable, chain | viable | continued, reference
+    # Chain length alone cannot make a high notch the floor of a
+    # viable lower trough. Keep chain support for small fragments.
+    return viable, ((chain | continued) & ~viable) | reference, reference
 
 
 def _corner_void(upright, across, z, valid):
@@ -422,7 +424,7 @@ def _basin_floor(reference, ridge, z, valid, wet, min_cells):
     floor = nd.minimum_filter(np.where(valid, z, np.inf),
                               footprint=nd.generate_binary_structure(2, 1))
     bottom = wet & valid & ~ridge & (z <= floor+ABOVE_M)
-    # A single unsupported cell can separate two observed parts of a
+    # Unsupported cells can separate two observed parts of a
     # narrow turn. Only allow the same unresolved pass as the physical
     # grid, and never treat it as an extra measured return.
     gap = wet & ~ridge & ~valid
@@ -433,7 +435,15 @@ def _basin_floor(reference, ridge, z, valid, wet, min_cells):
         # neighbouring floor. Apply the measured step limit to all its contacts.
         lo = nd.minimum_filter(np.where(bottom, z, np.inf), footprint=faces)
         hi = nd.maximum_filter(np.where(bottom, z, -np.inf), footprint=faces)
-        gap &= hi-lo <= ABOVE_M
+        # Adjacent missing cells will be traversed as one gap below.
+        # Decide on the full connected opening before joining either bank.
+        keys, count = nd.label(gap, faces)
+        bottom_at_gap = np.full(count+1, np.inf)
+        top_at_gap = np.full(count+1, -np.inf)
+        labels = keys[gap]
+        np.minimum.at(bottom_at_gap, labels, lo[gap])
+        np.maximum.at(top_at_gap, labels, hi[gap])
+        gap[gap] = (top_at_gap-bottom_at_gap <= ABOVE_M)[labels]
     area, n = nd.label(bottom | gap)
     witnessed = np.bincount(area[reference], minlength=n+1) > 0
     enough = np.bincount(area[bottom], minlength=n+1) >= min_cells

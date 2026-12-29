@@ -892,3 +892,50 @@ class Crests(unittest.TestCase):
         for h in (0., .46, .48, 1.75):
             actual = _basin_floor(target, ~water, h*target, valid, water, 24)
             np.testing.assert_array_equal(actual, floor & (h <= .46))
+
+    def test_high_notch_cannot_borrow_a_lower_transverse_trough(self):
+        for k in range(4):
+            for flip in (1, -1):
+                y, x = np.rot90(np.indices((25, 25))[:, :, ::flip], k, axes=(1, 2))
+                edge = 12 + abs(y-12)//2
+                dam = (x >= edge) & (x < edge+2)
+                notch = (x == 13) & ((y == 13) | (y == 14))
+                for h, dip in ((1.75, 3.4), (.30, 3.4), (0., 0.)):
+                    for full in (False, True):
+                        with self.subTest(k=k, flip=flip, h=h, dip=dip, full=full):
+                            votes = ~dam | notch | full
+                            z = np.where(dam, 4., h*(x >= edge+2))
+                            z[notch] = dip
+                            p = plane(z, votes)
+                            p['v'][~votes] = [8, 0, 8, 8, 0, 0, 0, 0]
+                            if dip == 0.:
+                                self.check_grids(p, (~dam | notch).astype(int), [0.], np.zeros_like(dam))
+                            else:
+                                self.check_grids(p, (x < edge)+2*(x >= edge+2), [0., h],
+                                                 np.zeros_like(dam))
+
+    def test_connected_missing_returns_cannot_join_distinct_floors(self):
+        y, x = np.indices((25, 25))
+        edge = 12 - np.minimum(abs(y-7), 4)
+        a, b = x < edge, x >= edge+4
+        gap = np.zeros_like(a)
+        gap[(6, 7, 7, 10, 17), (10, 10, 11, 8, 12)] = True
+        z = np.where(a, 0., np.where(b, 1.75, 4.))
+        z[gap] = np.nan
+        for k in range(4):
+            for flip in (1, -1):
+                h, valid, labels = (np.rot90(v[:, ::flip], k) for v in (z, ~gap, a+2*b))
+                with self.subTest(k=k, flip=flip):
+                    self.check_grids(plane(h, good=valid), labels, [0., 1.75], np.zeros_like(gap))
+
+    def test_neighbouring_gaps_only_link_compatible_measured_contacts(self):
+        from scene_pipeline.water_crests import _basin_floor
+        y, x = np.indices((10, 20))
+        base = (x < 10) | ((x == 10) & (y == 4))
+        gap = (y == 5) & ((x == 10) | (x == 11))
+        tip = ((x == 12) & ((y == 5) | (y == 6))) | ((x == 11) & (y == 6))
+        valid = base | tip
+        wet = valid | gap
+        for h in (0., .46, .48, 1.75):
+            actual = _basin_floor(tip, ~wet, h*tip, valid, wet, 24)
+            np.testing.assert_array_equal(actual, valid & (h <= .46))
