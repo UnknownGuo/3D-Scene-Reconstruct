@@ -41,6 +41,101 @@ _CELL_COST = SPAN+2
 _UNREACHED = SPAN**3*_CELL_COST + (SPAN+1)*SPAN + 1
 
 
+_LINE = np.array([[0, 0, 0], [1, 1, 1], [0, 0, 0]], bool)
+
+
+def _advance(front, nodes):
+    """From the preceding row touch any cell, then traverse that whole run."""
+    follow = np.zeros_like(nodes)
+    touched = nodes[1:] & nd.maximum_filter1d(front[:-1], 3, axis=1)
+    if touched.any():
+        follow[1:] = nd.binary_propagation(touched, _LINE, mask=nodes[1:])
+    return follow
+
+
+def _measured_arms(peaks, required):
+    """Count consecutive measured rows on a common ridge of any width."""
+    length = min(len(peaks), required)
+
+    def depth(rows):
+        total = rows.astype(np.uint8)
+        front = rows
+        for _ in range(length-1):
+            front = _advance(front, rows)
+            if not front.any():
+                break
+            total += front
+        return total
+
+    return peaks & (depth(peaks)+depth(peaks[::-1])[::-1] > length)
+
+
+def _distance(sections, arms):
+    """Consecutive absent cross sections since the nearest measured arm."""
+    dist = np.zeros_like(arms, np.uint8)
+    front = arms
+    for k in range(1, SPAN+1):
+        front = _advance(front, sections) & (dist == 0)
+        if not front.any():
+            break
+        dist[front] = k
+    return dist
+
+
+def _spanning(sections, arms):
+    """Visible returns on both sides along one directed sequence."""
+    a = _distance(sections, arms)
+    b = _distance(sections[::-1], arms[::-1])[::-1]
+    return (a > 0) & (b > 0) & (a+b <= SPAN+1)
+
+
+def _ambiguous_flanks(arms, void):
+    """Protect low passages bracketed by interruptions.
+
+    If only a single return separates two voids, neither has two
+    visible flanks. For longer runs look at the actual overlap of
+    the two measured sections above and below, not their bounding box.
+    """
+
+    broken = np.zeros_like(void)
+    for v, out in ((void, broken), (void[:, ::-1], broken[:, ::-1])):
+        out[:, 2:] |= v[:, :-2] & ~v[:, 1:-1] & v[:, 2:]
+    section = np.zeros_like(arms)
+    section[1:-1] = arms[:-2] & arms[2:]
+    island = nd.binary_fill_holes(void, _LINE) & ~void
+    if (section & island).any():
+        hit = nd.binary_propagation(void & nd.maximum_filter1d(section, 3, axis=1), _LINE, mask=void)
+        touching = nd.binary_propagation(island & section, _LINE, mask=island)
+        flank = touching & nd.maximum_filter1d(void & ~hit, 3, axis=1)
+        # Two unrelated pairs of arms can support separate cuts.
+        # A fully covered run, or a flank without its own support,
+        # can instead be a real opening across the same ridge.
+        partial = nd.binary_propagation(touching & ~section, _LINE, mask=touching)
+        alone = nd.binary_propagation(flank, _LINE, mask=touching)
+        broken |= nd.maximum_filter1d((touching & ~partial) | alone, 3, axis=1)
+    return broken
+
+
+def _uncertain(arms, clear, valid, current, uniform):
+    """Hold a short interruption joining arms of possibly different widths."""
+    void = ~valid
+    broken = _ambiguous_flanks(arms, void)
+    # Each end must be within one span of its measured flank.
+    broad = nd.minimum_filter1d(void, 2*SPAN+1, axis=1, mode='constant')
+    unsafe = nd.binary_propagation(void & (broad | broken | ~clear), _LINE, mask=void)
+    gap = void & ~unsafe
+    if not gap.any():
+        return gap
+    span = _spanning(gap, arms)
+    if not span.any():
+        return span
+    # Prefer a narrower continuous path if it already connects two
+    # arms with locally sustained width. Do not widen such a cut.
+    roots = nd.binary_propagation(uniform & arms, _LINE, mask=arms)
+    before = _spanning(span & current, roots)
+    return span & ~nd.binary_propagation(before, _LINE, mask=span)
+
+
 def _starts(mask):
     """Width at the left endpoint of each eligible, contiguous section."""
     change = np.diff(mask.astype(np.int8), axis=1, prepend=np.int8(0), append=np.int8(0))
@@ -180,10 +275,13 @@ def missing_ridge(peaks, known, valid, current, z):
     # A group of voids can connect isolated noise peaks. Demand a
     # measured chain spanning the two shore radii with a shared centre,
     # within longitudinal and transverse reach of the proposed gap.
-    evidence = _sustained(peaks, required=2*EDGE_CELLS-1)
-    if not evidence.any() and not _sustained(peaks, SPAN, 2*EDGE_CELLS-1).any():
+    evidence = _measured_arms(peaks, required=2*EDGE_CELLS-1)
+    if not evidence.any():
         return cut
     nearby = nd.maximum_filter(evidence, (2*SPAN+1, 2*EDGE_CELLS+1))
+    # Support must also be reachable along this ridge. Separate
+    # ridges across observed low cells cannot supply an end each.
+    nearby &= nd.binary_dilation(evidence, np.ones((3, 3), bool), iterations=SPAN, mask=peaks | ~valid)
     held = _starts(peaks | known)
     # A sampled ridge on the last column has only one visible drop.
     # Such tips still need the same longitudinal path as inner sections.
@@ -200,6 +298,7 @@ def missing_ridge(peaks, known, valid, current, z):
     clear = ~nd.maximum_filter1d(peaks | shoulder, 5, axis=1)
     missing = ~valid
     absent_width = _starts(missing)
+    uniform = np.zeros_like(valid)
     fresh = (~current).astype(np.int16)
     # Two returns on each side and the intervening cross section must
     # agree. Include the actual width of the interruption in this test.
@@ -225,6 +324,7 @@ def missing_ridge(peaks, known, valid, current, z):
             void[:, :1-width] &= clear[:, width-1:]
         if not void.any():
             continue
+        uniform |= _sustained(observed, width, EDGE_CELLS)
         seen = _flanks(void, valid, width)
         path = _links(observed, start, void, seen, fresh*_CELL_COST)
         exact = (absent_width == width) & void
@@ -244,7 +344,7 @@ def missing_ridge(peaks, known, valid, current, z):
             supported = nearby.copy()
             supported[:, :1-width] &= nearby[:, width-1:]
         if ((seen & exact & ~path) | (path & exact & ~supported)).any():
-            anchor = _sustained(observed, width, 2*EDGE_CELLS-1)
+            anchor = observed & evidence
             # A sharp turn can put both ends on one side. In that
             # case require two individually sustained measured arms
             # and a complete missing section with visible flanks.
@@ -256,4 +356,4 @@ def missing_ridge(peaks, known, valid, current, z):
         cut |= path
         for j in range(1, width):
             cut[:, j:] |= path[:, :-j]
-    return cut
+    return cut | _uncertain(evidence, clear, valid, current | cut, uniform)
