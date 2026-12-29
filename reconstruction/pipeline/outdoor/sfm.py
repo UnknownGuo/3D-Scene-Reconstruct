@@ -7,7 +7,7 @@ from scipy.spatial import cKDTree
 from scene_pipeline.match_store import (
     feature_digest, match_counts, require_unsigned, require_unpublished, verify_match_inputs, verify_matches,
 )
-from scene_pipeline.sparse import component_files, inventory, read_sparse, verify_sparse
+from scene_pipeline.sparse import PENDING, component_files, inventory, read_sparse, verify_sparse
 
 
 def pairs(seq):
@@ -55,7 +55,10 @@ def solve(root, photos, seq, receipt, matches_sha):
             save(root / "failure.json", dict(stage="sparse", source=receipt["source"], model_counts=sizes))
             raise ValueError("no reconstructed model")
         files = inventory(sparse, sizes, published=False)
+        approved = {row["name"] for row in seq}
         for key, model in models.items():
+            names = [model.images[i].name for i in model.reg_image_ids()]
+            require(len(names) == len(set(names)) and set(names) <= approved, "foreign image in model")
             # Compare to the actual in-memory solve, never to a reloaded model
             # (the reader can change serialization order).
             reference = Path(staging) / str(key)
@@ -66,7 +69,6 @@ def solve(root, photos, seq, receipt, matches_sha):
         best = max(models, key=lambda i: sizes[str(i)])
         m = models[best]
         ids = {m.images[i].name for i in m.reg_image_ids()}
-        require(ids <= {t["name"] for t in seq}, "foreign image in model")
         record = dict(source=receipt["source"], matches_sha=matches_sha, files=files, index=best,
                       model_counts=sizes, registered=len(ids), total=len(seq),
                       missing=[t["name"] for t in seq if t["name"] not in ids],
@@ -74,6 +76,8 @@ def solve(root, photos, seq, receipt, matches_sha):
                       mean_reprojection_px=m.compute_mean_reprojection_error(),
                       mean_track=m.compute_mean_track_length())
         save(sparse / "manifest.json", record)
+        # Separate, transient commit record for the rename-to-receipt interval.
+        save(root / PENDING, {"manifest": sha(sparse / "manifest.json")})
         sparse.rename(root / "sparse")
 
 
@@ -136,6 +140,7 @@ def extract(root,src):
     # between the directory rename and publication of the public receipt.
     record, _ = verify_sparse(root, src["digest"], recovering=True)
     save(root / "models.json", record)
+    (root / PENDING).unlink()
     log("sparse", record["registered"], record["total"], record["points"], record["mean_reprojection_px"])
     return read_sparse(root, src["digest"])[0]
 

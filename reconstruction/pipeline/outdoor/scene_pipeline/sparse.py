@@ -2,13 +2,15 @@
 import os
 
 from coreio import load, require, sha
+from .calibration import verify_metric
 from .contracts import SPARSE_OUTPUTS
-from .match_store import verify_match_inputs
+from .match_store import require_unpublished, verify_match_inputs
 from .receipts import successful
 
 
 # The pinned mapper emits the five-file binary COLMAP format, never a mixture
 # of text and binary. Older, unsigned products cannot certify a fresh solve.
+PENDING = ".sparse-pending.json"
 BINARY_FILES = {"rigs.bin", "cameras.bin", "frames.bin", "images.bin", "points3D.bin"}
 
 
@@ -46,7 +48,12 @@ def verify_sparse(root, source, *, recovering=False):
     require(folder.is_dir() and folder.resolve() == folder and regular_file(manifest),
             "missing or linked sparse manifest")
     digest = sha(manifest)
-    if not recovering:
+    if recovering:
+        require_unpublished(root)
+        pending = root / PENDING
+        require(not os.path.lexists(model) and regular_file(pending)
+                and load(pending) == {"manifest": digest}, "changed pending sparse publication")
+    else:
         require(regular_file(model) and sha(model) == digest, "changed sparse model receipt")
     record = load(manifest)
     require(isinstance(record, dict) and record.get("source") == source, "bad model binding")
@@ -75,3 +82,25 @@ def read_sparse(root, source):
     model = pc.Reconstruction(root / "sparse" / str(record["index"]))
     require(verify_sparse(root, source)[1] == bound, "sparse model changed during read")
     return model, bound["sparse/manifest.json"]
+
+
+def verify_alignment(root, source):
+    """Dense reuse and freeze must verify the very same source and handoff."""
+    alignment = root / "alignment.json"
+    record = load(alignment)
+    require(isinstance(record, dict) and record.get("source") == source, "alignment mismatch")
+    owner = root
+    shared = ("alignment.json", "metric", "models.json", "features.json",
+              "matches.db", "matches.json", "sparse")
+    link = root / "link.json"
+    if os.path.lexists(link) or any((root / name).is_symlink() for name in shared):
+        # A resolution trial inherits a complete, read-only alignment from one owner.
+        owner = alignment.resolve().parent
+        receipt = load(link) if regular_file(link) else None
+        require(isinstance(receipt, dict) and owner != root and receipt.get("child") == source
+                and receipt.get("cameras") == sha(owner / "alignment.json")
+                and all((root / name).is_symlink() and (root / name).resolve() == owner / name
+                        for name in shared), "split sparse handoff")
+    _, bound = verify_sparse(owner, source)
+    require(record.get("model_sha") == bound["sparse/manifest.json"], "changed sparse alignment")
+    return verify_metric(owner / "metric", record.get("hashes")), bound

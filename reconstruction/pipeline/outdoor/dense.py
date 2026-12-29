@@ -1,10 +1,10 @@
 from ingest import *
 import shutil
 from tempfile import TemporaryDirectory
-from scene_pipeline.sparse import read_sparse, verify_sparse
+from scene_pipeline.sparse import read_sparse, verify_alignment, verify_sparse
 from scene_pipeline.calibration import (
     calibration, checked_depth, dense_sources, fusion_selection, publish_fusion,
-    verify_calibration, verify_fusion, metric_hashes, verify_metric,
+    verify_calibration, verify_fusion, metric_hashes,
 )
 def quality(d):
     return {k:stats(a) for k,a in zip(['x','y','z','xy','xyz'],[*(np.abs(d).T),np.linalg.norm(d[:,:2],axis=1),np.linalg.norm(d,axis=1)])}
@@ -75,24 +75,6 @@ def verify_maps(root, names):
         hashes = {name + '.geometric.bin': row[key] for name, row in rows.items()}
         require(outputs_match(maps, hashes, {p.name for p in maps.glob('*.geometric.bin')}),
                 'missing, alien or changed ' + folder)
-
-
-def verify_alignment(root, source):
-    record = load(root / "alignment.json")
-    require(source == record["source"] and record["model_sha"] == sha(root / "models.json"),
-            "alignment mismatch")
-    owner = root
-    if (root / "alignment.json").is_symlink():
-        # Paired resolution trials explicitly inherit one complete, read-only job.
-        owner = (root / "alignment.json").resolve().parent
-        link = root / "link.json"
-        require(link.is_file() and load(link).get("child") == source
-                and load(link).get("cameras") == sha(owner / "alignment.json")
-                and all((root / name).resolve() == owner / name for name in
-                        ("alignment.json", "metric", "models.json", "features.json",
-                         "matches.db", "matches.json", "sparse")), "split sparse handoff")
-    verify_sparse(owner, source)
-    verify_metric(root / "metric", record.get("hashes"))
 
 
 def verify_completed(root):

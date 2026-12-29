@@ -211,6 +211,31 @@ class SparseArtifacts(SparseFixture, unittest.TestCase):
         manifest = root / "sparse/manifest.json"
         self.assertTrue(manifest.is_file())
         saved = sha(manifest)
+        for case in ("registered", "points", "missing_field", "trailing", "lost_proof", "linked_proof"):
+            with self.subTest(case=case):
+                copy = shutil.copytree(root, self.work / case, symlinks=True)
+                path = copy / "sparse/manifest.json"
+                rec = load(path)
+                if case in ("lost_proof", "linked_proof"):
+                    (copy / sfm.PENDING).unlink()
+                    if case == "linked_proof":
+                        (copy / sfm.PENDING).symlink_to(root / sfm.PENDING)
+                elif case == "trailing":
+                    path.write_bytes(path.read_bytes() + b" ")
+                else:
+                    if case == "registered":
+                        rec["registered"] -= 1
+                        rec["model_counts"][str(rec["index"])] -= 1
+                    elif case == "points":
+                        rec["points"] = 0
+                    else:
+                        del rec["total"]
+                    save(path, rec)
+                before = self.snapshot(copy)
+                for attempt in range(2):
+                    with self.assertRaises(ValueError):
+                        self.stage(copy)
+                    self.assertEqual(self.snapshot(copy), before)
         altered = shutil.copytree(root, self.work / "broken", symlinks=True)
         next((altered / "sparse").glob("*/cameras.bin")).unlink()
         with patch.object(pc, "incremental_mapping") as mapper:
@@ -221,6 +246,7 @@ class SparseArtifacts(SparseFixture, unittest.TestCase):
             self.assertFalse(self.stage(root))
             self.assertTrue(self.stage(root))
             self.assertEqual(sha(root / "models.json"), saved)
+            self.assertFalse((root / sfm.PENDING).exists())
             mapper.assert_not_called()
 
     def test_native_writer_cannot_smuggle_a_different_focal_length_into_the_first_receipt(self):
@@ -360,6 +386,9 @@ class SparseArtifacts(SparseFixture, unittest.TestCase):
             save(pair / "link.json", dict(link, **{field: "different"}))
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "split sparse"):
                 dense.verify_alignment(pair, self.src["digest"])
+        save(pair / "link.json", [])
+        with self.assertRaisesRegex(ValueError, "split sparse"):
+            dense.verify_alignment(pair, self.src["digest"])
         save(pair / "link.json", link)
         (pair / "sparse").unlink()
         (pair / "sparse").symlink_to(self.seed / "sparse")
@@ -419,3 +448,46 @@ class SparseArtifacts(SparseFixture, unittest.TestCase):
                 sfm.solve(root, root / "photos", self.src["files"][:-1], receipt, sha(root / "matches.json"))
         self.assertFalse((root / "models.json").exists())
         self.assertFalse((root / "sparse").exists())
+
+    def test_partial_paired_inheritance_is_not_a_local_alignment(self):
+        dense.align(self.root)
+        owner = self.clone("other")
+        shutil.copytree(self.root / "metric", owner / "metric")
+        shutil.rmtree(self.root / "metric")
+        (self.root / "metric").symlink_to(owner / "metric")
+        for link in (None, {"child": "wrong", "cameras": "wrong"}):
+            if link is not None:
+                save(self.root / "link.json", link)
+            with self.subTest(link=link), self.assertRaisesRegex(ValueError, "split sparse"):
+                dense.verify_alignment(self.root, self.src["digest"])
+
+    def test_nonselected_component_cannot_include_an_unapproved_image(self):
+        root = self.root
+        shutil.rmtree(root / "sparse")
+        (root / "models.json").unlink()
+
+        def multiple(db, images, folder, **kwargs):
+            result = {}
+            for key in (7, 12):
+                target = folder / str(key)
+                target.mkdir()
+                model = pc.Reconstruction(self.selected(self.seed))
+                if key == 12:
+                    model.images[next(iter(model.reg_image_ids()))].name = "alien.jpg"
+                model.write_binary(target)
+                result[key] = model
+            return result
+
+        with patch.object(pc, "incremental_mapping", side_effect=multiple):
+            with self.assertRaisesRegex(ValueError, "foreign image"):
+                self.stage(root)
+        self.assertFalse((root / "models.json").exists())
+        self.assertFalse((root / "sparse").exists())
+        self.assertFalse(self.outer.exists())
+
+    def test_explicit_link_record_cannot_be_ignored_in_a_local_workspace(self):
+        dense.align(self.root)
+        save(self.root / "link.json", {"child": self.src["digest"],
+                                       "cameras": sha(self.root / "alignment.json")})
+        with self.assertRaisesRegex(ValueError, "split sparse"):
+            dense.verify_alignment(self.root, self.src["digest"])

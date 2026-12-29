@@ -602,7 +602,12 @@ class FusionScope(unittest.TestCase):
         lock_scene.verify(root)
         (root / "freeze.json").unlink()
         alignment = root / "alignment.json"
-        save(alignment, dict(load(alignment), model_sha="other generation"))
+        original = load(alignment)
+        save(alignment, dict(original, source="other survey"))
+        with self.assertRaisesRegex(ValueError, "alignment"):
+            lock_scene.lock(root)
+        self.assertFalse((root / "freeze.json").exists())
+        save(alignment, dict(original, model_sha="other generation"))
         with self.assertRaisesRegex(ValueError, "sparse alignment"):
             lock_scene.lock(root)
         self.assertFalse((root / "freeze.json").exists())
