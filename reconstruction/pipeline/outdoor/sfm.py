@@ -1,8 +1,8 @@
 from ingest import *
-import contextlib
 import shutil
 from tempfile import TemporaryDirectory
-import pycolmap as pc,sqlite3
+import pycolmap as pc
+from cameragroups import extract_new
 from scipy.spatial import cKDTree
 from scene_pipeline.match_store import (
     feature_digest, local_output, match_counts, require_unsigned, require_unpublished,
@@ -85,7 +85,6 @@ def solve(root, photos, seq, receipt, matches_sha):
 def extract(root,src):
     seq=[t for t in src['files'] if t['role']=='model']
     log('SIFT',len(seq))
-    camera=pc.CameraMode.SINGLE if len(set(t['camera'] for t in seq))==1 else pc.CameraMode.PER_IMAGE
     db=root/'matches.db'; photos=root/'photos'
     # Decide whether native writers may run once, under the survey lock.
     # Re-extracting even unchanged features opens the database for writing.
@@ -107,12 +106,8 @@ def extract(root,src):
         require(feature_digest(root) == match_receipt.get("features_sha"), "changed feature receipt")
     t0=time.time()
     if "features" not in prior:
-        require_unsigned(db)
-        op=pc.FeatureExtractionOptions(num_threads=8,max_image_size=1600);op.sift.max_num_features=3200
-        pc.extract_features(db,photos,camera_mode=camera,extraction_options=op,device=pc.Device.cpu)
-        with contextlib.closing(sqlite3.connect(db)) as c: k=dict(c.execute('select images.name,keypoints.rows from images join keypoints using(image_id)'))
-        require(set(k)==set(t['name'] for t in seq),'incomplete features')
-        save(root/'features.json',dict(source=src['digest'],frames=k,sec=time.time()-t0,pycolmap=pc.__version__,camera=str(camera)))
+        features = extract_new(db, photos, seq)
+        save(root / "features.json", dict(features, source=src["digest"], sec=time.time()-t0))
     if match_receipt is None:
         require_unsigned(db)
         require(db.is_file(), "missing feature database")

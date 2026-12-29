@@ -161,3 +161,6 @@
 - **T1-a / T1-b [通用规则]**。目标网格必须真实变化，无关网格需保持。校验器预期异常退出 4，其他非零码即使诊断文本相同也不合格。两个细分条件单独变异在旧用例未被发现。补充正式反例，保留原断言和外部程序实跑，不更改生产逻辑。
 
 - **M3 交叉写入 [通用规则]**。181 帧合成序列的配对表若链接到另一批次的已签库，直接写入会截断该库。单独检查主库也不能保护经 WAL、共享内存或回滚日志传递的写入。比较 [SQLite 日志与数据库成组要求](https://www.sqlite.org/howtocorrupt.html#_mispairing_database_files_and_hot_journals)（公有领域）与 [Python 私有临时目录](https://docs.python.org/3.12/library/tempfile.html#tempfile.mkdtemp)、[同盘替换](https://docs.python.org/3.12/library/os.html#os.replace)（PSF）。持锁写前检查主库和三种伴随文件的类型、链接和所有权，保留正常本地日志恢复。配对表先检查目标，再从同目录私有暂存区整体替换，避免原位截断。增加数次元数据查询及一份列表空间，不改变匹配方法、顺序、帧数分界或线程。
+
+- **V21-M1 [通用规则]**。13 帧真实特征提取被终止后，直接在残库上追加会拆分单相机内参，双相机预检则可能永远报组内冲突。比较 [COLMAP 既有相机 ID 和相机组策略](https://github.com/colmap/colmap/blob/main/src/colmap/controllers/image_reader.cc)（BSD-3-Clause）与[隔离临时目录](https://docs.python.org/3.12/library/tempfile.html#tempfile.mkdtemp)（PSF）再从原输入重提。既有 ID 缺少来源凭据，不能仅凭已落库帧数选取。保留已签路径的原有恢复，未签且没有下游结果才将残库和[伴随日志](https://www.sqlite.org/wal.html#the_wal_file)（SQLite 公有领域）逐件移到同一私有目录，全部移完才开始首提，不把旧 WAL 拼到新库。每次此类重试保留一份未签残留，多一次完整提取。若移动时再中断，残留可能分散在多个隔离目录，不承诺原子归档。
+- 原有 SINGLE、分组 SINGLE 和直接 PER_IMAGE 维持各自语义。提取结束核对相机、关键点、帧名、维度和分组一一关系。已签特征后中途停在匹配则保留本地日志自然恢复。不以焦距相等代替相机归组，不宣称合成几何数值可重复。

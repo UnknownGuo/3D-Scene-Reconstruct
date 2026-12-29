@@ -415,3 +415,191 @@ class SparseRecovery(SparseFixture, unittest.TestCase):
         self.assertEqual(sha(root / "matches.db"), before)
         with self.assertRaises(ValueError):
             sfm.extract(root, self.src)
+
+    def fresh_source(self, name, mixed):
+        root = self.work / name
+        root.mkdir()
+        (root / "photos").symlink_to(self.images)
+        self.src = load(self.seed / "source.json")
+        if mixed:
+            for i, row in enumerate(self.src["files"]):
+                row["camera"] = i % 2
+            self.src["digest"] = fingerprint(self.src["files"])
+        save(root / "source.json", self.src)
+        return root
+
+    def camera_ids(self, root):
+        with contextlib.closing(sqlite3.connect((root / "matches.db").as_uri()
+                                                + "?mode=ro&immutable=1", uri=True)) as c:
+            return dict(c.execute("SELECT name,camera_id FROM images JOIN keypoints USING(image_id)"))
+
+    def partial_features(self, root, prepare):
+        native = sfm.pc.extract_features
+        selected = [r["name"] for r in self.src["files"] if not r["camera"]][:3]
+
+        def partial(db, photos, **kwargs):
+            # Stop after a strict subset of real feature rows, not after a complete batch.
+            native(db, photos, **dict(kwargs, image_names=selected))
+            raise InterruptedError("during first camera")
+
+        with patch.object(sfm.pc, "extract_features", side_effect=partial):
+            with self.assertRaisesRegex(InterruptedError, "during first camera"):
+                prepare(root, self.src)
+        self.assertEqual(set(self.camera_ids(root)), set(selected))
+        for rel in ("features.json", "matches.json", "models.json", "receipts/sparse.json"):
+            self.assertFalse((root / rel).exists())
+        return sha(root / "matches.db")
+
+    def test_mid_camera_restart_has_one_camera_per_physical_group(self):
+        import cameragroups
+
+        for mixed in (False, True):
+            with self.subTest(mixed=mixed):
+                root = self.fresh_source("mid-" + str(mixed), mixed)
+                prepare = cameragroups.prepare if mixed else sfm.extract
+                before = self.partial_features(root, prepare)
+                if mixed:
+                    prepare(root, self.src)
+                self.assertFalse(self.stage(root))
+                self.assertTrue(self.stage(root))
+                groups = self.camera_ids(root)
+                model = sfm.extract(root, self.src)
+                record = load(root / "features.json")
+                self.assertEqual(len(groups), self.count)
+                self.assertEqual(set(groups), set(record["frames"]))
+                self.assertEqual(model.num_reg_images(), self.count)
+                self.assertEqual(model.num_cameras(), 2 if mixed else 1)
+                self.assertEqual(len(set(groups.values())), model.num_cameras())
+                self.assertEqual(record["camera"], "grouped" if mixed else str(sfm.pc.CameraMode.SINGLE))
+                by_name = {im.name: im.camera_id for im in model.images.values()}
+                self.assertEqual(by_name, groups)
+                if mixed:
+                    for row in self.src["files"]:
+                        self.assertEqual(groups[row["name"]], record["group_to_camera"][str(row["camera"])])
+                self.assertEqual([sha(f) for f in root.glob(".unsigned-features-*/matches.db")], [before])
+                self.assertEqual(sha(root / "matches.db"), load(root / "matches.json")["database"])
+
+    def test_partial_retry_preserves_previous_files_and_survives_another_interruption(self):
+        root = self.fresh_source("repeat-partial", False)
+        first = self.partial_features(root, sfm.extract)
+        # A partial native write can leave a WAL/SHM or a rollback journal.
+        # No part of this untrusted family may be used by a new writer.
+        for suffix in ("-wal", "-shm", "-journal"):
+            (root / ("matches.db" + suffix)).write_bytes(suffix.encode())
+        native = sfm.pc.extract_features
+
+        def again(db, photos, **kwargs):
+            self.assertFalse(list(root.glob("matches.db*")))
+            native(db, photos, **dict(kwargs, image_names=[self.src["files"][0]["name"]]))
+            raise InterruptedError("partial retry")
+
+        with patch.object(sfm.pc, "extract_features", side_effect=again), \
+                self.assertRaisesRegex(InterruptedError, "partial retry"):
+            self.stage(root)
+        prior, = root.glob(".unsigned-features-*")
+        self.assertEqual(sha(prior / "matches.db"), first)
+        for suffix in ("-wal", "-shm", "-journal"):
+            self.assertEqual((prior / ("matches.db" + suffix)).read_bytes(), suffix.encode())
+        self.assertFalse((root / "features.json").exists())
+        self.assertFalse(self.stage(root))
+        self.assertTrue(self.stage(root))
+        self.assertEqual(len(set(self.camera_ids(root).values())), 1)
+        self.assertEqual(len(list(root.glob(".unsigned-features-*"))), 2)
+
+    def test_divided_camera_and_incomplete_extraction_never_publish_features(self):
+        native = sfm.pc.extract_features
+        names = [t["name"] for t in self.src["files"]]
+
+        def damaged(db, photos, **kwargs):
+            if case == "dimensions":
+                native(db, photos, **kwargs)
+                return
+            native(db, photos, **dict(kwargs, image_names=names[:3]))
+            if case == "split":
+                native(db, photos, **dict(kwargs, image_names=names[3:]))
+
+        for case in ("split", "incomplete", "dimensions"):
+            root = self.fresh_source(case, False)
+            if case == "dimensions":
+                self.src["files"][0]["w"] += 1
+                self.src["digest"] = fingerprint(self.src["files"])
+                save(root / "source.json", self.src)
+            with self.subTest(case=case), patch.object(sfm.pc, "extract_features", side_effect=damaged), \
+                    patch.object(sfm.pc, "match_exhaustive") as matcher:
+                with self.assertRaisesRegex(ValueError, "intrinsics|features|dimensions"):
+                    self.stage(root)
+                matcher.assert_not_called()
+                self.assertFalse((root / "features.json").exists())
+                self.assertFalse((root / "receipts/sparse.json").exists())
+
+    def test_direct_mixed_batch_keeps_per_image_mode_and_protects_issued_features(self):
+        import cameragroups
+
+        root = self.fresh_source("direct-mixed", True)
+        with patch.object(sfm.pc, "match_exhaustive", side_effect=InterruptedError("matching")), \
+                self.assertRaisesRegex(InterruptedError, "matching"):
+            sfm.extract(root, self.src)
+        self.assertEqual(load(root / "features.json")["camera"], str(sfm.pc.CameraMode.PER_IMAGE))
+        self.assertEqual(len(set(self.camera_ids(root).values())), self.count)
+        before = self.snapshot(root)
+        with patch.object(sfm.pc, "extract_features") as writer:
+            with self.assertRaisesRegex(ValueError, "feature receipt"):
+                cameragroups.grouped(root / "matches.db", root / "photos", self.src["files"])
+            writer.assert_not_called()
+        self.assertEqual(self.snapshot(root), before)
+
+    def test_group_assignment_rejects_collapsed_swapped_and_missing_frames(self):
+        import cameragroups
+
+        seq = self.src["files"]
+        names = [t["name"] for t in seq]
+        groups = {0: names[::2], 1: names[1::2]}
+        db = self.root / "matches.db"
+        with self.assertRaisesRegex(ValueError, "intrinsics group collision"):
+            cameragroups.check_groups(db, seq, groups)
+        with contextlib.closing(sqlite3.connect(db)) as c, c:
+            c.execute("INSERT INTO cameras(model,width,height,params,prior_focal_length) "
+                      "SELECT model,width,height,params,prior_focal_length FROM cameras")
+            # Two distinct IDs, but only a single frame carries the new ID.
+            c.execute("UPDATE images SET camera_id=(SELECT max(camera_id) FROM cameras) "
+                      "WHERE name=?", (names[0],))
+        with self.assertRaisesRegex(ValueError, "intrinsics group collision"):
+            cameragroups.check_groups(db, seq, groups)
+        with contextlib.closing(sqlite3.connect(db)) as c, c:
+            c.execute("DELETE FROM keypoints WHERE image_id=(SELECT min(image_id) FROM images)")
+        with self.assertRaisesRegex(ValueError, "incomplete features"):
+            cameragroups.check_groups(db, seq, groups)
+
+    def test_matching_retry_keeps_committed_local_wal_with_issued_features(self):
+        import subprocess
+        import sys
+
+        root = self.root
+        for name in ("matches.json", "models.json"):
+            (root / name).unlink()
+        shutil.rmtree(root / "sparse")
+        identity = sha(root / "features.json")
+        # Simulate a matching process exiting without closing the connection.
+        # The committed, test-only marker must survive the native retry.
+        db = root / "matches.db"
+        marker = 37
+        subprocess.run([sys.executable, "-c",
+                        "import os, sqlite3, sys\n"
+                        "c = sqlite3.connect(sys.argv[1])\n"
+                        "c.execute('PRAGMA journal_mode=WAL').fetchone()\n"
+                        "c.execute('PRAGMA wal_autocheckpoint=0')\n"
+                        "c.execute('CREATE TABLE retry_witness(value INTEGER)')\n"
+                        "c.execute('INSERT INTO retry_witness VALUES (?)', (int(sys.argv[2]),))\n"
+                        "c.commit()\n"
+                        "os._exit(0)\n", str(db), str(marker)], check=True)
+        self.assertGreater((root / "matches.db-wal").stat().st_size, 0)
+        with patch.object(sfm.pc, "extract_features") as extract, \
+                patch.object(sfm.pc, "incremental_mapping", side_effect=InterruptedError("mapper")):
+            with self.assertRaisesRegex(InterruptedError, "mapper"):
+                self.stage(root)
+            extract.assert_not_called()
+        with contextlib.closing(sqlite3.connect(db.as_uri() + "?mode=ro&immutable=1", uri=True)) as c:
+            self.assertEqual(c.execute("SELECT value FROM retry_witness").fetchone(), (marker,))
+        self.assertEqual(sha(root / "features.json"), identity)
+        self.assertEqual(sha(db), load(root / "matches.json")["database"])
+        self.assertFalse(list(root.glob(".unsigned-features-*")))
