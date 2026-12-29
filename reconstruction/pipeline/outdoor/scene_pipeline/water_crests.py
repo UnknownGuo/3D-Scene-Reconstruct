@@ -371,17 +371,94 @@ def _troughs(trough, chain, area, valid, z, min_cells):
     # Even a subminimum channel must be counted as a fragment, not
     # partly as a crest, if its own measured chain is unbroken.
     continued = (trough & ~observed) & nd.binary_dilation(chain, iterations=EDGE_CELLS)
-    return viable, chain | viable | continued
+    # A saddle can be both a transverse trough and a longitudinal
+    # peak. Do not classify an inlier of this trough as its own rim.
+    reference = np.zeros_like(viable)
+    if viable.any():
+        ids = np.unique(labels[viable])
+        centre = nd.median(z[viable], labels[viable], ids)
+        reference[viable] = z[viable] <= centre[np.searchsorted(ids, labels[viable])] + ABOVE_M
+    return viable, chain | viable | continued, reference
 
 
 def _profiles(peaks, valid, z, measured):
     """Full peak and trough profiles need no fixed transverse width."""
     arc, long_arc = _interruptions(peaks, valid, z)
     missing = _opposite_sections(peaks, valid, measured)
+    # The far side of a void may already be inside a crossing. Its
+    # measured top has no exposed shoulders. Check the approach from
+    # either direction and require a compatible measured return.
+    if not valid.all():
+        for step in (1, -1):
+            edge, h, known, gap = (a[::step] for a in (peaks, z, valid, missing))
+            hit = edge[:-3] & edge[1:-2] & ~known[2:-1] & known[3:]
+            gap[2:-1] |= hit & (np.abs(h[1:-2]-h[3:]) <= ABOVE_M)
     crest = (peaks | missing) & _sustained(peaks | arc | missing)
     # A lone step on a rough water surface is not an inclined crest.
     crest |= _sustained(_terrace(z, valid) & ~peaks)
     return crest, _crest(-z, valid), arc, long_arc
+
+
+def _approach(seed, z, valid):
+    """Follow a measured arm up to a crossing, stopping at any low or void.
+
+    Estimate its lower envelope over one bank radius of successive
+    profiles, allowing a one-column shift. No height is propagated
+    sideways beyond these observed profiles.
+    """
+    floor = np.where(seed & valid, z, np.inf)
+    for _ in range(1, EDGE_CELLS):
+        last = nd.minimum_filter1d(floor[:-1], 3, axis=1)
+        floor[1:] = np.where(seed[1:] & np.isfinite(last), np.minimum(z[1:], last), np.inf)
+        floor[0] = np.inf
+    ix = np.arange(len(seed))[:, None]
+    start = np.maximum.accumulate(np.where(np.isfinite(floor) | ~valid, ix, 0), axis=0)
+    high = valid & (z >= np.take_along_axis(floor, start, axis=0)-ABOVE_M)
+    stop = np.maximum.accumulate(np.where(~high, ix, 0), axis=0)
+    return high & (start >= stop) & ~seed
+
+
+def _across(claim, z, valid):
+    """Stop on either a measured step, a cumulative change or an unobserved face."""
+    ix = np.arange(z.shape[1])
+    reached = np.zeros_like(valid)
+    for step in (1, -1):
+        seed, h, known = (a[:, ::step] for a in (claim, z, valid))
+        reset = seed | ~known
+        reset[:, 1:] |= np.abs(np.diff(h, axis=1)) > ABOVE_M
+        last = np.maximum.accumulate(np.where(reset, ix, 0), axis=1)
+        matched = np.abs(h - np.take_along_axis(h, last, axis=1)) <= ABOVE_M
+        reached[:, ::step] |= known & np.take_along_axis(seed, last, axis=1) & matched
+    return reached
+
+
+def _junctions(sections, z, valid):
+    """At an intersection neither axis has a complete drop on both sides.
+
+    Each arm must independently reach the same measured cross section
+    and match a locally coherent surface there. An oblique crossing
+    need not enter and leave at the same column.
+    """
+    if not sections.any():
+        return np.zeros_like(valid)
+    high = nd.maximum_filter1d(np.where(valid, z, np.inf), EDGE_CELLS, axis=1)
+    low = nd.minimum_filter1d(z, EDGE_CELLS, axis=1)
+    band = valid & (high-low <= ABOVE_M)
+    a = _approach(sections, z, valid)
+    b = _approach(sections[::-1], z[::-1], valid[::-1])[::-1]
+    return _across(a & band, z, valid) & _across(b & band, z, valid)
+
+
+def _dry_continuation(dry, measured, z):
+    """Keep an unvoted section for incidence only if the crest joins across a face."""
+    if not dry.any():
+        return dry
+    touch = np.zeros_like(dry)
+    for out, hit, h, land in ((touch, measured, z, dry), (touch.T, measured.T, z.T, dry.T)):
+        same = np.abs(np.diff(h, axis=0)) <= ABOVE_M
+        out[:-1] |= land[:-1] & hit[1:] & same
+        out[1:] |= land[1:] & hit[:-1] & same
+    return nd.binary_propagation(touch, mask=dry)
 
 
 def crest_cuts(area, valid, z, min_cells):
@@ -402,9 +479,12 @@ def crest_cuts(area, valid, z, min_cells):
     # A higher bank on both sides stands between this trough and
     # any lower ground further away. Do not cross it for a shoulder.
     chain = _sustained(low) | _sustained(dip).T
-    viable, valley = _troughs(area & (low | dip.T), chain, area, valid, z, min_cells)
-    rim = nd.binary_dilation(viable) & (high | ridge.T)
+    viable, valley, reference = _troughs(area & (low | dip.T), chain, area, valid, z, min_cells)
+    rim = nd.binary_dilation(viable) & ~reference & (high | ridge.T)
     complete = top | peak.T | rim
-    cut = area & (complete | (local & ~valley))
+    joint = _junctions(top & high, z, valid) | _junctions(peak & ridge, z.T, valid.T).T
+    cut = area & (complete | joint | (local & ~valley))
     sustained = cut & ~valid & (gap | long_arc | long_turn.T)
-    return cut, sustained
+    # Only measured, complete sections may connect two parts of
+    # the same crest via dry ground. Never count dry cells as rejects.
+    return cut, sustained, _dry_continuation(complete & valid & ~area, cut & valid, z)

@@ -504,3 +504,115 @@ class Crests(unittest.TestCase):
                     np.testing.assert_array_equal(child['body'], w['body'])
                     np.testing.assert_array_equal(child['level'], w['level'])
                     self.assertEqual(len(ledger), 3 if length >= 24 else 2)
+
+    def test_partial_vote_does_not_hide_rest_of_measured_barrier(self):
+        for width in (2, 6, 14):
+            y, x = np.indices((25, 24+width))
+            a, b = x < 12, x >= 12+width
+            dam = ~(a | b)
+            for length in (11, 12, 24, 25):
+                hit = (y < length) & (x == 12)
+                p = plane(np.where(dam, 4., b*1.75), ~dam | hit)
+                p['v'][dam & ~hit] = [8, 0, 8, 8, 0, 0, 0, 0]
+                for turn in range(4):
+                    with self.subTest(width=width, n=length, rotation=turn):
+                        q = {key: np.rot90(v, turn) for key, v in p.items()}
+                        self.check_grids(q, np.rot90(a+2*b, turn), [0., 1.75],
+                                         np.zeros_like(q['good']))
+                        initial_grid, receipt = initial(q)
+                        np.testing.assert_array_equal(initial_grid['barrier'], np.rot90(hit, turn))
+                        self.assertEqual(receipt['rejected'], [dict(cells=length,
+                                                                    reason='elevated barrier')])
+
+    def test_valley_interior_is_not_its_own_rim(self):
+        y, x = np.indices((25, 25))
+        a, b, c = x < 9, x == 10, x > 11
+        dam = ~(a | b | c)
+        for height in (.23, .24, .40):
+            for offset in (0, 2):
+                for vote in (~dam | (y == 12), np.ones_like(dam), ~dam | ((x == 9) & (y == 12))):
+                    with self.subTest(h=height, start=9+offset, count=vote.sum()):
+                        z = 4.*dam
+                        z[9+offset:12+offset, 10] = [-height, height, -height]
+                        p = plane(z, vote)
+                        p['v'][dam & ~vote] = [8, 0, 8, 8, 0, 0, 0, 0]
+                        self.check_grids(p, a+2*b+3*c, [0., 0., 0.], np.zeros_like(dam))
+
+    def test_intersection_cannot_supply_the_reference_water_level(self):
+        for n, lo, rise, width, h in ((25, 9, 0., 7, (0.,)*4),
+                                      (33, 10, .25, 6, (0., .3, 1.75, 2.5))):
+            for turn in range(4):
+                y, x = np.rot90(np.indices((n, n)), turn, axes=(1, 2))
+                start = lo + np.floor(y*rise)
+                middle = (n-width)//2
+                dry = ((x >= start) & (x < start+width)) | ((y >= middle) & (y < middle+width))
+                pool = (x >= start).astype(int)+2*(y >= middle)
+                z = np.where(dry, 4., np.choose(pool, h))
+                cross = (y == 5) | (x == 5) | (x == n-5) | (y == n-5)
+                for vote in (None, ~dry, ~dry | cross):
+                    with self.subTest(size=n, k=turn, full=vote is None):
+                        self.check_grids(plane(z, vote), (~dry)*(pool+1), h, np.zeros_like(dry))
+                with self.subTest(size=n, k=turn, opening=True):
+                    wet = ~dry | cross
+                    self.check_grids(plane(4.*~wet), wet.astype(int), [0.], np.zeros_like(wet))
+
+    def test_junction_keeps_real_basin_and_its_level(self):
+        y, x = np.indices((49, 49))
+        start = 10+y//4
+        dam = ((x >= start) & (x < start+5)) | ((y >= 18) & (y < 31))
+        centre = (x > start) & (x < start+4) & (y > 18) & (y < 30)
+        pool = (x >= start).astype(int)+2*(y >= 18)
+        z = np.where(centre, 1.75, 4.*dam)
+        self.check_grids(plane(z), (~dam)*(pool+1)+5*centre, [0., 0., 0., 0., 1.75],
+                         np.zeros_like(dam))
+
+    def test_missing_profile_before_crossing_blocks_proposals_and_writes(self):
+        import water_review as review
+        from test_water_pools import project
+        y, x = np.indices((33, 33))
+        first, other = (x < 13) & (y < 13), (x >= 20) & (y < 13)
+        dry = ((x >= 13) & (x < 20)) | ((y >= 13) & (y < 19))
+        hit = (y == 12) & dry
+        no = np.zeros_like(hit)
+        for state in ('valid', 'missing', 'open'):
+            with self.subTest(state=state):
+                gap = hit & (state == 'missing')
+                z = np.where(gap, np.nan, 4.*(dry & ~(hit & (state == 'open'))))
+                p = plane(z, first, ~gap)
+                p['v'][~first] = [12, 0, 12, 12, 8, 2, 8, 8]
+                g, r = screen(*initial(p), p)
+                check_screen(g, r, p)
+                land = np.where(first, np.nan, 0.).astype('f')
+                a = dict(w=g['w'], level=g['level'], ambig=g['un'], src=(~first).astype('u1'),
+                         h=land, a=land, cls=first*6)
+                vote = np.zeros(hit.shape+(7,), 'f')
+                grid = dict(num=12+no, agree=12+no, vote=vote)
+                context = a, g, p, grid, no, no
+                raw, refs = project(context)
+                claim = (other | hit) & (state == 'open')
+                np.testing.assert_array_equal(raw['groups'] > 0, first | claim)
+                delta, items = review.classify(*context, raw, refs)
+                np.testing.assert_array_equal(delta['add'], claim)
+                _, child, _ = review.update(a, g, dict(direct=no, reason=no.astype('u1')),
+                                            p, grid, dict(scores=vote), delta)
+                ledger = review.body_records(g, r, child, delta, items, raw['groups'])
+                np.testing.assert_array_equal(child['body'], (first | claim).astype(int))
+                self.assertEqual(ledger[0]['cells'], int((first | claim).sum()))
+
+    def test_crossing_of_uneven_surfaces_requires_both_measured_arms(self):
+        for angle, width, rows in ((0., 1, 4), (.25, 7, 6), (.5, 2, 10)):
+            for k in range(4):
+                y, x = np.rot90(np.indices((49, 49)), k, axes=(1, 2))
+                start = 10+np.floor(angle*y)
+                middle = (49-rows)//2
+                dam = ((x >= start) & (x < start+width)) | ((y >= middle) & (y < middle+rows))
+                pool = (x >= start).astype(int)+2*(y >= middle)
+                h = [0., .3, 1.75, 2.5]
+                z = np.where(dam, 4.+.8*(y % 2), np.choose(pool, h))
+                with self.subTest(width=width, k=k):
+                    self.check_grids(plane(z), (pool+1)*~dam, h, np.zeros_like(dam))
+                    open_water = ~dam | (y == 5) | (x == 5)
+                    # The bottom-right pond is still separated.
+                    expected = open_water.astype(int) + (open_water & (pool == 3))
+                    self.check_grids(plane((4.+.8*(y % 2))*~open_water), expected,
+                                     [0., 0.], np.zeros_like(dam))

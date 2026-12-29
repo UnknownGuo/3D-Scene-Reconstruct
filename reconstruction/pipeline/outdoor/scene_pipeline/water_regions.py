@@ -102,7 +102,7 @@ def barriers(area, measured, z):
     heights = np.where(measured, z, 0.).astype(np.float64)
     profile = (_exposed_profile(area, measured, heights)
                | _exposed_profile(area.T, measured.T, heights.T).T)
-    ridge, gaps = crest_cuts(area, measured, heights, MIN_CELLS)
+    ridge, gaps, dry_crest = crest_cuts(area, measured, heights, MIN_CELLS)
     ridge |= profile
     if not ridge.any():
         return ridge, profile
@@ -118,7 +118,10 @@ def barriers(area, measured, z):
     # for incidence only. Never promote the trough itself to a dam.
     eligible = np.bincount(regions.ravel()) >= MIN_CELLS
     tiny = (regions > 0) & ~eligible[regions]
-    crests, n = nd.label(ridge | tiny, np.ones((3, 3), bool))
+    # Incidence belongs to the physical ridge. Otherwise a partly
+    # voted dam appears to have only one wet neighbour, and the
+    # remaining high dry cells can determine that neighbour's level.
+    crests, n = nd.label(ridge | tiny | dry_crest, np.ones((3, 3), bool))
     regions[tiny] = 0
     lo = np.full(n+1, count+1)
     hi = np.zeros(n+1, dtype=int)
