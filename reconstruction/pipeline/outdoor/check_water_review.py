@@ -17,6 +17,7 @@ def check_levels(level, delta):
 
 
 def replay(root, out, proof, delta, new, materials):
+    require(not delta['adjust'].any(), 'adjustment disabled')
     expected, items, ref, parts, raw = review.plan(root, proof['tag'], for_write=True)
     require(ref == proof['record'] and items == proof['detail'], 'observation ledger changed')
     review.require_same(expected, delta, 'unreproducible water decision')
@@ -32,12 +33,14 @@ def replay(root, out, proof, delta, new, materials):
     review.require_same(covered, materials, 'reopened materials')
     require(ledger == dict(review=proof, bodies=rows, cells=proof['new_water'], rejected=old['rejected']),
             'reopened pool records changed')
-    totals = dict(old_water=old['cells'],new_water=int((new['w']>0).sum()),
-                  old_disputed=int(a['ambig'].sum()),new_disputed=int(new['ambig'].sum()),
+    require(proof.get('authorization') == review.authorization(old), 'water authorization changed')
+    totals = dict(**{'old_'+k:v for k, v in review.counts(a, w).items()},
+                  **{'new_'+k:v for k, v in review.counts(new, actual).items()},
                   direct_preserved=int(mat['direct'].sum()),former_ground=int(delta['prior_anchor'].sum()),
                   retained_ground=int(np.isin(new['src'],[1,3]).sum()),added=int(delta['add'].sum()),
                   returned_bed=int(delta['retire'].sum()),shifted=int(delta['adjust'].sum()))
-    require(all(proof[k] == n for k, n in totals.items()), 'water audit counts')
+    require(all(type(proof.get(k)) is int and proof[k] == n for k, n in totals.items()),
+            'water audit counts')
 
 
 def inspect(site,parent,child):

@@ -109,7 +109,7 @@ def prepare(key, record, output):
         survey, audit = receipts
         require(survey['new_water']==rec['water'] and audit['provisional']==rec['provisional'],'water totals')
         rec['review']={k:survey[k] for k in ['added','returned_bed','former_ground','old_disputed','new_disputed',
-                                           'direct_preserved','shifted']}
+                                           'old_ambiguous','new_ambiguous','direct_preserved','shifted']}
         rec['review']['min_angles']=min((item['minimum_directions'] for item in survey['detail'] if item['add']),default=0)
     log(key,rec['digest'],rec['objects'],rec['points'],rec['fill'])
     return rec

@@ -11,6 +11,7 @@ from scene_pipeline.water_pools import footprint
 def drivers():
     files = ('water_consensus.py', 'scene_pipeline/water_pools.py',
              'scene_pipeline/water_regions.py', 'scene_pipeline/water_ledger.py',
+             'scene_pipeline/water_authorization.py',
              'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py', 'water_guard.py',
              'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
     return {name: sha(X/name) for name in files}
@@ -100,6 +101,17 @@ def pool_observations(groups, refs, raw):
     return records
 
 
+def vote_identity(binding, frames, pools):
+    """A camera group casts classification votes at one parent's proposed heights.
+
+    Acquisition epoch is not present in these counters. The collection time
+    is deliberately excluded so repeating a projection does not add evidence.
+    """
+    source = dict(inputs=binding, frames=sorted(frames), pools=sorted(pools, key=lambda p:p['body']))
+    return dict(version=1, kind='classification', scope='screened parent footprint',
+                frame_count=len(frames), digest=fingerprint(source))
+
+
 def bind(root):
     checked_depth(root)
     names=['source.json','semantic.json','depth.json','undistorted.json','dense_plan.json','geometry/extent.json',
@@ -137,8 +149,10 @@ def collect(site,batch,tag):
         require(projection_binding(root)==manifest,'changed inputs')
         output=dest/'observation.npz'
         persist(output,**reads,groups=groups,level=z)
+        pools = pool_observations(groups, refs, reads)
         save(dest/'record.json',dict(time=stamp(),site=site,run=batch,binding=manifest,groups=refs,views=frames,
-             accounting=audit,drivers=drivers(),pools=pool_observations(groups,refs,reads),
+             accounting=audit,drivers=drivers(),pools=pools,
+             identity=vote_identity(manifest, frames, pools),
              data=sha(output),driver=sha(__file__),contract=sha(X/'SURFACE_REVIEW.md')))
         log('groups',len(refs),'view count',len(frames),'projected cells',len(reads['indices']))
 

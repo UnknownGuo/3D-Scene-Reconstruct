@@ -8,7 +8,9 @@ from lock_scene import mutable
 import water_consensus
 from scipy import ndimage as nd
 from scene_pipeline.water_pools import footprint, veto, incompatible
-from scene_pipeline.water_regions import CROSS, MIN_CELLS
+from scene_pipeline.water_regions import CROSS
+from scene_pipeline import water_authorization as auth
+from scene_pipeline.water_authorization import characterize, grow, solid_bed
 from scene_pipeline.lod1.ground import lower_under_roofs
 import math
 import shutil
@@ -55,26 +57,6 @@ def link_gate(s,mask,level):
                 conflict=full(bad),directions=full(directions),plane=level)
 
 
-def characterize(group,plane,grid,evidence):
-    valid=group&plane['good']&np.isfinite(plane['z'])
-    y,x=np.where(valid)
-    if len(x)<24:return None
-    z=plane['z'][valid]
-    design=np.stack([.5*(x-x.mean()),.5*(y-y.mean()),np.ones(len(x))],axis=1)
-    ab=np.linalg.lstsq(design,z,rcond=None)[0]
-    span=float(np.ptp(design@ab))
-    dense=valid&(grid['num']>=12)&(grid['agree']>=12)
-    return dict(area=int(group.sum()),coverage=float(valid.sum()/group.sum()),
-                dense=float(dense.sum()/group.sum()),tilt=float(np.linalg.norm(ab[:2])),
-                span=span,median=float(np.median(z)),p90=float(np.percentile(abs(z-design@ab),90)),
-                cross_support=float(np.median(evidence['auxiliary'][group]/np.maximum(1,evidence['observations'][group]))))
-
-
-def solid_bed(features,stable):
-    return features is not None and not stable and features['dense']>.80 and features['tilt']>.06 and \
-        features['span']>.7 and features['p90']<.45 and features['cross_support']<.10
-
-
 def active_solid(out):
     blocked=np.load(out/'built.npy').astype(bool)
     # Buffer actual vehicle geometry and wheel coordinates. A constant radius is unreliable
@@ -107,16 +89,6 @@ def active_solid(out):
     return blocked
 
 
-def grow(seed,domain,ok,block):
-    # A vetoed strip must not seed a flood or pool the size of the two sides.
-    keep=seed&domain&~block
-    components,_=nd.label(keep, CROSS)
-    enough=np.bincount(components.ravel())[components]>=MIN_CELLS
-    start=keep&enough&ok
-    allow=domain&ok&~block&~seed
-    return nd.binary_propagation(start,CROSS,mask=start|allow)&allow
-
-
 def _check_groups(a,w,raw,refs):
     groups, level = raw['groups'], raw['level']
     require(groups.shape == level.shape == a['w'].shape and groups.dtype.kind in 'iu'
@@ -131,7 +103,7 @@ def _check_groups(a,w,raw,refs):
     require(np.array_equal(a['w'],w['w']) and np.array_equal(a['level'],w['level'],equal_nan=True),
             'different geometry and water records')
     if 'un' in w:
-        require(np.array_equal(a['ambig'], w['un']), 'different disputed water records')
+        require(np.array_equal(a['ambig'], w['un']), 'different ambiguous water records')
     usable, positive = raw['count'][:, 1:3].astype(np.int64).T
     overhead = usable - raw['azimuth'].sum(axis=1, dtype=np.int64)
     unbinned_wet = positive - raw['yes'].sum(axis=1, dtype=np.int64)
@@ -171,7 +143,12 @@ def classify(a,w,p,g,direct,blocked,raw,report):
     bed=np.zeros_like(old)
     observations=np.isin(a['src'],[1,3])
     results=[]
-    for ref in report['groups']:
+    trace = dict(origin=np.zeros(old.shape, 'i'), height_support=np.zeros_like(old),
+                 decision=np.zeros(old.shape, 'u1'), direct=direct, solid=blocked,
+                 excluded=excluded, authorized=authorized)
+    decision = trace['decision']
+    observed = {r['body']:r['digest'] for r in report.get('pools', ())}
+    for ref in sorted(report['groups'], key=lambda r:r['id']):
         part=groups==ref['id']
         seed=part&old
         owner=_owner(seed,part,w,ref,plane)
@@ -187,27 +164,41 @@ def classify(a,w,p,g,direct,blocked,raw,report):
                   retained_direct=int((direct&part).sum()),protected=int((blocked&part).sum()),
                   high_object=int((high&part&~old).sum()))
         results.append(item)
-        # Neighbouring proposals are never samples of this pool's bed.
-        features=characterize(seed,p,g,ev)
-        item['profile']=features
-        if solid_bed(features,ref['stable']):
-            # Require repeated, explicit dry observations. Missing rays or
-            # water votes on a different pool cannot establish dry ground.
-            if (p['good'][seed].all() and np.isfinite(p['z'][seed]).all()
-                    and not excluded[seed].any() and ev['dry_bed'][seed].all()):
-                bed|=seed
-                item.update(action='withdraw sloping temporary surface',withdraw=int(seed.sum()))
-            else:
-                item['action']='no bed support'
+        # Removal requires evidence about the original *whole* temporary
+        # surface. This profile is never used to allow or deny growth.
+        if owner in observed:
+            item['observation'] = observed[owner]
+            item['vote_set'] = report['identity']['digest']
+        profile = characterize(seed, p, g, ev)
+        item['withdrawal_profile'] = profile
+        withdraw = (solid_bed(profile, ref['stable']) and not excluded[seed].any()
+                    and p['good'][seed].all() and np.isfinite(p['z'][seed]).all()
+                    and ev['dry_bed'][seed].all())
+        eligible = seed & ~dry
+        free = part & ~old & ~dry
+        origin, measured, growth, components = auth.local_support(eligible, free, p, g, ev, h)
+        trace['origin'][part] = origin[part]
+        trace['height_support'] |= measured
+        item.update(measured_seed=int(measured.sum()), components=components)
+        decision[part] = auth.DECISIONS.index('unassigned claim')
+        decision[part & high] = auth.DECISIONS.index('incompatible height')
+        decision[part & excluded] = auth.DECISIONS.index('protected')
+        decision[seed] = auth.DECISIONS.index('excluded seed')
+        decision[eligible] = auth.DECISIONS.index('original seed')
+        decision[free] = auth.DECISIONS.index('insufficient votes')
+        decision[free & ev['clear']] = auth.DECISIONS.index('no supported frontier')
+        if withdraw:
+            require(not growth.any(), 'conflicting withdrawal and extension')
+            bed |= seed
+            decision[seed] = auth.DECISIONS.index('returned bed')
+            item.update(action='withdraw sloping temporary surface', withdraw=int(seed.sum()))
             continue
-        if features is None or features['tilt']>.05 or abs(features['median']-h)>1.0:
-            item['action']='insufficient near-level evidence'
-            continue
-        growth=grow(seed,part,ev['clear'],dry)
         if not growth.any():
-            item['action']='no corroborated extension'
+            item['action'] = ('no corroborated extension' if any(
+                c['reason'] == 'supported' for c in components) else 'insufficient near-level evidence')
             continue
-        add|=growth
+        add |= growth
+        decision[growth] = auth.DECISIONS.index('provisional addition')
         item.update(action='join repeated water observations',add=int(growth.sum()),
                     previous_anchor=int((growth&observations).sum()),previous_gap=int((growth&a['ambig']).sum()),
                     minimum_directions=int(ev['directions'][growth].min()),
@@ -217,7 +208,7 @@ def classify(a,w,p,g,direct,blocked,raw,report):
     # Reprojection at a W1 level supplies no independent estimate of a
     # different height. Preserve the adjust channel for readback validation.
     return dict(add=add,retire=bed,adjust=np.zeros_like(old),prior_anchor=observations&add,
-                groups=groups,**ev),results
+                groups=groups,**ev,**trace),results
 
 
 def update(a,water,materials,p,g,semantics,delta):
@@ -257,9 +248,22 @@ def update(a,water,materials,p,g,semantics,delta):
     return a,w,m
 
 
+def authorization(parent):
+    return dict(version=1, partition=parent.get('partition'), decisions=list(auth.DECISIONS),
+                observations='classification at parent level', height='eligible measured parent cells',
+                frames='record.views', origins='local to projection group')
+
+
+def counts(land, water):
+    return dict(water=int((land['w'] > 0).sum()), ambiguous=int(land['ambig'].sum()),
+                disputed=int(np.count_nonzero(water.get('disputed', False))))
+
+
 def artifacts(out):
-    return {key:sha(out/key) for key in ('water.npz','water.json','land.npz','materials.npz',
+    bound = {key:sha(out/key) for key in ('water.npz','water.json','land.npz','materials.npz',
                                           'water_evidence.npz','plane.npz','grid.npz')}
+    bound['authorization'] = sha(Path(auth.__file__))
+    return bound
 
 
 def require_same(expected, actual, label):
@@ -331,6 +335,8 @@ def check_projection(root, raw, index, *, preview=False):
     require(all(len(row) == 4 and all(type(n) is int for n in row[1:])
                 and 0 <= row[3] <= row[2] <= row[1] <= len(raw['indices']) for row in views),
             'invalid observation totals')
+    require(index.get('identity') == water_consensus.vote_identity(index['binding'], views, index['pools']),
+            'water vote identity changed')
     require([sum(row[k] for row in views) for k in (1,2,3)] == raw['count'][:,:3].sum(axis=0).tolist()
             and np.all(raw['count'][:,0] <= len(names)), 'observation counts not bound to cameras')
 
@@ -366,7 +372,7 @@ def body_records(w, old, water, changes, items, groups):
     seq = max((row['id'] for row in old['bodies']), default=0)
     if 'initial_body' in w:
         seq = max(seq, int(w['initial_body'].max(initial=0)))
-    for item in items:
+    for item in sorted(items, key=lambda r:r['group']):
         mask = changes['add'] & (groups == item['group'])
         count = int(mask.sum())
         require(count == item['add'], 'unaccounted pool extension')
@@ -399,7 +405,7 @@ def body_records(w, old, water, changes, items, groups):
                                     parent_body=key, added=n, witness_group=item['group'])
     for key in records:
         require(nd.label(body == key, CROSS)[1] == 1, 'disconnected child pool')
-    rows = list(records.values())
+    rows = [records[k] for k in sorted(records)]
     check_body_ledger(water,rows,int((water['w']>0).sum()),'child')
     return rows
 
@@ -442,11 +448,14 @@ def run(root,dest,tag):
         persist(out/'water_evidence.npz',**changes)
         stats0=dict(parent=root.name,tag=tag,parent_sha=sha(base/'Scene.blend'),record=ref,
                     code=sha(__file__),ledger=sha(X/'scene_pipeline/water_ledger.py'),
-                    detail=items,old_water=int((a['w']>0).sum()),old_disputed=int(a['ambig'].sum()),
-                    new_water=int((aft['w']>0).sum()),new_disputed=int(aft['ambig'].sum()),
+                    detail=items, authorization=authorization(old),
+                    **{'old_'+k:v for k, v in counts(a, w).items()},
+                    **{'new_'+k:v for k, v in counts(aft, water).items()},
                     added=int(primary.sum()),returned_bed=int(bed.sum()),shifted=int(changes['adjust'].sum()),
                     former_ground=int(changes['prior_anchor'].sum()),retained_ground=int(np.isin(aft['src'],[1,3]).sum()),
                     direct_preserved=int(covered['direct'].sum()),evidence=sha(out/'water_evidence.npz'))
+        require(stats0['new_water'] == stats0['old_water']+stats0['added']-stats0['returned_bed']
+                and stats0['old_disputed'] == stats0['new_disputed'], 'water balance')
         save(out/'water.json',dict(bodies=records,rejected=old['rejected'],cells=stats0['new_water'],review=stats0))
         save(out/'materials.json',dict(frequencies=np.bincount(aft['cls'][aft['src']>0],minlength=8),
                 road_direct=int(covered['direct'].sum()),unknown_observed=int(((aft['cls']==0)&(aft['src']==1)).sum())))
