@@ -160,24 +160,36 @@ def _dry_margin(use, dry, accessible):
     return nd.binary_dilation(use, CROSS, iterations=EDGE_CELLS, mask=accessible) & dry
 
 
-def _bank_limited(near, domain, adjacent):
-    """Support an upper constraint only across a coherent candidate strip.
+def _bank_support(near, domain, adjacent):
+    """Return only inliers of a region that reaches opposing dry margins.
 
-    Missing samples inside the same wet component can interrupt the
-    readings but are never measurements. A conflicting return, a gap in
-    membership or an island breaks the run. Count each crossing once.
+    Membership and measurements are different. An unknown cell can be
+    inside the already established W1 region, but it never contributes
+    a reading. Small disconnected patches cannot share a support count.
     """
-    for strip, measured, banks in ((domain, near, adjacent), (domain.T, near.T, adjacent.T)):
-        runs = np.diff(np.pad(strip.astype(np.int8), ((0, 0), (1, 1))), axis=1)
-        y, x = np.nonzero(runs > 0)
-        end = np.nonzero(runs < 0)[1]
-        valid = (x > 0) & (end < strip.shape[1])
+    labels, n = nd.label(domain, CROSS)
+    hits = np.bincount(labels[near], minlength=n+1)
+    size = np.bincount(labels.ravel(), minlength=n+1)
+    supported = (hits >= MIN_TARGETS) & (size >= MIN_CELLS)
+    paired = np.zeros(n+1, bool)
+    for keys, readings, banks in ((labels, near, adjacent), (labels.T, near.T, adjacent.T)):
+        # Opposite edges of the same wet run, excluding unobserved ends.
+        start = np.diff(np.pad(keys != 0, ((0, 0), (1, 1))).astype(np.int8), axis=1)
+        y, x = np.nonzero(start > 0)
+        end = np.nonzero(start < 0)[1]
+        valid = (x > 0) & (end < keys.shape[1])
         y, x, end = y[valid], x[valid], end[valid]
         spans = banks[y, x-1] & banks[y, end]
-        count = np.pad(measured.cumsum(axis=1), ((0, 0), (1, 0)))
-        if np.count_nonzero(spans & (count[y, end] > count[y, x])) >= MIN_TARGETS:
-            return True
-    return False
+        counts = np.pad(readings.cumsum(axis=1), ((0, 0), (1, 0)))
+        # Both sides of that strip need a reading within the existing
+        # margin width. Different crossings may observe opposite ends.
+        keys_at_start = keys[y, x]
+        left = counts[y, np.minimum(x+EDGE_CELLS, end)] > counts[y, x]
+        right = counts[y, end] > counts[y, np.maximum(end-EDGE_CELLS, x)]
+        seen_left = np.bincount(keys_at_start[spans & left], minlength=n+1)
+        seen_right = np.bincount(keys_at_start[spans & right], minlength=n+1)
+        paired |= (seen_left > 0) & (seen_right > 0)
+    return near & (paired & supported)[labels]
 
 
 def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
@@ -194,16 +206,20 @@ def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
     # A centre above both observed banks can lie between two groups.
     # Only interior samples provide a replacement. The lower group must
     # reach the actual margin of this pool, not just a low inland patch.
-    bounded = False
+    bounded = conflict = False
     if edge.any() and h > ceiling+ABOVE_M:
         near = inside & (z <= ceiling+ABOVE_M) & (np.abs(z-ceiling) < SUPPORT_M)
         banks = dry & (np.abs(z-ceiling) < SHORE_CONTACT_M)
-        if (near.sum() >= MIN_TARGETS and _bank_limited(near, near | (use & ~valid), banks)
-                and shore_evidence(use, dry, z, ceiling, accessible, valid)[0]['pairs']):
-            h = float(np.median(z[near]))
-            targets = near
-            bounded = True
-    return h, targets, bounded
+        if shore_evidence(use, dry, z, ceiling, accessible, valid)[0]['pairs']:
+            banks &= ~nd.binary_fill_holes(use, nd.generate_binary_structure(2, 2))
+            support = _bank_support(near, near | (use & ~valid), banks)
+            if support.any():
+                h = float(np.median(z[support]))
+                targets = support
+                bounded = True
+            else:
+                conflict = True
+    return h, targets, bounded, conflict
 
 
 def _retained_level(values):
@@ -233,8 +249,16 @@ def _retained_level(values):
             fit = other
     actual = float(np.float32(fit))
     outside = int(np.count_nonzero((values > actual+ABOVE_M) | (values < actual-BELOW_M)))
+    # A measured void wider than the upper excursion between two
+    # independently supported groups contradicts a single stable fit.
+    # It says nothing about a physical dam and does not cut any cell.
+    separated = False
+    if len(values) >= 2*MIN_TARGETS and np.ptp(values) > ABOVE_M:
+        gaps = np.diff(np.sort(values))
+        separated = bool((gaps[MIN_TARGETS-1:len(values)-MIN_TARGETS+1] > ABOVE_M).any())
     evidence = dict(kind='interior_grid', observations=int(values.size),
-                    median_m=centre, mad_m=mad, outside=outside, conflict=bool(conflict or outside))
+                    median_m=centre, mad_m=mad, outside=outside, separated=separated,
+                    conflict=bool(conflict or outside or separated))
     return fit, evidence
 
 
@@ -285,7 +309,7 @@ def initial_water(p):
             continue
         dry = visible_dry(valid, candidate[box], votes[box])
         edge = _dry_margin(use, dry, accessible)
-        h, targets, bounded = _proposal(use, inside, edge, z, profiles[box], dry, accessible, valid)
+        h, targets, bounded, conflict = _proposal(use, inside, edge, z, profiles[box], dry, accessible, valid)
         if not (np.isfinite(h) and abs(h) <= float(np.finfo(level.dtype).max)):
             reject(use, 'non-finite level', box)
             continue
@@ -328,6 +352,8 @@ def initial_water(p):
         # excluded points nor their count may vote for this value.
         h, fit = _retained_level(z[inside & use])
         fit['bank_bound_used'] = bounded
+        fit['bank_conflict'] = conflict
+        fit['conflict'] |= conflict
         targets = inside & use & (np.abs(z-h) < SUPPORT_M)
         accessible = use | ~candidate[box]
         edge = _dry_margin(use, dry, accessible)

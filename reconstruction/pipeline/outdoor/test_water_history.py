@@ -226,3 +226,123 @@ class Disks(unittest.TestCase):
             review.check_screen(data, book, p)
         with self.assertRaises(ValueError):
             screen(raw, record, dict(p, z=p['z']+1))
+
+    def test_legacy_plan_cannot_authorize_a_child_during_replay(self):
+        import check_water_review as reader
+        f = self.fixture
+        delta, items, ref, *_ = f.plan()
+        proof = dict(tag='rays', record=ref, detail=items)
+        with self.assertRaisesRegex(ValueError, 'partition'):
+            reader.replay(f.root, f.work/'child', proof, delta, {}, {})
+
+    def test_guard_requires_a_reproducible_partition_before_assembly(self):
+        from coreio import fingerprint
+        from types import SimpleNamespace
+        import water_guard as guard
+        from observation import arrays
+
+        f = self.fixture
+        p = plane(np.zeros((6, 6)))
+        w, receipt = initial(p)
+        persist(f.source/'water.npz', **w)
+        persist(f.source/'semantic_votes.npz', scores=f.parts[3]['vote'])
+        save(f.source/'domain.json', {})
+        save(f.source/'evidence.json', {})
+        save(f.root/'source.json', dict(files=[], digest=fingerprint([])))
+        save(f.base/'qa.json', {})
+        (f.base/'Scene.blend').write_bytes(b'fixture')
+
+        class AtAssembly(Exception):
+            pass
+
+        for kind in ('unsupported', 'stale', 'original'):
+            dest = f.work/kind
+            dest.mkdir()
+            data, ledger = deepcopy((w, receipt))
+            if kind == 'unsupported':
+                del data['initial_body'], data['rejection'], ledger['partition']
+                del ledger['bodies'][0]['height_fit']
+            persist(f.source/'plane.npz', **dict(p, z=p['z']+7*(kind != 'original')))
+            persist(f.source/'water.npz', **data)
+            save(f.source/'water.json', ledger)
+            with patch.object(guard, 'Scene', return_value=SimpleNamespace(out=dest/'map')), \
+                    patch.object(guard.builders, 'build', side_effect=AtAssembly) as build:
+                with self.assertRaises(AtAssembly if kind == 'original' else ValueError):
+                    guard.operate(f.root, dest)
+            if kind == 'original':
+                build.assert_called_once()
+                self.assertTrue((dest/'map/water.json').is_file())
+                np.testing.assert_array_equal(arrays(dest/'map/water.npz')['level'], 0.)
+            else:
+                build.assert_not_called()
+                self.assertFalse((dest/'map/water.json').exists())
+                self.assertFalse((dest/'map/water.npz').exists())
+
+
+class RegionalFit(unittest.TestCase):
+    def test_one_component_supplies_samples_despite_sparse_complete_crossings(self):
+        for k in range(4):
+            for cause in ('north', 'column', 'scattered'):
+                for n in (8, 9, 12):
+                    for h, cap in ((.98, .47), (1., .49)):
+                        with self.subTest(k=k, mask=cause, n=n, h=h):
+                            p, kept, right = split_pool(h)
+                            p['z'][~(kept | right)] = cap
+                            if cause == 'north':
+                                p['good'][35, 19] = False
+                                p['good'][4, 5:5+n] = False
+                            elif cause == 'column':
+                                p['good'][5:45, 5:5+n] = False
+                            else:
+                                ii = np.arange(n)
+                                high = 10+3*ii, 5+ii
+                                p['z'][high] = h
+                                kept[high] = False
+                            q = {key: np.rot90(value, k) for key, value in p.items()}
+                            water, book = screen(*initial(q), q)
+                            review.check_screen(water, book, q)
+                            row, = book['bodies']
+                            self.assertEqual(row['level'], 0.)
+                            self.assertTrue(row['height_fit']['bank_bound_used'])
+                            np.testing.assert_array_equal(water['w'] > 0, np.rot90(kept, k))
+                            np.testing.assert_array_equal(water['level'][water['w'] > 0], 0.)
+
+    def test_separated_measurements_restrict_confidence_without_inventing_a_cut(self):
+        for delta in (.30, .95):
+            p, left, right = split_pool(delta)
+            p['good'][5:45, 5:16] = False
+            p['z'][~(left | right)] = .49
+            g, r = screen(*initial(p), p)
+            review.check_screen(g, r, p)
+            row, = r['bodies']
+            self.assertEqual(row['height_fit']['separated'], delta == .95)
+            self.assertEqual(row['source'], 'temporary' if delta == .95 else 'inferred')
+            np.testing.assert_array_equal(g['w'] > 0, left | right)
+            self.assertFalse(g['barrier'].any())
+
+    def test_insufficient_connected_evidence_cannot_raise_confidence(self):
+        p, left, right = split_pool(.98)
+        p['good'][left] = False
+        p['good'][10:21, 15] = True
+        p['z'][~(left | right)] = .47
+        g, r = screen(*initial(p), p)
+        row, = r['bodies']
+        self.assertEqual(row['source'], 'temporary')
+        self.assertFalse(row['height_fit']['bank_bound_used'])
+        self.assertTrue(row['height_fit']['bank_conflict'])
+        self.assertTrue(row['height_fit']['conflict'])
+        np.testing.assert_array_equal(g['w'], 4*(left | right))
+
+    def test_both_visible_banks_below_every_return_prevent_stable_promotion(self):
+        # No measurement on the low side. Never infer its missing value.
+        for h, cap in ((.98, .47), (1., .49)):
+            p, left, right = split_pool(h)
+            p['good'][left] = False
+            p['z'][~(left | right)] = cap
+            g, r = screen(*initial(p), p)
+            row, = r['bodies']
+            self.assertEqual(row['source'], 'temporary')
+            self.assertTrue(row['height_fit']['bank_conflict'])
+            self.assertFalse(row['height_fit']['bank_bound_used'])
+            np.testing.assert_array_equal(g['w'], 4*(left | right))
+            np.testing.assert_array_equal(g['level'][left | right], np.float32(h))

@@ -172,9 +172,13 @@ def copy_inputs(root,newroot):
         if not dest.exists():dest.symlink_to(src)
         require(dest.resolve()==src.resolve(),'changed evidence')
 def operate(root,newroot):
-    copy_inputs(root,newroot);q=Scene(newroot,check=False)
-    old=arrays(root/'map/water.npz')
-    codes,info=screen(old,load(root/'map/water.json'),arrays(q.out/'plane.npz'))
+    # Verify the source before creating links or a derived scene.
+    old = arrays(root/'map/water.npz')
+    ledger = load(root/'map/water.json')
+    require('partition' in ledger, 'W1 publication needs a versioned partition')
+    codes, info = screen(old, ledger, arrays(root/'map/plane.npz'))
+    copy_inputs(root,newroot)
+    q = Scene(newroot, check=False)
     persist(q.out/'water.npz',**codes);save(q.out/'water.json',info)
     log('water gate',info['before'],info['cells'],info['disputed_cells'])
     out = builders.build(q, scope_fn=updated)
