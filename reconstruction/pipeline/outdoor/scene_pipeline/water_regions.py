@@ -192,16 +192,21 @@ def _bank_support(near, domain, adjacent):
     return near & (paired & supported)[labels]
 
 
+def _contacts(use, dry):
+    """Only measured exterior neighbours can supply a direct shore height."""
+    adjacent = dry & nd.binary_dilation(use, CROSS)
+    if adjacent.any():
+        adjacent &= ~nd.binary_fill_holes(use, nd.generate_binary_structure(2, 2))
+    return adjacent
+
+
 def _bank_below(use, dry, z, h, accessible, valid):
     """Test a bank limit at the surface itself, not at a distant percentile.
 
     The dry band can guide a trial level but cannot hide contradictory
     contacts. Ask for an actual opposed pair before using any upper bound.
     """
-    low = dry & (z < h-ABOVE_M) & nd.binary_dilation(use, CROSS)
-    if not low.any():
-        return None
-    low &= ~nd.binary_fill_holes(use, nd.generate_binary_structure(2, 2))
+    low = _contacts(use, dry & (z < h-ABOVE_M))
     if not low.any():
         return None
     trial = np.percentile(z[low], EDGE_PERCENTILE)
@@ -214,6 +219,14 @@ def _bank_below(use, dry, z, h, accessible, valid):
 def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
     """Find one centre for clipping. Do not pull a supported pool up to its dry bank."""
     centre = np.median(z[inside])
+    if inside.sum() < MIN_TARGETS and edge.any():
+        # A distant sample or an island cannot overrule sparse observations.
+        # The original sparse conflict gate still applies at the wet margin.
+        edge = _contacts(use, dry)
+        if edge.any():
+            bank, _ = shore_evidence(use, dry, z, centre, accessible, valid)
+            if bank['pairs'] and all(abs(c-centre) <= ABOVE_M for c in bank['levels']):
+                return centre, inside, False, False
     ceiling = np.percentile(z[edge], EDGE_PERCENTILE) if edge.any() else centre
     targets = inside & (np.abs(z-ceiling) < SUPPORT_M)
     at_slope = (nd.binary_dilation(use, CROSS) & profiles).any()
@@ -229,8 +242,7 @@ def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
     upper = _bank_below(use, dry, z, h, accessible, valid)
     if upper is not None:
         near = inside & (z <= upper+ABOVE_M) & (np.abs(z-upper) < SUPPORT_M)
-        banks = dry & (np.abs(z-upper) < SHORE_CONTACT_M)
-        banks &= ~nd.binary_fill_holes(use, nd.generate_binary_structure(2, 2))
+        banks = _contacts(use, dry & (np.abs(z-upper) < SHORE_CONTACT_M))
         support = _bank_support(near, near | (use & ~valid), banks)
         if support.any():
             h = float(np.median(z[support]))

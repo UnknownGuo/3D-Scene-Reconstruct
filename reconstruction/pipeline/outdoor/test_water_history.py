@@ -434,3 +434,103 @@ class RegionalFit(unittest.TestCase):
                     review.check_screen(w, doc, q)
                     np.testing.assert_array_equal(w['w'] > 0, np.rot90(left, k))
                     np.testing.assert_array_equal(w['level'][w['w'] > 0], 0.)
+
+
+class SparseMargin(unittest.TestCase):
+    def test_sparse_true_shore_and_conflict_are_independent_of_background_count(self):
+        for k in range(4):
+            for n in (9, 11, 12):
+                for coast in (.2, .4, .8):
+                    for background in (None, .1, 1.75, -1.):
+                        with self.subTest(turn=k, n=n, coast=coast, far=background):
+                            p, l, r = split_pool(1.)
+                            wet = l | r
+                            good = p['good']
+                            z = p['z']
+                            z[wet] = .1
+                            z[~wet] = background or 0.
+                            good[:] = ~wet & (background is not None)
+                            good[22, 8:8+n] = True
+                            good[5:45, [4, 45]] = False
+                            good[[4, 45], 5:11] = False
+                            good[[4, 45], 11:45] = True
+                            z[[4, 45], 11:45] = coast
+                            q = {key:np.rot90(value, k) for key, value in p.items()}
+                            w, doc = screen(*initial(q), q)
+                            review.check_screen(w, doc, q)
+                            keep = (coast < .8 or n >= 12)
+                            np.testing.assert_array_equal(w['w'], 4*np.rot90(wet, k)*keep)
+                            if keep:
+                                self.assertEqual(doc['bodies'][0]['inside_support'], n)
+                                np.testing.assert_array_equal(w['level'][w['w'] > 0], np.float32(.1))
+
+    def test_shorter_opposed_sides_have_support_even_beside_long_high_banks(self):
+        y, x = np.indices((34, 154))
+        wet = (x >= 5) & (x < 149) & (y >= 5) & (y < 29)
+        good = ~wet | ((y == 14) & (x >= 8) & (x < 19))
+        z = np.where(wet, .1, 1.75)
+        z[:, [4, 149]] = .2
+        p = plane(z, wet, good)
+        w, r = screen(*initial(p), p)
+        np.testing.assert_array_equal(w['w'], 4*wet)
+        np.testing.assert_array_equal(w['level'][wet], np.float32(.1))
+        self.assertEqual(r['bodies'][0]['shore']['pairs'], 1)
+
+    def test_low_island_is_not_a_dry_upper_bound(self):
+        y, x = np.indices((50, 50))
+        inside = (y >= 5) & (y < 45) & (x >= 5) & (x < 45)
+        island = (y >= 21) & (y < 30) & (x >= 21) & (x < 30)
+        wet = inside & ~island
+        p = plane(np.where(island, 0., 1.), wet)
+        w, r = screen(*initial(p), p)
+        review.check_screen(w, r, p)
+        np.testing.assert_array_equal(w['w'], 2*wet)
+        np.testing.assert_array_equal(w['level'][wet], 1.)
+        fit = r['bodies'][0]['height_fit']
+        self.assertFalse(fit['bank_bound_used'] or fit['bank_conflict'])
+
+    def test_a_bank_conflict_may_first_appear_after_censoring(self):
+        p, low, high = split_pool(.98)
+        p['z'][low] = -.4
+        p['z'][20, 24] = .89
+        p['z'][~(low | high)] = .47
+        w, doc = screen(*initial(p), p)
+        review.check_screen(w, doc, p)
+        high[20, 24] = True
+        np.testing.assert_array_equal(w['w'], 4*high)
+        np.testing.assert_array_equal(w['level'][high], np.float32(.98))
+        fit = doc['bodies'][0]['height_fit']
+        self.assertFalse(fit['separated'])
+        self.assertTrue(fit['bank_conflict'] and fit['conflict'])
+
+    def test_without_direct_exterior_contacts_neither_an_island_nor_a_hill_sets_the_level(self):
+        y, x = np.indices((50, 50))
+        inside = (y >= 5) & (y < 45) & (x >= 5) & (x < 45)
+        permanent = (abs(y-25) < 9) & (abs(x-25) < 9)
+        far = (x < 4) | (x > 45) | (y < 4) | (y > 45)
+        for other in (permanent, far, permanent | far):
+            wet = inside & ~permanent
+            known = (y == 10) & (x >= 5) & (x < 14)
+            for high in (-1.75, 1.75):
+                p = plane(np.where(wet, .1, high), wet, other | known)
+                w, doc = screen(*initial(p), p)
+                review.check_screen(w, doc, p)
+                np.testing.assert_array_equal(w['w'], 4*wet)
+                np.testing.assert_array_equal(w['level'][wet], np.float32(.1))
+                self.assertEqual(doc['bodies'][0]['shore']['pairs'], 0)
+
+    def test_one_spike_does_not_give_the_longer_side_control_of_a_sparse_pool(self):
+        y, x = np.indices((34, 154))
+        wet = (x >= 5) & (x < 149) & (y >= 5) & (y < 29)
+        measured = (y == 14) & (x >= 8) & (x < 17)
+        spike = (y == 14) & (x == 8)
+        for h in (-1.5, .8, 2.1):
+            z = np.where(wet, .1, 1.75)
+            z[spike] = h
+            z[:, [4, 149]] = .2
+            p = plane(z, wet, ~wet | measured)
+            w, r = screen(*initial(p), p)
+            review.check_screen(w, r, p)
+            np.testing.assert_array_equal(w['w'], 4*(wet & ~spike))
+            np.testing.assert_array_equal(w['level'][wet & ~spike], np.float32(.1))
+            self.assertEqual(r['bodies'][0]['inside_support'], 8)
