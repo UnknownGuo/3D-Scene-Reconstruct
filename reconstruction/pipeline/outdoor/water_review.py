@@ -8,6 +8,7 @@ from lock_scene import mutable
 import water_consensus
 from scipy import ndimage as nd
 from scene_pipeline.water_pools import footprint, veto, incompatible
+from scene_pipeline import water_state
 from scene_pipeline.water_regions import CROSS
 from scene_pipeline import water_authorization as auth
 from scene_pipeline.water_authorization import characterize, grow, solid_bed
@@ -58,11 +59,11 @@ def link_gate(s,mask,level):
 
 
 def active_solid(out):
-    blocked=np.load(out/'built.npy').astype(bool)
+    blocked=np.load(out/'built.npy', allow_pickle=False)
     # Buffer actual vehicle geometry and wheel coordinates. A constant radius is unreliable
     # for mixed sizes and poses. Include candidate vehicles and all tree stem locations.
     assets={}
-    for t in load(out/'inventory.json'):
+    for t in water_state.buildings(out, blocked):
         if t['cls']=='building':continue
         x,y=np.array(t['center'][:2])*2
         radius=1.0
@@ -283,7 +284,10 @@ def _observation_dir(root, tag):
 def parent_inputs(root, tag):
     where = _observation_dir(root, tag)
     layers = (*SHARED_LAYERS, 'land.npz', 'materials.npz', 'water.npz', 'water.json', 'Scene.blend')
-    return dict(version=1, parent={k:sha(root/'assembly'/k) for k in layers},
+    if (root/'assembly/coarse.json').is_file():
+        layers += ('coarse.json',)
+    return dict(version=2 if 'coarse.json' in layers else 1,
+                parent={k:sha(root/'assembly'/k) for k in layers},
                 record=sha(where/'record.json'), rays=sha(where/'observation.npz'))
 
 
@@ -319,7 +323,8 @@ def _shared_survey(parent, child):
 def artifacts(out):
     bound = {key:sha(out/key) for key in ('water.npz','water.json','land.npz','materials.npz',
                                           'water_evidence.npz','plane.npz','grid.npz')}
-    for name in ('assembly/domain.json', 'geometry/extent.json', 'map/domain.json', 'fusion.json',
+    for name in ('assembly/coarse.json', 'assembly/Scene.blend', 'assembly/qa.json',
+                 'diagnostics/health.json', 'assembly/domain.json', 'geometry/extent.json', 'map/domain.json', 'fusion.json',
                  'assembly/evidence.json', 'assembly/semantic_votes.npz', 'map/evidence.json',
                  'map/semantic_votes.npz'):
         if (out.parent/name).is_file():
@@ -507,7 +512,9 @@ def plan(root,tag,for_write=False):
     """Preview legacy plans without granting publication rights."""
     r=root/'assembly'
     raw,proof,ref=provenance(root,tag,for_write)
-    a,w,p,g,mat=[arrays(r/(n+'.npz')) for n in ['land','water','plane','grid','materials']]
+    a, height = water_state.read_layer(r/'land.npz')
+    w,p,g,mat=[arrays(r/(n+'.npz')) for n in ['water','plane','grid','materials']]
+    water_state.check_parent(r, a, height, mat)
     logbook=load(r/'water.json')
     check_body_ledger(w,logbook['bodies'],logbook['cells'],'plan')
     delta,items=classify(a,w,p,g,mat['direct'],active_solid(r),raw,proof,from_disk=True)
@@ -559,6 +566,8 @@ def run(root,dest,tag):
         coarse=load(base/'coarse.json')
         require(sha(out/'inventory.json')==coarse['inventory'] and sha(out/'solids.npz')==coarse['mesh_sha'],'object drift')
         coarse.update(height=sha(out/'land.npz'))
+        if 'water_inputs' in coarse:
+            coarse['water_inputs'] = water_state.materials_signature(covered)
         save(out/'coarse.json',coarse)
         floor_test(None,out)
         for name, expected in [('water',water),('land',aft),('materials',covered),('water_evidence',changes)]:

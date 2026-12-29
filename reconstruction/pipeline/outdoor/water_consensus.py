@@ -12,7 +12,7 @@ from scene_pipeline import water_authorization, water_rays, water_survey
 def drivers():
     files = ('water_consensus.py', 'scene_pipeline/water_pools.py',
              'scene_pipeline/water_regions.py', 'scene_pipeline/water_ledger.py',
-             'scene_pipeline/water_authorization.py', 'scene_pipeline/water_rays.py',
+             'scene_pipeline/water_state.py', 'scene_pipeline/water_authorization.py', 'scene_pipeline/water_rays.py',
              'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py', 'water_guard.py',
              'scene_pipeline/calibration.py', 'scene_pipeline/stereo.py', 'scene_pipeline/water_survey.py',
              'scene_pipeline/receipts.py', 'scene_pipeline/buildings/handoff.py', 'semantic.py',
@@ -147,7 +147,7 @@ def projected(scene, footprint, height):
         depth = checked_depth(scene.root, cameras=scene.fs, shape=footprint.shape, offset=origin)
         points = np.c_[origin+.25+.5*np.column_stack([x,y]), height.flat[ids]]
         require(len(scene.names)<65535 and np.isfinite(points).all(),'unsupported projection dimensions')
-        if (scene.root/'mvs/sparse').is_dir():
+        if hasattr(scene, 'view_sources') or (scene.root/'mvs/sparse').is_dir():
             scene.check_views()
         rows = frame_index(depth['frames'], scene.fs, 'depth.json')
         depths = {name: row['z_sha'] for name, row in rows.items()}

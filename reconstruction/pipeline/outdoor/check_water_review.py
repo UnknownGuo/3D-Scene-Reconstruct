@@ -1,6 +1,7 @@
 """Independently check a reopened coarse scene and its supporting observations."""
 from coreio import *
 from observation import arrays
+from scene_pipeline.water_state import read_layer, materials_signature
 from scipy import ndimage as nd
 
 import water_review as review
@@ -25,8 +26,8 @@ def replay(root, out, proof, delta, new, materials):
     land, water, covered = review.update(a,w,mat,p,g,arrays(out/'semantic_votes.npz'),expected)
     old = load(root/'assembly/water.json')
     rows = review.body_records(w,old,water,expected,items,raw['groups'])
-    actual = arrays(out/'water.npz')
-    ledger = load(out/'water.json')
+    actual, water_sha = read_layer(out/'water.npz')
+    ledger, ledger_sha = read_layer(out/'water.json')
     review.check_body_ledger(actual, ledger['bodies'], ledger['cells'], 'reopened')
     review.require_same(water, actual, 'reopened water')
     review.require_same(land, new, 'reopened land')
@@ -41,23 +42,47 @@ def replay(root, out, proof, delta, new, materials):
                   returned_bed=int(delta['retire'].sum()),shifted=int(delta['adjust'].sum()))
     require(all(type(proof.get(k)) is int and proof[k] == n for k, n in totals.items()),
             'water audit counts')
+    return {'water.npz':water_sha, 'water.json':ledger_sha}
+
+
+def _seal(parent, out, proof, source, checked):
+    # Re-read the short approval manifest after verification. Never
+    # grant a replacement file the authority of the object just replayed.
+    bound = review.artifacts(out)
+    if 'inputs' in proof:
+        require('survey' in bound, 'missing water survey')
+        review._verify_inputs(parent, out, proof)
+    for name, digest in checked.items():
+        path = out.parent/name if '/' in name else out/name
+        require(bound.get(name) == digest == sha(path), 'water check changed ' + name)
+    require(sha(out.parent/'surface.json') == source, 'water proof changed during inspection')
+    return bound
 
 
 def inspect(site,parent,child):
     r=path_for(site,parent);q=path_for(site,child)
     base=r/'assembly';out=q/'assembly'
-    proof=load(q/'surface.json')
+    proof, source = read_layer(q/'surface.json')
     require(proof['parent']==parent and proof['parent_sha']==sha(base/'Scene.blend'),'parent changed')
-    require(proof['code']==sha(X/'water_review.py') and proof['evidence']==sha(out/'water_evidence.npz'),'revision changed')
+    require(proof['code']==sha(X/'water_review.py'), 'revision changed')
     require(proof.get('ledger') == sha(X/'scene_pipeline/water_ledger.py'), 'water ledger revision changed')
     for k in ['inventory.json','solids.npz','domain.json','grid.npz','plane.npz','semantic_votes.npz','evidence.json',
               'vehicle_audit.json','buildings.json','built.npy','trees.json','vehicles.json','facades.json']:
         require(sha(base/k)==sha(out/k),'unrelated change '+k)
-    old,new=(arrays(k/'land.npz') for k in [base,out])
-    oldm,newm=(arrays(k/'materials.npz') for k in [base,out])
-    d=arrays(out/'water_evidence.npz')
+    old, oldm = arrays(base/'land.npz'), arrays(base/'materials.npz')
+    new, height = read_layer(out/'land.npz')
+    newm, material = read_layer(out/'materials.npz')
+    d, evidence = read_layer(out/'water_evidence.npz')
+    require(proof['evidence'] == evidence, 'revision changed')
     check_levels(new['level'],d)
-    replay(r,out,proof,d,new,newm)
+    coarse, receipt = read_layer(out/'coarse.json')
+    expected = dict(load(base/'coarse.json'), height=height)
+    if 'water_inputs' in expected:
+        expected['water_inputs'] = materials_signature(newm)
+    require(review.same_record(coarse, expected), 'reopened assembly changed')
+    checked = replay(r,out,proof,d,new,newm)
+    checked.update({'land.npz':height, 'materials.npz':material, 'water_evidence.npz':evidence,
+                    'assembly/coarse.json':receipt})
     a,b,c=d['add'],d['retire'],d['adjust']
     require(np.array_equal((new['w']>0)&(old['w']==0),a),'unexpected water gain')
     require(np.array_equal((new['w']==0)&(old['w']>0),b),'unexpected water loss')
@@ -77,11 +102,14 @@ def inspect(site,parent,child):
     require(np.all(d['observations'][a]>=8) and np.all(5*d['wet'][a]>=3*d['observations'][a]) and
             np.all(d['directions'][a]>=3) and np.all(d['auxiliary'][a]>=3) and np.all(d['detector'][a]>=3),'unsupported extension')
     require(not np.any(np.load(out/'built.npy') & a),'new overlap with building')
-    o,z=(load(k/'qa.json')for k in [base,out])
+    o = load(base/'qa.json')
+    z, checked['assembly/qa.json'] = read_layer(out/'qa.json')
+    checked['assembly/Scene.blend'] = z['sha']
     require(not z['errors'] and z['sha']==sha(out/'Scene.blend'),'binary mismatch')
     for k in ['summary','contact','missing','tree_base_open_or_gt40']:
         require(z[k]==o[k],'reopened object drift '+k)
-    life,after=(load(k/'diagnostics/health.json')for k in [r,q])
+    life = load(r/'diagnostics/health.json')
+    after, checked['diagnostics/health.json'] = read_layer(q/'diagnostics/health.json')
     require(after['sha']==z['sha'] and after['visible']==life['visible'],'visibility')
     for k in ('wheel_gt20cm','missing_contacts','tree_gt40cm','unresolved_water','no_nearby_anchor'):
         require(after[k]<=life[k],'regression '+k)
@@ -95,8 +123,8 @@ def inspect(site,parent,child):
     report=dict(when=stamp(),site=site,parent=parent,child=child,sha=z['sha'],visible=after['visible'],holes=gaps,
                 stable_water=int(stable.sum()),provisional=int((new['w']==4).sum()),road_protected=int(road.sum()),
                 same_solids=True,identical_contacts=True,retained_ground=int(obs.sum()),removed_anchors=int(displaced.sum()),
-                areas_m2=dict(new_water=.25*a.sum(),bed=.25*b.sum()),source=sha(q/'surface.json'),checker=sha(__file__))
-    report['artifacts'] = review.artifacts(out)
+                areas_m2=dict(new_water=.25*a.sum(),bed=.25*b.sum()),source=source,checker=sha(__file__))
+    report['artifacts'] = _seal(r, out, proof, source, checked)
     save(q/'diagnostics/water_checked.json',report)
     log('water and terrain',gaps,'objects',after['visible'],'sha',z['sha'])
 if __name__=='__main__':inspect(*sys.argv[1:])

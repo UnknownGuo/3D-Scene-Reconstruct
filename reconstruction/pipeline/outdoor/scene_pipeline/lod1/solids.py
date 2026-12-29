@@ -104,6 +104,11 @@ def _write(scene, out, records, meshes, weak, persist):
         inventory=sha(out / "inventory.json"),
         height=sha(out / "land.npz"),
     )
+    if (out / "materials.npz").is_file():
+        from ..water_state import materials_signature
+
+        with np.load(out / "materials.npz", allow_pickle=False) as layers:
+            counts["water_inputs"] = materials_signature(layers)
     save(out / "coarse.json", counts)
     log("visible", counts["visible"])
 
