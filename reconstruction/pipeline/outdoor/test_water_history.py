@@ -534,3 +534,67 @@ class SparseMargin(unittest.TestCase):
             np.testing.assert_array_equal(w['w'], 4*(wet & ~spike))
             np.testing.assert_array_equal(w['level'][wet & ~spike], np.float32(.1))
             self.assertEqual(r['bodies'][0]['inside_support'], 8)
+
+
+class ExteriorSupport(unittest.TestCase):
+    def test_remote_height_cannot_trigger_a_sparse_conflict_without_a_shore(self):
+        y, x = np.indices((50, 50))
+        points = ([0.]*3+[1.2]*3, [0.]*4+[.35, .66]+[.99]*4, [.04]*5+[.92]*7, [0.]*8+[.98]*8)
+        for z0 in points:
+            for island in (False, True):
+                inside = (y >= 5) & (y < 45) & (x >= 5) & (x < 45)
+                hole = (abs(y-29) < 6) & (abs(x-28) < 6) & island
+                retained = inside & ~hole
+                observed = (y == 10) & (x >= 8) & (x < 8+len(z0))
+                for band in (None, .1, 1.75, -1.):
+                    z = np.full(x.shape, band or 0.)
+                    z[observed] = z0
+                    valid = observed.copy()
+                    if band is not None:
+                        valid |= hole if island else ((y == 3) & (x == 10))
+                    p = plane(z, retained, valid)
+                    w, r = screen(*initial(p), p)
+                    review.check_screen(w, r, p)
+                    self.assertTrue(w['w'].any())
+                    self.assertFalse(any(e['reason'] == 'shore conflicts with sparse interior' for e in r['rejected']))
+                    if band is None:
+                        baseline = w
+                    else:
+                        for name, expected in baseline.items():
+                            np.testing.assert_array_equal(w[name], expected)
+
+    def test_inland_low_island_cannot_hide_a_conflicting_exterior(self):
+        y, x = np.indices((50, 50))
+        inside = (y >= 5) & (y < 45) & (x >= 5) & (x < 45)
+        island = (y >= 19) & (y < 32) & (x >= 19) & (x < 32)
+        wet = inside & ~island
+        z = np.where(wet, 1., np.where(island, -1.2, .2))
+        p = plane(z, wet)
+        w, doc = screen(*initial(p), p)
+        review.check_screen(w, doc, p)
+        np.testing.assert_array_equal(w['w'], 4*wet)
+        self.assertTrue(doc['bodies'][0]['height_fit']['bank_conflict'])
+        np.testing.assert_array_equal(w['level'][wet], 1.)
+
+    def test_a_distant_measured_strip_needs_a_connection_to_direct_contacts(self):
+        from scene_pipeline.water_regions import _level_margin
+        y, x = np.indices((20, 24))
+        use = (x >= 4) & (x < 20) & (y >= 4) & (y < 16)
+        top = (x >= 4) & (x < 20) & (y == 3)
+        behind = (x >= 4) & (x < 20) & (y == 1)
+        link = (x == 12) & (y == 2)
+        dry = top | behind | link
+        np.testing.assert_array_equal(_level_margin(use, use, dry), top | link | (behind & (x == 12)))
+        np.testing.assert_array_equal(_level_margin(use, use, dry & ~link), top)
+        np.testing.assert_array_equal(_level_margin(use, use & (y == 7) & (x < 15), dry), top)
+
+    def test_sparse_level_limit_is_not_the_wider_geometric_contact_band(self):
+        y, x = np.indices((50, 50))
+        wet = (x >= 5) & (x < 45) & (y >= 5) & (y < 45)
+        known = ~wet | ((y == 10) & (x >= 8) & (x < 17))
+        for offset in (.46, .48, .51, .53):
+            for sign in (-1, 1):
+                p = plane(np.where(wet, 0., sign*offset), wet, known)
+                w, r = screen(*initial(p), p)
+                review.check_screen(w, r, p)
+                np.testing.assert_array_equal(w['w'], 4*wet*(offset == .46))

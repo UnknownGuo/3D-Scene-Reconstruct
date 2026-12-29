@@ -216,17 +216,25 @@ def _bank_below(use, dry, z, h, accessible, valid):
     return None
 
 
+def _level_margin(use, inside, dry):
+    """Require a measured connection to the actual outside of this pool.
+
+    The broader margin count is a diagnostic. A disconnected sample
+    cannot propose a level or trigger a sparse shore rejection.
+    """
+    direct = _contacts(use, dry)
+    if inside.sum() < MIN_TARGETS or not direct.any():
+        return direct
+    return nd.binary_dilation(direct, CROSS, iterations=EDGE_CELLS-1, mask=dry)
+
+
 def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
     """Find one centre for clipping. Do not pull a supported pool up to its dry bank."""
     centre = np.median(z[inside])
     if inside.sum() < MIN_TARGETS and edge.any():
-        # A distant sample or an island cannot overrule sparse observations.
-        # The original sparse conflict gate still applies at the wet margin.
-        edge = _contacts(use, dry)
-        if edge.any():
-            bank, _ = shore_evidence(use, dry, z, centre, accessible, valid)
-            if bank['pairs'] and all(abs(c-centre) <= ABOVE_M for c in bank['levels']):
-                return centre, inside, False, False
+        bank, _ = shore_evidence(use, dry, z, centre, accessible, valid)
+        if bank['pairs'] and all(abs(c-centre) <= ABOVE_M for c in bank['levels']):
+            return centre, inside, False, False
     ceiling = np.percentile(z[edge], EDGE_PERCENTILE) if edge.any() else centre
     targets = inside & (np.abs(z-ceiling) < SUPPORT_M)
     at_slope = (nd.binary_dilation(use, CROSS) & profiles).any()
@@ -339,7 +347,7 @@ def initial_water(p):
             reject(use, why, box)
             continue
         dry = visible_dry(valid, candidate[box], votes[box])
-        edge = _dry_margin(use, dry, accessible)
+        edge = _level_margin(use, inside, dry)
         h, targets, bounded, conflict = _proposal(use, inside, edge, z, profiles[box], dry, accessible, valid)
         if not (np.isfinite(h) and abs(h) <= float(np.finfo(level.dtype).max)):
             reject(use, 'non-finite level', box)
