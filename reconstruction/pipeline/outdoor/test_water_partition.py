@@ -271,3 +271,25 @@ class Partition(unittest.TestCase):
                         with self.subTest(width=width, row=row, all_votes=vote is None, rotation=k):
                             p = plane(np.rot90(z, k), None if vote is None else np.rot90(vote, k))
                             self.run_pair(p, np.rot90(wet, k), [0.])
+
+    def test_low_dry_bank_cannot_overrule_sparse_interior(self):
+        y, x = np.indices((11, 25))
+        a, b = x < 12, x > 12
+        for h in (.48, .8, 1., 1.1, 1.2):
+            for count in (1, 11, 12):
+                valid = ~b | ((y == 5) & (x <= 12+count))
+                z = np.where(a | b, 0., h)
+                for k in range(4):
+                    with self.subTest(h=h, count=count, rotation=k):
+                        p = plane(*(np.rot90(t, k) for t in (z, a | b, valid)))
+                        claim = a + 2*b if count == 12 else a
+                        levels = [0., 0.] if count == 12 else [0.]
+                        c, _ = self.run_pair(p, np.rot90(claim, k), levels)
+                        np.testing.assert_array_equal(c['un'], np.rot90(~valid & (claim == 0), k))
+
+    def test_sparse_interior_with_consistent_shore_remains_supported(self):
+        y, x = np.indices((11, 25))
+        a, b = x < 12, x > 12
+        valid = ~b | ((y == 5) & (x < 24))
+        p = plane(np.where(a, 1.75, 0.), a | b, valid)
+        self.run_pair(p, a + 2*b, [1.75, 0.])

@@ -288,6 +288,14 @@ def initial_water(p):
                 reject(use, 'no remaining interior height support')
                 continue
             targets &= use
+        # An external percentile cannot by itself establish a water
+        # level against conflicting sparse observations. Keep this separate
+        # from the asymmetric per-cell clipping test (e.g. a low dry bank).
+        if targets.sum() < MIN_TARGETS and edge.any():
+            centre = np.median(z[inside & use])
+            if not targets.any() or abs(h-centre) > ABOVE_M:
+                reject(use, 'shore conflicts with sparse interior')
+                continue
         accessible = use | ~candidate[box]
         contacts = nd.binary_dilation(use, CROSS, iterations=CONTACT_CELLS, mask=accessible)
         contacts &= ~use & valid & (np.abs(z-h) < SHORE_CONTACT_M)
