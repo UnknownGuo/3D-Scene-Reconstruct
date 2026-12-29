@@ -381,18 +381,57 @@ def _troughs(trough, chain, area, valid, z, min_cells):
     return viable, chain | viable | continued, reference
 
 
-def _basin_floor(reference, ridge, z, valid):
+def _corner_void(upright, across, z, valid):
+    """A missing outside corner between a pair of measured arm tips.
+
+    Only admit a bend if both arms span a full contact radius and
+    share a measured lower shoulder. A stair in the same bank has a
+    high return at that common shoulder. Never block an observed gap.
+    """
+    missing = np.zeros_like(valid)
+    if valid.all() or min(z.shape) <= EDGE_CELLS:
+        return missing
+    for row in (1, -1):
+        for col in (1, -1):
+            h, seen, up, left, gap = (a[::row, ::col] for a in (z, valid, upright, across, missing))
+            end = slice(EDGE_CELLS, None)
+            tip = h[EDGE_CELLS-1:-1, end]
+            lower = seen[EDGE_CELLS-1:-1, EDGE_CELLS-1:-1] & (
+                h[EDGE_CELLS-1:-1, EDGE_CELLS-1:-1] < np.minimum(tip, h[end, EDGE_CELLS-1:-1])-ABOVE_M)
+            for k in range(1, EDGE_CELLS+1):
+                at = slice(EDGE_CELLS-k, -k)
+                lower &= up[at, end] & seen[at, end] & (np.abs(h[at, end]-tip) <= ABOVE_M)
+                lower &= left[end, at] & seen[end, at] & (np.abs(h[end, at]-tip) <= ABOVE_M)
+            gap[end, end] |= lower
+    return missing & ~valid
+
+
+def _basin_floor(reference, ridge, z, valid, wet, min_cells):
     """Do not propagate a crossing through the bottom of a real channel.
 
     A clipped trough can be supported by the measured faces alone. Look
     for a floor spanning a complete four-face cycle, or for measured
     enclosing steps along both axes. An isolated linear furrow without
     ends may also be a ripple on the raised arm. No exterior heights are
-    inferred. Restrict this distinction to the shared part of two arms.
+    inferred. This can only veto a local peak or a proposed junction.
     """
     if not reference.any():
         return reference
-    area, n = nd.label(reference & ~ridge)
+    # Take the entire measured floor at a turn. A trough can change
+    # axis in a corner where neither complete cross section exists.
+    floor = nd.minimum_filter(np.where(valid, z, np.inf),
+                              footprint=nd.generate_binary_structure(2, 1))
+    bottom = wet & valid & ~ridge & (z <= floor+ABOVE_M)
+    # A single unsupported cell can separate two observed parts of a
+    # narrow turn. Only allow the same unresolved pass as the physical
+    # grid, and never treat it as an extra measured return.
+    gap = wet & ~ridge & ~valid
+    if gap.any():
+        gap &= nd.convolve(bottom.astype(np.int8), nd.generate_binary_structure(2, 1), mode='constant') >= 2
+    area, n = nd.label(bottom | gap)
+    witnessed = np.bincount(area[reference], minlength=n+1) > 0
+    enough = np.bincount(area[bottom], minlength=n+1) >= min_cells
+    area[~bottom] = 0
     resolved = np.ones(n+1, bool)
     for labels, h, observed in ((area, z, valid), (area.T, z.T, valid.T)):
         walls = np.zeros(n+1, bool)
@@ -405,7 +444,7 @@ def _basin_floor(reference, ridge, z, valid):
     square = (corner == area[1:, :-1]) & (corner == area[:-1, 1:]) & (corner == area[1:, 1:])
     resolved[corner[square]] = True
     resolved[0] = False
-    return resolved[area]
+    return (resolved & witnessed & enough)[area]
 
 
 def _interior_tops(ridge, z, valid):
@@ -553,15 +592,15 @@ def crest_cuts(area, valid, z, min_cells):
     chain = _sustained(low) | _sustained(dip).T
     viable, valley, reference = _troughs(area & (low | dip.T), chain, area, valid, z, min_cells)
     rim = nd.binary_dilation(viable) & ~reference & (high | ridge.T)
-    complete = top | peak.T | rim
+    corner = _corner_void(top | (rim & high), peak.T | (rim & ridge.T), z, valid)
+    complete = top | peak.T | rim | corner
     # Include supported steps at a crossing. Protect measured local
     # basins before considering the shared top between two raised arms.
     joint = _junctions(top & valid, z, valid) | _junctions(peak & valid.T, z.T, valid.T).T
-    surface = complete | (local & ~valley)
-    basin = _basin_floor(reference, surface & valid, z, valid)
-    surface |= joint & ~basin
+    basin = _basin_floor(low | dip.T, complete | (local & ~valid), z, valid, area, min_cells)
+    surface = complete | (((local & ~valley) | joint) & ~basin)
     cut = area & (surface | _interior_tops(surface & valid, z, valid))
-    sustained = cut & ~valid & (gap | long_arc | long_turn.T)
+    sustained = cut & ~valid & (gap | long_arc | long_turn.T | corner)
     # Only measured, complete sections may connect two parts of
     # the same crest via dry ground. Never count dry cells as rejects.
     return cut, sustained, _dry_continuation(complete & valid & ~area, cut & valid, z)

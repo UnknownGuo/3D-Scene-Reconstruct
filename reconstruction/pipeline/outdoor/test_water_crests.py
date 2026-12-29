@@ -721,3 +721,95 @@ class Crests(unittest.TestCase):
             np.testing.assert_array_equal(child['w'] > 0, whole)
             np.testing.assert_array_equal(child['level'][floor], 4.)
             np.testing.assert_array_equal(child['body'][floor], parent['body'][floor & before][0])
+
+    def test_measured_end_stops_a_raised_crossing_across_a_single_file_channel(self):
+        from scipy import ndimage as nd
+        for k in range(4):
+            y, x = np.rot90(np.indices((39, 39)), k, axes=(1, 2))
+            floor = (y == 15) & (x < 24)
+            rim = nd.binary_dilation(floor, np.ones((3, 3), bool)) & ~floor
+            arm = (x == 18) & ((y < 14) | (y >= 17))
+            water = ~(arm | rim)
+            tag = np.where(floor, 4, np.where(x > 18, 2, 1+2*(y >= 17)))
+            p = plane(6.*rim+4.*(floor | arm), water | ((y == 15) & (x == 24)))
+            p['v'][p['v'][..., 4] == 0] = [8, 0, 8, 8, 0, 0, 0, 0]
+            self.check_grids(p, water*tag, [0., 0., 0., 4.], np.zeros_like(water))
+
+    def test_floor_support_continues_around_a_fully_observed_turn(self):
+        from scipy import ndimage as nd
+        for mirror in (1, -1):
+            for k in range(4):
+                y, x = np.rot90(np.indices((39, 39))[:, :, ::mirror], k, axes=(1, 2))
+                for turn, width in ((9, 2), (11, 2), (12, 2), (9, 3), (15, 1)):
+                    edge = turn+width
+                    floor = (y < edge) & (x < edge) & ((x >= turn) | (y >= turn))
+                    rim = nd.binary_dilation(floor, np.ones((3, 3), bool)) & ~floor
+                    arm = (x == 4) & ~floor & ~rim
+                    water = ~(arm | rim)
+                    outside = 1+(x > 4).astype(int)+2*((x >= edge) | (y >= edge))
+                    tag = water*np.where(floor, 5, outside)
+                    for h in (3.4, 4., 4.5):
+                        with self.subTest(flip=mirror, k=k, turn=turn, width=width, h=h):
+                            p = plane(6.*rim+4.*arm+h*floor, water | ((x == 4) & (y == 0)))
+                            p['v'][p['v'][..., 4] == 0] = [8, 0, 8, 8, 0, 0, 0, 0]
+                            self.check_grids(p, tag, [0.]*4+[h], np.zeros_like(water))
+
+    def test_orphan_vote_beyond_bend_cannot_block_valid_extension(self):
+        from scipy import ndimage as nd
+        import water_review as review
+        from test_water_pools import project
+        y, x = np.indices((39, 39))
+        floor = (y < 11) & (x < 11) & ((x >= 9) | (y >= 9))
+        rim = nd.binary_dilation(floor, np.ones((3, 3), bool)) & ~floor
+        arm = (x == 4) & ~(floor | rim)
+        water = ~(arm | rim)
+        extra = floor & (x == 0)
+        seed = water & ~extra
+        no = np.zeros_like(seed)
+        for hit in (no, (x == 4) & (y == 0)):
+            p = plane(6.*rim+4.*(floor | arm), seed)
+            p['v'][~seed] = [8, 0, 8, 8, 0, 0, 0, 0]
+            p['v'][extra | hit] = [12, 0, 12, 12, 8, 2, 8, 8]
+            w, book = screen(*initial(p), p)
+            check_screen(w, book, p)
+            np.testing.assert_array_equal(w['w'] > 0, seed)
+            grade = np.where(seed, np.nan, 0.).astype('f')
+            a = dict(w=w['w'], level=w['level'], ambig=w['un'], src=(~seed).astype('u1'),
+                     h=grade, a=grade, cls=seed*6)
+            scores = np.zeros(x.shape+(7,), 'f')
+            grid = dict(num=12+no, agree=12+no, vote=scores)
+            parts = a, w, p, grid, no, no
+            raw, groups = project(parts)
+            np.testing.assert_array_equal(raw['groups'] > 0, water)
+            delta, items = review.classify(*parts, raw, groups)
+            np.testing.assert_array_equal(delta['add'], extra)
+            _, child, _ = review.update(a, w, dict(direct=no, reason=no.astype('u1')),
+                                        p, grid, dict(scores=scores), delta)
+            rows = review.body_records(w, book, child, delta, items, raw['groups'])
+            self.assertEqual(len(rows), 5)
+            np.testing.assert_array_equal(child['w'] > 0, water)
+            np.testing.assert_array_equal(child['level'][floor], 4.)
+            np.testing.assert_array_equal(child['body'][floor], w['body'][floor & seed][0])
+
+    def test_unobserved_bend_in_floor_and_at_outer_corner(self):
+        from scipy import ndimage as nd
+        for k in range(4):
+            for width, direction in ((2, 1), (3, 1), (5, -1)):
+                y, x = np.rot90(np.indices((39, 39)), k, axes=(1, 2))
+                s = 15+direction*((x < 5).astype(int)-(x > 5).astype(int))
+                floor = (s <= y) & (y < s+width) & (x < 27)
+                rim = nd.binary_dilation(floor, np.ones((3, 3), bool)) & ~floor
+                arm = (x == 18) & ~(floor | rim)
+                water = ~(arm | rim)
+                high = 6.*rim+4.*(floor | arm)
+                outside = np.where(x > 18, 2, 1+2*(y >= 17))
+                tip = (x == 27) & (y == 14-direction)
+                for case in ('unknown', 'channel', 'open', 'solid'):
+                    with self.subTest(k=k, w=width, state=case):
+                        extra = tip & (case == 'open')
+                        missing = ((y == 15) & (x == 5) & (case == 'channel')) | (tip & (case == 'unknown'))
+                        h = np.where(extra, 0., high)
+                        p = plane(h, water | tip, ~missing)
+                        p['v'][~(water | tip)] = [8, 0, 8, 8, 0, 0, 0, 0]
+                        expected = np.where(floor, 4, outside)*(water | extra)
+                        self.check_grids(p, expected, [0., 0., 0., 4.], tip & missing)
