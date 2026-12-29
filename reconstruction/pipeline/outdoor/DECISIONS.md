@@ -164,3 +164,5 @@
 
 - **V21-M1 [通用规则]**。13 帧真实特征提取被终止后，直接在残库上追加会拆分单相机内参，双相机预检则可能永远报组内冲突。比较 [COLMAP 既有相机 ID 和相机组策略](https://github.com/colmap/colmap/blob/main/src/colmap/controllers/image_reader.cc)（BSD-3-Clause）与[隔离临时目录](https://docs.python.org/3.12/library/tempfile.html#tempfile.mkdtemp)（PSF）再从原输入重提。既有 ID 缺少来源凭据，不能仅凭已落库帧数选取。保留已签路径的原有恢复，未签且没有下游结果才将残库和[伴随日志](https://www.sqlite.org/wal.html#the_wal_file)（SQLite 公有领域）逐件移到同一私有目录，全部移完才开始首提，不把旧 WAL 拼到新库。每次此类重试保留一份未签残留，多一次完整提取。若移动时再中断，残留可能分散在多个隔离目录，不承诺原子归档。
 - 原有 SINGLE、分组 SINGLE 和直接 PER_IMAGE 维持各自语义。提取结束核对相机、关键点、帧名、维度和分组一一关系。已签特征后中途停在匹配则保留本地日志自然恢复。不以焦距相等代替相机归组，不宣称合成几何数值可重复。
+
+- **M3-A1 [通用规则]**。回执临时名如果与本次进程号重合，旧代码直接打开残留路径，硬链或软链可让另一已签库被改成 JSON。比较 [独占临时文件](https://docs.python.org/3.12/library/tempfile.html#tempfile.NamedTemporaryFile) 和 [独立临时子目录](https://docs.python.org/3.12/library/tempfile.html#tempfile.TemporaryDirectory)（均 PSF）。前者写已独占打开的句柄并[同目录替换](https://docs.python.org/3.12/library/os.html#os.replace)，适合单一回执。后者适合求解器创建的一组文件。沿用通用 JSON 序列化和原子替换，仅改变暂存方式，增加随机临时名和失败后的清理。强制终止或掉电仍可能留下临时文件，后续进程不重用原路径。

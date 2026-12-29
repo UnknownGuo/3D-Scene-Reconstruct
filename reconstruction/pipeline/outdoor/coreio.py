@@ -17,9 +17,22 @@ def conv(v):
     if isinstance(v,Path):return str(v)
     if isinstance(v,(np.generic,np.ndarray)):return v.tolist()
     raise TypeError(str(type(v)))
-def save(p,d):
-    p=Path(p);p.parent.mkdir(exist_ok=True,parents=True);tmp=p.with_name(p.name+'.tmp-'+str(os.getpid()))
-    tmp.write_text(json.dumps(d,indent=1,allow_nan=False,ensure_ascii=False,default=conv));tmp.replace(p)
+def save(p, d):
+    """Publish JSON without opening any pre-existing temporary path for writing."""
+    from tempfile import NamedTemporaryFile
+
+    p = Path(p)
+    p.parent.mkdir(exist_ok=True, parents=True)
+    data = json.dumps(d, indent=1, allow_nan=False, ensure_ascii=False, default=conv)
+    pending = NamedTemporaryFile(dir=p.parent, mode="w", encoding="utf-8", delete=False)
+    try:
+        with pending:
+            pending.write(data)
+        Path(pending.name).replace(p)
+    finally:
+        Path(pending.name).unlink(missing_ok=True)
+
+
 def sha(p):
     with open(p,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def outputs_match(root, recorded, expected):

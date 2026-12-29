@@ -603,3 +603,52 @@ class SparseRecovery(SparseFixture, unittest.TestCase):
         self.assertEqual(sha(root / "features.json"), identity)
         self.assertEqual(sha(db), load(root / "matches.json")["database"])
         self.assertFalse(list(root.glob(".unsigned-features-*")))
+
+    def test_receipt_publication_does_not_follow_an_old_pid_temp_file(self):
+        import os
+
+        for link in ("regular", "soft", "hard"):
+            owner = self.clone("signed-" + link)
+            target = owner / "matches.db"
+            root = self.clone("retry-" + link)
+            for name in ("matches.json", "models.json"):
+                (root / name).unlink()
+            shutil.rmtree(root / "sparse")
+            stale = root / ("matches.json.tmp-" + str(os.getpid()))
+            if link == "regular":
+                stale.write_text("other uncommitted receipt")
+            elif link == "soft":
+                stale.symlink_to(target)
+            else:
+                stale.hardlink_to(target)
+            original, leftover = self.snapshot(owner), sha(stale)
+            with self.subTest(link=link), \
+                    patch.object(sfm.pc, "incremental_mapping", side_effect=InterruptedError("mapper")):
+                with self.assertRaisesRegex(InterruptedError, "mapper"):
+                    self.stage(root)
+                self.assertEqual(self.snapshot(owner), original)
+                self.assertEqual(sfm.extract(owner, self.src).num_reg_images(), self.count)
+                self.assertTrue(stale.exists())
+                self.assertEqual(sha(stale), leftover)
+                self.assertFalse((root / "matches.json").is_symlink())
+                self.assertEqual(load(root / "matches.json")["database"], sha(root / "matches.db"))
+
+    def test_failed_receipt_replace_leaves_no_scratch_file_or_partial_output(self):
+        import os
+
+        receipt = self.root / "matches.json"
+        before = self.snapshot(self.root)
+        entries = set(self.root.iterdir())
+        for error in (OSError, KeyboardInterrupt):
+            with self.subTest(error=error), patch.object(os, "replace", side_effect=error):
+                with self.assertRaises(error):
+                    save(receipt, dict(load(receipt), sec=0))
+                self.assertEqual(set(self.root.iterdir()), entries)
+                self.assertEqual(self.snapshot(self.root), before)
+        with self.assertRaises(ValueError):
+            save(receipt, {"sec": float("nan")})
+        self.assertEqual(set(self.root.iterdir()), entries)
+        self.assertEqual(self.snapshot(self.root), before)
+        save(receipt, load(receipt))
+        self.assertEqual(self.snapshot(self.root), before)
+        self.assertEqual(sfm.extract(self.root, self.src).num_reg_images(), self.count)
