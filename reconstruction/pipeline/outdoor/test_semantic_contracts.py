@@ -534,3 +534,88 @@ class Cache(ModelStandins):
             self.assertEqual(run.call_count, 4)
             self.assertEqual(Path(run.call_args.args[0][0]), semantic.GP)
         self.assertEqual(self.t.detect.call_count, 1)
+
+    def external_checkpoint(self, directory):
+        outside = self.root / "external"
+        a, b = outside / "a", outside / "b"
+        for folder, content in ((a, b"model A"), (b, b"model B")):
+            folder.mkdir(parents=True)
+            (folder / "sam.pt").write_bytes(content)
+        link = outside / "active"
+        self.t.SAM_CKPT = str(link / "sam.pt" if directory else link)
+
+        def point_at(folder):
+            link.unlink(missing_ok=True)
+            link.symlink_to(folder if directory else folder / "sam.pt")
+
+        point_at(a)
+        return point_at, a, b
+
+    def check_transient_checkpoint(self, directory):
+        self.resized((20, 30), 110)
+        point_at, a, b = self.external_checkpoint(directory)
+        seen = []
+
+        def load_sam(config, checkpoint, **kwargs):
+            if not seen:
+                point_at(b)
+            try:
+                current = checkpoint.read() if hasattr(checkpoint, "read") else Path(checkpoint).read_bytes()
+                seen.append(current)
+                if current == b"model A":
+                    self.t.detect.return_value = []
+            finally:
+                if len(seen) == 1:
+                    point_at(a)
+            return object()
+
+        self.t.build_sam2.side_effect = load_sam
+        with self.assertRaisesRegex(ValueError, "changed"):
+            semantic.predict(self.root)
+        self.assertEqual(seen, [b"model A"])
+        self.assertFalse(self.out.exists())
+        self.assertFalse(self.out.with_suffix(".npz.receipt.json").exists())
+        self.assertFalse(self.manifest.exists())
+        self.t.detect.assert_not_called()
+        semantic.predict(self.root)
+        semantic.verify_completed(self.root)
+        self.assertEqual(seen, [b"model A", b"model A"])
+        self.assertEqual(load(self.manifest)["counts"], {})
+
+    def test_external_sam_file_link_switch_and_retry(self):
+        self.check_transient_checkpoint(False)
+
+    def test_external_sam_parent_link_switch_and_retry(self):
+        self.check_transient_checkpoint(True)
+
+    def test_sam_loader_does_not_receive_a_different_checkpoint_after_binding(self):
+        point_at, _, b = self.external_checkpoint(False)
+
+        def drift(*args, **kwargs):
+            point_at(b)
+            return object()
+
+        self.t.AutoProcessor.from_pretrained.side_effect = drift
+        with self.assertRaisesRegex(ValueError, "changed"):
+            semantic.predict(self.root)
+        self.t.build_sam2.assert_not_called()
+        self.assertFalse(self.manifest.exists())
+        self.assertFalse(self.out.exists())
+
+    def test_stable_readonly_checkpoint_stream_is_closed_after_load(self):
+        path = Path(self.t.SAM_CKPT)
+        path.chmod(0o400)
+        observed = []
+
+        def read(config, checkpoint, **kwargs):
+            self.assertEqual(checkpoint.tell(), 0)
+            self.assertEqual(checkpoint.read(), path.read_bytes())
+            observed.append(checkpoint)
+            return object()
+
+        self.t.build_sam2.side_effect = read
+        semantic.predict(self.root)
+        self.assertEqual(len(observed), 1)
+        self.assertTrue(observed[0].closed)
+        semantic.verify_completed(self.root)
+        self.t.build_sam2.assert_called_once()

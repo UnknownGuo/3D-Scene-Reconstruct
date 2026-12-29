@@ -105,8 +105,24 @@ def producer_state(binding, snapshot):
     """Cheap in-process guard between full digests. Never used as a cache key."""
     # Check the detector directory too, since a new file can change loader selection.
     paths = [snapshot, *map(Path, binding["weights"]), *(P / rel for rel in binding["code"])]
-    return [(s.st_dev, s.st_ino, s.st_size, s.st_ctime_ns, s.st_mtime_ns)
-            for s in (path.stat() for path in paths)]
+    def identity(s):
+        return s.st_dev, s.st_ino, s.st_size, s.st_ctime_ns, s.st_mtime_ns
+
+    # stat() follows a link and misses a switch back to the original target.
+    # Do not track mtimes of unrelated directories such as the process temp root.
+    parts = {part for path in paths for part in (path, *path.parents)}
+    links = {part: identity(part.lstat()) for part in parts if part.is_symlink()}
+    return [identity(path.stat()) for path in paths], links
+
+
+def load_sam(t, binding, *, device):
+    """Hash and load the same open checkpoint, including for external symlinks."""
+    path = Path(t.SAM_CKPT)
+    with path.open("rb") as checkpoint:
+        digest = hashlib.file_digest(checkpoint, "sha256").hexdigest()
+        require(binding["weights"].get(str(path)) == digest, "SAM checkpoint changed before load")
+        checkpoint.seek(0)
+        return t.build_sam2(t.SAM_CFG, checkpoint, device=device)
 
 
 def verify_completed(root):
@@ -177,7 +193,7 @@ def predict(root):
                 torch.manual_seed(73);torch.set_num_threads(4)
                 proc=t.AutoProcessor.from_pretrained(str(gp),local_files_only=True)
                 gd=t.AutoModelForZeroShotObjectDetection.from_pretrained(str(gp),local_files_only=True).cuda().eval()
-                sam=t.SAM2ImagePredictor(t.build_sam2(t.SAM_CFG,t.SAM_CKPT,device='cuda'))
+                sam=t.SAM2ImagePredictor(load_sam(t, binding, device='cuda'))
                 require(sha(WEIGHTS/'model.safetensors')=='6ae39addd01de6b1b8bde2cf677d43a5cd733424b8d186de3f95d1c51fee23f9','ADE weights changed')
                 seg=t.SegformerForSemanticSegmentation.from_pretrained(WEIGHTS,local_files_only=True).cuda().eval()
                 ids=[[k for k,c in seg.config.id2label.items() if c in lab] for lab in LABELS]

@@ -142,3 +142,5 @@
 
 - **M2 [通用规则]**。旧模型改焦距后仍有 13 帧，外层复用、直接重开和对齐均曾接受。比较 [COLMAP 文件格式与读写器](https://colmap.github.io/format.html)（BSD-3-Clause）和 [Python 临时目录](https://docs.python.org/3/library/tempfile.html#tempfile.TemporaryDirectory)及[同文件系统重命名](https://docs.python.org/3/library/os.html#os.rename)（PSF）。只认索引和注册数不能证明实物，同目录多种格式还可能遮蔽。当前固定版求解器写二进制相机、影像、点、机架与帧五项。将全部分量及原生写出物同本次内存求解的独立序列化逐文件比对。重读后重新序列化可能改变影像顺序，不能拿它替代首次写入的原件。
 - 模型临时目录通过核对后，目录内保留一份独立清单并整体重命名。公开回执与清单同字节，工作流在原四项之外实际签入一份清单和每分量五文件。只在公开回执尚未写完且无下游签认时，允许按完整清单复核后恢复。不补签旧实物。重开、对齐、复用、冻结及成组继承均检查父级和实际文件。写入失败或中途变化不得以残留文件续签。成本是额外序列化、临时空间及摘要复查。防护范围为持锁工作流、断点与实物漂移，未提供抵御全部本地记录同时伪造的外部签名或掉电持久性承诺。保持原求解日程、种子、线程和重投影判据。
+
+- **CP02e-m1 [通用规则]**。外部 SAM 文件或父目录软链在载入时 A→B→A，旧进程按目标状态复查，替身读 B 后可以签认。比较 [Path.lstat](https://docs.python.org/3.12/library/pathlib.html#pathlib.Path.lstat)（PSF）与 [PyTorch 文件流载入](https://github.com/pytorch/pytorch/blob/main/torch/serialization.py)（BSD-3-Clause）及 [SAM2 载入器](https://github.com/facebookresearch/sam2/blob/main/sam2/build_sam.py)（Apache-2.0）。只解析路径不能保证后续打开同一对象。选用已核过摘要的同一只读句柄，回卷后交给 SAM2，加载完关闭。进程内同时核目标和路径中链接自身状态。增加一次 SAM 权重读取及状态查询，不逐帧重读大模型，不更改签认阈值或推理算法。只读 CPU 权重全张量与原载入结果逐一相等。并不防止所有挂载或文件系统瞬态。
