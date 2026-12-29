@@ -381,7 +381,51 @@ def _troughs(trough, chain, area, valid, z, min_cells):
     return viable, chain | viable | continued, reference
 
 
-def _profiles(peaks, valid, z, measured):
+def _interior_tops(ridge, z, valid):
+    """Is a measured enclosure a high part of the ridge or a real basin?
+
+    Require a closed perimeter, no missing interior and no point below
+    even the lowest adjacent crest by more than the upper tolerance.
+    A single low witness or a connection to the exterior prevents this
+    attribution. Never use this to close an unknown or a measured pass.
+    """
+    parts, n = nd.label(~ridge)
+    outside = np.zeros(n+1, bool)
+    outside[0] = True
+    for ids in (parts[0], parts[-1], parts[:, 0], parts[:, -1], parts[~valid]):
+        outside[ids] = True
+    interior = ~outside[parts]
+    if not interior.any():
+        return interior
+    floor = np.full(n+1, np.inf)
+    for mask, height, key, cells in ((ridge, z, parts, interior),
+                                     (ridge.T, z.T, parts.T, interior.T)):
+        for step in (1, -1):
+            faces = mask[::step][:-1] & cells[::step][1:]
+            np.minimum.at(floor, key[::step][1:][faces], height[::step][:-1][faces])
+    outside[parts[interior & (z < floor[parts]-ABOVE_M)]] = True
+    return ~outside[parts]
+
+
+def _clipped_arms(peaks, sections, strong, z, valid):
+    """Support for short arms at a clipped grid edge.
+
+    Verify either the short surface across a wide arm or a full bank
+    radius of consecutive relief on a narrow one. Only the longitudinal
+    length test gets a border allowance, at most one bank radius per end.
+    No height is estimated outside the image.
+    """
+    high = nd.maximum_filter1d(np.where(valid, z, np.inf), EDGE_CELLS, axis=1)
+    low = nd.minimum_filter1d(z, EDGE_CELLS, axis=1)
+    band = sections & (high-low <= ABOVE_M)
+    broad = nd.maximum_filter1d(band, EDGE_CELLS, axis=1)
+    narrow = peaks & nd.minimum_filter1d(strong, EDGE_CELLS, axis=0)
+    supported = sections & (broad | narrow)
+    with_border = np.pad(supported, ((EDGE_CELLS, EDGE_CELLS), (0, 0)), mode='edge')
+    return _sustained(with_border)[EDGE_CELLS:-EDGE_CELLS]
+
+
+def _profiles(peaks, valid, z, measured, relief):
     """Full peak and trough profiles need no fixed transverse width."""
     arc, long_arc = _interruptions(peaks, valid, z)
     missing = _opposite_sections(peaks, valid, measured)
@@ -395,7 +439,8 @@ def _profiles(peaks, valid, z, measured):
             gap[2:-1] |= hit & (np.abs(h[1:-2]-h[3:]) <= ABOVE_M)
     crest = (peaks | missing) & _sustained(peaks | arc | missing)
     # A lone step on a rough water surface is not an inclined crest.
-    crest |= _sustained(_terrace(z, valid) & ~peaks)
+    steps = _terrace(z, valid) & ~peaks
+    crest |= _sustained(steps) | _clipped_arms(peaks, peaks | steps, relief, z, valid)
     return crest, _crest(-z, valid), arc, long_arc
 
 
@@ -472,8 +517,8 @@ def crest_cuts(area, valid, z, min_cells):
     straight, flank = _strip_ends(peaks | high, valid, z, witnessed, measured_cuts=measured)
     end, side = _strip_ends(peaks.T | ridge, valid.T, z.T, witnessed.T, measured_cuts=measured.T)
     gap = straight | end.T
-    top, low, arc, long_arc = _profiles(high, valid, z, measured)
-    peak, dip, turn, long_turn = _profiles(ridge, valid.T, z.T, measured.T)
+    top, low, arc, long_arc = _profiles(high, valid, z, measured, strong)
+    peak, dip, turn, long_turn = _profiles(ridge, valid.T, z.T, measured.T, other)
     possible = ~(flank | side.T)
     local = measured | gap | ((arc | turn.T) & possible)
     # A higher bank on both sides stands between this trough and
@@ -482,8 +527,13 @@ def crest_cuts(area, valid, z, min_cells):
     viable, valley, reference = _troughs(area & (low | dip.T), chain, area, valid, z, min_cells)
     rim = nd.binary_dilation(viable) & ~reference & (high | ridge.T)
     complete = top | peak.T | rim
-    joint = _junctions(top & high, z, valid) | _junctions(peak & ridge, z.T, valid.T).T
-    cut = area & (complete | joint | (local & ~valley))
+    # Include supported steps at a crossing. Protect measured local
+    # basins before considering the shared top between two raised arms.
+    joint = _junctions(top & valid, z, valid) | _junctions(peak & valid.T, z.T, valid.T).T
+    surface = complete | (local & ~valley)
+    basin = reference & ~complete & nd.binary_fill_holes(complete | (surface & valid))
+    surface |= joint & ~basin
+    cut = area & (surface | _interior_tops(surface & valid, z, valid))
     sustained = cut & ~valid & (gap | long_arc | long_turn.T)
     # Only measured, complete sections may connect two parts of
     # the same crest via dry ground. Never count dry cells as rejects.

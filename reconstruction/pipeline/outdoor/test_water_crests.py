@@ -616,3 +616,36 @@ class Crests(unittest.TestCase):
                     expected = open_water.astype(int) + (open_water & (pool == 3))
                     self.check_grids(plane((4.+.8*(y % 2))*~open_water), expected,
                                      [0., 0.], np.zeros_like(dam))
+
+    def test_terraced_crossing_and_displaced_short_arms(self):
+        for n, width, rows, slope in ((39, 4, 15, 0.), (25, 6, 15, .25),
+                                      (25, 15, 1, .25), (25, 8, 12, .25)):
+            for k in range(4):
+                y, x = np.rot90(np.indices((n, n)), k, axes=(1, 2))
+                start = (n-width)//2 + np.floor((y-n//2)*slope)
+                top = (n-rows)//2
+                dam = ((x >= start) & (x < start+width)) | ((y >= top) & (y < top+rows))
+                h = [0., .3, 1.75, 2.5]
+                pool = (x >= start).astype(int)+2*(y >= top)
+                for raised in (x >= start+width//2, x < start+width//2, x % 2):
+                    with self.subTest(size=n, w=width, k=k, n=int(raised.sum())):
+                        z = np.where(dam, 4.+.6*raised, np.choose(pool, h))
+                        self.check_grids(plane(z), (1+pool)*~dam, h, np.zeros_like(dam))
+
+    def test_high_ring_is_not_a_continuation_of_an_external_dam(self):
+        from scipy import ndimage as nd
+        y, x = np.indices((39, 39))
+        mid = (x >= 15) & (x < 23) & (y >= 15) & (y < 23)
+        rim = nd.binary_dilation(mid, np.ones((3, 3), bool)) & ~mid
+        hit = (y == 16) & (x == 14)
+        for both in (False, True):
+            arms = (x == 18) & ((y < 14) | ((y >= 24) & both))
+            water = ~(arms | rim)
+            outside = water & ~mid
+            expected = outside.astype(int) + both*(outside & (x > 18)) + (2+int(both))*mid
+            for h in (3.4, 3.6, 4., 4.5):
+                for votes in (water, water | hit, np.ones_like(water)):
+                    with self.subTest(arms=both, h=h, n=votes.sum()):
+                        p = plane(6.*rim+4.*arms+h*mid, votes)
+                        p['v'][~votes] = [8, 0, 8, 8, 0, 0, 0, 0]
+                        self.check_grids(p, expected, [0.]*(1+int(both))+[h], np.zeros_like(mid))
