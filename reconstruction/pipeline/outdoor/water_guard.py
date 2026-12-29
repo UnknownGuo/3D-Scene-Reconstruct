@@ -8,7 +8,7 @@ from scene_pipeline.water_regions import EDGE_CELLS, MIN_STABLE_SUPPORT, MODEL_S
 from scene_pipeline.water_shores import MIN_GROUPS, shore_evidence, visible_dry
 
 
-def _verify_native(codes, ledger, expected, receipt, screened):
+def _verify_native(codes, ledger, expected, receipt, screened, *, assembly=False):
     """Rebuild W1 from the submitted vote plane before publishing a screen."""
     require(set(codes) == set(expected) and set(ledger) == set(receipt), 'W1 partition fields')
     for key, values in expected.items():
@@ -20,14 +20,42 @@ def _verify_native(codes, ledger, expected, receipt, screened):
     # slope statistics can differ across numerical libraries.
     ignore = {'points', 'tilt', 'vertical_span', 'residual'} if screened else {'shore', 'sectors'}
 
+    if assembly and not screened:
+        # The initial cache is itself delivered by the first assembly.
+        ignore = set()
+
     def rows(items):
         return [{k:v for k, v in item.items() if k not in ignore} for item in items]
 
     for key, value in receipt.items():
         if key in ('bodies', 'rejected'):
-            require(rows(ledger[key]) == rows(value), 'W1 evidence drift ' + key)
+            actual, value = rows(ledger[key]), rows(value)
+            label = 'W1 evidence drift '
         else:
-            require(ledger[key] == value, 'W1 receipt drift ' + key)
+            actual, label = ledger[key], 'W1 receipt drift '
+        same = fingerprint(actual) == fingerprint(value) if assembly else actual == value
+        require(same, label + key)
+
+
+def verify_assembly_water(folder):
+    """A directly invoked first or screened assembly must consume the W1 for this map."""
+    codes = arrays(folder/'water.npz')
+    ledger = load(folder/'water.json')
+    check_body_ledger(codes, ledger.get('bodies'), ledger.get('cells'), 'assembly')
+
+    plane = arrays(folder/'plane.npz')
+    candidate = voted_water(plane['v'])
+    history = check_partition(codes, ledger, candidate)
+    require(history, 'unversioned water map')
+
+    raw, initial = initial_water(plane)
+    variant = folder.resolve().parent/'variant.json'
+    plan = load(variant) if variant.is_file() else {}
+    screened = 'guard' in plan
+    if screened:
+        require(plan.get('guard') == sha(__file__), 'changed water guard')
+        raw, initial = _screen(raw, initial, plane, candidate, history)
+    _verify_native(codes, ledger, raw, initial, screened, assembly=True)
 
 
 def screen(codes, log0, p):

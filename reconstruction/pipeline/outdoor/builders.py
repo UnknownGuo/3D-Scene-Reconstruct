@@ -47,7 +47,9 @@ def render_only_fill(a, p):
 def build(q, *, scope_fn=None):
     if isinstance(q, _store.Scene):
         from scene_pipeline.water_survey import check_map
+        from water_guard import verify_assembly_water
         check_map(q)
+        verify_assembly_water(q.out)
     return _assembly.assemble(
         q,
         scope=scope if scope_fn is None else scope_fn,

@@ -55,13 +55,15 @@ class Survey(unittest.TestCase):
                                           grid=sha(root/'map/grid.npz'), plane=sha(root/'map/plane.npz')))
         self.grid()
 
-    def grid(self):
+    def grid(self, shape=(1, 2)):
         root = self.root
-        flag = np.ones((1, 2), bool)
+        flag = np.ones(shape, bool)
+        num = np.zeros(shape, 'i')
+        num[0, 1] = 1
         height = np.zeros(flag.shape, 'f')
-        data = dict(good=flag, e=flag, num=np.array([[0, 1]], 'i'), cnt=flag.astype('u2'),
+        data = dict(good=flag, e=flag, num=num, cnt=flag.astype('u2'),
                     agree=flag.astype('u2'), grade=height, z=height,
-                    rgb=np.zeros((1, 2, 3), 'u1'))
+                    rgb=np.zeros((*shape, 3), 'u1'))
         path = root/'geometry/cloud.npz'
         np.savez(path, **data)
         record = dict(water_survey.summary(data, 1), inputs=water_survey.inputs(root), cloud=sha(path))
@@ -533,3 +535,77 @@ class Survey(unittest.TestCase):
                 build(scene)
             self.assertFalse((self.root/'base').exists())
         assemble.assert_not_called()
+
+    def test_equal_count_shifted_pool_never_enters_assembly(self):
+        import builders
+        import water_guard
+        from observation import persist
+        from test_water_regions import plane, initial
+        xx = np.indices((18, 36))[1]
+        p = plane(np.zeros(xx.shape), (xx >= 4) & (xx < 14))
+        other = plane(np.zeros(xx.shape), (xx >= 5) & (xx < 15))
+        raw, ledger = initial(p)
+        wrong, other_ledger = initial(other)
+        self.assertEqual(ledger, other_ledger)
+        self.assertEqual(ledger['cells'], 180)
+        self.assertEqual(np.count_nonzero(raw['w'] != wrong['w']), 36)
+        path = self.root/'geometry/extent.json'
+        bounds = [0, 18, 0, 9]
+        save(path, dict(load(path), shape=list(xx.shape), bounds=bounds))
+        folder = self.root/'map'
+        persist(folder/'plane.npz', **p)
+        domain = folder/'domain.json'
+        num = np.zeros(xx.shape, 'i')
+        num[0, 1] = 1
+        persist(folder/'grid.npz', num=num, agree=np.ones(xx.shape, 'u2'))
+        save(domain, dict(load(domain), plane=sha(folder/'plane.npz'), grid=sha(folder/'grid.npz'),
+                          extent=bounds, total=xx.size))
+        self.grid(xx.shape)
+        scene = Scene(self.root, check=False)
+        full = self.enterContext(patch.object(builders._assembly, 'assemble', return_value=folder))
+        for guarded in (False, True):
+            if guarded:
+                save(self.root/'variant.json', dict(guard=sha(water_guard.__file__)))
+                expected, proof = water_guard.screen(raw, ledger, p)
+                shifted, _ = water_guard.screen(wrong, other_ledger, other)
+            else:
+                expected, proof, shifted = raw, ledger, wrong
+            save(folder/'water.json', proof)
+            persist(folder/'water.npz', **expected)
+            self.assertEqual(builders.build(scene), folder)
+            full.reset_mock()
+            persist(folder/'water.npz', **shifted)
+            with self.subTest(guarded=guarded), self.assertRaisesRegex(ValueError, 'W1'):
+                builders.build(scene)
+            persist(folder/'water.npz', **expected)
+            for change in ('level', 'origin', 'version', 'support', 'banks', 'unversioned'):
+                from copy import deepcopy
+                data, info = deepcopy((expected, proof))
+                if change == 'level':
+                    data['level'][data['w'] > 0] = .125
+                    info['bodies'][0]['level'] = .125
+                if change == 'origin':
+                    data['initial_body'][data['w'] > 0] = 2
+                if change == 'version':
+                    info['partition']['version'] = float(info['partition']['version'])
+                if change == 'support':
+                    info['bodies'][0]['inside_support'] += 1
+                if change == 'banks':
+                    info['bodies'][0]['sectors'] = [99]
+                if change == 'unversioned':
+                    del data['initial_body'], data['rejection'], info['partition']
+                persist(folder/'water.npz', **data)
+                save(folder/'water.json', info)
+                message = 'unversioned water map' if change == 'unversioned' else 'W1'
+                with self.subTest(guarded=guarded, change=change), self.assertRaisesRegex(ValueError, message):
+                    builders.build(scene)
+            full.assert_not_called()
+        save(self.root/'variant.json', dict(guard='expired'))
+        persist(folder/'water.npz', **expected)
+        save(folder/'water.json', proof)
+        with self.assertRaisesRegex(ValueError, 'changed water guard'):
+            builders.build(scene)
+        (self.root/'variant.json').unlink()
+        with self.assertRaisesRegex(ValueError, 'W1 partition fields'):
+            builders.build(scene)
+        full.assert_not_called()
