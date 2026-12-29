@@ -22,6 +22,16 @@ def result(program, model, dest):
         cameras=len((model / "stereo/fusion.cfg").read_text().splitlines()))
 
 
+def release_files(root):
+    for rel in ("geometry/extent.json", "assembly/inventory.json", "assembly/land.npz",
+                "assembly/solids.npz", "assembly/render.npz", "assembly/Scene.blend",
+                "semantic.json"):
+        save(root / rel, {})
+    save(root / "assembly/qa.json", dict(errors=[], sha=sha(root/"assembly/Scene.blend")))
+    save(root / "assembly/Scene.ui.json", {"0": {}, "1": {}, "2": {}})
+    save(root / "agent/result.json", {"status": "abstain"})
+
+
 class ReachedObservation(Exception):
     pass
 
@@ -60,6 +70,39 @@ class FusionScope(unittest.TestCase):
         self.invoke = self.enterContext(patch.object(fusion_resume, "invoke", side_effect=invoke))
         self.stage = self.fixture.staged()
 
+    @staticmethod
+    def bind_handoff(root):
+        """Add the solver artifacts to the small cache-only fixture."""
+        from test_job_fixtures import matched_db, write_metric, depth_job
+        alignment = root / "alignment.json"
+        original = load(alignment) if alignment.exists() else {}
+        matched_db(root)
+        path = root / "dense_plan.json"
+        write_metric(root, load(path)["images"])
+        save(alignment, {**load(alignment), **original})
+        save(path, dict(load(path), alignment=sha(alignment)))
+        depth = root / "depth.json"
+        save(depth, dict(load(depth), execution=depth_job(root)))
+
+    def prepare_mapped(self):
+        self.bind_handoff(self.root)
+        shutil.rmtree(self.stage)
+        self.stage = self.fixture.staged()
+
+    def test_mapped_source_must_be_current_before_execution(self):
+        self.prepare_mapped()
+        self.probe()
+        alignment = self.root / "alignment.json"
+        prior = alignment.read_bytes()
+        save(alignment, dict(load(alignment), scale=1.01))
+        with self.assertRaisesRegex(ValueError, "wrong dense inputs"):
+            self.execute()
+        self.invoke.assert_not_called()
+        self.assertFalse((self.root / "restart/run").exists())
+        alignment.write_bytes(prior)
+        self.execute()
+        self.invoke.assert_called_once()
+
     def probe(self):
         fusion_probe.probe("site", "batch", "build", "trial", "direct", 0)
 
@@ -67,6 +110,7 @@ class FusionScope(unittest.TestCase):
         fusion_resume.execute("site", self.root.name, "cache", "build", "run", "site/trial")
 
     def test_same_site_is_not_authority_for_a_different_trial(self):
+        self.prepare_mapped()
         self.probe()
         self.invoke.side_effect = AssertionError("fusion invoked with stale comparison")
         original = self.control / "comparison.json"
@@ -93,6 +137,7 @@ class FusionScope(unittest.TestCase):
         self.invoke.assert_not_called()
 
     def test_current_control_executes_and_publishes(self):
+        self.prepare_mapped()
         self.probe()
         self.execute()
         self.invoke.assert_called_once()
@@ -106,6 +151,10 @@ class FusionScope(unittest.TestCase):
         from test_lod22_flow import survey
         self.root = root = survey(self.root.with_name("survey"), site="site")
         mvs = root / "mvs"
+        self.bind_handoff(root)
+        old = root / "fusion.json"
+        from scene_pipeline.calibration import dense_sources
+        save(old, dict(load(old), params=sha(root / "dense_plan.json"), inputs=dense_sources(root)))
         before = Survey(root)
         native = (mvs / "fused.ply").rename(self.folder / "fixture.ply")
         (root / "fusion.json").unlink()
@@ -142,6 +191,7 @@ class FusionScope(unittest.TestCase):
             self.assertEqual(before.proof[key], after.proof[key])
 
     def test_only_real_outputs_and_serialized_commands_authorize_run(self):
+        self.prepare_mapped()
         self.probe()
         original = self.control / "comparison.json"
         proof = load(original)
@@ -182,6 +232,7 @@ class FusionScope(unittest.TestCase):
             path.write_bytes(original)
 
     def test_selected_prefix_is_useful_but_not_a_whole_reference(self):
+        self.prepare_mapped()
         fusion_probe.probe("site", "batch", "build", "trial", "cache", 8)
         with self.assertRaises(ValueError):
             fusion_resume.repeat("site", "batch", "trial", "build", "repeat")
@@ -190,6 +241,7 @@ class FusionScope(unittest.TestCase):
         self.invoke.assert_called_once()
 
     def test_repeat_validates_its_reference_and_native_pair(self):
+        self.prepare_mapped()
         self.probe()
         fusion_resume.repeat("site", "batch", "trial", "build", "repeat")
         proof = self.control / "comparison.json"
@@ -203,6 +255,7 @@ class FusionScope(unittest.TestCase):
         self.assertEqual(self.invoke.call_count, 2)
 
     def test_repeat_rehashes_planes_before_invocation(self):
+        self.prepare_mapped()
         self.probe()
         path = self.root / "mvs/stereo/depth_maps/frame0.jpg.geometric.bin"
         path.write_bytes(b"changed")
@@ -211,6 +264,7 @@ class FusionScope(unittest.TestCase):
         self.invoke.assert_not_called()
 
     def test_nested_repeat_records_keep_exact_types(self):
+        self.prepare_mapped()
         self.probe()
         fusion_resume.repeat("site", "batch", "trial", "build", "repeat")
         path = self.control.parent / "repeat/comparison.json"
@@ -225,6 +279,7 @@ class FusionScope(unittest.TestCase):
         self.invoke.assert_called_once()
 
     def test_physical_sources_rechecked_even_with_valid_staging(self):
+        self.prepare_mapped()
         self.probe()
         for rel in ["images/frame0.jpg", "stereo/depth_maps/frame0.jpg.geometric.bin",
                     "stereo/normal_maps/frame0.jpg.geometric.bin"]:
@@ -237,6 +292,7 @@ class FusionScope(unittest.TestCase):
         self.invoke.assert_not_called()
 
     def test_drift_during_mapped_execution_prevents_publication(self):
+        self.prepare_mapped()
         self.probe()
         invoke = self.invoke.side_effect
         def drift(*args):
@@ -261,6 +317,7 @@ class FusionScope(unittest.TestCase):
         self.invoke.assert_not_called()
 
     def test_reject_damaged_secondary_and_invalid_trial_keys(self):
+        self.prepare_mapped()
         self.probe()
         for extra in ("unknown", "site/trial", "site/../trial", "../site", "other/missing"):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
@@ -293,6 +350,7 @@ class FusionScope(unittest.TestCase):
                 manifest(self.root)
 
     def test_control_output_changes_during_execution_prevent_publication(self):
+        self.prepare_mapped()
         self.probe()
         invoke=self.invoke.side_effect
         def damage(*args):
@@ -305,6 +363,7 @@ class FusionScope(unittest.TestCase):
         self.assertFalse((self.root/"fusion.json").exists())
 
     def test_program_change_after_invocation_prevents_publication(self):
+        self.prepare_mapped()
         self.probe()
         invoke=self.invoke.side_effect
         def change(*args):
@@ -345,6 +404,59 @@ class FusionScope(unittest.TestCase):
 
         invoke = self.enterContext(patch.object(dense, "safe_run", side_effect=run))
         return lambda: dense.run(root), invoke
+
+    def test_paired_alignment_does_not_make_local_fusion_a_shared_cloud(self):
+        import dense
+        from scene_pipeline.calibration import fusion_workspace
+        native, invoke = self.native_run()
+        root = self.root
+        owner = self.folder / "resolution"
+        owner.mkdir()
+        source = load(root / "source.json")
+        save(owner / "source.json", source)
+        for name in ("models.json", "alignment.json", "sparse", "metric",
+                     "matches.json", "matches.db", "features.json"):
+            target = (root / name).rename(owner / name)
+            (root / name).symlink_to(target)
+        link = root / "link.json"
+        record = dict(child=source["digest"], cameras=sha(owner / "alignment.json"))
+        save(link, record)
+        native()
+        dense.verify_completed(root)
+        native()
+        invoke.assert_called_once()
+        self.assertEqual(fusion_workspace(root, semantic=True), root / "mvs")
+        link.unlink()
+        with self.assertRaisesRegex(ValueError, "invalid fusion parent"):
+            fusion_workspace(root)
+        link.symlink_to(self.folder / "missing-link")
+        with self.assertRaisesRegex(ValueError, "split sparse"):
+            fusion_workspace(root)
+        link.unlink()
+        save(link, dict(record, child="foreign"))
+        with self.assertRaisesRegex(ValueError, "split sparse"):
+            fusion_workspace(root)
+        save(link, record)
+        for rel in ("mvs", "fusion.json", "dense_plan.json", "source.json", "semantic.json", "masks"):
+            path = root / rel
+            if not path.exists():
+                save(path, {})
+            other = path.rename(self.folder / rel)
+            path.symlink_to(other)
+            with self.subTest(rel=rel), self.assertRaisesRegex(ValueError, "split paired"):
+                fusion_workspace(root, semantic=True)
+            path.unlink()
+            other.rename(path)
+        for kind in ("variant", "structure", "surface"):
+            path = root / (kind + ".json")
+            for attrs in ({}, {"parent": "other"}):
+                save(path, attrs)
+                with self.subTest(kind=kind, attrs=attrs), self.assertRaisesRegex(ValueError, "split paired"):
+                    fusion_workspace(root)
+            path.unlink()
+        with self.assertRaisesRegex(ValueError, "split paired"):
+            fusion_workspace(root, semantic=True, pending_parent=root.with_name("pilot"))
+        dense.verify_completed(root)
 
     def test_native_and_mapped_require_full_selection_before_launch(self):
         from fusion_storage import manifest
@@ -407,7 +519,7 @@ class FusionScope(unittest.TestCase):
             native()
         invoke.assert_called_once()
 
-    def managed_geometry(self, *, mapped=False, init_cache=None):
+    def managed_geometry(self, *, mapped=False, init_cache=None, during=None, after_dense=None):
         import workflow
         from coreio import fingerprint
         root = self.root
@@ -432,7 +544,17 @@ class FusionScope(unittest.TestCase):
             Image.new("RGB", item["size"]).save(photo)
             bound["images"][item["name"]] = sha(photo)
         save(root / "undistorted.json", bound)
-        native, _ = self.native_run()
+        native, call = self.native_run()
+        if during is not None:
+            engine = self.invoke if mapped else call
+            produce = engine.side_effect
+
+            def drift(*args):
+                result = produce(*args)
+                during(root)
+                return result
+
+            engine.side_effect = drift
         (root / "source.json").unlink()
         if mapped:
             # Restage after adding the signed source inventory.
@@ -454,6 +576,8 @@ class FusionScope(unittest.TestCase):
                     self.execute()
                 else:
                     native()
+                if after_dense is not None:
+                    after_dense(root)
             elif step == "semantic.py":
                 # Use the production binding and frame writer. Only network
                 # evaluation and the pinned ADE checkpoint are stand-ins.
@@ -551,13 +675,7 @@ class FusionScope(unittest.TestCase):
         run = self.managed_geometry(mapped=mapped)
         root, names = self.root, self.fixture.names
         metric = root / "metric"
-        for rel in ("geometry/extent.json", "assembly/inventory.json", "assembly/land.npz",
-                    "assembly/solids.npz", "assembly/render.npz", "assembly/Scene.blend",
-                    "semantic.json"):
-            save(root / rel, {})
-        save(root / "assembly/qa.json", dict(errors=[], sha=sha(root/"assembly/Scene.blend")))
-        save(root / "assembly/Scene.ui.json", {"0": {}, "1": {}, "2": {}})
-        save(root / "agent/result.json", {"status": "abstain"})
+        release_files(root)
         frozen = lock_scene.lock(root)
         (root/"freeze.json").unlink()
         self.assertEqual(len(Reconstruction(metric).reg_image_ids()), len(names))
@@ -732,3 +850,102 @@ class FusionScope(unittest.TestCase):
         ev = SimpleNamespace(q=SimpleNamespace(root=self.root))
         with self.assertRaisesRegex(ValueError, "ambiguous or incomplete metric"):
             bake(ev, None, self.folder/"texture")
+
+class FusionHandoff(unittest.TestCase):
+    """Each interruption uses an independent, nine-view managed workspace."""
+
+    @staticmethod
+    def change(root, key):
+        if key == "component":
+            path = root / "sparse/0/frames.bin"
+            path.write_bytes(path.read_bytes() + b"drift")
+        elif key == "source_files":
+            path = root / "source.json"
+            source = load(path)
+            source["files"][0]["sha256"] = "drift"
+            save(path, source)
+        else:
+            path = root / "alignment.json"
+            save(path, dict(load(path), **{key: 3.5 if key == "scale" else "other"}))
+
+    def test_native_and_mapped_reject_drift_before_export(self):
+        for mapped in (False, True):
+            for key in ("scale", "model_sha", "source", "component", "source_files"):
+                with self.subTest(mapped=mapped, key=key):
+                    case = FusionScope()
+                    try:
+                        case.setUp()
+                        with self.assertRaises(ValueError):
+                            case.managed_geometry(mapped=mapped, during=lambda root: self.change(root, key))
+                        self.assertTrue((case.root / "receipts/sparse.json").exists())
+                        for rel in ("fusion.json", "receipts/dense.json", "mvs/fused.ply",
+                                    "mvs/fused.ply.vis", "restart/run/validated.json"):
+                            self.assertFalse((case.root / rel).exists(), rel)
+                        tmp = "restart/run" if mapped else "mvs"
+                        self.assertTrue((case.root / tmp / "output.part.ply").is_file())
+                    finally:
+                        self.assertTrue(case.doCleanups())
+
+    def test_outer_dense_receipt_validates_a_freshly_exported_handoff(self):
+        import dense
+        for mapped in (False, True):
+            for key in ("component", "scale"):
+                with self.subTest(mapped=mapped, key=key):
+                    case = FusionScope()
+                    try:
+                        case.setUp()
+                        with self.assertRaises(ValueError):
+                            case.managed_geometry(mapped=mapped,
+                                                  after_dense=lambda root: self.change(root, key))
+                        self.assertTrue((case.root / "fusion.json").exists())
+                        self.assertFalse((case.root / "receipts/dense.json").exists())
+                        with self.assertRaises(ValueError):
+                            dense.verify_completed(case.root)
+                    finally:
+                        self.assertTrue(case.doCleanups())
+
+    def test_freeze_and_reopen_check_plan_against_source_and_alignment(self):
+        import dense
+        import lock_scene
+        for mapped in (False, True):
+            case = FusionScope()
+            try:
+                case.setUp()
+                run = case.managed_geometry(mapped=mapped)
+                root = case.root
+                release_files(root)
+                freeze = root / "freeze.json"
+                original = lock_scene.lock(root)
+                lock_scene.verify(root)
+                freeze.unlink()
+                for filename, field, value in (("dense_plan", "source", "other"),
+                                               ("dense_plan", "alignment", "other"),
+                                               ("dense_plan", "images", ["foreign.jpg"]),
+                                               ("alignment", "scale", 3.5),
+                                               ("dense_plan", "samples", 7)):
+                    path = root / (filename + ".json")
+                    data = path.read_bytes()
+                    save(path, dict(load(path), **{field: value}))
+                    reason = "wrong dense inputs" if field != "samples" else "changed"
+                    with self.subTest(mapped=mapped, field=field):
+                        try:
+                            with self.assertRaisesRegex(ValueError, reason):
+                                dense.verify_completed(root)
+                            with self.assertRaisesRegex(ValueError, reason):
+                                lock_scene.lock(root)
+                            self.assertFalse(freeze.exists())
+                            # Even a freeze containing the drifted bytes must be checked.
+                            changed = dict(original["release"])
+                            changed[path.name] = sha(path)
+                            save(freeze, dict(original, release=changed))
+                            with self.assertRaisesRegex(ValueError, reason):
+                                lock_scene.verify(root)
+                        finally:
+                            freeze.unlink(missing_ok=True)
+                            path.write_bytes(data)
+                        self.assertEqual(run(), 0)
+                        self.assertEqual(lock_scene.lock(root)["release"], original["release"])
+                        lock_scene.verify(root)
+                        freeze.unlink()
+            finally:
+                self.assertTrue(case.doCleanups())

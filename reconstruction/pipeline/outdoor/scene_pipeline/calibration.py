@@ -109,7 +109,16 @@ def fusion_workspace(root, *, semantic=False, pending_parent=None):
                     "invalid pending parent")
             record = {"parent": str(pending_parent)}
             pending_parent = None
-        shared = any((root / name).is_symlink() for name in shared_keys)
+        shared = {name for name in shared_keys if (root / name).is_symlink()}
+        paired = root / "link.json"
+        if paired.exists() or paired.is_symlink():
+            # paired.start inherits the complete sparse survey and alignment.
+            # All dense/semantic assets must be local in this layout.
+            from .sparse import verify_dense_inputs
+            require(not records and "parent" not in record and shared == {"alignment.json"},
+                    "split paired fusion workspace")
+            verify_dense_inputs(root)
+            shared.clear()
         if "parent" not in record and not shared:
             owner = root / "mvs"
             require(owner.is_dir() and all(not (owner / name).is_symlink()

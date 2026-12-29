@@ -10,6 +10,7 @@ from fusion_probe import binary, identity, invoke, verify_input, verify_run
 from fusion_storage import ready, staging
 from lock_scene import mutable
 from scene_pipeline.calibration import dense_sources, publish_fusion
+from scene_pipeline.sparse import verify_dense_inputs
 
 
 def label(value):
@@ -118,6 +119,7 @@ def execute(site, batch, stage, build, attempt, *receipts):
     root = path_for(site, batch)
     with exclusive(root, "dense"):
         mutable(root)
+        verify_dense_inputs(root)
         where = ready(root, stage)
         engine = binary(build)
         controls = collect_controls(root, receipts, engine)
@@ -149,6 +151,7 @@ def execute(site, batch, stage, build, attempt, *receipts):
         require(controls == collect_controls(root, receipts, engine), "changed control")
         require(proof["plan"] == sha(root / "dense_plan.json") and sources == dense_sources(root),
                 "changed geometry")
+        verify_dense_inputs(root)
         save(out / "validated.json", dict(cloud=info, run=q, manifest=sha(out / "start.json")))
         mutable(root)
         require(not any(p.exists() or p.is_symlink() for p in targets), "parallel export")

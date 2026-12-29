@@ -1,7 +1,7 @@
 from ingest import *
 import shutil
 from tempfile import TemporaryDirectory
-from scene_pipeline.sparse import read_sparse, verify_alignment, verify_sparse
+from scene_pipeline.sparse import read_sparse, verify_alignment, verify_dense_inputs, verify_sparse
 from scene_pipeline.calibration import (
     calibration, checked_depth, dense_sources, fusion_selection, publish_fusion,
     verify_calibration, verify_fusion, metric_hashes,
@@ -79,13 +79,7 @@ def verify_maps(root, names):
 
 def verify_completed(root):
     """Reopen a managed stage without launching a solver or replacing any receipts."""
-    plan = load(root / "dense_plan.json")
-    names = plan["images"]
-    source = load(root / "source.json")
-    verify_alignment(root, source["digest"])
-    require(plan["source"] == source["digest"] and plan["alignment"] == sha(root / "alignment.json")
-            and set(names) <= {t["name"] for t in source["files"] if t["role"] == "model"},
-            "wrong dense inputs")
+    names, _, _ = verify_dense_inputs(root)
     verify_images(root, names)
     verify_maps(root, names)
     verify_fusion(root, load(root / "fusion.json"))
@@ -144,7 +138,7 @@ def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):
         require(vis.is_file() and not vis.is_symlink() and vis.stat().st_size > 0,
                 "current fusion did not produce visibility")
         visibility = sha(vis)
-        verify_alignment(root, src['digest'])
+        verify_dense_inputs(root)
         verify_images(root, names)
         verify_maps(root, names)
         require(config == fusion_selection(d, names)

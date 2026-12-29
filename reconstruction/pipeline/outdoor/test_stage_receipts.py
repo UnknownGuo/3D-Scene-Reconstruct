@@ -159,6 +159,30 @@ class StageReceipts(unittest.TestCase):
             self.assertEqual(workflow.stage_outputs(self.root, 'edit', targets), expected)
         self.assertEqual(targets, ['agent/result.json'])
 
+    def dense_receipts(self):
+        from scene_pipeline.calibration import dense_sources
+        from test_job_fixtures import depth_job, write_metric
+        root = self.root
+        source = load(root / "source.json")
+        name = source["files"][0]["name"]
+        write_metric(root, [name])
+        plan = root / "dense_plan.json"
+        save(plan, dict(source=source["digest"], images=[name], alignment=sha(root / "alignment.json")))
+        files = {}
+        for folder, key in (("depth_maps", "z_sha"), ("normal_maps", "n_sha")):
+            path = root / "mvs/stereo" / folder / (name + ".geometric.bin")
+            path.parent.mkdir(parents=True)
+            path.write_bytes(folder.encode())
+            files[key] = sha(path)
+        (root / "mvs/stereo/fusion.cfg").write_text(name + "\n")
+        img = root / "mvs/images" / name
+        img.parent.mkdir()
+        img.write_bytes(name.encode())
+        save(root / "undistorted.json", dict(images={name: sha(img)}))
+        save(root / "depth.json", dict(frames=[dict(name=name, **files)], execution=depth_job(root)))
+        save(root / "fusion.json", dict(points=1, execution={"exit": 0}, params=sha(plan),
+                                       inputs=dense_sources(root), cloud=sha(root / "mvs/fused.ply")))
+
     def test_vote_receipt_covers_water_and_evidence_used_by_builders(self):
         # Stop precisely at the boundary before builders copies the seven map files.
         class EndOfFixture(Exception):
@@ -183,10 +207,13 @@ class StageReceipts(unittest.TestCase):
             for name in upstream[step]:
                 save(self.root / name, {'synthetic': name})
             if step == "preflight.py":
-                save(self.root / "source.json", dict(files=[], digest=fingerprint([])))
+                files = [dict(name="fixture.jpg", role="model")]
+                save(self.root / "source.json", dict(files=files, digest=fingerprint(files)))
             elif step == "sfm.py":
                 (self.root / "matches.db").unlink()
                 matched_db(self.root)
+            elif step == "dense.py":
+                self.dense_receipts()
             return {'exit': 0}
 
         with patch.object(workflow, 'dependency', return_value={}), \

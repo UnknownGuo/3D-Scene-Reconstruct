@@ -121,6 +121,10 @@ def stage_outputs(root, name, targets):
             return [item for name in targets for item in (files if name == "sparse" else (name,))]
         except (KeyError, ValueError, OSError) as exc:
             raise ValueError(f"changed sparse results: {exc}") from exc
+    if name == "dense":
+        # Check physical inputs before the first outer receipt as well as on reuse.
+        from dense import verify_completed
+        verify_completed(root)
     if name == "edit" and load(root / "agent/result.json")["status"] != "abstain":
         return [*targets, "agent/Building.blend", "agent/decision.json", "agent/asset-check.json"]
     return targets
@@ -210,10 +214,6 @@ def pipeline(root, key, batch, images, goal, subject):
                 require(
                     {f["rel_path"] for f in manifest["files"]} == actual, "folder contents changed"
                 )
-            elif stage.name == "dense":
-                # The stage receipt signs the ledgers. Also check the bytes they reference.
-                from dense import verify_completed as verify_dense
-                verify_dense(root)
             elif stage.name == "semantics":
                 from semantic import verify_completed as verify_semantics
                 verify_semantics(root)

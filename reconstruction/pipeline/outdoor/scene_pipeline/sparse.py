@@ -1,7 +1,7 @@
 """The mapper's immutable output inventory, shared by publication and all readers."""
 import os
 
-from coreio import load, require, sha
+from coreio import fingerprint, load, require, sha
 from .calibration import verify_metric
 from .contracts import SPARSE_OUTPUTS
 from .match_store import require_unpublished, verify_match_inputs
@@ -104,3 +104,16 @@ def verify_alignment(root, source):
     _, bound = verify_sparse(owner, source)
     require(record.get("model_sha") == bound["sparse/manifest.json"], "changed sparse alignment")
     return verify_metric(owner / "metric", record.get("hashes")), bound
+
+
+def verify_dense_inputs(root):
+    """Keep the survey, physical alignment and dense plan bound through publication."""
+    source = load(root / "source.json")
+    metric, sparse = verify_alignment(root, source["digest"])
+    plan = load(root / "dense_plan.json")
+    names = plan["images"]
+    require(fingerprint(source["files"]) == source["digest"]
+            and plan["source"] == source["digest"] and plan["alignment"] == sha(root / "alignment.json")
+            and set(names) <= {t["name"] for t in source["files"] if t["role"] == "model"},
+            "wrong dense inputs")
+    return names, metric, sparse

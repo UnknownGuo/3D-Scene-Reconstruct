@@ -8,7 +8,8 @@ from scene_pipeline.revisions import package_hashes
 
 
 def digest_release(root):
-    from scene_pipeline.sparse import verify_alignment
+    from scene_pipeline.sparse import verify_dense_inputs
+    from scene_pipeline.calibration import verify_fusion
 
     base = [
         "source.json",
@@ -30,7 +31,8 @@ def digest_release(root):
         "assembly/Scene.ui.json",
         "agent/result.json",
     ]
-    metric, sparse = verify_alignment(root, load(root / "source.json")["digest"])
+    _, metric, sparse = verify_dense_inputs(root)
+    verify_fusion(root, load(root / "fusion.json"))
     agent = load(root / "agent/result.json")
     require(agent["status"] in ("accepted", "abstain", "unchanged"), "incomplete agent")
     base.extend(

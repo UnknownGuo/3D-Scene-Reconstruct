@@ -491,3 +491,28 @@ class SparseArtifacts(SparseFixture, unittest.TestCase):
                                        "cameras": sha(self.root / "alignment.json")})
         with self.assertRaisesRegex(ValueError, "split sparse"):
             dense.verify_alignment(self.root, self.src["digest"])
+
+    def test_duplicate_approved_names_are_rejected_in_each_component(self):
+        def multiple(db, images, folder, **kwargs):
+            models = {}
+            for key in (7, 12):
+                target = folder / str(key)
+                target.mkdir()
+                model = pc.Reconstruction(self.selected(self.seed))
+                if key == changed:
+                    first, second, *_ = model.reg_image_ids()
+                    model.images[second].name = model.images[first].name
+                model.write_binary(target)
+                models[key] = model
+            return models
+
+        for changed in (7, 12):
+            with self.subTest(component=changed):
+                root = self.clone(str(changed))
+                shutil.rmtree(root / "sparse")
+                (root / "models.json").unlink()
+                with patch.object(pc, "incremental_mapping", side_effect=multiple):
+                    with self.assertRaisesRegex(ValueError, "foreign image"):
+                        self.stage(root)
+                for rel in ("models.json", "sparse", "receipts/sparse.json"):
+                    self.assertFalse((root / rel).exists())
