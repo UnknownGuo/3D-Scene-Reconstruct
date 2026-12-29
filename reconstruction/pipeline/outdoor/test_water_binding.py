@@ -117,3 +117,28 @@ class BindingTests(unittest.TestCase):
         save(path,dict(load(path),data=sha(file)))
         with self.assertRaises(ValueError):
             self.plan()
+
+    def test_nonempty_grade_receipt_must_match_both_slope_components(self):
+        shape = (60, 60)
+        grid = dict(aux=np.zeros((*shape, 7)), vote=np.zeros((*shape, 7)))
+        grid['vote'][20:40, 20:40, 0] = 1
+        y, x = np.indices(shape)
+        z = .01*x + .02*y
+        z[20:40, 20:40] += 5.
+        plane = dict(z=z, grade=z.copy(), good=np.ones(shape, bool))
+        corrected, changes = review.lower_under_roofs(grid, plane)
+        self.assertEqual([v['cells'] for v in changes], [400])
+        for folder in (self.base, self.source):
+            persist(folder/'grid.npz', **grid)
+        persist(self.source/'plane.npz', **plane)
+        persist(self.base/'plane.npz', **corrected)
+        digest = sha(self.base/'plane.npz')
+        path = self.base/'domain.json'
+        save(path,dict(plane=digest, roof_guard=changes))
+        review.check_assembly(self.root)
+        for axis in range(2):
+            changes[0]['slope'][axis] += 1.e-5
+            save(path,dict(plane=digest, roof_guard=changes))
+            with self.assertRaises(ValueError):
+                review.check_assembly(self.root)
+            changes[0]['slope'][axis] -= 1.e-5

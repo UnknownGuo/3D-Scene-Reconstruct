@@ -280,7 +280,9 @@ def check_assembly(root):
     domain = load(base/'domain.json')
     require(domain['plane'] == sha(base/'plane.npz'), 'unbound assembly plane')
     corrected, changes = lower_under_roofs(arrays(source/'grid.npz'), arrays(source/'plane.npz'))
-    require(changes == domain.get('roof_guard'), 'assembly grade provenance')
+    # The assembly writer serializes each fitted slope vector as a JSON array.
+    stored = [dict(row, slope=conv(row['slope'])) for row in changes]
+    require(stored == domain.get('roof_guard'), 'assembly grade provenance')
     require_same(corrected, arrays(base/'plane.npz'), 'assembly derivation')
 
 
