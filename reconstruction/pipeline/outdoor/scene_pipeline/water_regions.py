@@ -200,7 +200,18 @@ def _contacts(use, dry):
     return adjacent
 
 
-def _bank_below(use, dry, z, h, accessible, valid):
+def _level_banks(use, dry, z, level, accessible):
+    """Find a level constraint using the directly observed exterior alone.
+
+    The historic two-cell veto still applies at final confidence assessment.
+    A remote return there must not erase a nearer, contradictory bank.
+    """
+    contacts = _contacts(use, dry)
+    bank, _ = shore_evidence(use, contacts, z, level, accessible, contacts)
+    return bank
+
+
+def _bank_below(use, dry, z, h, accessible):
     """Test a bank limit at the surface itself, not at a distant percentile.
 
     The dry band can guide a trial level but cannot hide contradictory
@@ -210,7 +221,7 @@ def _bank_below(use, dry, z, h, accessible, valid):
     if not low.any():
         return None
     trial = np.percentile(z[low], EDGE_PERCENTILE)
-    bank, _ = shore_evidence(use, dry, z, trial, accessible, valid)
+    bank = _level_banks(use, dry, z, trial, accessible)
     if bank['pairs'] and max(bank['levels']) < h-ABOVE_M:
         return max(bank['levels'])
     return None
@@ -232,7 +243,7 @@ def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
     """Find one centre for clipping. Do not pull a supported pool up to its dry bank."""
     centre = np.median(z[inside])
     if inside.sum() < MIN_TARGETS and edge.any():
-        bank, _ = shore_evidence(use, dry, z, centre, accessible, valid)
+        bank = _level_banks(use, dry, z, centre, accessible)
         if bank['pairs'] and all(abs(c-centre) <= ABOVE_M for c in bank['levels']):
             return centre, inside, False, False
     ceiling = np.percentile(z[edge], EDGE_PERCENTILE) if edge.any() else centre
@@ -247,7 +258,7 @@ def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
     # Only interior samples provide a replacement. The lower group must
     # reach the actual margin of this pool, not just a low inland patch.
     bounded = conflict = False
-    upper = _bank_below(use, dry, z, h, accessible, valid)
+    upper = _bank_below(use, dry, z, h, accessible)
     if upper is not None:
         near = inside & (z <= upper+ABOVE_M) & (np.abs(z-upper) < SUPPORT_M)
         banks = _contacts(use, dry & (np.abs(z-upper) < SHORE_CONTACT_M))
@@ -398,7 +409,7 @@ def initial_water(p):
         edge = _dry_margin(use, dry, accessible)
         shore, sectors = shore_evidence(use, dry, z, h, accessible, valid)
         if shore['pairs'] and (h > max(shore['levels'])+ABOVE_M or
-                               _bank_below(use, dry, z, h, accessible, valid) is not None):
+                               _bank_below(use, dry, z, h, accessible) is not None):
             fit['bank_conflict'] = fit['conflict'] = True
         first, second = sam[box][use] >= 2, ade[box][use] >= 2
         stable = bool(shore['pairs'] and not fit['conflict']

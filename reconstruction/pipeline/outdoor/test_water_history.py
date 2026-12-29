@@ -598,3 +598,57 @@ class ExteriorSupport(unittest.TestCase):
                 w, r = screen(*initial(p), p)
                 review.check_screen(w, r, p)
                 np.testing.assert_array_equal(w['w'], 4*wet*(offset == .46))
+
+
+class LevelWitness(unittest.TestCase):
+    def verify(self, p, expected, height, *, conflict=False):
+        for k in range(4):
+            q = {name:np.rot90(value, k) for name, value in p.items()}
+            w, r = initial(q)
+            guarded, receipt = screen(w, r, q)
+            review.check_screen(guarded, receipt, q)
+            for grid, doc in ((w, r), (guarded, receipt)):
+                mask = np.rot90(expected, k)
+                self.assertEqual(len(doc['bodies']), 1)
+                np.testing.assert_array_equal(grid['w'] > 0, mask)
+                np.testing.assert_array_equal(grid['level'][mask], np.float32(height))
+                if conflict:
+                    self.assertTrue(doc['bodies'][0]['height_fit']['bank_conflict'])
+                    np.testing.assert_array_equal(grid['w'][mask], 4)
+
+    def test_remote_ground_cannot_erase_conflicting_lower_banks(self):
+        y, x = np.indices((50, 50))
+        pool = (y >= 5) & (y < 45) & (x >= 5) & (x < 45)
+        low = ((y == 4) | (y == 45)) & (x >= 5) & (x < 45)
+        side = ((x == 4) | (x == 45)) & (y >= 24) & (y < 44)
+        island = (y >= 10) & (y < 17) & (x >= 10) & (x < 20)
+        remote = (x == 3) & (y >= 7) & (y < 22)
+        for kind in ('missing', 'strip', 'hidden', 'island'):
+            wet = pool & ~(island & (kind == 'island'))
+            extra = (island if kind == 'island' else remote) & (kind != 'missing')
+            z = np.where(wet, .98, np.where(side, 1.1, np.where(low, .2, -.3)))
+            p = plane(z, wet, wet | low | side | extra)
+            if kind == 'hidden':
+                p['v'][remote] = [8, 8, 0, 0, 0, 0, 0, 0]
+            self.verify(p, wet, .98, conflict=True)
+
+    def test_remote_lower_returns_cannot_move_a_supported_cut(self):
+        y, x = np.indices((50, 50))
+        wet = (y >= 5) & (y < 45) & (x >= 5) & (x < 45)
+        low = ((y == 4) | (y == 45)) & (x >= 5) & (x < 45)
+        extra = (x == 3) & (y >= 7) & (y < 43)
+        for visible in (False, True):
+            z = np.where(wet, np.where(x < 19, .1, 1.08), np.where(low, .2, -.3))
+            self.verify(plane(z, wet, wet | low | (extra & visible)), wet & (x < 19), .1)
+
+    def test_sparse_interior_still_has_a_usable_direct_pair(self):
+        y, x = np.indices((34, 158))
+        wet = (y >= 5) & (y < 29) & (x >= 5) & (x < 153)
+        side = ((x == 4) | (x == 153)) & (y >= 5) & (y < 29)
+        high = ((y == 4) | (y == 29)) & (x >= 5) & (x < 153)
+        high &= (y == 29) | (x < 58) | (x >= 100)
+        known = (y == 14) & (x >= 8) & (x < 17)
+        remote = (y == 3) & (x >= 60) & (x < 98)
+        z = np.where(wet, .1, np.where(side, .2, np.where(high, 1.75, -.3)))
+        for visible in (False, True):
+            self.verify(plane(z, wet, known | side | high | (remote & visible)), wet, .1)
