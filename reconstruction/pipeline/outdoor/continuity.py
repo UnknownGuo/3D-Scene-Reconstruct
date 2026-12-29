@@ -76,6 +76,15 @@ def _screen_support(d, p, wet, masks):
     if not (disputed & ~wet).any():
         return current, cover, 0
     previous, vegetation = terrain.measure(d, p, wet | disputed)
+    # A point previously reached by continuity may now pass the
+    # roughness filter directly. Its measured vegetation class comes
+    # from that path. Never promote the previous path to new seeds:
+    # that would compound the travel budget on successive screens.
+    competing = np.isfinite(current) & ~np.isfinite(previous) & ~disputed
+    if competing.any():
+        grown, prior_cover, _ = grow_valid(previous, vegetation, d, p, wet | disputed)
+        overlap = competing & np.isfinite(grown)
+        cover[overlap] = prior_cover[overlap]
     restored = np.isfinite(previous) & ~np.isfinite(current)
     current[restored] = previous[restored]
     cover[restored] = vegetation[restored]

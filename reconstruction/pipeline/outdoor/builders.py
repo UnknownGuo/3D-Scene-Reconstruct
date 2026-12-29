@@ -50,8 +50,9 @@ def build(q, *, scope_fn=None):
         from scene_pipeline.water_survey import check_map
         from water_guard import verify_assembly_water
         check_map(q)
-        if verify_assembly_water(q.out):
-            # A direct rebuild must use the same supports as water_guard.
+        if verify_assembly_water(q.out) or q.out.is_symlink():
+            # A direct rebuild must use the same supports as the screened
+            # or inherited batch, even when the parent was unscreened.
             from continuity import updated
             require(scope_fn is None or scope_fn is updated, 'screened terrain scope')
             scope_fn = updated
