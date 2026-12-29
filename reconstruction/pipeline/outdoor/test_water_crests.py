@@ -813,3 +813,40 @@ class Crests(unittest.TestCase):
                         p['v'][~(water | tip)] = [8, 0, 8, 8, 0, 0, 0, 0]
                         expected = np.where(floor, 4, outside)*(water | extra)
                         self.check_grids(p, expected, [0., 0., 0., 4.], tip & missing)
+
+    def test_corner_requires_two_compatible_arms_and_a_lower_shared_shoulder(self):
+        from scene_pipeline.water_crests import _corner_void
+        y, x = np.indices((7, 7))
+        gap = (y == 3) & (x == 3)
+        up, across = (x == 3) & (y < 3), (y == 3) & (x < 3)
+        for cause in ('both', 'step', 'unseen', 'short', 'height', 'observed'):
+            valid = ~gap if cause != 'observed' else np.ones_like(gap)
+            arm = up.copy()
+            h = np.where(up | across, 6., 4.)
+            if cause == 'step':
+                h[2, 2] = 6.
+            if cause == 'unseen':
+                valid[2, 2] = False
+            if cause == 'short':
+                arm[0, 3] = False
+            if cause == 'height':
+                h[3, 0] = 7.5
+            np.testing.assert_array_equal(_corner_void(arm, across, h, valid), gap & (cause == 'both'))
+
+    def test_unequal_arms_cannot_veto_an_unmeasured_corner(self):
+        from scipy import ndimage as nd
+        for k in range(4):
+            y, x = np.rot90(np.indices((39, 39)), k, axes=(1, 2))
+            s = 15 - (x < 5).astype(int) + (x > 5)
+            floor = (s <= y) & (y < s+5) & (x < 27)
+            rim = nd.binary_dilation(floor, np.ones((3, 3), bool)) & ~floor
+            arm = (x == 18) & ~(floor | rim)
+            wet = ~(arm | rim)
+            tip = (x == 27) & (y == 15)
+            outside = np.where(x > 18, 2, 1+2*(y >= 17))
+            for change in ((x == 27) & rim, (x == 27) & (y == 17)):
+                z = np.where(change, 7.5, 6.*rim+4.*(floor | arm))
+                p = plane(z, wet | tip, ~tip)
+                p['v'][~(wet | tip)] = [8, 0, 8, 8, 0, 0, 0, 0]
+                expected = np.where(floor, 4, outside)*(wet | tip)
+                self.check_grids(p, expected, [0., 0., 0., 4.], np.zeros_like(tip))
