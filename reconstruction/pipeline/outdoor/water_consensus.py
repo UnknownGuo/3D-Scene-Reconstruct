@@ -11,7 +11,7 @@ from scene_pipeline.water_pools import footprint
 def drivers():
     files = ('water_consensus.py', 'scene_pipeline/water_pools.py',
              'scene_pipeline/water_regions.py', 'scene_pipeline/water_ledger.py',
-             'scene_pipeline/water_shores.py', 'water_guard.py',
+             'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py', 'water_guard.py',
              'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
     return {name: sha(X/name) for name in files}
 

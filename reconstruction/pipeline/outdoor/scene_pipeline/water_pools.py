@@ -9,6 +9,11 @@ from .water_regions import ABOVE_M, BELOW_M, CROSS, MIN_CELLS, barriers, voted_w
 
 
 def veto(plane, water):
+    if 'good' in plane or 'z' in plane:
+        require('good' in plane and 'z' in plane
+                and plane['good'].shape == plane['z'].shape == plane['e'].shape
+                and plane['good'].dtype == bool and plane['z'].dtype.kind == 'f',
+                'invalid water heights')
     excluded = ~plane['e']
     for key in ('barrier', 'disputed'):
         if key in water:

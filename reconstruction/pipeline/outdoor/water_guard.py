@@ -120,7 +120,8 @@ def copy_inputs(root,newroot):
         require(d.resolve()==(root/item).resolve(),'foreign processing version')
     plan=dict(parent=str(root),source=src['digest'],pilot=sha(root/'assembly/Scene.blend'),surface=sha(X/'continuity.py'),guard=sha(__file__),
               ledger=sha(X/'scene_pipeline/water_ledger.py'),regions=sha(X/'scene_pipeline/water_regions.py'),
-              shores=sha(X/'scene_pipeline/water_shores.py'),purpose='Development after baseline. Identical cameras, depths, scores. No query images.')
+              shores=sha(X/'scene_pipeline/water_shores.py'),crests=sha(X/'scene_pipeline/water_crests.py'),
+              purpose='Development after baseline. Identical cameras, depths, scores. No query images.')
     if (newroot/'variant.json').is_file():require(load(newroot/'variant.json')==plan,'new settings require a fresh run')
     else:save(newroot/'variant.json',plan)
     d=newroot/'map'

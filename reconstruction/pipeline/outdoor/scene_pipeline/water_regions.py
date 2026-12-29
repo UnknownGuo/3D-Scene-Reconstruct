@@ -6,14 +6,13 @@ import numpy as np
 from scipy import ndimage as nd
 
 from coreio import require, stats
+from .water_crests import ABOVE_M, EDGE_CELLS, crest_cuts
 from .water_ledger import check_body_ledger
 from .water_shores import shore_evidence, visible_dry
 
 # Existing votes.water limits in metres / cells. Distances are on the half-metre grid.
 MIN_CELLS = 24
-ABOVE_M = .47
 BELOW_M = 1.2
-EDGE_CELLS = 3
 # Legacy support window (m), minimum count, exterior percentile,
 # and stable-source cutoffs from votes.water, unchanged.
 SUPPORT_M = 1.
@@ -22,29 +21,6 @@ EDGE_PERCENTILE = 18
 MIN_STABLE_SUPPORT = 30
 MODEL_SHARE = .15
 CROSS = nd.generate_binary_structure(2, 1)
-
-
-def _crest(z, active):
-    """Measured runs with a drop at *both* ends. Gaps cannot witness a drop."""
-    if z.shape[1] < 3:
-        return np.zeros_like(active)
-    diff = np.diff(z, axis=1)
-    pair = active[:, 1:] & active[:, :-1]
-    joined = pair & (np.abs(diff) <= ABOVE_M)
-    # Mark the endpoints of each run independently on a scan line.
-    start = np.ones_like(active)
-    end = np.ones_like(active)
-    start[:, 1:] = end[:, :-1] = ~joined
-    ix = np.arange(z.shape[1])
-    left = np.maximum.accumulate(np.where(start, ix, 0), axis=1)
-    right = np.minimum.accumulate(np.where(end, ix, z.shape[1]-1)[:, ::-1], axis=1)[:, ::-1]
-    row = np.arange(z.shape[0])[:, None]
-    before = np.maximum(0, left-1)
-    after = np.minimum(z.shape[1]-1, right+1)
-    return (active & active[row, before] & active[row, after]
-            & (z[row, left] > z[row, before] + ABOVE_M)
-            & (z[row, right] > z[row, after] + ABOVE_M)
-            & (z > np.maximum(z[row, before], z[row, after]) + ABOVE_M))
 
 
 def _margin(area, valid, z):
@@ -93,76 +69,6 @@ def _exposed_profile(area, valid, z):
     return np.r_[False, span > ABOVE_M][labels]
 
 
-def _wide(height):
-    # A dry ridge may move one column per row (eight-connected complement
-    # of four-connected water). Do not reflect evidence across the border.
-    return nd.maximum_filter1d(height, 3, axis=1, mode='constant', cval=-np.inf)
-
-
-def _trace(peaks, measured, h):
-    """Bounded directional reach from consecutive, similar crest sections."""
-    radius = EDGE_CELLS
-    active = np.where(peaks, h, -np.inf)
-    for step in range(radius):
-        active[1:][np.abs(_wide(active[:-1])-h[1:]) > ABOVE_M] = -np.inf
-        active[0] = -np.inf
-        if step == 0:
-            start = active.copy()  # At least two measured sections, never a single spike.
-    sustained, active = active, start
-    # For a partial void in a wide, stationary crest, a high neighbour
-    # need not be a lateral shift. Require the whole local profile to agree.
-    aligned = np.zeros_like(peaks)
-    equal = (peaks[1:] == peaks[:-1]) & (~peaks[1:] | (np.abs(h[1:]-h[:-1]) <= ABOVE_M))
-    aligned[1:] = peaks[1:] & nd.minimum_filter1d(equal, 2*radius+1, axis=1)
-    high = _wide(np.where(measured, h, -np.inf))
-    distance = np.zeros_like(peaks, dtype=np.uint8)
-    strong = np.zeros_like(peaks)
-    for step in range(1, min(2*radius, len(h)-1)+1):
-        peak = _wide(active[:-1])
-        same = np.abs(h[step:]-peak) <= ABOVE_M
-        # Prefer an observed continuation to widening into an adjacent
-        # missing water cell. A measured low saddle stops propagation.
-        consistent = ~measured[step:] | (np.abs(h[:-step]-h[step:]) <= ABOVE_M)
-        aligned = aligned[:-1] & nd.minimum_filter1d(consistent, 2*radius+1, axis=1)
-        allow = np.where(measured[step:], same, (high[step:] < peak-ABOVE_M) | aligned)
-        aligned &= allow
-        active = np.where(allow, peak, -np.inf)
-        sustained = np.where(allow & (_wide(sustained[:-1]) == peak), peak, -np.inf)
-        strong[step:] |= np.isfinite(sustained)
-        distance[step:][np.isfinite(active) & (distance[step:] == 0)] = step
-    return distance, strong
-
-
-def _to_border(distance):
-    """One-sided support is admissible only on a path reaching the clipped edge."""
-    path = (distance > 0) & (distance <= EDGE_CELLS)
-    for row in range(len(path)-2, -1, -1):
-        path[row] &= nd.maximum_filter1d(path[row+1], 3)
-    return path
-
-
-def _across(area, valid, z):
-    peaks = _crest(z, valid)
-    if len(area) < 3 or not peaks.any():
-        return area & peaks, np.zeros_like(area)
-    need = nd.maximum_filter1d(~valid, 3, axis=1)
-    need[:, 0] = need[:, -1] = True
-    if not (need & area & ~peaks).any():
-        return area & peaks, np.zeros_like(area)
-    a, strong = _trace(peaks, valid, z)
-    b, opposite = _trace(peaks[::-1], valid[::-1], z[::-1])
-    b = b[::-1]
-    # Each intervening sample must lie within the original shore radius
-    # of a witness. Only the withholding decision crosses an unknown gap.
-    bridge = (a > 0) & (b > 0) & (a+b <= 2*EDGE_CELLS+1)
-    bridge[:EDGE_CELLS] |= _to_border(b[:EDGE_CELLS][::-1])[::-1]
-    bridge[-EDGE_CELLS:] |= _to_border(a[-EDGE_CELLS:])
-    gap = area & bridge & ~valid
-    # A real bypass can keep both sides connected. Withhold the uncertain
-    # passage itself only with a full radius of continuous measured support.
-    return area & (peaks | (bridge & need)), gap & (strong | opposite[::-1])
-
-
 def _above_water(ridge, area, measured, z):
     """Veto a local spike between troughs when it is at water level."""
     parts, count = nd.label(area & ~ridge, CROSS)
@@ -196,10 +102,8 @@ def barriers(area, measured, z):
     heights = np.where(measured, z, 0.).astype(np.float64)
     profile = (_exposed_profile(area, measured, heights)
                | _exposed_profile(area.T, measured.T, heights.T).T)
-    rows, gaps = _across(area, measured, heights)
-    cols, other = _across(area.T, measured.T, heights.T)
-    gaps |= other.T
-    ridge = rows | cols.T | profile
+    ridge, gaps = crest_cuts(area, measured, heights)
+    ridge |= profile
     if not ridge.any():
         return ridge, profile
     ridge = profile | _above_water(ridge, area, measured, heights)
