@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from coreio import X, load, save
+from test_job_fixtures import feature_inputs
 
 
 class MatchReceipts(unittest.TestCase):
@@ -17,9 +18,9 @@ class MatchReceipts(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.src = dict(digest="survey", files=[
-            dict(role="model", name=name, camera=0) for name in ("a.jpg", "b.jpg")
+            dict(role="model", name=name, camera=0, w=256, h=192) for name in ("a.jpg", "b.jpg")
         ])
-        save(self.root / "features.json", {"source": self.src["digest"]})
+        feature_inputs(self.root, self.src["digest"], self.src["files"])
         self.receipt = self.root / "matches.json"
         self.db = sqlite3.connect(self.root / "matches.db")
         self.addCleanup(self.db.close)
@@ -208,7 +209,8 @@ class MatchReceipts(unittest.TestCase):
         from coreio import sha
 
         # Cross the existing exhaustive matching limit by one frame.
-        rows = [dict(role="model", name=f"F{i:06d}.JPG", camera=0) for i in range(181)]
+        rows = [dict(role="model", name=f"F{i:06d}.JPG", camera=0, w=256, h=192) for i in range(181)]
+        feature_inputs(self.root, self.src["digest"], rows)
         source = dict(self.src, files=rows)
         target = self.root / "pairs.txt"
         expected = "".join(f"{a} {b}\n" for a, b in self.extract.__globals__["pairs"](rows))

@@ -48,7 +48,7 @@ def verify_match_inputs(root, source, digest):
             "changed match receipt")
     receipt = load(path)
     verify_matches(root, source, receipt)
-    require(feature_digest(root) == receipt.get("features_sha"), "changed feature receipt")
+    verify_feature_binding(root, receipt)
 
 
 def match_counts(db):
@@ -98,3 +98,12 @@ def verify_matches(root, source, receipt):
     require(type(tested) is int and tested >= count
             and (count, tested) == match_counts(db)
             and receipt.get("database") == sha(db), "match database changed")
+
+
+def verify_feature_binding(root, receipt):
+    """A whole-store digest only authorizes a match after the feature checks."""
+    require(feature_digest(root) == receipt.get("features_sha"), "changed feature receipt")
+    features = load(root / "features.json")
+    evidence = receipt.get("feature_data")
+    require(isinstance(features, dict) and isinstance(evidence, str) and evidence
+            and features.get("feature_data") == evidence, "missing or different feature binding")

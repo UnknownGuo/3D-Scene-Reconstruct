@@ -2,11 +2,11 @@ from ingest import *
 import shutil
 from tempfile import TemporaryDirectory
 import pycolmap as pc
-from cameragroups import extract_new
+from cameragroups import extract_new, verify_features
 from scipy.spatial import cKDTree
 from scene_pipeline.match_store import (
     feature_digest, local_output, match_counts, require_unsigned, require_unpublished,
-    verify_match_inputs, verify_matches,
+    verify_feature_binding, verify_match_inputs, verify_matches,
 )
 from scene_pipeline.sparse import PENDING, component_files, inventory, read_sparse, verify_sparse
 
@@ -103,7 +103,8 @@ def extract(root,src):
     require_unpublished(root)
     if match_receipt is not None:
         verify_matches(root, src["digest"], match_receipt)
-        require(feature_digest(root) == match_receipt.get("features_sha"), "changed feature receipt")
+        verify_feature_binding(root, match_receipt)
+        verify_features(db, seq, prior["features"])
     t0=time.time()
     if "features" not in prior:
         features = extract_new(db, photos, seq)
@@ -112,6 +113,8 @@ def extract(root,src):
         require_unsigned(db)
         require(db.is_file(), "missing feature database")
         features_sha = feature_digest(root)
+        feature_inputs = load(root / "features.json")
+        feature_data = verify_features(db, seq, feature_inputs)
         t0=time.time();matching=pc.FeatureMatchingOptions(num_threads=10)
         if len(seq)<=180:
             method='exhaustive';n=len(seq)*(len(seq)-1)//2
@@ -130,7 +133,9 @@ def extract(root,src):
         valid,total = match_counts(db)
         require(0 < valid <= total,'no matches or inconsistent database')
         require(feature_digest(root) == features_sha, "changed feature receipt during matching")
-        match_receipt = dict(source=src['digest'], features_sha=features_sha, sec=time.time()-t0, schedule=method,
+        verify_features(db, seq, feature_inputs)
+        match_receipt = dict(source=src['digest'], features_sha=features_sha, feature_data=feature_data,
+                             sec=time.time()-t0, schedule=method,
                              requested=n, tested=total, verified15=valid, database=sha(db))
         save(root/'matches.json', match_receipt)
     sparse = root / "sparse"

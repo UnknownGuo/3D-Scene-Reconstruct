@@ -652,3 +652,208 @@ class SparseRecovery(SparseFixture, unittest.TestCase):
         save(receipt, load(receipt))
         self.assertEqual(self.snapshot(self.root), before)
         self.assertEqual(sfm.extract(self.root, self.src).num_reg_images(), self.count)
+
+    def test_same_frames_split_across_two_native_cameras_cannot_enter_matching(self):
+        root = self.fresh_source("changed-features", False)
+        with patch.object(sfm.pc, "match_exhaustive", side_effect=InterruptedError("matching")):
+            with self.assertRaisesRegex(InterruptedError, "matching"):
+                self.stage(root)
+        self.assertEqual(len(set(self.camera_ids(root).values())), 1)
+        features = sha(root / "features.json")
+        other = root / "other.db"
+        options = sfm.pc.FeatureExtractionOptions(num_threads=8, max_image_size=1600)
+        options.sift.max_num_features = 3200
+        names = [row["name"] for row in self.src["files"]]
+        for subset in (names[:3], names[3:]):
+            sfm.pc.extract_features(other, root / "photos", image_names=subset,
+                                    camera_mode=sfm.pc.CameraMode.SINGLE,
+                                    extraction_options=options, device=sfm.pc.Device.cpu)
+        other.replace(root / "matches.db")
+        self.assertEqual(sha(root / "features.json"), features)
+        self.assertEqual(len(set(self.camera_ids(root).values())), 2)
+        before = self.snapshot(root)
+        with patch.object(sfm.pc, "match_exhaustive") as match, \
+                patch.object(sfm.pc, "incremental_mapping") as solve:
+            for run in (self.stage, lambda p: sfm.extract(p, self.src)):
+                with self.assertRaisesRegex(ValueError, "intrinsics|feature"):
+                    run(root)
+                match.assert_not_called()
+                solve.assert_not_called()
+                self.assertEqual(self.snapshot(root), before)
+
+    def test_issued_feature_inputs_are_verified_before_and_after_matching(self):
+        def change(db, sql):
+            with contextlib.closing(sqlite3.connect(db)) as c, c:
+                changes = c.execute(sql).rowcount
+                if sql.startswith("DROP"):
+                    self.assertIsNone(c.execute("SELECT name FROM sqlite_schema WHERE name='keypoints'").fetchone())
+                else:
+                    self.assertGreater(changes, 0)
+
+        for when in ("before", "during"):
+            for label, sql in {
+                "descriptor": "UPDATE descriptors SET data=zeroblob(length(data)) WHERE image_id=1",
+                "keypoints": "UPDATE keypoints SET data=zeroblob(length(data)) WHERE image_id=1",
+                "camera": "UPDATE cameras SET params=zeroblob(length(params))",
+                "dimensions": "UPDATE cameras SET width=width+1",
+                "rows": "UPDATE keypoints SET rows=rows-1 WHERE image_id=1",
+                "missing": "DELETE FROM descriptors WHERE image_id=1",
+                "schema": "DROP TABLE keypoints",
+            }.items():
+                root = self.clone(when + label)
+                shutil.rmtree(root / "sparse")
+                (root / "models.json").unlink()
+                (root / "matches.json").unlink()
+                if when == "before":
+                    change(root / "matches.db", sql)
+
+                def match(db, **kwargs):
+                    if when == "during":
+                        change(db, sql)
+
+                with self.subTest(when=when, label=label), \
+                        patch.object(sfm.pc, "match_exhaustive", side_effect=match) as writer, \
+                        patch.object(sfm.pc, "incremental_mapping", return_value={}) as solver:
+                    with self.assertRaisesRegex(ValueError, "feature|dimensions"):
+                        self.stage(root)
+                    self.assertEqual(writer.call_count, int(when == "during"))
+                    solver.assert_not_called()
+                    for rel in ("matches.json", "models.json", "receipts/sparse.json"):
+                        self.assertFalse((root / rel).exists())
+
+    def test_recovery_checks_frame_counts_and_recorded_camera_assignment(self):
+        import cameragroups
+
+        mixed = self.fresh_source("two-groups", True)
+        cameragroups.prepare(mixed, self.src)
+        path = mixed / "features.json"
+        original = load(path)
+        for case in ("mapping", "mode", "frame_type", "missing_frame", "absent_binding", "group_type"):
+            record = load(path)
+            if case == "mapping":
+                mapping = record["group_to_camera"]
+                mapping["0"], mapping["1"] = mapping["1"], mapping["0"]
+            elif case == "group_type":
+                record["group_to_camera"]["0"] = float(record["group_to_camera"]["0"])
+            elif case == "mode":
+                record["camera"] = "unknown"
+            elif case == "absent_binding":
+                record.pop("feature_data", None)
+            elif case == "missing_frame":
+                record["frames"].popitem()
+            else:
+                key = next(iter(record["frames"]))
+                record["frames"][key] = float(record["frames"][key])
+            save(path, record)
+            before = self.snapshot(mixed)
+            with self.subTest(case=case), patch.object(sfm.pc, "match_exhaustive") as writer:
+                with self.assertRaisesRegex(ValueError, "feature|camera"):
+                    self.stage(mixed)
+                writer.assert_not_called()
+                self.assertEqual(before, self.snapshot(mixed))
+            save(path, original)
+
+    def test_resume_after_each_partial_archive_move_never_replays_or_loses_sidecars(self):
+        import cameragroups
+
+        for stop in range(1, 5):
+            root = self.work / f"archive-{stop}"
+            root.mkdir()
+            db = root / "matches.db"
+            originals = {"matches.db" + s: ("payload" + s).encode()
+                         for s in ("", "-wal", "-shm", "-journal")}
+            for name, data in originals.items():
+                (root / name).write_bytes(data)
+            moved = []
+            rename = Path.rename
+
+            def interrupt(src, dest):
+                result = rename(src, dest)
+                moved.append(result)
+                if len(moved) == stop:
+                    raise InterruptedError("during archive")
+                return result
+
+            with self.subTest(stop=stop):
+                with patch.object(Path, "rename", interrupt), \
+                        self.assertRaisesRegex(InterruptedError, "during archive"):
+                    cameragroups.begin_features(db)
+                cameragroups.begin_features(db)
+                self.assertFalse(list(root.glob("matches.db*")))
+                saved = list(root.glob(".unsigned-features-*/matches.db*"))
+                self.assertEqual(len(saved), len(originals))
+                self.assertEqual({p.name: p.read_bytes() for p in saved}, originals)
+                self.assertEqual(len({p.parent for p in saved}), 1 if stop == len(saved) else 2)
+
+    def test_signed_match_without_its_verified_feature_binding_is_not_recertified(self):
+        for fault in ("lost", "different", "missing_both"):
+            root = self.clone(fault)
+            match = load(root / "matches.json")
+            if fault == "different":
+                match["feature_data"] = "unrelated"
+            else:
+                match.pop("feature_data", None)
+            if fault == "missing_both":
+                features = load(root / "features.json")
+                features.pop("feature_data", None)
+                save(root / "features.json", features)
+                match["features_sha"] = sha(root / "features.json")
+            save(root / "matches.json", match)
+            model = dict(load(root / "models.json"), matches_sha=sha(root / "matches.json"))
+            save(root / "models.json", model)
+            save(root / "sparse/manifest.json", model)
+            before = self.snapshot(root)
+            with self.subTest(fault=fault), patch.object(sfm.pc, "incremental_mapping") as solver:
+                for run in (self.stage, lambda p: sfm.extract(p, self.src)):
+                    with self.assertRaisesRegex(ValueError, "feature"):
+                        run(root)
+                    self.assertEqual(before, self.snapshot(root))
+                solver.assert_not_called()
+
+    def test_changed_feature_visible_only_in_wal_stops_before_native_matching(self):
+        import subprocess
+        import sys
+
+        root = self.root
+        db = root / "matches.db"
+        for name in ("matches.json", "models.json"):
+            (root / name).unlink()
+        shutil.rmtree(root / "sparse")
+        initial = sha(db)
+        subprocess.run([sys.executable, "-c",
+                        "import os, sqlite3, sys\n"
+                        "c = sqlite3.connect(sys.argv[1])\n"
+                        "c.execute('PRAGMA journal_mode=WAL').fetchone()\n"
+                        "c.execute('PRAGMA wal_autocheckpoint=0')\n"
+                        "c.execute('UPDATE cameras SET width=width+1')\n"
+                        "c.commit()\n"
+                        "os._exit(0)\n", str(db)], check=True)
+        wal = root / "matches.db-wal"
+        self.assertGreater(wal.stat().st_size, 0)
+        before = sha(wal)
+        self.assertEqual(sha(db), initial)
+        with patch.object(sfm.pc, "match_exhaustive") as match:
+            with self.assertRaisesRegex(ValueError, "dimensions"):
+                self.stage(root)
+            match.assert_not_called()
+        self.assertFalse((root / "matches.json").exists())
+        self.assertEqual(sha(db), initial)
+        self.assertEqual(sha(wal), before)
+
+    def test_previously_signed_matching_requires_the_actual_feature_store_before_mapping(self):
+        root = self.root
+        db = root / "matches.db"
+        (root / "models.json").unlink()
+        shutil.rmtree(root / "sparse")
+        with contextlib.closing(sqlite3.connect(db)) as c, c:
+            c.execute("UPDATE descriptors SET data=zeroblob(length(data)) WHERE image_id=1")
+        path = root / "matches.json"
+        previous = load(path)
+        self.assertNotEqual(sha(db), previous["database"])
+        save(path, dict(previous, database=sha(db)))
+        before = self.snapshot(root)
+        with patch.object(sfm.pc, "incremental_mapping", return_value={}) as solve:
+            with self.assertRaisesRegex(ValueError, "feature"):
+                self.stage(root)
+            solve.assert_not_called()
+        self.assertEqual(self.snapshot(root), before)

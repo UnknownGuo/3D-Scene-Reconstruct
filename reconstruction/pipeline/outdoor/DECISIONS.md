@@ -166,3 +166,6 @@
 - 原有 SINGLE、分组 SINGLE 和直接 PER_IMAGE 维持各自语义。提取结束核对相机、关键点、帧名、维度和分组一一关系。已签特征后中途停在匹配则保留本地日志自然恢复。不以焦距相等代替相机归组，不宣称合成几何数值可重复。
 
 - **M3-A1 [通用规则]**。回执临时名如果与本次进程号重合，旧代码直接打开残留路径，硬链或软链可让另一已签库被改成 JSON。比较 [独占临时文件](https://docs.python.org/3.12/library/tempfile.html#tempfile.NamedTemporaryFile) 和 [独立临时子目录](https://docs.python.org/3.12/library/tempfile.html#tempfile.TemporaryDirectory)（均 PSF）。前者写已独占打开的句柄并[同目录替换](https://docs.python.org/3.12/library/os.html#os.replace)，适合单一回执。后者适合求解器创建的一组文件。沿用通用 JSON 序列化和原子替换，仅改变暂存方式，增加随机临时名和失败后的清理。强制终止或掉电仍可能留下临时文件，后续进程不重用原路径。
+
+- **V21-M1-R1 [通用规则]**。已有特征回执、尚无匹配回执时，用同一组帧按两批提取的库替换原库，曾能把实际 3+10 两套内参签成单组。比较 [SQLite 整库备份](https://www.sqlite.org/backup.html)（公有领域）与 [COLMAP 特征表](https://colmap.github.io/database.html)（BSD-3-Clause）按影像 ID 稳定读取。整库摘要在新增匹配后必然变化，选用按行读取相机、影像、关键点和描述子，将计数、形状、元数据和数据字节摘要与原特征回执绑定。空特征仍允许 0 行。匹配前后都核实，匹配签发后继续使用整个闭库摘要。恢复求解会再次核对实际特征。旧回执缺少特征实物依据则拒绝，不在原件上补签。保持既有分组、逐帧模式和求解参数。
+- 只在持锁且无有效日志时使用 [SQLite immutable](https://www.sqlite.org/uri.html#uriimmutable) 只读。未签匹配的正常本地 WAL 经 SQLite 读取。验证文件路径和摘要，先保护合法 WAL 记录，再覆盖仅存在 WAL 中的错误内参。每次复核增加一遍顺序遍历与分帧摘要，占用主要是一帧的原始数据和逐帧摘要。既有 446 帧档案做了无图像挂载下的只读核验，未替换或重新签认历史结果。

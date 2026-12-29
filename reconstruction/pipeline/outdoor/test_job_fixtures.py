@@ -8,6 +8,34 @@ from coreio import load, save, sha
 from scene_pipeline.stereo import command
 
 
+def feature_inputs(root, source, rows):
+    """Minimal closed COLMAP tables for the simulated matching and handoff tests."""
+    from cameragroups import feature_record
+
+    db = root / "matches.db"
+    with closing(sqlite3.connect(db)) as c, c:
+        c.executescript("""
+        CREATE TABLE IF NOT EXISTS cameras(camera_id INTEGER PRIMARY KEY, model INTEGER,
+            width INTEGER, height INTEGER, prior_focal_length INTEGER, params BLOB);
+        CREATE TABLE IF NOT EXISTS images(image_id INTEGER PRIMARY KEY, name TEXT, camera_id INTEGER);
+        CREATE TABLE IF NOT EXISTS keypoints(image_id INTEGER PRIMARY KEY, rows INTEGER, cols INTEGER, data BLOB);
+        CREATE TABLE IF NOT EXISTS descriptors(image_id INTEGER PRIMARY KEY, type INTEGER, rows INTEGER,
+            cols INTEGER, data BLOB);
+        DELETE FROM cameras;
+        DELETE FROM images;
+        DELETE FROM keypoints;
+        DELETE FROM descriptors;
+        INSERT INTO cameras VALUES(1, 2, 256, 192, 0, zeroblob(32));
+        """)
+        for i, row in enumerate(rows, 1):
+            c.execute("INSERT INTO images VALUES(?, ?, 1)", (i, row["name"]))
+            c.execute("INSERT INTO keypoints VALUES(?, 18, 6, zeroblob(432))", (i,))
+            c.execute("INSERT INTO descriptors VALUES(?, 0, 18, 128, zeroblob(2304))", (i,))
+    record = feature_record(db, rows, "CameraMode.SINGLE")
+    save(root / "features.json", dict(record, source=source))
+    return record["feature_data"]
+
+
 def matched_db(root):
     p = root / "matches.db"
     with closing(sqlite3.connect(p)) as c:
@@ -20,12 +48,13 @@ def matched_db(root):
         """)
     import pycolmap as pc
     source = load(root / "source.json")
-    save(root / "features.json", dict(source=source["digest"]))
-    save(root / "matches.json", dict(database=sha(p), source=source["digest"],
-                                     features_sha=sha(root / "features.json"), verified15=1, tested=1))
     # Receipt-only tests have an empty input index. Use a real, readable
     # one-view COLMAP component for the stand-in solver in those cases.
     names = [f["name"] for f in source["files"] if f.get("role") == "model"] or ["fixture.jpg"]
+    rows = [dict(name=n, camera=0, w=256, h=192) for n in names]
+    data = feature_inputs(root, source["digest"], rows)
+    save(root / "matches.json", dict(database=sha(p), source=source["digest"], feature_data=data,
+                                     features_sha=sha(root / "features.json"), verified15=1, tested=1))
     folder = root / "sparse/0"
     folder.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as work:
