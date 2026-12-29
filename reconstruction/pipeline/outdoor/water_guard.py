@@ -56,6 +56,18 @@ def _direct(link, parent):
     return link.is_symlink() and link.parent/link.readlink() == parent
 
 
+def _observations(folder):
+    """Rule out dangling, empty or inaccessible sources before making any links."""
+    for key in OBSERVATIONS:
+        path = folder/key
+        try:
+            require(path.is_file(), 'missing water observation ' + key)
+            with path.open('rb') as file:
+                require(file.read(1), 'empty water observation ' + key)
+        except OSError as exc:
+            raise ValueError('unreadable water observation ' + key) from exc
+
+
 def _screened_map(folder, *, owners=None):
     """Trace both the water producer and any observations it borrowed.
 
@@ -75,6 +87,8 @@ def _screened_map(folder, *, owners=None):
             require(not folder.is_symlink(), 'unverified inherited water map')
             require(not any((folder/k).is_symlink() for k in OBSERVATIONS),
                     'missing observation owner')
+            if screened:
+                _observations(folder)
             return screened
         plan, digest = water_state.read_layer(variant)
         require(isinstance(plan, dict), 'invalid water map record')
@@ -252,6 +266,7 @@ def copy_inputs(root,newroot):
     require(root!=newroot and not (newroot/'freeze.json').exists() and not (newroot/'evaluation').exists(),'invalid new run')
     require((root/'assembly/qa.json').exists(),'missing first assembly')
     plan = _screen_plan(root)
+    _observations(root/'map')
     paths=['source.json','alignment.json','matches.db','dense_plan.json','depth.json','fusion.json','undistorted.json','semantic.json','models.json','matches.json','features.json','mvs','photos','sparse','metric','masks','geometry']
     for item in paths:
         d=newroot/item
