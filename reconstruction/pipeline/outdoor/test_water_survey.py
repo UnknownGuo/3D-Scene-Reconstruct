@@ -970,3 +970,82 @@ class Survey(unittest.TestCase):
                 water_review.artifacts(out)
         save(child/'surface.json', proof)
         self.assertEqual(water_review.artifacts(out), verified)
+
+    def test_loaded_origin_and_both_components_must_match_the_domain(self):
+        import observation
+        path = self.root/'geometry/extent.json'
+        original = load(path)
+
+        def moved(src):
+            if src == path:
+                return dict(original, bounds=[1, 2, 0, .5])
+            return load(src)
+
+        with patch.object(observation, 'load', side_effect=moved):
+            cached = Scene(self.root, check=False)
+        same = Scene(self.root, check=False)
+        self.assertEqual(same.shape, cached.shape)
+        np.testing.assert_array_equal(cached.o, [1., 0.])
+        np.testing.assert_array_equal(same.o, [0., 0.])
+
+        def project(scene):
+            return consensus.projected(scene, np.ones((1, 2), int), np.zeros((1, 2)))[0]
+
+        for step in (water_survey.read_grid, project):
+            with self.assertRaisesRegex(ValueError, 'extent|summary'):
+                step(cached)
+            for delta in ((0., .5), (-.5, 0.), (1.e-10, -1.e-10)):
+                same.o = np.asarray(delta)
+                with self.subTest(step=step, delta=delta), self.assertRaisesRegex(ValueError, 'extent|summary'):
+                    step(same)
+        same.o = np.zeros(2)
+        np.testing.assert_array_equal(project(same)['count'][:, 8], [1, 0])
+        original_check = consensus.checked_depth
+
+        def change_after_check(*args, **kwargs):
+            verified = original_check(*args, **kwargs)
+            same.o[:] = 100.
+            return verified
+
+        with patch.object(consensus, 'checked_depth', side_effect=change_after_check):
+            np.testing.assert_array_equal(project(same)['count'][:, 8], [1, 0])
+
+    def test_open_projection_cannot_fall_back_to_a_depth_preflight(self):
+        scene = Scene(self.root, check=False)
+        self.sparse.rename(self.sparse.with_name('held'))
+        receipt = self.root/'undistorted.json'
+        for data in (load(receipt), dict(images=self.images)):
+            save(receipt, data)
+            with self.subTest(data=data), self.assertRaisesRegex(ValueError, 'missing projection calibration'):
+                consensus.projected(scene, np.ones((1, 2), int), np.zeros((1, 2)))
+
+    def test_binary_camera_model_and_shadow_text_must_match_production(self):
+        import pycolmap
+        reader = pycolmap.Reconstruction(self.sparse)
+        reader.write_binary(self.sparse)
+        texts = {p:p.read_bytes() for p in self.sparse.glob('*.txt')}
+        only = self.sparse/'cameras.bin'
+        model = only.read_bytes()
+        for f in texts:
+            f.unlink()
+        for mixed in (False, True):
+            if mixed:
+                for f, data in texts.items():
+                    f.write_bytes(data.replace(b'12 8', b'11 8'))
+            self.register()
+            self.fuse()
+            self.grid()
+            with self.subTest(shadow=mixed):
+                try:
+                    scene = Scene(self.root, check=False)
+                except ValueError as exc:
+                    self.fail(f'valid binary calibration rejected: {exc}')
+                self.assertEqual(scene.fs[self.name][3][0, 2], 12.)
+                np.testing.assert_array_equal(self.read()['count'][:, 8], [1, 0])
+                only.write_bytes(model + b' ')
+                with self.assertRaisesRegex(ValueError, 'calibration'):
+                    Scene(self.root, check=False)
+                only.write_bytes(model)
+        (self.sparse/'cameras.txt').write_bytes(texts[self.sparse/'cameras.txt'])
+        with self.assertRaisesRegex(ValueError, 'calibration'):
+            Scene(self.root, check=False)

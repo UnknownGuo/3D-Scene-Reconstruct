@@ -41,7 +41,7 @@ def _survey_domain(root, source, names):
             and extent.get('spacing') == .5 and size == [2*(y1-y0), 2*(x1-x0)]
             and all(type(n) is int and n > 0 for n in size)
             and domain.get('total') == size[0]*size[1], 'water grid extent or views mismatch')
-    return tuple(size)
+    return tuple(size), (x0, y0)
 
 
 def _survey_support(root, size, frames):
@@ -79,7 +79,7 @@ def _replay_frames(root, images, depth):
                 'water depth changed ' + name)
 
 
-def checked_depth(root, *, cameras=None, shape=None):
+def checked_depth(root, *, cameras=None, shape=None, offset=None):
     """A staged depth ledger can be checked before the cameras arrive.
 
     Projection and replay both require the sparse workspace. In that case
@@ -88,6 +88,12 @@ def checked_depth(root, *, cameras=None, shape=None):
     """
     data = calibration.checked_depth(root)
     if not (root/'mvs/sparse').is_dir():
+        # A mapped survey cannot become a preflight-only ledger by
+        # losing its cameras after the Scene has already been opened.
+        if cameras is not None:
+            require('calibration' not in load(root/'undistorted.json')
+                    and not (root/'geometry/survey.json').exists(),
+                    'missing projection calibration')
         return data
     calibration.verify_calibration(root)
     plan = load(root/'dense_plan.json')
@@ -96,7 +102,7 @@ def checked_depth(root, *, cameras=None, shape=None):
     require(source['digest'] == fingerprint(source['files']) == plan['source']
             and plan['alignment'] == sha(root/'alignment.json')
             and plan['images'] == sorted(images), 'water survey plan mismatch')
-    extent = _survey_domain(root, source, plan['images'])
+    extent, origin = _survey_domain(root, source, plan['images'])
     require((root/'fusion.json').is_file(), 'missing water fusion record')
     calibration.verify_fusion(root, load(root/'fusion.json'))
     _survey_support(root, extent, len(plan['images']))
@@ -109,7 +115,7 @@ def checked_depth(root, *, cameras=None, shape=None):
             size = rows[name].get('size')
             require(size == list(frame[-2:]) and all(type(n) is int for n in size),
                     'depth ledger differs from camera')
-        require(extent == shape, 'water grid extent mismatch')
+        require(extent == shape and np.array_equal(offset, origin), 'water grid extent mismatch')
     return data
 
 
@@ -129,15 +135,18 @@ def projected(scene, footprint, height):
     h,w=footprint.shape
     ids=np.flatnonzero(footprint)
     y,x=np.divmod(ids,w)
-    points=np.c_[scene.o+.25+.5*np.column_stack([x,y]),height.flat[ids]]
+
     counters=np.zeros((len(ids),9),'i4')
     pos=np.zeros((len(ids),8),'u2')
     sectors=np.zeros_like(pos)
     logbook=[]
     rays={}
     if len(ids):
+        # Use the same two coordinates for validation and projection.
+        origin = np.array(scene.o, copy=True)
+        depth = checked_depth(scene.root, cameras=scene.fs, shape=footprint.shape, offset=origin)
+        points = np.c_[origin+.25+.5*np.column_stack([x,y]), height.flat[ids]]
         require(len(scene.names)<65535 and np.isfinite(points).all(),'unsupported projection dimensions')
-        depth = checked_depth(scene.root, cameras=scene.fs, shape=footprint.shape)
         if (scene.root/'mvs/sparse').is_dir():
             scene.check_views()
         rows = frame_index(depth['frames'], scene.fs, 'depth.json')

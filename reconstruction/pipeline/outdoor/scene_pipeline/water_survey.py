@@ -41,7 +41,8 @@ def read_grid(scene):
     totals = summary(data, len(scene.names))
     require(all(type(survey.get(k)) is int and survey[k] == v for k, v in totals.items())
             and data['good'].shape == scene.shape
-            and scene.bounds == load(scene.work/'extent.json')['bounds'],
+            and scene.bounds == load(scene.work/'extent.json')['bounds']
+            and np.array_equal(scene.o, scene.bounds[::2]),
             'measured grid summary changed')
     return data, fingerprint(survey)
 
