@@ -869,3 +869,45 @@ class SparseRecovery(SparseFixture, unittest.TestCase):
                     c.execute(f"UPDATE {table} SET rows=? WHERE image_id=1", (count,))
             with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, "inconsistent feature counts"):
                 cameragroups.feature_tables(db)
+
+    def test_feature_counts_checked_before_first_receipt_including_a_zero_frame(self):
+        native = sfm.pc.extract_features
+
+        def first_extract(db, photos, **kwargs):
+            native(db, photos, **kwargs)
+            # Keep every input frame, including the one without any detected features.
+            with contextlib.closing(sqlite3.connect(db)) as conn, conn:
+                for table, count in (("keypoints", keypoints), ("descriptors", descriptors)):
+                    cursor = conn.execute(f"UPDATE {table} SET rows=?, data=zeroblob(cols * max(0,?)) "
+                                          "WHERE image_id="
+                                          "(SELECT image_id FROM images WHERE name=?)", (count, count, name))
+                    self.assertEqual(cursor.rowcount, 1)
+
+        for case, keypoints, descriptors in (("no_features", 0, 0), ("unequal_rows", 0, 1),
+                                             ("negative_rows", -1, -1)):
+            root = self.fresh_source(case, False)
+            name = self.src["files"][0]["name"]
+            receipt = root / "features.json"
+            with self.subTest(case=case), patch.object(sfm.pc, "extract_features", side_effect=first_extract), \
+                    patch.object(sfm.pc, "match_exhaustive", side_effect=InterruptedError("matching boundary")) as matcher:
+                if case == "no_features":
+                    for _ in range(2):
+                        try:
+                            with self.assertRaisesRegex(InterruptedError, "matching boundary"):
+                                self.stage(root)
+                        except ValueError as err:
+                            self.fail(f"a valid empty frame was rejected: {err}")
+                        frames = load(receipt)["frames"]
+                        self.assertEqual(frames[name], 0)
+                        self.assertEqual(set(frames), {row["name"] for row in self.src["files"]})
+                        self.assertEqual(len(frames), self.count)
+                    self.assertEqual(matcher.call_count, 2)
+                else:
+                    try:
+                        with self.assertRaisesRegex(ValueError, "inconsistent feature counts"):
+                            self.stage(root)
+                    finally:
+                        matcher.assert_not_called()
+                        self.assertFalse(receipt.exists())
+                self.assertFalse((root / "matches.json").exists())
+                self.assertFalse((root / "receipts/sparse.json").exists())
