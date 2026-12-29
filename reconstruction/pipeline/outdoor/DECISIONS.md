@@ -559,3 +559,7 @@
 对照 [形态学重建](https://scikit-image.org/docs/stable/api/skimage.morphology.html#skimage.morphology.reconstruction)、[基于代价的路径](https://scikit-image.org/docs/stable/api/skimage.graph.html#skimage.graph.MCP_Geometric) 和 [SciPy 局部极值](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.minimum_filter.html) + [连通标记](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.label.html)（均 BSD 三条款）。不增加依赖和全景路径成本栅格。已有形态学对照会吞掉真开口。新方案先排除直接落向低邻格的伪槽底。开口需跨完整测宽，不准沿旁侧缺测绕过已测低口。连接单格缺测时先试同列、单解斜向，再试相邻两个离散位置，仍须沿线持续。两侧测到兼容槽底时保护沟槽。补认高岸须紧靠槽底且高于附近已测槽底，不能把无票地物算作候选拒绝。临时数组随格数线性增长。
 
 同源转角 3528 组逐格正确 3276→3507，起伏转折 3360 组 2790→3114（过早放弃补接的另案 3106）。两组无新增失败、无已测漏格、无失池或误并。另 1296 组压力 993→1083，旧 20 次失池、98 次误并不再出现，仍有一例原漏 16 格现漏 17 格，增加一格为未测，已测漏格仍 4。多弯交叉 1056 组 791→806，仍有 73 组失池或误并待处理。634 组共同对照只见一档带噪缺测组合少漏 36 格，七景重筛无格网差异。12 项定向变异逐项触发断言。缺测归属不等同于实测水力通路。
+
+### CP03.2a · C 非空退水与诊断边界回归 [通用规则]
+
+空退水格网的传参验证无法区分丢弃真实撤回。增加两个 180 格池、仅一个完整满足退水的事务对照，实际落盘、相邻池保留、复开核对和签收读回，代用上游投影与模型摘要。接触诊断覆盖正负 20 厘米和缺测，另验树木、建筑支撑非负、质量明细、晚到保护互斥及覆盖。11 个变异均由断言命中。仅增加测试，不改变诊断、几何或判断门槛。

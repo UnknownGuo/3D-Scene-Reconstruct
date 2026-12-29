@@ -195,3 +195,81 @@ class Baseline(unittest.TestCase):
         np.testing.assert_array_equal(add, self.f.example.target)
         self.assertFalse(retire.any())
         self.assertEqual(self.reopen()[0]['added'], 24)
+
+    def test_retirement_is_checked_on_the_nonempty_footprint(self):
+        from test_water_pools import pools, project
+        parts = pools(30)
+        a, water, plane, grid, road, built = parts
+        plane['z'] += np.arange(30)[:, None] * .05
+        raw, refs = project(parts, side=True)
+        active = raw['indices'] % 17 < 6
+        raw['count'][active] = [8, 8, 0, 0, 0, 0, 8, 8, 0]
+        raw['yes'][active] = 0
+        base = self.f.out
+        for key, value in dict(land=a, water=water, plane=plane, grid=grid,
+                               materials=dict(direct=road, reason=road.astype('u1')),
+                               semantic_votes=dict(scores=grid['vote'])).items():
+            persist(base/(key+'.npz'), **value)
+        np.save(base/'built.npy', built)
+        rows = [dict(id=i, source='temporary', cells=180, level=h) for i,h in ((1, 0.), (2, .5))]
+        save(base/'water.json', dict(bodies=rows, rejected=[], cells=360))
+        record = self.f.example.record
+        persist(record/'observation.npz', **raw)
+        data = raw, refs, sha(record/'record.json')
+        with patch.object(water_review, 'provenance', return_value=data):
+            self.stage()
+            with patch.object(check, 'check_occupants', wraps=check.check_occupants) as occupants:
+                self.inspect()
+        occupants.assert_called_once()
+        expected = np.zeros((30, 17), bool)
+        expected[:, :6] = True
+        _, _, added, retired = occupants.call_args.args
+        self.assertFalse(added.any())
+        np.testing.assert_array_equal(retired, expected)
+        np.testing.assert_array_equal(arrays(self.out/'land.npz')['src'] == 4, expected)
+        self.assertEqual(self.reopen()[0]['returned_bed'], 180)
+
+    def test_tire_and_tree_limits_follow_the_renderer_counts(self):
+        self.stage()
+        land = arrays(self.out/'land.npz')
+        model = sha(self.out/'Scene.blend')
+        path = self.dest/'diagnostics/health.json'
+        renderer = self.out/'qa.json'
+        qa = dict(load(renderer), objects=2, missing=1, tree_base_open_or_gt40=1,
+                  contact={'a':[.2, -.2, .200001, None], 'b':[.25, -.201, -.199, 0.]})
+        basic = dict(load(path), wheel_gt20cm=3, missing_contacts=1, tree_gt40cm=1)
+        full = dict(basic, water=int((land['w'] > 0).sum()), no_nearby_anchor=1,
+                    building_records=[dict(edge_cells=0), dict(edge_cells=1)])
+        save(renderer, qa)
+        save(path, full)
+        try:
+            self.assertEqual(water_state.quality(self.dest, model, land)[1], full)
+        except ValueError as exc:
+            self.fail(f'accepted renderer limits rejected {exc}')
+        for case in [basic, dict(full, tree_gt40cm=0), dict(full, wheel_gt20cm=2),
+                     dict(full, building_records=[dict(edge_cells=-1), dict(edge_cells=0)])]:
+            with self.subTest(record=case), self.assertRaisesRegex(ValueError, 'quality'):
+                save(path, case)
+                water_state.quality(self.dest, model, land)
+        save(renderer, dict(qa, missing=-1))
+        save(path, dict(full, missing_contacts=-1))
+        with self.assertRaisesRegex(ValueError, 'quality'):
+            water_state.quality(self.dest, model, land)
+
+    def test_final_road_check_keeps_a_disjoint_exhaustive_partition(self):
+        _, mat, road = self.f.parent()
+        extra = np.roll(road, 5, axis=0)
+        persist(self.f.out/'materials.npz', **dict(mat, direct=road | extra))
+        self.stage()
+        replay = check.replay
+
+        def inconsistent(root, out, proof, delta, new, materials):
+            result = replay(root, out, proof, delta, new, materials)
+            delta['late_protection'][:] = wrong
+            return result
+
+        for wrong in (road | extra, np.zeros_like(road)):
+            with self.subTest(total=wrong.sum()), patch.object(check, 'replay', side_effect=inconsistent):
+                with self.assertRaisesRegex(ValueError, 'changed road support'):
+                    self.inspect()
+                self.assertFalse(self.approved.exists())
