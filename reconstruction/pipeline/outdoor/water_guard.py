@@ -4,7 +4,7 @@ from continuity import *
 import continuity
 from scipy import ndimage as nd
 from scene_pipeline.water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M, check_body_ledger
-from scene_pipeline.water_regions import EDGE_CELLS, MIN_STABLE_SUPPORT, MODEL_SHARE, voted_water
+from scene_pipeline.water_regions import EDGE_CELLS, MIN_STABLE_SUPPORT, MODEL_SHARE, initial_water, voted_water
 from scene_pipeline.water_shores import MIN_GROUPS, shore_evidence, visible_dry
 
 
@@ -13,6 +13,12 @@ def screen(codes,log0,p):
     ans={k:v.copy() for k,v in codes.items()}
     discarded=np.zeros(codes['w'].shape,bool)
     records=[];weak=[]
+    previous = codes.get('disputed', np.zeros_like(discarded))
+    require(previous.dtype == bool and previous.shape == discarded.shape
+            and not (previous & (codes['w'] > 0)).any()
+            and int(previous.sum()) == log0.get('disputed_cells', 0)
+            and log0.get('before', log0['cells']) == log0['cells'] + int(previous.sum()),
+            'invalid disputed water history')
     candidate = voted_water(p['v'])
     measured = p['good'] & np.isfinite(p['z'])
     exterior = ~candidate & (codes['w'] == 0)
@@ -21,7 +27,8 @@ def screen(codes,log0,p):
         require(blocked.dtype.kind == 'b' and blocked.shape == exterior.shape
                 and not np.any(blocked & (codes['w'] > 0)), 'invalid water barrier')
         exterior &= ~blocked
-    dry = visible_dry(measured, candidate, p['v']) & exterior
+    dry = visible_dry(measured, candidate, p['v']) & exterior & ~previous
+    reproduced = None
     # Before the producer supplied a candidate ledger, hand-carried
     # locked bodies had no votes or geometric support record at all.
     legacy = ('barrier' not in codes and 'candidates' not in log0 and not candidate.any()
@@ -58,7 +65,20 @@ def screen(codes,log0,p):
             require(level_evidence and cached.size >= MIN_GROUPS
                     and np.array_equal(cached, expected_levels),
                     'invalid stable shore ' + str(idx))
+            # Count and median must belong to this exact interior. Reuse
+            # W1's own target selection including sparse and slope branches.
+            if reproduced is None:
+                recreated, report = initial_water(p)
+                reproduced = {b['id']: b for b in report['bodies']}
+            keys = np.unique(recreated['body'][used])
+            require(len(keys) == 1 and keys[0] in reproduced
+                    and np.array_equal(recreated['body'] == keys[0], used),
+                    'stable interior changed')
+            evidence = reproduced[keys[0]]
             inside = entry.get('inside_support')
+            require(evidence['source'] == 'inferred' and evidence['inside_support'] == inside
+                    and np.array_equal(recreated['level'][used], codes['level'][used]),
+                    'stable interior level or count changed')
             require(type(inside) is int and MIN_STABLE_SUPPORT <= inside <= len(x)
                     and first.mean() > MODEL_SHARE and second.mean() > MODEL_SHARE,
                     'invalid stable water support ' + str(idx))
@@ -80,13 +100,13 @@ def screen(codes,log0,p):
         else:records.append(record)
     ans['w'][discarded]=0;ans['level'][discarded]=np.nan;ans['body'][discarded]=0
     ans['un']|=discarded&~p['good']
-    ans['disputed']=discarded
+    ans['disputed']=previous | discarded
     prior=codes['w']==2
     require(np.all(ans['w'][prior]==2) and np.array_equal(ans['level'][prior],codes['level'][prior]),'previous stable water changed')
     total = int((ans['w'] > 0).sum())
     check_body_ledger(ans, records, total, 'after screen')
     return ans, dict(bodies=records, rejected=log0['rejected'] + weak, cells=total,
-                     disputed_cells=int(discarded.sum()), before=log0['cells'])
+                     disputed_cells=int(ans['disputed'].sum()), before=log0.get('before', log0['cells']))
 def copy_inputs(root,newroot):
     require(root!=newroot and not (newroot/'freeze.json').exists() and not (newroot/'evaluation').exists(),'invalid new run')
     require((root/'assembly/qa.json').exists(),'missing first assembly')

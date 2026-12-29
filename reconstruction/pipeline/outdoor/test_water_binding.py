@@ -23,12 +23,18 @@ class BindingTests(unittest.TestCase):
         self.base, self.source = self.root/'assembly', self.root/'map'
         self.base.mkdir(parents=True)
         self.source.mkdir()
+        (self.root/'mvs/sparse').mkdir(parents=True)
+        (self.root/'mvs/sparse/cameras.bin').write_bytes(b'camera')
         self.dest = self.work/'checks/site/rays'
         self.parts = pools()
         a, water, plane, grid, direct, blocked = self.parts
         grid.update(aux=grid['vote'].astype('u1'))
         records = [dict(id=i, source='temporary', level=(i-1)*.5, cells=36) for i in (1, 2)]
-        save(self.source/'water.json',dict(bodies=records,cells=72,rejected=[]))
+        from water_guard import screen
+        for row in records:
+            row['sectors'] = []
+        water, ledger = screen(water,dict(bodies=records,cells=72,rejected=[]),plane)
+        save(self.source/'water.json',ledger)
         for k, v in [('water',water), ('plane',plane), ('grid',grid)]:
             persist(self.source/(k+'.npz'), **v)
         for path in self.source.iterdir():
@@ -46,7 +52,8 @@ class BindingTests(unittest.TestCase):
         self.enterContext(patch.object(review,'X',self.work))
         def bind(root):
             return {('map/'+p.name):sha(p) for p in (root/'map').iterdir()}
-        self.enterContext(patch.object(review,'bind',bind))
+        save(self.root/'alignment.json',{})
+        self.enterContext(patch.object(consensus,'bind',bind))
         self.raw, self.report = project(self.parts, True)
         readings = {k:v for k,v in self.raw.items() if k not in ('groups','level')}
         views = [[n,48,48,48] for n in self.names]
@@ -142,3 +149,60 @@ class BindingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 review.check_assembly(self.root)
             changes[0]['slope'][axis] -= 1.e-5
+
+    def test_full_projection_requires_the_grid_and_camera_files(self):
+        with patch.object(consensus, 'bind', return_value={'inputs':'checked'}):
+            folder = self.root/'mvs/sparse'
+            file = folder/'cameras.bin'
+            baseline = consensus.projection_binding(self.root)
+            self.assertEqual(baseline['map/grid.npz'], sha(self.source/'grid.npz'))
+            self.assertEqual(baseline['mvs/sparse/cameras.bin'], sha(file))
+            file.write_bytes(b'other camera')
+            self.assertNotEqual(baseline, consensus.projection_binding(self.root))
+            file.unlink()
+            with self.assertRaises(ValueError):
+                consensus.projection_binding(self.root)
+            file.write_bytes(b'camera')
+            (self.source/'grid.npz').unlink()
+            with self.assertRaises(ValueError):
+                consensus.projection_binding(self.root)
+
+    def test_unreviewed_map_cannot_be_a_parent(self):
+        from test_water_regions import initial, plane
+        p = plane(np.full((6,14), 2.))
+        p['v'][:,6:] = 0
+        p['v'][:,6] = [12,0,12,12,10,2,10,10]
+        p['v'][:,:6,7] = 0
+        water, record = initial(p)
+        self.assertEqual(record['cells'], 36)
+        with self.assertRaises(ValueError):
+            review.check_screen(water, record, p)
+
+    def test_reader_requires_paired_water_receipts(self):
+        import coarse_reader
+        from coreio import sha
+        diagnostic = self.root/'diagnostics/water_checked.json'
+        surface = self.root/'surface.json'
+        changes = self.base/'water_evidence.npz'
+        table = self.base/'water.json'
+        self.assertIsNone(coarse_reader.water_receipts(self.root,'model'))
+        for file in (diagnostic,surface,changes):
+            save(file,{})
+            with self.assertRaises(ValueError):
+                coarse_reader.water_receipts(self.root,'model')
+            file.unlink()
+        report = dict(code=sha(X/'water_review.py'))
+        save(table,dict(load(table),review=report))
+        with self.assertRaises(ValueError):
+            coarse_reader.water_receipts(self.root,'model')
+        save(surface,report)
+        persist(changes,wet=self.parts[1]['w'])
+        save(diagnostic,dict(sha='model',source=sha(surface),checker=sha(X/'check_water_review.py'),
+                             artifacts=review.artifacts(self.base)))
+        self.assertEqual(coarse_reader.water_receipts(self.root,'model')[0],report)
+        changes.write_bytes(b'changed')
+        with self.assertRaises(ValueError):
+            coarse_reader.water_receipts(self.root,'model')
+        surface.unlink()
+        with self.assertRaises(ValueError):
+            coarse_reader.water_receipts(self.root,'model')

@@ -103,10 +103,21 @@ def pool_observations(groups, refs, raw):
 def bind(root):
     checked_depth(root)
     names=['source.json','semantic.json','depth.json','undistorted.json','dense_plan.json','geometry/extent.json',
-           'alignment.json','map/plane.npz','map/grid.npz','map/water.npz','map/water.json']
-    sparse = root/'mvs/sparse'
-    names.extend('mvs/sparse/'+f.name for f in sorted(sparse.iterdir()) if f.is_file())
+           'map/plane.npz','map/water.npz','map/water.json']
     return {n:sha(root/n)for n in names}
+
+
+def projection_binding(root):
+    # bind() also serves depth-only preflight, before the grid and camera
+    # bundle are staged. A collected observation always needs the full set.
+    manifest = bind(root).copy()
+    names = ['alignment.json','map/grid.npz']
+    sparse = root/'mvs/sparse'
+    cameras = sorted(f for f in sparse.glob('*') if f.is_file())
+    require(cameras and all((root/n).is_file() for n in names),'missing projection inputs')
+    names.extend('mvs/sparse/'+f.name for f in cameras)
+    manifest.update({n:sha(root/n) for n in names})
+    return manifest
 
 
 def collect(site,batch,tag):
@@ -115,7 +126,7 @@ def collect(site,batch,tag):
     dest=X/'checks'/site/tag
     require(not dest.exists() and dest.resolve()==dest,'new check path required')
     with exclusive(dest,'observe-water'):
-        manifest=bind(root)
+        manifest=projection_binding(root)
         water=arrays(root/'map/water.npz')
         ledger=load(root/'map/water.json')
         check_body_ledger(water,ledger['bodies'],ledger['cells'],'projection')
@@ -123,7 +134,7 @@ def collect(site,batch,tag):
         groups,z,refs=footprint(arrays(root/'map/plane.npz'),water,audit=audit)
         log('groups',refs)
         reads,frames=projected(Scene(root,check=False),groups,z)
-        require(bind(root)==manifest,'changed inputs')
+        require(projection_binding(root)==manifest,'changed inputs')
         output=dest/'observation.npz'
         persist(output,**reads,groups=groups,level=z)
         save(dest/'record.json',dict(time=stamp(),site=site,run=batch,binding=manifest,groups=refs,views=frames,

@@ -4,6 +4,7 @@ import numpy as np
 from scipy import ndimage as nd
 
 from coreio import require
+from .water_shores import review_candidate
 from .water_regions import ABOVE_M, BELOW_M, CROSS, MIN_CELLS
 
 
@@ -46,9 +47,7 @@ def footprint(plane, water, *, audit=None, protected=None):
             and water['body'].shape == water['level'].shape == wet.shape
             and water['body'].dtype.kind in 'iu' and np.isfinite(water['level'][wet]).all(),
             'invalid projection grids')
-    _, occ, seen, _, positive, conflict, sam, ade = plane['v'].astype('i').transpose(2, 0, 1)
-    candidate = ((positive*2 >= seen) & (positive >= 4) & (6*conflict <= seen)
-                 & (sam >= 3) & ((ade >= 2) | (sam*3 >= seen*2)) & (occ <= seen) & ~wet)
+    candidate = review_candidate(plane['v']) & ~wet
     blocked = veto(plane, water)
     if protected is not None:
         blocked |= protected

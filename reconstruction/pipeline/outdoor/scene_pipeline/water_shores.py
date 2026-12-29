@@ -15,11 +15,22 @@ CROSS = nd.generate_binary_structure(2, 1)
 EIGHT = nd.generate_binary_structure(2, 2)
 
 
+def review_candidate(votes):
+    """Legacy projection threshold, shared to avoid witnessing a bank with wet evidence."""
+    _, occ, seen, _, wet, bad, sam, ade = votes.astype('i').transpose(2, 0, 1)
+    return ((wet*2 >= seen) & (wet >= 4) & (6*bad <= seen) & (sam >= 3)
+            & ((ade >= 2) | (sam*3 >= seen*2)) & (occ <= seen))
+
+
 def visible_dry(measured, candidate, votes):
     # An unprojected but measured ground cell can be used. A cell
     # explicitly hidden in every attempted view cannot witness a bank.
     hidden = (votes[..., 1] > 0) & (votes[..., 2] == 0)
-    return measured & ~candidate & ~hidden
+    # Repeated majority water evidence can be ineligible for W1 because
+    # of conflict or occlusion. It still cannot corroborate a dry shore.
+    seen, wet = votes[..., 2], votes[..., 4].astype('i')
+    likely_wet = (wet >= 2) & (2*wet >= seen)
+    return measured & ~candidate & ~hidden & ~likely_wet
 
 
 def _opposed(u, s, v, t):
@@ -121,8 +132,6 @@ def shore_evidence(wet, dry, z, level, accessible, measured):
             # The old "sectors" JSON list now contains medians of
             # disjoint spatial groups along the two observed banks.
             groups = count // MIN_CONTACTS
-            if 2*groups < MIN_GROUPS:
-                continue
             sides = [height[left], height[right]]
             levels = [float(np.median(side)) for side in sides]
             medians = []
@@ -134,7 +143,7 @@ def shore_evidence(wet, dry, z, level, accessible, measured):
                 medians.extend(check[::MIN_CONTACTS].tolist())
                 supported.extend((check.min(), check.max()))
             supported.extend(levels)
-            if count > result['crossings']:
+            if 2*groups >= MIN_GROUPS and count > result['crossings']:
                 result.update(banks=2, pairs=1, crossings=count, levels=levels)
                 best = medians
     # Keep geometric crossings in the record even when heights disagree.

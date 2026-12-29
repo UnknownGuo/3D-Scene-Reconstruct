@@ -20,6 +20,23 @@ def checked_copy(src, dst):
     return digest
 
 
+def water_receipts(root, model):
+    """A missing surface receipt cannot turn a reviewed child into a parent."""
+    out = root/'assembly'
+    paths = (root/'surface.json', root/'diagnostics/water_checked.json', out/'water_evidence.npz')
+    ledger = load(out/'water.json')
+    if not any(p.exists() or p.is_symlink() for p in paths) and 'review' not in ledger:
+        return None
+    require(all(p.is_file() and not p.is_symlink() for p in paths), 'incomplete water review')
+    survey, audit = load(paths[0]), load(paths[1])
+    from water_review import artifacts
+    require(ledger.get('review') == survey and audit.get('artifacts') == artifacts(out)
+            and audit['checker'] == sha(X/'check_water_review.py')
+            and survey['code'] == sha(X/'water_review.py'), 'water audit expired')
+    require(audit['sha'] == model and audit['source'] == sha(paths[0]), 'invalid water release')
+    return survey, audit
+
+
 def prepare(key, record, output):
     root = path_for(key,record['batch'])
     source = load(root/'source.json')
@@ -28,6 +45,7 @@ def prepare(key, record, output):
     plan = load(root/'dense_plan.json')
     mapping = load(root/'alignment.json')
     qa = load(root/'assembly/qa.json')
+    receipts = water_receipts(root,qa['sha'])
     cfg = load(root/'diagnostics/health.json')
     cloud = load(root/'fusion.json')
     brief = load(U/key/'SOURCE.json')
@@ -87,14 +105,8 @@ def prepare(key, record, output):
                steps=cfg['step_gt1'], no_ground=cfg['no_nearby_anchor'], wheel20=cfg['wheel_gt20cm'],
                missing_contacts=cfg['missing_contacts'], cells=cfg['unclassified_active'], water=cfg['water'],
                provisional=cfg['water_provisional'], faces=meta['faces'], layers=cfg['layers'])
-    if (root/'surface.json').exists():
-        survey=load(root/'surface.json')
-        audit=load(root/'diagnostics/water_checked.json')
-        from water_review import artifacts
-        require(audit.get('artifacts') == artifacts(root/'assembly')
-                and audit['checker']==sha(X/'check_water_review.py')
-                and survey['code']==sha(X/'water_review.py'), 'water audit expired')
-        require(audit['sha']==qa['sha'] and audit['source']==sha(root/'surface.json'),'invalid water release')
+    if receipts is not None:
+        survey, audit = receipts
         require(survey['new_water']==rec['water'] and audit['provisional']==rec['provisional'],'water totals')
         rec['review']={k:survey[k] for k in ['added','returned_bed','former_ground','old_disputed','new_disputed',
                                            'direct_preserved','shifted']}

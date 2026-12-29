@@ -276,3 +276,44 @@ class ShoreEvidence(unittest.TestCase):
         row['sectors'][0] = 2.1
         with self.assertRaises(ValueError):
             screen(c, r, p)
+
+    def test_stored_stable_shore_needs_compatible_interior(self):
+        p = pool((4,45))
+        c, r = initial(p)
+        self.assertEqual(r['bodies'][0]['source'], 'inferred')
+        p['z'][5:45,5:45] += 10.
+        with self.assertRaises(ValueError):
+            screen(c, r, p)
+
+    def test_short_conflicting_bank_is_still_counterevidence(self):
+        for count in (10, 12, 17, 18):
+            with self.subTest(count=count):
+                p = pool((4,45))
+                p['good'][15:15+count,3:5] = True
+                p['good'][15:15+count,45:47] = True
+                p['z'][:, 4] = 1.75
+                p['z'][:,45] = 2.25
+                self.check(p, False)
+
+    def test_reprojection_candidate_cannot_be_a_dry_bank(self):
+        p = pool((4,45))
+        p['v'][45,5:45] = [12,0,12,12,10,2,10,10]
+        c, r = initial(p)
+        self.assertEqual(r['bodies'][0]['source'], 'temporary')
+        self.assertEqual(r['bodies'][0]['shore']['pairs'], 0)
+        self.assertFalse(screen(c,r,p)[1]['bodies'][0]['consistent_shore'])
+
+    def test_repeated_screen_keeps_original_disputed_pool(self):
+        p = plane(np.full((6,13),2.))
+        p['v'][:,7:,7] = 0
+        p['v'][:,6] = [12,0,12,12,10,2,10,10]
+        c, r = initial(p)
+        a, b = screen(c,r,p)
+        self.assertEqual(b['disputed_cells'],36)
+        again, info = screen(a,b,p)
+        np.testing.assert_array_equal(a['disputed'],again['disputed'])
+        self.assertEqual(info['disputed_cells'],36)
+        self.assertEqual(info['before'],72)
+        a['disputed'][:] = False
+        with self.assertRaises(ValueError):
+            screen(a,b,p)

@@ -4,7 +4,6 @@ from scene_pipeline.water_ledger import check_body_ledger
 from observation import arrays,persist,extend
 from builders import floor_test
 from structure_pass import input_links
-from water_consensus import bind
 from lock_scene import mutable
 import water_consensus
 from scipy import ndimage as nd
@@ -286,12 +285,24 @@ def check_assembly(root):
     require_same(corrected, arrays(base/'plane.npz'), 'assembly derivation')
 
 
+def check_screen(water, ledger, plane):
+    """A raw projection can be studied but may not authorize a screened edit."""
+    from water_guard import screen
+    require('disputed' in water and 'disputed_cells' in ledger and 'before' in ledger,
+            'water review requires a screened parent')
+    approved, evidence = screen(water, ledger, plane)
+    require_same(approved, water, 'parent failed repeated screen')
+    require(evidence['cells'] == ledger['cells'], 'screened water changed')
+
+
 def check_projection(root, raw, index):
     """Rebuild the exact per-body domains before trusting projected votes."""
     source = root/'map'
     water = arrays(source/'water.npz')
     counts = {}
-    groups, z, refs = water_consensus.footprint(arrays(source/'plane.npz'), water, audit=counts)
+    plane = arrays(source/'plane.npz')
+    check_screen(water, load(source/'water.json'), plane)
+    groups, z, refs = water_consensus.footprint(plane, water, audit=counts)
     require(index['groups'] == refs and index.get('accounting') == counts
             and np.array_equal(raw['groups'], groups) and np.array_equal(raw['level'], z, equal_nan=True),
             'stale water footprint')
@@ -316,8 +327,8 @@ def provenance(root,tag):
     require(where.resolve()==where,'invalid evidence path')
     index=load(where/'record.json')
     origin=path_for(root.parent.name,index['run'])
-    require(index['site']==root.parent.name and bind(origin)==index['binding']
-            and bind(root)==index['binding'],'sources changed')
+    require(index['site']==root.parent.name and water_consensus.projection_binding(origin)==index['binding']
+            and water_consensus.projection_binding(root)==index['binding'],'sources changed')
     require(sha(where/'observation.npz')==index['data'] and sha(water_consensus.__file__)==index['driver']
             and index.get('drivers')==water_consensus.drivers(),'projection changed')
     require(index['contract']==sha(X/'SURFACE_REVIEW.md'),'protocol drift')
