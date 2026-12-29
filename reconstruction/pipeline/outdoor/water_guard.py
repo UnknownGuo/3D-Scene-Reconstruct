@@ -37,8 +37,35 @@ def _verify_native(codes, ledger, expected, receipt, screened, *, assembly=False
         require(same, label + key)
 
 
+def _screened_map(folder):
+    """Determine ownership from the invoking batch, before following a map link."""
+    seen = set()
+    while True:
+        root = folder.parent
+        require(root not in seen and root.resolve() == root, 'invalid water map chain')
+        seen.add(root)
+        variant = root/'variant.json'
+        plan = load(variant) if variant.is_file() else {}
+        if 'guard' in plan:
+            require(plan['guard'] == sha(__file__), 'changed water guard')
+            require(not folder.is_symlink(), 'screened batch must own its water map')
+            return True
+        if not plan and not folder.is_symlink():
+            return False
+        # Continuous terrain inherits the complete map from its direct
+        # parent. It cannot choose a different, even byte-identical, map.
+        name = plan.get('parent')
+        require(type(name) is str and name and plan.get('code') == sha(continuity.__file__),
+                'unverified inherited water map')
+        parent = root.parent/name
+        require(parent.parent == root.parent and folder.is_symlink()
+                and root/folder.readlink() == parent/'map', 'foreign inherited water map')
+        folder = parent/'map'
+
+
 def verify_assembly_water(folder):
     """A directly invoked first or screened assembly must consume the W1 for this map."""
+    screened = _screened_map(folder)
     codes = arrays(folder/'water.npz')
     ledger = load(folder/'water.json')
     check_body_ledger(codes, ledger.get('bodies'), ledger.get('cells'), 'assembly')
@@ -49,11 +76,7 @@ def verify_assembly_water(folder):
     require(history, 'unversioned water map')
 
     raw, initial = initial_water(plane)
-    variant = folder.resolve().parent/'variant.json'
-    plan = load(variant) if variant.is_file() else {}
-    screened = 'guard' in plan
     if screened:
-        require(plan.get('guard') == sha(__file__), 'changed water guard')
         raw, initial = _screen(raw, initial, plane, candidate, history)
     _verify_native(codes, ledger, raw, initial, screened, assembly=True)
 

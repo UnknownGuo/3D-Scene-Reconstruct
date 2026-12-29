@@ -732,3 +732,9 @@ class Survey(unittest.TestCase):
         np.testing.assert_array_equal(grid['z'], [[0., 0.]])
         with self.assertRaisesRegex(ValueError, 'measured grid'):
             water_survey.read_grid(scene)
+
+    def test_projection_checks_an_independent_decoders_output_shape(self):
+        scene = Scene(self.root, check=False)
+        with patch.object(scene, 'read_depth', return_value=np.zeros((24, 16), '<f4')):
+            with self.assertRaisesRegex(ValueError, 'depth map differs from camera'):
+                consensus.projected(scene, np.ones((1, 2), int), np.zeros((1, 2)))

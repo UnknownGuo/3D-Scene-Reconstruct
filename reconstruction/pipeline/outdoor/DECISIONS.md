@@ -499,3 +499,9 @@
 沿用 [plyfile](https://python-plyfile.readthedocs.io/en/latest/usage.html) 1.1.5（现有 GPLv3 依赖，本次不分发包）。对比 [BytesIO](https://docs.python.org/3/library/io.html#io.BytesIO) 和 [TemporaryFile](https://docs.python.org/3/library/tempfile.html#tempfile.TemporaryFile)（PSF）。大点云采用匿名临时文件，拷贝时流式计算摘要，保留映射解码，需要临时空间约一个点云。实测约 232 万点逐项字节流解析 23.34 秒，私有映射 0.41 秒。三种规模到约 2890 万点均与原读法的坐标、颜色数组逐字节一致。计时受缓存影响，不推断原读法更慢。单帧深度用 [NumPy frombuffer](https://numpy.org/doc/stable/reference/generated/numpy.frombuffer.html)（BSD 三条款）只读逐帧快照，核对来源、长宽、长度及有限性。未改变相机配准、解算方法或判据。完成后的文件仍需由上游保管。
 
 另将两项来源检查的空占位夹具换为合法空水域并保留原断言，避免前置判据缺失时只检测到下游读文件异常。原 27、16、本轮 7、11 项定向判据变异均由断言检出。
+
+### CP03.2a · C 从复筛批核对到装配实际读取的地图 [通用规则]
+
+复筛地图改链到初选时，先解析最终目录会丢失调用批的身份。现场算子合成试验中，已转争议的 180 格和 216 格会全部复活，连续地形也会继承错误结果。保留首装和连续地形的合法继承，复筛批必须持有自己的地图，连续地形逐级核对直接父件与交接版本。两个测区共 12 组合法、14 组错接或断链。原先漏 10 组，现全部按预期处理。
+
+两份装配副本相同也可能与验过的源不同。两个布局分别试整格错位、等量换池、水位改变以及其他图层变化。共 168 组，8 组合法均通过。原来漏检 160 组，其中 24 组影响本次装配的水域位置或水位。仅比较副本漏 32 组。改用校验前记录的摘要，同时检查基底和装配副本，160 组全部在地形计算前拒绝。使用 [Path.readlink](https://docs.python.org/3/library/pathlib.html#pathlib.Path.readlink) 与现有 [文件摘要](https://docs.python.org/3/library/hashlib.html#hashlib.file_digest)（PSF），增加地图线性读取，不依赖路径时间戳。保管方仍须隔离已验证输出，检查不监控后续任意写入。补测了投影接收转置深度形状的防线，独立于解码器的前置校验。

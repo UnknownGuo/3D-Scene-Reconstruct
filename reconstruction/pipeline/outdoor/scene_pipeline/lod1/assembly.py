@@ -3,7 +3,7 @@
 from collections import Counter
 import shutil
 
-from coreio import load, log, save, sha
+from coreio import load, log, require, save, sha
 from scene_pipeline.contracts import MAP_INPUTS
 from .ground import lower_under_roofs
 from .placement import assign_materials, envelopes, reseat_vehicles
@@ -12,12 +12,20 @@ from .placement import assign_materials, envelopes, reseat_vehicles
 OBJECT_TABLES = ("buildings", "trees", "vehicles")
 
 
-def _snapshot(scene):
+def map_inputs(scene):
+    return {name:sha(scene.out/name) for name in MAP_INPUTS}
+
+
+def _snapshot(scene, expected):
+    """Check the copies that will actually enter both terrain operators."""
     base, out = scene.root / "base", scene.root / "assembly"
     for folder in (base, out):
         folder.mkdir(exist_ok=True)
         for name in MAP_INPUTS:
             shutil.copyfile(scene.out / name, folder / name)
+    for name in MAP_INPUTS:
+        require(sha(base/name) == sha(out/name) == expected[name],
+                'map snapshot changed during assembly: ' + name)
     return base, out
 
 
@@ -56,9 +64,9 @@ def _revise_grade(out, store):
     return grid, plane, changes
 
 
-def assemble(scene, *, scope, store, floor_test, fill, seat, materials):
+def assemble(scene, *, inputs, scope, store, floor_test, fill, seat, materials):
     """Scope is selected per directory so terrain variants can leave base untouched."""
-    base, out = _snapshot(scene)
+    base, out = _snapshot(scene, inputs)
     original = _baseline(scene, base, scope(scene, base), floor_test)
     grid, plane, changes = _revise_grade(out, store)
 
