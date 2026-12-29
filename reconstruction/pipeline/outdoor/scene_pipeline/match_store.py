@@ -6,15 +6,30 @@ import sqlite3
 from coreio import require, sha
 
 
+def require_unpublished(root):
+    require(not any(os.path.lexists(root / name) for name in
+                    ("receipts/sparse.json", "alignment.json")),
+            "missing model receipt for published sparse results")
+
+
 def require_unsigned(db):
     """Only an unshared, unpublished local store may be opened for writing."""
     root = db.parent
     require(root.resolve() == root and not db.is_symlink()
             and (not db.exists() or (db.is_file() and db.stat().st_nlink == 1)),
             "unsafe writable match database")
-    require(not any(os.path.lexists(root / name) for name in
-                    ("matches.json", "models.json", "receipts/sparse.json")),
+    require_unpublished(root)
+    sparse = root / "sparse"
+    require(not any(os.path.lexists(root / name) for name in ("matches.json", "models.json"))
+            and not sparse.is_symlink() and (not sparse.exists()
+                 or (sparse.is_dir() and not any(sparse.iterdir()))),
             "missing predecessor receipt for existing matches or sparse results")
+
+
+def feature_digest(root):
+    path = root / "features.json"
+    require(path.is_file() and not path.is_symlink(), "missing or linked feature receipt")
+    return sha(path)
 
 
 def match_counts(db):

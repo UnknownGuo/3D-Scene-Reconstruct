@@ -1,5 +1,7 @@
 """Interrupt the native sparse job between publications. No external images."""
+import contextlib
 import shutil
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -225,3 +227,165 @@ class SparseRecovery(unittest.TestCase):
                         self.assertEqual(self.snapshot(owner), before)
                         match.assert_not_called()
                         extract.assert_not_called()
+
+    def change_pair(self, root):
+        with contextlib.closing(sqlite3.connect(root / "matches.db")) as db, db:
+            row = db.execute("SELECT pair_id FROM two_view_geometries "
+                             "WHERE rows>=15 ORDER BY rows DESC LIMIT 1").fetchone()
+            db.execute("UPDATE two_view_geometries SET rows=0,data=X'' WHERE pair_id=?", row)
+            count, = db.execute("SELECT count(*) FROM two_view_geometries WHERE rows>=15").fetchone()
+        self.assertEqual(count + 1, load(root / "matches.json")["verified15"])
+        return count
+
+    def test_missing_match_receipt_cannot_reissue_old_model(self):
+        for state in ("intact_db", "changed_db", "outer_only", "orphan_files", "empty_model_dir"):
+            root = self.clone(state)
+            if state == "changed_db":
+                self.change_pair(root)
+                with self.assertRaisesRegex(ValueError, "match database changed"):
+                    self.stage(root)
+            if state == "outer_only":
+                self.assertFalse(self.stage(root))
+                (root / "models.json").unlink()
+                shutil.rmtree(root / "sparse")
+            if state == "orphan_files":
+                (root / "models.json").unlink()
+            if state == "empty_model_dir":
+                shutil.rmtree(root / "sparse")
+            (root / "matches.json").unlink()
+            before = self.snapshot(root)
+            with self.subTest(state=state), \
+                    patch.object(sfm.pc, "match_exhaustive", wraps=sfm.pc.match_exhaustive) as match, \
+                    patch.object(sfm.pc, "incremental_mapping") as mapper:
+                for run in (self.stage, lambda p: sfm.extract(p, self.src), self.stage):
+                    with self.assertRaises(ValueError):
+                        run(root)
+                    self.assertEqual(self.snapshot(root), before)
+                match.assert_not_called()
+                mapper.assert_not_called()
+
+    def test_valid_but_different_matching_does_not_authorize_old_model(self):
+        for field in ("database", "match_receipt", "features"):
+            root = self.clone(field)
+            if field == "features":
+                save(root / "features.json", dict(load(root / "features.json"), sec=0))
+            else:
+                receipt = load(root / "matches.json")
+                if field == "database":
+                    receipt.update(verified15=self.change_pair(root), database=sha(root / "matches.db"))
+                else:
+                    receipt.update(sec=0)
+                save(root / "matches.json", receipt)
+                sfm.verify_matches(root, self.src["digest"], receipt)
+            before = self.snapshot(root)
+            with self.subTest(field=field):
+                with self.assertRaises(ValueError):
+                    sfm.extract(root, self.src)
+                with self.assertRaises(ValueError):
+                    self.stage(root)
+                self.assertEqual(self.snapshot(root), before)
+
+    def test_genuine_interruption_after_native_matching_and_during_mapping(self):
+        root = self.work / "resume"
+        root.mkdir()
+        (root / "photos").symlink_to(self.images)
+        save(root / "source.json", self.src)
+        match = sfm.pc.match_exhaustive
+
+        def lost_receipt(*args, **kwargs):
+            match(*args, **kwargs)
+            raise InterruptedError("after native matching")
+
+        with patch.object(sfm.pc, "match_exhaustive", side_effect=lost_receipt):
+            with self.assertRaisesRegex(InterruptedError, "native matching"):
+                self.stage(root)
+        self.assertTrue((root / "features.json").is_file())
+        self.assertFalse((root / "matches.json").exists())
+        with patch.object(sfm.pc, "incremental_mapping", side_effect=InterruptedError("mapper")):
+            with self.assertRaisesRegex(InterruptedError, "mapper"):
+                self.stage(root)
+        self.assertFalse((root / "models.json").exists())
+        self.assertFalse((root / "receipts/sparse.json").exists())
+        identities = {name: sha(root / name) for name in ("features.json", "matches.json", "matches.db")}
+        with patch.object(sfm.pc, "match_exhaustive") as rematch:
+            self.assertFalse(self.stage(root))
+            self.assertTrue(self.stage(root))
+            rematch.assert_not_called()
+        self.assertEqual(identities, {name: sha(root / name) for name in identities})
+
+    def test_dangling_publication_and_orphan_model_block_native_writers(self):
+        for state in ("dangling", "aligned", "nonempty", "sparse_link", "no_db"):
+            root = self.clone(state)
+            (root / "models.json").unlink()
+            (root / "matches.json").unlink()
+            if state != "nonempty":
+                shutil.rmtree(root / "sparse")
+            if state == "dangling":
+                (root / "features.json").unlink()
+                (root / "receipts").mkdir()
+                (root / "receipts/sparse.json").symlink_to("missing")
+            elif state == "aligned":
+                save(root / "alignment.json", {"model_sha": sha(self.seed / "models.json")})
+            elif state == "sparse_link":
+                (root / "sparse").symlink_to(self.work / "missing")
+            elif state == "no_db":
+                (root / "matches.db").unlink()
+            before = self.snapshot(root)
+            with self.subTest(state=state), patch.object(sfm.pc, "match_exhaustive") as match, \
+                    patch.object(sfm.pc, "extract_features") as features, \
+                    patch.object(sfm.pc, "incremental_mapping") as mapper:
+                with self.assertRaises(ValueError):
+                    sfm.extract(root, self.src)
+                features.assert_not_called()
+                match.assert_not_called()
+                mapper.assert_not_called()
+                self.assertEqual(self.snapshot(root), before)
+
+    def test_published_without_inner_model_never_invokes_mapper(self):
+        self.assertFalse(self.stage(self.root))
+        (self.root / "models.json").unlink()
+        before = self.snapshot(self.root)
+        with patch.object(sfm.pc, "incremental_mapping") as mapper, self.assertRaises(ValueError):
+            sfm.extract(self.root, self.src)
+        mapper.assert_not_called()
+        self.assertEqual(self.snapshot(self.root), before)
+
+    def test_feature_receipt_drift_during_matching_prevents_match_publication(self):
+        root = self.root
+        shutil.rmtree(root / "sparse")
+        for name in ("matches.json", "models.json"):
+            (root / name).unlink()
+
+        def drift(*args, **kwargs):
+            save(root / "features.json", dict(load(root / "features.json"), sec=-1))
+
+        with patch.object(sfm.pc, "match_exhaustive", side_effect=drift), \
+                patch.object(sfm.pc, "incremental_mapping") as mapper:
+            with self.assertRaisesRegex(ValueError, "feature"):
+                sfm.extract(root, self.src)
+            mapper.assert_not_called()
+        self.assertFalse((root / "matches.json").exists())
+        self.assertFalse((root / "models.json").exists())
+
+    def test_writer_rejects_a_linked_batch_directory(self):
+        owner = self.work / "owner"
+        owner.mkdir()
+        alias = self.work / "alias"
+        alias.symlink_to(owner)
+        with patch.object(sfm.pc, "extract_features") as extract:
+            with self.assertRaisesRegex(ValueError, "unsafe writable"):
+                sfm.extract(alias, self.src)
+            extract.assert_not_called()
+        self.assertEqual(list(owner.iterdir()), [])
+
+    def test_empty_sparse_folder_allows_an_unsigned_matching_retry(self):
+        root = self.root
+        for name in ("matches.json", "models.json"):
+            (root / name).unlink()
+        shutil.rmtree(root / "sparse")
+        (root / "sparse").mkdir()
+        with patch.object(sfm.pc, "incremental_mapping", side_effect=InterruptedError("mapping")):
+            with self.assertRaisesRegex(InterruptedError, "mapping"):
+                sfm.extract(root, self.src)
+        self.assertEqual(load(root / "matches.json")["database"], sha(root / "matches.db"))
+        self.assertFalse((root / "models.json").exists())

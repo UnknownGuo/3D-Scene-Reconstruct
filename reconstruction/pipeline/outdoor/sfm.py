@@ -4,7 +4,9 @@ import shutil
 from tempfile import TemporaryDirectory
 import pycolmap as pc,sqlite3
 from scipy.spatial import cKDTree
-from scene_pipeline.match_store import match_counts, require_unsigned, verify_matches
+from scene_pipeline.match_store import (
+    feature_digest, match_counts, require_unsigned, require_unpublished, verify_matches,
+)
 def pairs(seq):
     world=np.array([[t.get('x',np.nan),t.get('y',np.nan)] for t in seq])
     footprints=world.copy()
@@ -58,8 +60,11 @@ def extract(root,src):
             require(isinstance(record, dict) and record.get("source") == src["digest"], "stale output")
             prior[name] = record
     match_receipt = prior.get("matches")
+    if "models" not in prior:
+        require_unpublished(root)
     if match_receipt is not None:
         verify_matches(root, src["digest"], match_receipt)
+        require(feature_digest(root) == match_receipt.get("features_sha"), "changed feature receipt")
     t0=time.time()
     if "features" not in prior:
         require_unsigned(db)
@@ -70,6 +75,8 @@ def extract(root,src):
         save(root/'features.json',dict(source=src['digest'],frames=k,sec=time.time()-t0,pycolmap=pc.__version__,camera=str(camera)))
     if match_receipt is None:
         require_unsigned(db)
+        require(db.is_file(), "missing feature database")
+        features_sha = feature_digest(root)
         t0=time.time();matching=pc.FeatureMatchingOptions(num_threads=10)
         if len(seq)<=180:
             method='exhaustive';n=len(seq)*(len(seq)-1)//2
@@ -81,10 +88,14 @@ def extract(root,src):
             pc.match_image_pairs(db,matching_options=matching,pairing_options=opt,device=pc.Device.cpu)
         valid,total = match_counts(db)
         require(0 < valid <= total,'no matches or inconsistent database')
-        match_receipt = dict(source=src['digest'], sec=time.time()-t0, schedule=method,
+        require(feature_digest(root) == features_sha, "changed feature receipt during matching")
+        match_receipt = dict(source=src['digest'], features_sha=features_sha, sec=time.time()-t0, schedule=method,
                              requested=n, tested=total, verified15=valid, database=sha(db))
         save(root/'matches.json', match_receipt)
-    if not (root/'models.json').exists():
+    matches_sha = sha(root / "matches.json")
+    if "models" in prior:
+        require(prior["models"].get("matches_sha") == matches_sha, "changed model matching inputs")
+    else:
         opts=pc.IncrementalPipelineOptions();opts.num_threads=8;opts.random_seed=73;opts.mapper.random_seed=73;opts.triangulation.random_seed=73
         if len(seq)>450:
             opts.ba_global_frames_ratio=1.25;opts.ba_global_points_ratio=1.25
@@ -97,7 +108,7 @@ def extract(root,src):
         best=max(sizes,key=sizes.get);m=models[best]
         ids={m.images[i].name for i in m.reg_image_ids()}
         require(ids<=set(t['name'] for t in seq),'foreign image in model')
-        rec=dict(source=src['digest'],index=best,model_counts=sizes,registered=len(ids),total=len(seq),missing=[t['name'] for t in seq if t['name'] not in ids],sec=time.time()-t0,points=m.num_points3D(),mean_reprojection_px=m.compute_mean_reprojection_error(),mean_track=m.compute_mean_track_length())
+        rec=dict(source=src['digest'],matches_sha=matches_sha,index=best,model_counts=sizes,registered=len(ids),total=len(seq),missing=[t['name'] for t in seq if t['name'] not in ids],sec=time.time()-t0,points=m.num_points3D(),mean_reprojection_px=m.compute_mean_reprojection_error(),mean_track=m.compute_mean_track_length())
         save(root/'models.json',rec);log('sparse',rec['registered'],rec['total'],rec['points'],rec['mean_reprojection_px'])
     return pc.Reconstruction(root/'sparse'/str(load(root/'models.json')['index']))
 
