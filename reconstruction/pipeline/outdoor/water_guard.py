@@ -2,7 +2,10 @@
 keep the rejected masks, and never remove measured ground solely because of one segmenter."""
 from continuity import *
 import continuity
+from scipy import ndimage as nd
 from scene_pipeline.water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M, check_body_ledger
+from scene_pipeline.water_regions import EDGE_CELLS, MIN_STABLE_SUPPORT, MODEL_SHARE, voted_water
+from scene_pipeline.water_shores import MIN_GROUPS, shore_evidence, visible_dry
 
 
 def screen(codes,log0,p):
@@ -10,31 +13,69 @@ def screen(codes,log0,p):
     ans={k:v.copy() for k,v in codes.items()}
     discarded=np.zeros(codes['w'].shape,bool)
     records=[];weak=[]
+    candidate = voted_water(p['v'])
+    measured = p['good'] & np.isfinite(p['z'])
+    exterior = ~candidate & (codes['w'] == 0)
+    if 'barrier' in codes:
+        blocked = codes['barrier']
+        require(blocked.dtype.kind == 'b' and blocked.shape == exterior.shape
+                and not np.any(blocked & (codes['w'] > 0)), 'invalid water barrier')
+        exterior &= ~blocked
+    dry = visible_dry(measured, candidate, p['v']) & exterior
+    # Before the producer supplied a candidate ledger, hand-carried
+    # locked bodies had no votes or geometric support record at all.
+    legacy = ('barrier' not in codes and 'candidates' not in log0 and not candidate.any()
+              and all('inside_support' not in r and 'shore' not in r for r in log0['bodies']))
     for entry in log0['bodies']:
         idx=entry['id'];used=codes['body']==idx
         expected = {'temporary': 4, 'inferred': 2}.get(entry.get('source'))
         require(expected is not None and np.all(codes['w'][used] == expected),
                 'water source mismatch ' + str(idx))
-        y,x=np.where(used & p['good'] & np.isfinite(p['z']))
+        y,x=np.where(used & measured)
         record=dict(entry)
         if len(x)>=12:
             D=np.stack([.5*(x-x.mean()),.5*(y-y.mean()),np.ones(len(x))],1)
             Y=p['z'][y,x].astype(float);a=np.linalg.lstsq(D,Y,rcond=None)[0]
             plane=D@a;record.update(tilt=np.linalg.norm(a[:2]),vertical_span=float(np.ptp(plane)),points=len(x),residual=stats(abs(plane-Y)))
-        double=(p['v'][:,:,6][used]>=2)&(p['v'][:,:,7][used]>=2)
-        # Require co-located repeated semantic support or agreement of separated shore sectors.
-        # Every sector must also satisfy the original contact rule in votes.water.
-        shore = np.asarray(entry['sectors'])
-        require(shore.ndim == 1 and shore.dtype.kind in 'iuf' and np.isfinite(shore).all(),
+        first, second = (p['v'][..., i][used] >= 2 for i in (6, 7))
+        double = first & second
+        # Recompute from the actual component and its plane. A cached
+        # count or plausible sector heights can never create a new pair.
+        cached = np.asarray(entry.get('sectors'))
+        require(cached.ndim == 1 and cached.dtype.kind in 'iuf' and np.isfinite(cached).all(),
                 'invalid shore sectors ' + str(idx))
-        level_evidence = (shore.size >= 3 and np.ptp(shore) <= SHORE_SPAN_M
-                          and np.all(np.abs(shore - entry['level']) < SHORE_CONTACT_M))
-        if entry['source'] == 'inferred' and (shore.size or 'inside_support' in entry):
-            require(level_evidence, 'invalid stable shore ' + str(idx))
+        bounds = nd.find_objects(used, max_label=1)[0]
+        box = tuple(slice(max(0, sl.start-EDGE_CELLS), sl.stop+EDGE_CELLS) for sl in bounds)
+        area = used[box]
+        require(nd.label(area)[1] == 1, 'disconnected water body ' + str(idx))
+        shore, sectors = shore_evidence(area, dry[box], p['z'][box].astype(float),
+                                        entry['level'], area | exterior[box], measured[box])
+        level_evidence = bool(shore['pairs'])
+        if entry['source'] == 'inferred' and not (legacy and not cached.size):
+            # Pre-upgrade records serialized the old margin medians. They
+            # must still match the plane and pass the new geometric test.
+            expected_levels = sectors if 'shore' in entry else shore['margin_medians']
+            require(level_evidence and cached.size >= MIN_GROUPS
+                    and np.array_equal(cached, expected_levels),
+                    'invalid stable shore ' + str(idx))
+            inside = entry.get('inside_support')
+            require(type(inside) is int and MIN_STABLE_SUPPORT <= inside <= len(x)
+                    and first.mean() > MODEL_SHARE and second.mean() > MODEL_SHARE,
+                    'invalid stable water support ' + str(idx))
         both=int(double.sum())>=max(4,int(np.ceil(.15*entry['cells'])))
-        record.update(coincident=int(double.sum()),consistent_shore=bool(level_evidence))
+        record.update(coincident=int(double.sum()), consistent_shore=level_evidence,
+                      shore=shore, sectors=sectors)
         if entry['source']=='temporary' and not (level_evidence or both):
-            weak.append(dict(record,reason='no corroborated water or opposing shore sectors'))
+            # Legacy adjacent extensions may be retained as *temporary*
+            # beside an equal locked level. They do not witness opposition.
+            adjacent = nd.binary_dilation(area) & (codes['w'][box] == 2)
+            if (legacy and len(x) == entry['cells'] and cached.size >= MIN_GROUPS
+                    and np.ptp(cached) <= SHORE_SPAN_M
+                    and np.all(np.abs(cached - entry['level']) < SHORE_CONTACT_M)
+                    and adjacent.any() and np.all(codes['level'][box][adjacent] == entry['level'])):
+                records.append(dict(record, legacy_extension=True))
+                continue
+            weak.append(dict(record,reason='no corroborated water or opposing shores'))
             discarded|=used
         else:records.append(record)
     ans['w'][discarded]=0;ans['level'][discarded]=np.nan;ans['body'][discarded]=0
@@ -58,7 +99,8 @@ def copy_inputs(root,newroot):
             require(not d.exists(),'nonempty destination');d.symlink_to(root/item)
         require(d.resolve()==(root/item).resolve(),'foreign processing version')
     plan=dict(parent=str(root),source=src['digest'],pilot=sha(root/'assembly/Scene.blend'),surface=sha(X/'continuity.py'),guard=sha(__file__),
-              ledger=sha(X/'scene_pipeline/water_ledger.py'),purpose='Development after baseline. Identical cameras, depths, scores. No query images.')
+              ledger=sha(X/'scene_pipeline/water_ledger.py'),regions=sha(X/'scene_pipeline/water_regions.py'),
+              shores=sha(X/'scene_pipeline/water_shores.py'),purpose='Development after baseline. Identical cameras, depths, scores. No query images.')
     if (newroot/'variant.json').is_file():require(load(newroot/'variant.json')==plan,'new settings require a fresh run')
     else:save(newroot/'variant.json',plan)
     d=newroot/'map'

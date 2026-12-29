@@ -6,21 +6,19 @@ import numpy as np
 from scipy import ndimage as nd
 
 from coreio import require, stats
-from .water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M, check_body_ledger
+from .water_ledger import check_body_ledger
+from .water_shores import shore_evidence, visible_dry
 
 # Existing votes.water limits in metres / cells. Distances are on the half-metre grid.
 MIN_CELLS = 24
 ABOVE_M = .47
 BELOW_M = 1.2
 EDGE_CELLS = 3
-CONTACT_CELLS = 2
-# Legacy support window (m), minimum count, exterior percentile, sector
-# sampling and stable-source cutoffs from votes.water, unchanged.
+# Legacy support window (m), minimum count, exterior percentile,
+# and stable-source cutoffs from votes.water, unchanged.
 SUPPORT_M = 1.
 MIN_TARGETS = 12
 EDGE_PERCENTILE = 18
-SECTORS = 8
-MIN_CONTACTS = 8
 MIN_STABLE_SUPPORT = 30
 MODEL_SHARE = .15
 CROSS = nd.generate_binary_structure(2, 1)
@@ -197,14 +195,10 @@ def _window(origin, local, shape):
     return box, use
 
 
-def _sectors(contacts, z):
-    y, x = np.where(contacts)
-    if not len(x):
-        return []
-    theta = np.arctan2(y-y.mean(), x-x.mean())
-    labels = np.floor((theta+np.pi)*SECTORS/(2*np.pi)).astype(int) % SECTORS
-    return [float(np.median(z[y[labels == t], x[labels == t]])) for t in range(SECTORS)
-            if (labels == t).sum() >= MIN_CONTACTS]
+def voted_water(votes):
+    _, occ, seen, _, wet, bad, sam, ade = votes.transpose(2, 0, 1)
+    return ((wet >= 2) & (wet.astype('i')*2 >= seen) & (bad < 2)
+            & (occ <= np.maximum(seen, 2)) & ((sam >= 2) | (ade >= 2)))
 
 
 def initial_water(p):
@@ -214,9 +208,9 @@ def initial_water(p):
             and heights.dtype.kind == 'f' and votes.shape == good.shape + (8,)
             and votes.dtype == np.uint16,
             'inconsistent water evidence grids')
-    _, occ, seen, _, wet, bad, sam, ade = votes.astype('i').transpose(2, 0, 1)
-    candidate = ((wet >= 2) & (wet*2 >= seen) & (bad < 2) & (occ <= np.maximum(seen, 2))
-                 & ((sam >= 2) | (ade >= 2)))
+    candidate = voted_water(votes)
+    _, _, seen, _, wet, _, sam, ade = votes.transpose(2, 0, 1)
+    wet = wet.astype('i')
     measured = good & np.isfinite(heights)
     blocked, profiles = barriers(candidate, measured, heights)
     code = np.zeros(wet.shape, 'u1')
@@ -296,12 +290,10 @@ def initial_water(p):
             if not targets.any() or abs(h-centre) > ABOVE_M:
                 reject(use, 'shore conflicts with sparse interior')
                 continue
-        accessible = use | ~candidate[box]
-        contacts = nd.binary_dilation(use, CROSS, iterations=CONTACT_CELLS, mask=accessible)
-        contacts &= ~use & valid & (np.abs(z-h) < SHORE_CONTACT_M)
-        sectors = _sectors(contacts, z)
+        dry = visible_dry(valid, candidate[box], votes[box])
+        shore, sectors = shore_evidence(use, dry, z, h, use | ~candidate[box], valid)
         first, second = sam[box][use] >= 2, ade[box][use] >= 2
-        stable = bool(len(sectors) >= 3 and np.ptp(sectors) <= SHORE_SPAN_M
+        stable = bool(shore['pairs']
                       and targets.sum() >= MIN_STABLE_SUPPORT
                       and first.mean() > MODEL_SHARE and second.mean() > MODEL_SHARE)
         key = len(records) + 1
@@ -309,7 +301,7 @@ def initial_water(p):
         level[box][use] = h
         body[box][use] = key
         records.append(dict(id=key, level=h, cells=n, source='inferred' if stable else 'temporary',
-                            sectors=sectors, sam2=int(first.sum()), ade2=int(second.sum()),
+                            shore=shore, sectors=sectors, sam2=int(first.sum()), ade2=int(second.sum()),
                             positive_views=stats(wet[box][use]), inside_support=int(targets.sum()),
                             edge_support=int(edge.sum())))
     un = (wet >= 1) & (wet*3 >= seen) & ~measured & (code == 0)
