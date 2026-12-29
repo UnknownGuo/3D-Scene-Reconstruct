@@ -3,7 +3,7 @@ import hashlib
 
 from observation import Scene, arrays, persist, masks, project
 from coreio import *
-from scene_pipeline.calibration import checked_depth
+from scene_pipeline import calibration
 from scene_pipeline.water_ledger import check_body_ledger
 from scene_pipeline.water_pools import footprint
 from scene_pipeline import water_rays
@@ -14,8 +14,37 @@ def drivers():
              'scene_pipeline/water_regions.py', 'scene_pipeline/water_ledger.py',
              'scene_pipeline/water_authorization.py', 'scene_pipeline/water_rays.py',
              'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py', 'water_guard.py',
-             'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
+             'scene_pipeline/calibration.py', 'scene_pipeline/stereo.py', 'semantic.py',
+             'coreio.py', 'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
     return {name: sha(X/name) for name in files}
+
+
+def checked_depth(root, *, cameras=None, shape=None):
+    """A staged depth ledger can be checked before the cameras arrive.
+
+    Projection and replay both require the sparse workspace. In that case
+    a hash of today's camera files alone cannot replace the producer's
+    record of the calibration used to generate the observations.
+    """
+    data = calibration.checked_depth(root)
+    if not (root/'mvs/sparse').is_dir():
+        return data
+    calibration.verify_calibration(root)
+    plan = load(root/'dense_plan.json')
+    source = load(root/'source.json')
+    images = load(root/'undistorted.json')['images']
+    require(source['digest'] == fingerprint(source['files']) == plan['source']
+            and plan['alignment'] == sha(root/'alignment.json')
+            and plan['images'] == sorted(images), 'water survey plan mismatch')
+    if cameras is not None:
+        rows = frame_index(data['frames'], cameras, 'depth.json')
+        for name, frame in cameras.items():
+            size = rows[name].get('size')
+            require(size == list(frame[-2:]) and all(type(n) is int for n in size),
+                    'depth ledger differs from camera')
+        x0, x1, y0, y1 = load(root/'geometry/extent.json')['bounds']
+        require((2*(y1-y0), 2*(x1-x0)) == shape, 'water grid extent mismatch')
+    return data
 
 
 def classify(m,B,observation,z):
@@ -42,7 +71,8 @@ def projected(scene, footprint, height):
     rays={}
     if len(ids):
         require(len(scene.names)<65535 and np.isfinite(points).all(),'unsupported projection dimensions')
-        rows = frame_index(checked_depth(scene.root)['frames'], scene.fs, 'depth.json')
+        depth = checked_depth(scene.root, cameras=scene.fs, shape=footprint.shape)
+        rows = frame_index(depth['frames'], scene.fs, 'depth.json')
         depths = {name: row['z_sha'] for name, row in rows.items()}
         for name,f in scene.fs.items():
             R,t,C,K,W,H=f
@@ -61,7 +91,9 @@ def projected(scene, footprint, height):
             x,y=pix[ix].astype('i').T
             sample=masks((H,W),det,False)[y,x]
             B=aux[:,y*aux.shape[1]//H,x*aux.shape[2]//W].T
-            observed=scene.read_depth(name)[y,x]
+            image = scene.read_depth(name)
+            require(image.shape == (H, W), 'depth map differs from camera')
+            observed=image[y,x]
             keep,attributes=classify(sample,B,observed,z[ix])
             valid=ix[keep];attrs=attributes[keep]
             counters[valid,1]+=1
@@ -126,11 +158,11 @@ def bind(root):
 def projection_binding(root):
     # bind() also serves depth-only preflight, before the grid and camera
     # bundle are staged. A collected observation always needs the full set.
-    manifest = bind(root).copy()
     names = ['alignment.json','map/grid.npz']
     sparse = root/'mvs/sparse'
     cameras = sorted(f for f in sparse.glob('*') if f.is_file())
     require(cameras and all((root/n).is_file() for n in names),'missing projection inputs')
+    manifest = bind(root).copy()
     names.extend('mvs/sparse/'+f.name for f in cameras)
     manifest.update({n:sha(root/n) for n in names})
     return manifest

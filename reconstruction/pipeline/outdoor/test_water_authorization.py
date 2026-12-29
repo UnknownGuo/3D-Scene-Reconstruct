@@ -666,3 +666,35 @@ class Densities(unittest.TestCase):
                 review.auth.check_camera_counts(plane, grid, 14)
                 groups, _, _ = footprint(plane, water)
                 self.assertEqual(np.count_nonzero(groups[:, 14:16]), expected)
+
+    def test_registered_views_use_unique_text_names_and_fit_the_counter(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from coreio import save
+        from observation import persist
+        import water_consensus as consensus
+        parts, ledger, _, _ = observation((7, 8))
+        _, w, p, g = parts[:4]
+        raw, _ = project(parts)
+        counts = {}
+        _, _, refs = consensus.footprint(p, w, audit=counts)
+        pools = consensus.pool_observations(raw['groups'], refs, raw)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'map').mkdir()
+            for key, data in (('water', w), ('grid', g), ('plane', p)):
+                persist(root/'map'/(key+'.npz'), **data)
+            save(root/'map/water.json', ledger)
+            for n, cast in ((12, str), (12, int), (65535, str)):
+                names = list(map(cast, range(n)))
+                views = [[v] + [len(raw['count']) if i < 8 else 0]*3 for i, v in enumerate(names)]
+                save(root/'undistorted.json', dict(images=names))
+                save(root/'source.json', dict(files=[dict(name=v, role='model') for v in names]))
+                proof = consensus.water_rays.verify(raw, views)
+                identity = consensus.vote_identity({}, views, pools, rays=proof)
+                rec = dict(groups=refs, accounting=counts, pools=pools, views=views, binding={}, identity=identity)
+                if n == 12 and cast is str:
+                    review.check_projection(root, raw, rec)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'invalid observation views'):
+                        review.check_projection(root, raw, rec)

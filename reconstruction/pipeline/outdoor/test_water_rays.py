@@ -141,3 +141,20 @@ class Rays(unittest.TestCase):
         self.assertNotEqual(a['digest'], b['digest'])
         compact = rays.verify({k:v for k, v in raw.items() if not k.startswith('ray_')}, views)
         self.assertNotEqual(a['digest'], consensus.vote_identity({}, views, [], rays=compact)['digest'])
+
+    def test_equal_marginal_totals_do_not_prove_uniform_coverage(self):
+        counts = np.array([[2, 2, 2, 2, 2, 0, 0, 2, 0]]*2 + [[0]*9])
+        views = [['a', 3, 3, 3], ['b', 1, 1, 1]]
+        with self.assertRaisesRegex(ValueError, 'mixed coverage'):
+            rays.verify(dict(count=counts), views)
+
+    def test_excess_events_and_truncated_cell_address(self):
+        raw, log = self.observe(['a', 'b'])
+        for key in ('ray_cell', 'ray_code'):
+            raw[key] = np.append(raw[key], raw[key][-1])
+        with self.assertRaisesRegex(ValueError, 'invalid water ray columns'):
+            rays.verify(raw, log)
+        empty = np.zeros(0, bool)
+        with self.assertRaisesRegex(ValueError, 'oversized water footprint'):
+            rays.encode(np.array([2**32]), np.array([False]), np.empty((0, 5), bool),
+                        empty, empty, np.zeros(0, int))
