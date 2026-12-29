@@ -281,6 +281,19 @@ def _observation_dir(root, tag):
     return where
 
 
+def _map_history(root, trail):
+    """Structure links were checked by terrain_source. Continue at the map producer."""
+    from water_guard import _screened_map
+    for name in trail:
+        link = root/'map'
+        require(root.name == name and link.is_symlink(), 'water map chain changed')
+        root = (root/link.readlink()).parent
+    owners = {}
+    screened = _screened_map(root/'map', owners=owners)
+    require(screened or not owners, 'review requires a screened water map')
+    return owners
+
+
 def parent_inputs(root, tag):
     water_survey.check_evidence(root)
     where = _observation_dir(root, tag)
@@ -290,9 +303,13 @@ def parent_inputs(root, tag):
     inputs = dict(version=2 if 'coarse.json' in layers else 1,
                   parent={k:sha(root/'assembly'/k) for k in layers},
                   record=sha(where/'record.json'), rays=sha(where/'observation.npz'))
+    trail = {}
     if (root/'structure.json').is_file():
         original, trail = water_state.terrain_source(root, inputs['parent']['land.npz'])
         inputs['terrain'] = dict(origin=original, revisions=trail)
+    owners = _map_history(root, trail)
+    if owners:
+        inputs['water_map'] = dict(version=1, owners=owners)
     if (root/'diagnostics/health.json').is_file() or (root/'assembly/pre_mesh.json').is_file():
         inputs['quality'] = {key:sha(root/key) for key in water_state.REPORTS}
     return inputs
@@ -378,11 +395,14 @@ def check_assembly(root, *, for_write=False):
         expected = dict(mapped, plane=sha(base/'plane.npz'))
         if for_write or 'terrain_votes' in assembled:
             expected['terrain_votes'] = water_survey.GRID_VOTES
+        trail = {}
         if for_write or 'terrain_land' in assembled:
-            original, _ = water_state.terrain_source(root, sha(base/'land.npz'))
+            original, trail = water_state.terrain_source(root, sha(base/'land.npz'))
             expected['terrain_land'] = original
         require(same_record({k:v for k, v in assembled.items() if k != 'roof_guard'}, expected),
                 'assembly domain changed')
+        if for_write:
+            _map_history(root, trail)
     if sha(source/'plane.npz') == sha(base/'plane.npz'):
         return
     domain = load(base/'domain.json')

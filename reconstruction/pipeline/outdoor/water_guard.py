@@ -2,7 +2,7 @@
 keep the rejected masks, and never remove measured ground solely because of one segmenter."""
 from continuity import *
 import continuity
-from scene_pipeline import water_survey
+from scene_pipeline import water_state, water_survey
 from scipy import ndimage as nd
 from scene_pipeline.water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M, check_body_ledger, check_partition
 from scene_pipeline.water_regions import EDGE_CELLS, MIN_STABLE_SUPPORT, MODEL_SHARE, initial_water, voted_water
@@ -38,31 +38,77 @@ def _verify_native(codes, ledger, expected, receipt, screened, *, assembly=False
         require(same, label + key)
 
 
-def _screened_map(folder):
-    """Determine ownership from the invoking batch, before following a map link."""
+OBSERVATIONS = ('grid.npz', 'plane.npz', 'semantic_votes.npz', 'evidence.json', 'domain.json')
+
+
+def _screen_plan(root):
+    src = load(root/'source.json')
+    require(fingerprint(src['files']) == src['digest'], 'source drift')
+    return dict(
+        parent=str(root), source=src['digest'], pilot=sha(root/'assembly/Scene.blend'),
+        surface=sha(X/'continuity.py'), guard=sha(__file__),
+        ledger=sha(X/'scene_pipeline/water_ledger.py'), regions=sha(X/'scene_pipeline/water_regions.py'),
+        shores=sha(X/'scene_pipeline/water_shores.py'), crests=sha(X/'scene_pipeline/water_crests.py'),
+        purpose='Development after baseline. Identical cameras, depths, scores. No query images.')
+
+
+def _direct(link, parent):
+    return link.is_symlink() and link.parent/link.readlink() == parent
+
+
+def _screened_map(folder, *, owners=None):
+    """Trace both the water producer and any observations it borrowed.
+
+    A screen owns a new water layer. It retains five links into the prior
+    batch, which can itself have inherited the whole map. W2 records the
+    same chain checked by the assembly and screening entry points.
+    """
     seen = set()
+    screened = False
     while True:
         root = folder.parent
         require(root not in seen and root.resolve() == root, 'invalid water map chain')
         seen.add(root)
         variant = root/'variant.json'
-        plan = load(variant) if variant.is_file() else {}
+        require(not variant.is_symlink(), 'unverified water map record')
+        if not variant.exists():
+            require(not folder.is_symlink(), 'unverified inherited water map')
+            require(not any((folder/k).is_symlink() for k in OBSERVATIONS),
+                    'missing observation owner')
+            return screened
+        plan, digest = water_state.read_layer(variant)
+        require(isinstance(plan, dict), 'invalid water map record')
+        if owners is not None:
+            owners[root.name] = digest
         if 'guard' in plan:
             require(plan['guard'] == sha(__file__), 'changed water guard')
             if 'surface' in plan:
                 require(plan['surface'] == sha(continuity.__file__), 'changed terrain support')
             require(not folder.is_symlink(), 'screened batch must own its water map')
-            return True
-        if not plan and not folder.is_symlink():
-            return False
-        # Continuous terrain inherits the complete map from its direct
-        # parent. It cannot choose a different, even byte-identical, map.
+            require(not any((folder/k).is_symlink() for k in ('water.npz', 'water.json')),
+                    'linked water layer')
+            # A self-contained screen has no upstream observations to follow.
+            if not ({'source', 'pilot'} & plan.keys()
+                    or any((folder/k).is_symlink() for k in OBSERVATIONS)):
+                return True
+            screened = True
+        else:
+            require(plan.get('code') == sha(continuity.__file__), 'unverified inherited water map')
         name = plan.get('parent')
-        require(type(name) is str and name and plan.get('code') == sha(continuity.__file__),
-                'unverified inherited water map')
+        require(type(name) is str and name, 'unverified inherited water map')
         parent = root.parent/name
-        require(parent.parent == root.parent and folder.is_symlink()
-                and root/folder.readlink() == parent/'map', 'foreign inherited water map')
+        require(parent.parent == root.parent and parent.is_dir() and parent.resolve() == parent,
+                'foreign inherited water map')
+        if 'guard' in plan:
+            require(all(_direct(folder/k, parent/'map'/k) for k in OBSERVATIONS),
+                    'changed observation chain')
+            require(plan == _screen_plan(parent), 'changed screen inputs')
+        else:
+            require(_direct(folder, parent/'map'), 'foreign inherited water map')
+            if {'source', 'baseline'} & plan.keys() or (parent/'assembly/Scene.blend').is_file():
+                require(plan.get('source') == load(parent/'source.json')['digest']
+                        and plan.get('baseline') == sha(parent/'assembly/Scene.blend'),
+                        'changed continuous surface inputs')
         folder = parent/'map'
 
 
@@ -205,27 +251,25 @@ def _screen(codes, log0, p, candidate, history):
 def copy_inputs(root,newroot):
     require(root!=newroot and not (newroot/'freeze.json').exists() and not (newroot/'evaluation').exists(),'invalid new run')
     require((root/'assembly/qa.json').exists(),'missing first assembly')
-    src=load(root/'source.json')
-    require(fingerprint(src['files'])==src['digest'],'source drift')
+    plan = _screen_plan(root)
     paths=['source.json','alignment.json','matches.db','dense_plan.json','depth.json','fusion.json','undistorted.json','semantic.json','models.json','matches.json','features.json','mvs','photos','sparse','metric','masks','geometry']
     for item in paths:
         d=newroot/item
         if not d.is_symlink():
             require(not d.exists(),'nonempty destination');d.symlink_to(root/item)
         require(d.resolve()==(root/item).resolve(),'foreign processing version')
-    plan=dict(parent=str(root),source=src['digest'],pilot=sha(root/'assembly/Scene.blend'),surface=sha(X/'continuity.py'),guard=sha(__file__),
-              ledger=sha(X/'scene_pipeline/water_ledger.py'),regions=sha(X/'scene_pipeline/water_regions.py'),
-              shores=sha(X/'scene_pipeline/water_shores.py'),crests=sha(X/'scene_pipeline/water_crests.py'),
-              purpose='Development after baseline. Identical cameras, depths, scores. No query images.')
     if (newroot/'variant.json').is_file():require(load(newroot/'variant.json')==plan,'new settings require a fresh run')
     else:save(newroot/'variant.json',plan)
     d=newroot/'map'
     require(not d.is_symlink(),'protect initial masks')
     d.mkdir(exist_ok=True)
-    for item in ['grid.npz','plane.npz','semantic_votes.npz','evidence.json','domain.json']:
+    for item in OBSERVATIONS:
         src=root/'map'/item;dest=d/item
-        if not dest.exists():dest.symlink_to(src)
-        require(dest.resolve()==src.resolve(),'changed evidence')
+        if not dest.is_symlink() and not dest.exists():
+            dest.symlink_to(src)
+        require(_direct(dest, src), 'changed evidence')
+
+
 def operate(root,newroot):
     water_survey.check_evidence(root)
     water_survey.check_evidence(newroot)
