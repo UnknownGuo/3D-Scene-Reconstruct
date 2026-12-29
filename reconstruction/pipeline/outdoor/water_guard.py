@@ -230,7 +230,11 @@ def operate(root,newroot):
     water_survey.check_evidence(root)
     water_survey.check_evidence(newroot)
     # Verify the source before creating links or a derived scene.
+    # A re-screen also consumes the parent's original observations.
+    # Reproducible vote arrays alone do not identify their owning chain.
+    screened = _screened_map(root/'map')
     old = arrays(root/'map/water.npz')
+    require(screened == ('disputed' in old), 'water screen stage mismatch')
     ledger = load(root/'map/water.json')
     require('partition' in ledger, 'W1 publication needs a versioned partition')
     codes, info = screen(old, ledger, arrays(root/'map/plane.npz'))
