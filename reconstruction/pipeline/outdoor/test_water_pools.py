@@ -223,3 +223,47 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(audit['prior'], sum(r['cells'] for r in audit['skipped']))
         self.assertEqual(audit['candidates'], sum(audit[k] for k in
                          ('proposed', 'unassigned', 'vetoed', 'contested')))
+
+    def test_withdraw_whole_temporary_body_ledger(self):
+        parts = pools()
+        w = parts[1]
+        child = {key:v.copy() for key,v in w.items()}
+        retire = w['body']==1
+        for key,value in [('w',0),('body',0),('level',np.nan)]:
+            child[key][retire] = value
+        changes = dict(retire=retire)
+        rows = [dict(id=i, source='temporary', cells=36, level=.5*(i-1)) for i in (1,2)]
+        result = review.body_records(w,dict(bodies=rows),child,changes,[],w['body'])
+        self.assertEqual(result,rows[1:])
+        changes['retire'][0,0] = False
+        with self.assertRaises(ValueError):
+            review.body_records(w,dict(bodies=rows),child,changes,[],w['body'])
+
+    def test_fully_excluded_third_pool_cannot_resolve_a_tie(self):
+        _,w,p,*_ = pools(split=False)
+        for d in (w,p):
+            for key,array in d.items():
+                d[key] = np.concatenate((array,array[:,:6]),axis=1)
+        w['body'][:,-6:] = 3
+        p['e'][:,-6:] = False
+        groups,_,refs = footprint(p,w)
+        self.assertEqual(len(refs),3)
+        self.assertFalse(groups[:,8].any())
+        self.assertEqual(refs[2]['support'],36)
+
+    def test_reject_relocated_disputes_and_stale_observed_interior(self):
+        from test_water_regions import initial, plane
+        from water_guard import screen
+        p = plane(np.full((6,14),2.))
+        p['v'][:,13] = 0
+        p['v'][:,7:13,7] = 0
+        p['v'][:,6] = [12,0,12,12,10,2,10,10]
+        w,record = initial(p)
+        water,ledger = screen(w,record,p)
+        review.check_screen(water,ledger,p)
+        moved = dict(water,disputed=np.roll(water['disputed'],1,axis=1))
+        with self.assertRaises(ValueError):
+            review.check_screen(moved,ledger,p)
+        p['v'][:,:6,4:6] = [0,8]
+        with self.assertRaises(ValueError):
+            review.check_screen(water,ledger,p)

@@ -290,6 +290,15 @@ def check_screen(water, ledger, plane):
     from water_guard import screen
     require('disputed' in water and 'disputed_cells' in ledger and 'before' in ledger,
             'water review requires a screened parent')
+    from scene_pipeline.water_regions import initial_water, voted_water
+    require(not ((water['w'] > 0) & ~voted_water(plane['v'])).any(),
+            'stale parent water observations')
+    # Native W1 rows carry the interior estimate. Rebuild even rejected
+    # pools to catch a displaced veto with the same total area.
+    if ledger['disputed_cells'] or any('inside_support' in row for row in ledger['bodies']):
+        initial, records = initial_water(plane)
+        rebuilt, _ = screen(initial, records, plane)
+        require_same(rebuilt, water, 'water parent does not reproduce')
     approved, evidence = screen(water, ledger, plane)
     require_same(approved, water, 'parent failed repeated screen')
     require(evidence['cells'] == ledger['cells'], 'screened water changed')

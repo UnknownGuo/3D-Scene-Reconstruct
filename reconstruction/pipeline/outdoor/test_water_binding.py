@@ -206,3 +206,25 @@ class BindingTests(unittest.TestCase):
         surface.unlink()
         with self.assertRaises(ValueError):
             coarse_reader.water_receipts(self.root,'model')
+
+    def test_guard_handoff_records_both_algorithms(self):
+        from water_guard import copy_inputs
+        from coreio import fingerprint
+        persist(self.source/'semantic_votes.npz',scores=self.parts[3]['vote'])
+        save(self.source/'domain.json',{})
+        save(self.source/'evidence.json',{})
+        save(self.root/'source.json',dict(files=[],digest=fingerprint([])))
+        save(self.base/'qa.json',{})
+        (self.base/'Scene.blend').write_bytes(b'synthetic')
+        child = self.work/'variant'
+        child.mkdir()
+        copy_inputs(self.root,child)
+        path = child/'variant.json'
+        data = load(path)
+        for name in ('shores','regions'):
+            self.assertEqual(data[name],sha(X/'scene_pipeline'/('water_'+name+'.py')))
+            save(path,dict(data,**{name:'expired'}))
+            with self.assertRaises(ValueError):
+                copy_inputs(self.root,child)
+        save(path,data)
+        copy_inputs(self.root,child)
