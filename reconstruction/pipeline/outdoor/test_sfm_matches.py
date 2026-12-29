@@ -193,6 +193,23 @@ class MatchReceipts(unittest.TestCase):
             self.extract(self.root, self.src)
         self.pc.incremental_mapping.assert_called_once()
 
+    def test_grouped_preflight_respects_dangling_outer_receipt(self):
+        import cameragroups
+        self.db.close()
+        (self.root / "features.json").unlink()
+        (self.root / "receipts").mkdir()
+        (self.root / "receipts/sparse.json").symlink_to("lost")
+        self.pc.extract_features.side_effect = AssertionError("wrote after a lost publication")
+        with patch.dict(sys.modules, {"pycolmap": self.pc}), self.assertRaises(ValueError):
+            cameragroups.grouped(self.root / "matches.db", self.root / "photos", self.src["files"])
+        self.pc.extract_features.assert_not_called()
+
+    def test_raw_matching_reader_rejects_non_objects(self):
+        from scene_pipeline.match_store import verify_matches
+        for record in ([], None, 0, {"source": "other"}):
+            with self.subTest(value=record), self.assertRaisesRegex(ValueError, "foreign match source"):
+                verify_matches(self.root, self.src["digest"], record)
+
     def test_mapper_must_leave_typed_match_and_feature_receipts_intact(self):
         self.valid_pair()
         with self.assertRaises(InterruptedError):
@@ -206,6 +223,10 @@ class MatchReceipts(unittest.TestCase):
         def change(*args, **kwargs):
             if kind == "features":
                 save(features, dict(load(features), changed=True))
+            elif kind == "feature_link":
+                other = self.root / "same.json"
+                features.rename(other)
+                features.symlink_to(other)
             elif kind == "bytes":
                 self.receipt.write_bytes(original + b" ")
             elif kind == "removed":
@@ -219,7 +240,7 @@ class MatchReceipts(unittest.TestCase):
             return {}
 
         self.pc.incremental_mapping.side_effect = change
-        for kind in (1.0, True, 2, "features", "bytes", "removed", "linked"):
+        for kind in (1.0, True, 2, "features", "bytes", "removed", "linked", "feature_link"):
             self.receipt.unlink(missing_ok=True)
             self.receipt.write_bytes(original)
             features.write_bytes(original_features)
