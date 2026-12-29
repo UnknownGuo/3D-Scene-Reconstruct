@@ -309,3 +309,74 @@ class Crests(unittest.TestCase):
                     z = np.where(dam, high, 1.75*b)
                     z[gaps | missing] = np.nan
                     self.check_grids(plane(z, good=np.isfinite(z)), a+2*b, [0., 1.75], missing)
+
+    def test_wide_plateau_or_narrow_middle_pool(self):
+        for width, centre, h in ((4, 2, .3), (1, 3, 1.75), (7, 1, 3.), (12, 0, 1.75)):
+            size = 12 if width != 1 else 10
+            y, x = np.indices((25, 2*size+centre+(2 if centre else 1)*width))
+            a = x < size
+            b = (x >= size+width) & (x < size+width+centre)
+            c = x >= x.shape[1]-size
+            wet = a | b | c
+            z = np.where(wet, b*h+c*(1.75 if width != 1 else 0.), 4.)
+            claim = a+2*b+3*c if centre else a+2*c
+            levels = [0., h, 1.75 if width != 1 else 0.] if centre else [0., h]
+            hit = y == 12
+            for vote in (wet, wet | (hit & (x == size)), wet | hit, None):
+                with self.subTest(width=width, centre=centre, n=vote.sum() if vote is not None else 0):
+                    self.check_grids(plane(z, vote), claim, levels, np.zeros_like(wet))
+            self.check_grids(plane(4.*~(wet | hit)), (wet | hit).astype(int), [0.], np.zeros_like(wet))
+
+    def test_independent_ends_of_a_bent_crest(self):
+        import water_review as review
+        from test_water_pools import project
+        for mirror in (1, -1):
+            for turn in range(4):
+                y, x = np.rot90(np.indices((25, 25))[:, :, ::mirror], turn, axes=(1, 2))
+                left = 12 + np.clip(y-3, 0, 3)
+                a, b = x < left, x > left
+                gap = (x == left) & (y == 19)
+                z = np.where(x == left, 4.+.6*(abs(y-19) == 1), .3*b)
+                z[gap] = np.nan
+                with self.subTest(mirror=mirror, turn=turn):
+                    self.check_grids(plane(z, a | b | gap, ~gap), a+2*b, [0., .3], gap)
+                    p = plane(z, a, ~gap)
+                    p['v'][b | gap] = [12, 0, 12, 12, 8, 2, 8, 8]
+                    w, rec = screen(*initial(p), p)
+                    land = np.where(a, np.nan, 0.).astype('f')
+                    mesh = dict(w=w['w'], level=w['level'], ambig=w['un'], src=(~a).astype('u1'),
+                                h=land, a=land, cls=a*6)
+                    no = np.zeros_like(a)
+                    votes = np.zeros(a.shape+(7,), 'f')
+                    grid = dict(num=12+no, agree=12+no, vote=votes)
+                    ctx = mesh, w, p, grid, no, no
+                    raw, refs = project(ctx)
+                    np.testing.assert_array_equal(raw['groups'] > 0, a)
+                    delta, items = review.classify(*ctx, raw, refs)
+                    self.assertFalse(delta['add'].any())
+                    _, child, _ = review.update(mesh, w, dict(direct=no, reason=no.astype('u1')),
+                                                p, grid, dict(scores=votes), delta)
+                    ledger = review.body_records(w, rec, child, delta, items, raw['groups'])
+                    self.assertEqual(ledger[0]['cells'], 360)
+                    np.testing.assert_array_equal(child['body'], a.astype(int))
+
+    def test_disconnected_trough_fragments_do_not_disable_both_dams(self):
+        y, x = np.indices((25, 51))
+        start = 12+y//2
+        a, c = x < start, x >= start+15
+        b = x == start+7
+        z = np.where(a | c, 0., np.where(b, .3, 4.))
+        p = plane(z, a | b | c | (y == 12))
+        self.check_grids(p, a+2*c, [0., 0.], np.zeros_like(b))
+
+    def test_short_scans_and_single_missing_strip(self):
+        for width in (1, 2):
+            y, x = np.indices((32, width))
+            valid = (x != 0) | (y != 4)
+            p = plane(0.*x, good=valid)
+            self.check_grids(p, np.ones_like(x), [0.], np.zeros_like(valid))
+        y, x = np.indices((6, 36))
+        a, b = x < 12, x >= 24
+        gap = ~(a | b) & (y == 3)
+        z = np.where(a | b, 1.75*b, 4.+.8*(y % 2))
+        self.check_grids(plane(z, good=~gap), a+2*b, [0., 1.75], gap)

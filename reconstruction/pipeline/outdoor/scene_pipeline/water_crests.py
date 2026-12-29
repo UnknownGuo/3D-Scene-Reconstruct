@@ -43,8 +43,6 @@ def _wide(height):
 
 def _translations(measured, h):
     """Permitted lateral shifts between partially observed profiles."""
-    if measured.all():
-        return []
     choices = []
     for dx in (-1, 0, 1):
         dest = slice(max(0, dx), h.shape[1]+min(0, dx))
@@ -214,8 +212,6 @@ def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None):
     if not peaks.any() or valid.all():
         return coverage, flank
     for rows, x, width in _spans(peaks):
-        if _straight_end(x) is None:
-            continue
         points = np.arange(rows.start, rows.stop)[:, None], x[:, None]+np.arange(width)
         heights = z[points]
         if np.ptp(heights) > ABOVE_M:
@@ -234,12 +230,11 @@ def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None):
     return coverage & ~valid, flank
 
 
-def _interruptions(valid, z):
+def _interruptions(peaks, valid, z):
     """Short, not necessarily straight gaps still require height continuity."""
     blank = np.zeros_like(valid)
     if len(z) < 3 or valid.all():
         return blank, blank
-    peaks = _crest(z, valid)
     if not peaks.any():
         return blank, blank
     a, left, strong = _trace(peaks, valid, z)
@@ -286,21 +281,70 @@ def _relief(z, valid):
     return supported(peaks), supported(strong)
 
 
+def _sustained(mask):
+    """Require a continuous run through this cell, not a nearby peak.
+
+    Count forwards and backwards for at most a support span. For a
+    shorter scan the chain must span the entire array in this direction.
+    """
+    if not mask.any():
+        return mask
+
+    def depth(a):
+        length = a.astype(np.uint8)
+        for _ in range(min(len(a)-1, SPAN)):
+            length[1:] = a[1:] * (1 + nd.maximum_filter1d(length[:-1], 3, axis=1))
+        return length
+
+    return mask & (depth(mask)+depth(mask[::-1])[::-1] > min(len(mask), SPAN+1))
+
+
+def _opposite_sections(peaks, valid, measured):
+    """One absent section between two observed profiles.
+
+    A plateau may stay in the same column or move by one. Exclude a
+    lateral void when both high observations lie on the same side of
+    it, or when an adjacent measured crest already explains the step.
+    """
+    gap = np.zeros_like(peaks)
+    if len(peaks) < 3 or valid.all() or not peaks.any():
+        return gap
+    before, after = peaks[:-2], peaks[2:]
+    near = nd.maximum_filter1d(peaks, 3, axis=1)
+    hit = before | after
+    hit[:, 1:-1] |= ((before[:, 2:] & after[:, :-2])
+                     | (after[:, 2:] & before[:, :-2]))
+    gap[1:-1] = near[:-2] & hit & near[2:]
+    return gap & ~valid & ~nd.maximum_filter1d(measured | peaks, 3, axis=1)
+
+
+def _profiles(valid, z, measured):
+    """Full peak and trough profiles need no fixed transverse width."""
+    peaks = _crest(z, valid)
+    arc, long_arc = _interruptions(peaks, valid, z)
+    missing = _opposite_sections(peaks, valid, measured)
+    crest = (peaks | missing) & _sustained(peaks | arc | missing)
+    # A higher bank on both sides stands between this trough and any
+    # lower ground further away. A remote shoulder must not cross it.
+    valley = _sustained(_crest(-z, valid))
+    return crest, valley, arc, long_arc
+
+
 def crest_cuts(area, valid, z):
     """Combine both orientations before deciding on a missing flank."""
     row, strong = _relief(z, valid)
     col, other = _relief(z.T, valid.T)
     witnessed = strong | other.T
-    if valid.all():
-        return area & witnessed, np.zeros_like(area)
     peaks = row | col.T
     measured = witnessed.copy()
     straight, flank = _strip_ends(peaks, valid, z, witnessed, measured_cuts=measured)
     end, side = _strip_ends(peaks.T, valid.T, z.T, witnessed.T, measured_cuts=measured.T)
     gap = straight | end.T
-    arc, long_arc = _interruptions(valid, z)
-    turn, long_turn = _interruptions(valid.T, z.T)
+    top, low, arc, long_arc = _profiles(valid, z, measured)
+    peak, dip, turn, long_turn = _profiles(valid.T, z.T, measured.T)
     possible = ~(flank | side.T)
-    cut = area & (measured | gap | ((arc | turn.T) & possible))
+    local = measured | gap | ((arc | turn.T) & possible)
+    complete = top | peak.T
+    cut = area & (complete | (local & ~(low | dip.T)))
     sustained = cut & ~valid & (gap | long_arc | long_turn.T)
     return cut, sustained

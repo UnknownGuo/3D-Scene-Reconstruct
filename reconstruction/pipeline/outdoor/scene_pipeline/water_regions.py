@@ -111,12 +111,15 @@ def barriers(area, measured, z):
     # when it actually separates wet regions. Other high ground must still pass
     # the absolute height test below. Eight-neighbour dry complements four-neighbour wet.
     regions, count = nd.label(area & ~ridge, CROSS)
-    crests, n = nd.label(ridge, np.ones((3, 3), bool))
-    if not n or count < 2:
+    if not ridge.any() or count < 2:
         return gaps, np.zeros_like(area)
-    # Small protrusions cannot independently establish a body on either side.
+    # A tiny trough cannot witness a pool, but it can lie between two
+    # barriers jointly separating viable water bodies. Group the cuts
+    # for incidence only. Never promote the trough itself to a dam.
     eligible = np.bincount(regions.ravel()) >= MIN_CELLS
-    regions[~eligible[regions]] = 0
+    tiny = (regions > 0) & ~eligible[regions]
+    crests, n = nd.label(ridge | tiny, np.ones((3, 3), bool))
+    regions[tiny] = 0
     lo = np.full(n+1, count+1)
     hi = np.zeros(n+1, dtype=int)
     for a, b in ((crests, regions), (crests.T, regions.T)):
@@ -124,7 +127,7 @@ def barriers(area, measured, z):
             use = (dry != 0) & (wet != 0)
             np.minimum.at(lo, dry[use], wet[use])
             np.maximum.at(hi, dry[use], wet[use])
-    cut = (lo < hi)[crests]
+    cut = ridge & (lo < hi)[crests]
     return cut | gaps, profile & cut
 
 
