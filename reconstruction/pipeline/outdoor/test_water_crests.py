@@ -187,3 +187,46 @@ class Crests(unittest.TestCase):
                     z = np.where(a, -10., np.where(b, -9.7, -6.))
                     z[gap] = np.nan
                     self.check_grids(plane(z, good=~gap), a+2*b, [-10., -9.7], gap & dam)
+
+    def test_measured_height_changes_along_a_dam(self):
+        y, x = np.indices((25, 25))
+        no = np.zeros_like(x, bool)
+        for left in (12, y):
+            a, b = x < left, x > left
+            dam = ~(a | b)
+            for row in (0, 12, 24):
+                hit = dam & (y == row)
+                for h in (3.4, 3.52, 4.48, 4.6):
+                    for voted in (a | b | hit, None):
+                        with self.subTest(a=int(a[0].sum()), row=row, height=h, full=voted is None):
+                            z = np.where(dam, 4., 1.75*b)
+                            z[hit] = h
+                            self.check_grids(plane(z, voted), a+2*b, [0., 1.75], no)
+                opening = plane(4.*(dam & ~hit))
+                self.check_grids(opening, (~dam | hit).astype(int), [0.], no)
+
+    def test_broad_ridge_with_variable_crest(self):
+        y, x = np.indices((25, 25))
+        high = np.random.default_rng(420).uniform(3.3, 4.7, x.shape)
+        for left in (12, 9+y//4, y):
+            a, b = x < left, x >= left+3
+            for z in (4.+.8*(y % 2), high):
+                with self.subTest(a=int(a[0].sum()), max=z.max()):
+                    data = np.where(a | b, 1.75*b, z)
+                    self.check_grids(plane(data), a+2*b, [0., 1.75], np.zeros_like(a))
+
+    def test_raster_phase_when_measured_flanks_contradict_line(self):
+        y, x = np.indices((25, 25))
+        for left, width, row in ((((y-12)*7)//9+18, 3, 17),
+                                 (((y-12)*13+9)//14+19, 5, 17),
+                                 (((y-12)*11+10)//12+17, 4, 19)):
+            a, b = x < left, x >= left+width
+            dam = ~(a | b)
+            for part in (dam, (x == left-1) | (x == left+width)):
+                gap = part & (y == row)
+                for k in range(4):
+                    with self.subTest(k=k, row=row, width=width, n=gap.sum()):
+                        z = np.where(dam, 4., .3*b)
+                        z[gap] = np.nan
+                        p = plane(np.rot90(z, k), good=np.rot90(~gap, k))
+                        self.check_grids(p, np.rot90(a+2*b, k), [0., .3], np.rot90(dam & gap, k))

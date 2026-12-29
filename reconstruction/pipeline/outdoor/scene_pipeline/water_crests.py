@@ -125,25 +125,47 @@ def _straight_end(x):
     return int(rise[k]), int(run[k]), int(b[k].min()+b[k].max()+2*rise[k]*len(x))
 
 
+def _location(z, valid, row, h, nominal, previous, width, direction):
+    """Check the two possible unit steps, preferring the fitted digital phase."""
+    cols = z.shape[1]
+    if nominal >= cols or nominal+width <= 0:
+        return
+    for pos in sorted({previous, previous+direction}, key=lambda x: abs(x-nominal)):
+        lo, hi = max(0, pos), min(cols, pos+width)
+        if abs(pos-nominal) > 1 or lo >= hi:
+            continue
+        use = valid[row, lo:hi]
+        if np.any(np.abs(z[row, lo:hi][use]-h) > ABOVE_M):
+            continue
+        sides = [c for c in (lo-1, hi) if 0 <= c < cols]
+        if any(valid[row, c] and z[row, c] >= h-ABOVE_M for c in sides):
+            continue
+        # At a clipped side, a missing shoulder could also be a wider
+        # crest. Reject a width that forces the next row over a measured
+        # low for every possible unit shift.
+        if len(sides) == 1 and not use.all() and row+1 < len(z):
+            core = slice(max(0, pos+1), min(cols, pos+width-1))
+            check = z[row+1, core][valid[row+1, core]]
+            if np.any(np.abs(check-h) > ABOVE_M):
+                continue
+        return pos, lo, hi, sides
+
+
 def _follow(x, width, h, valid, z, gap, flank):
     line = _straight_end(x)
     if line is None:
         return
     rise, run, centre = line
     missing = 0
+    previous = int(x[-1])
+    direction = int(np.sign(rise))
     for row in range(len(z)):
-        # The defining pair spans a full period of this rational slope.
-        # For a strip narrower than a cell, its midpoint has no rounding tie.
-        pos = (centre + 2*row*rise + run) // (2*run)
-        lo, hi = max(0, pos), min(z.shape[1], pos+width)
-        if lo >= hi:
+        nominal = (centre + 2*row*rise + run) // (2*run)
+        loc = _location(z, valid, row, h, nominal, previous, width, direction)
+        if loc is None:
             break
+        previous, lo, hi, sides = loc
         use = valid[row, lo:hi]
-        if np.any(np.abs(z[row, lo:hi][use]-h) > ABOVE_M):
-            break
-        sides = [c for c in (lo-1, hi) if 0 <= c < z.shape[1]]
-        if any(valid[row, c] and z[row, c] >= h-ABOVE_M for c in sides):
-            break
         missing = 0 if use.any() else missing+1
         if missing > EDGE_CELLS:
             break
@@ -151,7 +173,7 @@ def _follow(x, width, h, valid, z, gap, flank):
         if use.all():
             flank[row, sides] = True
             if len(sides) == 2 and valid[row, sides].all():
-                break  # This is another fully observed section.
+                break
 
 
 def _strip_ends(peaks, valid, z):
@@ -210,6 +232,41 @@ def _across(area, valid, z):
     return _continuous(peaks, z, bridge) | bridge, bridge & sustained, strip, flank
 
 
+def _shoulder(z, valid):
+    """Lowest observed shoulder on the left within one support span.
+
+    Take the highest sample in each trailing bank window. A missing
+    return invalidates the window. At the array limit only the in-bounds
+    part participates. Shift once to exclude the centre itself.
+    """
+    high = nd.maximum_filter1d(np.where(valid, z, np.inf), EDGE_CELLS, axis=1,
+                               origin=(EDGE_CELLS-1)//2, mode='nearest')
+    low = nd.minimum_filter1d(high, SPAN, axis=1, origin=(SPAN-1)//2, mode='nearest')
+    return np.pad(low[:, :-1], ((0, 0), (1, 0)), constant_values=np.inf)
+
+
+def _relief(z, valid):
+    """Sustained prominence above both shoulders, even on a varying crest.
+
+    This supplies measured cuts only. Do not propagate this weaker
+    continuity across a void or use it to infer a gap elevation.
+    """
+    if min(z.shape) < 3:
+        return np.zeros_like(valid)
+    floor = np.maximum(_shoulder(z, valid), _shoulder(z[:, ::-1], valid[:, ::-1])[:, ::-1])
+    ridge = valid & (z > floor + ABOVE_M)
+    near = nd.maximum_filter1d(ridge, 3, axis=1)
+    chain = np.zeros_like(ridge)
+    chain[1:-1] = ridge[1:-1] & near[:-2] & near[2:]
+    ridge &= nd.maximum_filter(chain, 3)
+    # A clipped terminal lacks one shoulder. The adjacent measured
+    # profile can still constrain its minimum elevation.
+    for col, inside in ((0, 1), (-1, -2)):
+        limit = np.where(ridge[:, inside], floor[:, inside], np.inf)
+        ridge[:, col] |= valid[:, col] & (z[:, col] > nd.minimum_filter1d(limit, 3) + ABOVE_M)
+    return ridge
+
+
 def crest_cuts(area, valid, z):
     """Combine both orientations before deciding on a missing flank."""
     row, long_row, straight, flank = _across(area, valid, z)
@@ -218,6 +275,7 @@ def crest_cuts(area, valid, z):
     # continuation of the other crest still takes precedence at a junction.
     possible = valid | ~(flank | side.T)
     gap = straight | other.T
-    cut = area & (gap | ((row | col.T) & possible))
+    observed = _relief(z, valid) | _relief(z.T, valid.T).T
+    cut = area & (observed | gap | ((row | col.T) & possible))
     sustained = cut & ~valid & (gap | long_row | long_col.T)
     return cut, sustained
