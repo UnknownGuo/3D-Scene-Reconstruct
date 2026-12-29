@@ -37,7 +37,7 @@ def check_parent(out, land, height, materials):
     complete = (out/'pre_mesh.json').is_file() or (out/'materials.json').is_file()
     if not path.is_file():
         require(not complete, 'missing coarse assembly')
-        return
+        return materials['direct']
     coarse, _ = read_layer(path)
     complete |= bool({'whole', 'visible', 'water_inputs'} & coarse.keys())
     if complete or 'height' in coarse:
@@ -55,6 +55,36 @@ def check_parent(out, land, height, materials):
         direct = materials['direct']
         require(direct.dtype == bool and direct.shape == original.shape
                 and not (original & ~direct).any(), 'lost direct road protection')
+        return original
+    return materials['direct']
+
+
+QUALITY = ('wheel_gt20cm', 'missing_contacts', 'tree_gt40cm', 'unresolved_water', 'no_nearby_anchor')
+REPORTS = ('assembly/qa.json', 'diagnostics/health.json')
+
+
+def quality(root, model, land):
+    """Bind the two sides of the non-regression test to their own exports."""
+    (qa, renderer), (health, analysis) = (read_layer(root/key) for key in REPORTS)
+    require(qa['sha'] == model and qa['errors'] == [] and health['sha'] == model,
+            'quality reports for different export')
+    require(all(type(health[k]) is int and health[k] >= 0 for k in QUALITY),
+            'invalid quality counter')
+    require(health['tree_gt40cm'] == qa['tree_base_open_or_gt40']
+            and health['missing_contacts'] == qa['missing']
+            and health['wheel_gt20cm'] == sum(abs(v) > .2 for row in qa['contact'].values()
+                                               for v in row if v is not None), 'quality contacts')
+    # Older summaries lack the detailed object and land counts. The
+    # standard export includes all three and can be checked against them.
+    if 'objects' in qa or 'water' in health or 'building_records' in health:
+        require(health.get('water') == int((land['w'] > 0).sum())
+                and health['unresolved_water'] == int(land['ambig'].sum()), 'quality water count')
+        records = health.get('building_records')
+        require(isinstance(records, list)
+                and all(type(r.get('edge_cells')) is int and r['edge_cells'] >= 0 for r in records)
+                and health['no_nearby_anchor'] == sum(r['edge_cells'] == 0 for r in records),
+                'quality building anchors')
+    return qa, health, dict(zip(REPORTS, (renderer, analysis)))
 
 
 def buildings(out, blocked):

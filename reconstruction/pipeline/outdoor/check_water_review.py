@@ -1,7 +1,7 @@
 """Independently check a reopened coarse scene and its supporting observations."""
 from coreio import *
 from observation import arrays
-from scene_pipeline.water_state import read_layer, materials_signature
+from scene_pipeline.water_state import read_layer, materials_signature, quality, QUALITY
 from scipy import ndimage as nd
 
 import water_review as review
@@ -99,7 +99,9 @@ def inspect(site,parent,child):
     for k in ['level','cls','src','w','a','h','ambig']:
         require(np.array_equal(new[k][ext],old[k][ext],equal_nan=True),'unrelated grid change '+k)
     road=oldm['direct']
-    require(np.array_equal(road,newm['direct']) and not np.any((a|b|c)&road),'changed road support')
+    late = d.get('late_protection', False)
+    require(np.array_equal(road, newm['direct'] | late) and not np.any(newm['direct'] & late)
+            and not np.any((a|b|c)&road), 'changed road support')
     obs=np.isin(new['src'],[1,3]);displaced=np.isin(old['src'],[1,3])&~obs
     require(np.array_equal(displaced,d['prior_anchor']) and np.all(a[displaced]),'unaccounted anchor')
     require(np.array_equal(new['h'][obs],old['h'][obs]) and not ((new['w']>0)&(new['src']>0)).any(),'ground drift or duplicate surface')
@@ -107,16 +109,16 @@ def inspect(site,parent,child):
     require(np.all(d['observations'][a]>=8) and np.all(5*d['wet'][a]>=3*d['observations'][a]) and
             np.all(d['directions'][a]>=3) and np.all(d['auxiliary'][a]>=3) and np.all(d['detector'][a]>=3),'unsupported extension')
     check_occupants(np.load(out/'built.npy'), d['solid'], a, b)
-    o = load(base/'qa.json')
-    z, checked['assembly/qa.json'] = read_layer(out/'qa.json')
+    o, life, prior = quality(r, proof['parent_sha'], old)
+    if 'inputs' in proof:
+        require(proof['inputs'].get('quality') == prior, 'parent quality changed')
+    z, after, reports = quality(q, sha(out/'Scene.blend'), new)
+    checked.update(reports)
     checked['assembly/Scene.blend'] = z['sha']
-    require(not z['errors'] and z['sha']==sha(out/'Scene.blend'),'binary mismatch')
     for k in ['summary','contact','missing','tree_base_open_or_gt40']:
         require(z[k]==o[k],'reopened object drift '+k)
-    life = load(r/'diagnostics/health.json')
-    after, checked['diagnostics/health.json'] = read_layer(q/'diagnostics/health.json')
-    require(after['sha']==z['sha'] and after['visible']==life['visible'],'visibility')
-    for k in ('wheel_gt20cm','missing_contacts','tree_gt40cm','unresolved_water','no_nearby_anchor'):
+    require(after['visible']==life['visible'],'visibility')
+    for k in QUALITY:
         require(after[k]<=life[k],'regression '+k)
     def open_interior(x):
         used=(x['w']>0)|(x['src']>0)

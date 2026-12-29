@@ -286,9 +286,12 @@ def parent_inputs(root, tag):
     layers = (*SHARED_LAYERS, 'land.npz', 'materials.npz', 'water.npz', 'water.json', 'Scene.blend')
     if (root/'assembly/coarse.json').is_file():
         layers += ('coarse.json',)
-    return dict(version=2 if 'coarse.json' in layers else 1,
-                parent={k:sha(root/'assembly'/k) for k in layers},
-                record=sha(where/'record.json'), rays=sha(where/'observation.npz'))
+    inputs = dict(version=2 if 'coarse.json' in layers else 1,
+                  parent={k:sha(root/'assembly'/k) for k in layers},
+                  record=sha(where/'record.json'), rays=sha(where/'observation.npz'))
+    if (root/'diagnostics/health.json').is_file() or (root/'assembly/pre_mesh.json').is_file():
+        inputs['quality'] = {key:sha(root/key) for key in water_state.REPORTS}
+    return inputs
 
 
 def _verify_inputs(parent, out, proof):
@@ -514,10 +517,20 @@ def plan(root,tag,for_write=False):
     raw,proof,ref=provenance(root,tag,for_write)
     a, height = water_state.read_layer(r/'land.npz')
     w,p,g,mat=[arrays(r/(n+'.npz')) for n in ['water','plane','grid','materials']]
-    water_state.check_parent(r, a, height, mat)
+    observed = water_state.check_parent(r, a, height, mat)
     logbook=load(r/'water.json')
     check_body_ledger(w,logbook['bodies'],logbook['cells'],'plan')
     delta,items=classify(a,w,p,g,mat['direct'],active_solid(r),raw,proof,from_disk=True)
+    # A late keep-out constrains reachability and writing, but cannot
+    # relabel bare ground as an observed road in the exported materials.
+    extra = mat['direct'] & ~observed
+    if extra.any():
+        mat = dict(mat, direct=observed)
+        delta.update(direct=observed, late_protection=extra)
+        for item in items:
+            part = raw['groups'] == item['group']
+            item.update(retained_direct=int((observed & part).sum()),
+                        late_protection=int((extra & part).sum()))
     log(root.parent.name,[(v['group'],v['action'],v['before'],v['add'],v['withdraw'],v['shift']) for v in items])
     return delta,items,ref,(a,w,p,g,mat),raw
 
@@ -530,6 +543,9 @@ def run(root,dest,tag):
     changes,items,ref,parts,raw=plan(root,tag,for_write=True)
     base=root/'assembly'
     a,w,p,g,mat=parts
+    if mapped and 'quality' in inputs:
+        _, _, reports = water_state.quality(root, inputs['parent']['Scene.blend'], a)
+        require(reports == inputs['quality'], 'quality changed before water write')
     old=load(base/'water.json')
     check_body_ledger(w,old['bodies'],old['cells'],'parent')
     primary=changes['add'];bed=changes['retire']
