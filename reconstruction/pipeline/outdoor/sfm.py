@@ -46,17 +46,24 @@ def extract(root,src):
     log('SIFT',len(seq))
     camera=pc.CameraMode.SINGLE if len(set(t['camera'] for t in seq))==1 else pc.CameraMode.PER_IMAGE
     db=root/'matches.db'; photos=root/'photos'
-    match_receipt = None
-    for q in ('features','matches','models'):
-        path=root/(q+'.json')
+    # Decide whether native writers may run once, under the survey lock.
+    # Re-extracting even unchanged features opens the database for writing.
+    prior = {}
+    for name in ("features", "matches", "models"):
+        path = root / (name + ".json")
+        require(not path.is_symlink(), f"linked {name} receipt")
         if path.exists():
-            receipt=load(path)
-            require(receipt['source']==src['digest'],'stale output')
-            if q=='matches':
-                verify_matches(root, src["digest"], receipt)
-                match_receipt = receipt
+            require(path.is_file(), f"invalid {name} receipt")
+            record = load(path)
+            require(isinstance(record, dict) and record.get("source") == src["digest"], "stale output")
+            prior[name] = record
+    match_receipt = prior.get("matches")
+    if match_receipt is not None:
+        verify_matches(root, src["digest"], match_receipt)
     t0=time.time()
-    if not (root/'features.json').exists():
+    if "features" not in prior:
+        require(not prior and not os.path.lexists(root / "receipts/sparse.json"),
+                "missing feature receipt for existing sparse job")
         op=pc.FeatureExtractionOptions(num_threads=8,max_image_size=1600);op.sift.max_num_features=3200
         pc.extract_features(db,photos,camera_mode=camera,extraction_options=op,device=pc.Device.cpu)
         with contextlib.closing(sqlite3.connect(db)) as c: k=dict(c.execute('select images.name,keypoints.rows from images join keypoints using(image_id)'))
