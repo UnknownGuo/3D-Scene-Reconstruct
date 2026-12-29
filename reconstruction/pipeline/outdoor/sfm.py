@@ -5,7 +5,8 @@ from tempfile import TemporaryDirectory
 import pycolmap as pc,sqlite3
 from scipy.spatial import cKDTree
 from scene_pipeline.match_store import (
-    feature_digest, match_counts, require_unsigned, require_unpublished, verify_match_inputs, verify_matches,
+    feature_digest, local_output, match_counts, require_unsigned, require_unpublished,
+    verify_match_inputs, verify_matches,
 )
 from scene_pipeline.sparse import PENDING, component_files, inventory, read_sparse, verify_sparse
 
@@ -122,7 +123,13 @@ def extract(root,src):
             pc.match_exhaustive(db,matching_options=matching,device=pc.Device.cpu)
         else:
             method='sequence-position-view';m=pairs(seq);n=len(m);pth=root/'pairs.txt'
-            pth.write_text(''.join(f'{i} {j}\n' for i,j in m));log(method,n)
+            require(local_output(pth), "unsafe writable pair list")
+            # A retry may replace a partial regular list, never open its inode for writing.
+            with TemporaryDirectory(dir=root, prefix=".pairs-") as staging:
+                pending = Path(staging) / pth.name
+                pending.write_text("".join(f"{i} {j}\n" for i, j in m))
+                pending.replace(pth)
+            log(method,n)
             opt=pc.ImportedPairingOptions(match_list_path=pth,block_size=512)
             pc.match_image_pairs(db,matching_options=matching,pairing_options=opt,device=pc.Device.cpu)
         valid,total = match_counts(db)

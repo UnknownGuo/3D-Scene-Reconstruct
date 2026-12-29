@@ -204,6 +204,81 @@ class MatchReceipts(unittest.TestCase):
             cameragroups.grouped(self.root / "matches.db", self.root / "photos", self.src["files"])
         self.pc.extract_features.assert_not_called()
 
+    def test_pair_list_retry_never_follows_a_link_to_another_database(self):
+        from coreio import sha
+
+        # Cross the existing exhaustive matching limit by one frame.
+        rows = [dict(role="model", name=f"F{i:06d}.JPG", camera=0) for i in range(181)]
+        source = dict(self.src, files=rows)
+        target = self.root / "pairs.txt"
+        expected = "".join(f"{a} {b}\n" for a, b in self.extract.__globals__["pairs"](rows))
+        self.pc.match_image_pairs.side_effect = InterruptedError("before native matching")
+        for prior in (None, "partial pair list"):
+            if prior is not None:
+                target.write_text(prior)
+            with self.assertRaisesRegex(InterruptedError, "before native matching"):
+                self.extract(self.root, source)
+            self.assertEqual(target.read_text(), expected)
+            self.assertEqual(self.pc.ImportedPairingOptions.call_args.kwargs["match_list_path"], target)
+            self.assertFalse(self.receipt.exists())
+        self.assertEqual(self.pc.match_image_pairs.call_count, 2)
+        self.pc.match_image_pairs.reset_mock()
+        target.unlink()
+        for kind in ("hard", "soft", "dangling", "directory"):
+            owner = self.root / kind
+            owner.mkdir()
+            self.pc.match_image_pairs.reset_mock()
+            signed = owner / "matches.db"
+            if kind != "dangling":
+                signed.write_bytes((self.root / "matches.db").read_bytes())
+            before = sha(signed) if signed.exists() else None
+            if kind == "directory":
+                target.mkdir()
+            elif kind == "hard":
+                target.hardlink_to(signed)
+            else:
+                target.symlink_to(signed)
+            with self.subTest(kind=kind):
+                try:
+                    with self.assertRaisesRegex(ValueError, "pair list"):
+                        self.extract(self.root, source)
+                finally:
+                    self.assertEqual(sha(signed) if signed.exists() else None, before)
+                    self.pc.match_image_pairs.assert_not_called()
+                    self.assertFalse(self.receipt.exists())
+            if kind == "directory":
+                target.rmdir()
+            else:
+                target.unlink()
+
+    def test_unsafe_sqlite_sidecars_stop_native_writers(self):
+        from coreio import sha
+
+        owner = self.root / "other"
+        owner.mkdir()
+        original = owner / "matches.db"
+        original.write_bytes((self.root / "matches.db").read_bytes())
+        before = sha(original)
+        for suffix in ("-wal", "-shm", "-journal"):
+            path = self.root / ("matches.db" + suffix)
+            for kind in ("hard", "soft", "dangling", "directory"):
+                if kind == "directory":
+                    path.mkdir()
+                elif kind == "hard":
+                    path.hardlink_to(original)
+                else:
+                    path.symlink_to(original if kind == "soft" else owner / "missing")
+                with self.subTest(suffix=suffix, kind=kind):
+                    self.pc.match_exhaustive.reset_mock()
+                    with self.assertRaisesRegex(ValueError, "unsafe writable"):
+                        self.extract(self.root, self.src)
+                    self.pc.match_exhaustive.assert_not_called()
+                    self.assertEqual(sha(original), before)
+                if kind == "directory":
+                    path.rmdir()
+                else:
+                    path.unlink()
+
     def test_raw_matching_reader_rejects_non_objects(self):
         from scene_pipeline.match_store import verify_matches
         for record in ([], None, 0, {"source": "other"}):

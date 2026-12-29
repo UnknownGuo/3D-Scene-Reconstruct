@@ -12,11 +12,20 @@ def require_unpublished(root):
             "missing model receipt for published sparse results")
 
 
+def local_output(path):
+    """Never let a native or text writer truncate a linked or shared file."""
+    return not path.is_symlink() and (not path.exists() or
+                                      (path.is_file() and path.stat().st_nlink == 1))
+
+
+def database_files(db):
+    return (db, *(db.with_name(db.name + suffix) for suffix in ("-wal", "-shm", "-journal")))
+
+
 def require_unsigned(db):
     """Only an unshared, unpublished local store may be opened for writing."""
     root = db.parent
-    require(root.resolve() == root and not db.is_symlink()
-            and (not db.exists() or (db.is_file() and db.stat().st_nlink == 1)),
+    require(root.resolve() == root and all(map(local_output, database_files(db))),
             "unsafe writable match database")
     require_unpublished(root)
     sparse = root / "sparse"
