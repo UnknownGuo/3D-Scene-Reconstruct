@@ -318,33 +318,93 @@ def _opposite_sections(peaks, valid, measured):
     return gap & ~valid & ~nd.maximum_filter1d(measured | peaks, 3, axis=1)
 
 
-def _profiles(valid, z, measured):
+def _rise(z, valid):
+    """Base before the first ascending step since the last descent or gap."""
+    pair = valid[:, 1:] & valid[:, :-1]
+    step = np.diff(z, axis=1)
+    ix = np.arange(1, z.shape[1])
+    rise = pair & (step > ABOVE_M)
+    down = pair & (step < -ABOVE_M)
+
+    def previous(mask):
+        return np.maximum.accumulate(np.pad(np.where(mask, ix, 0), ((0, 0), (1, 0))), axis=1)
+
+    reset = previous(down | ~pair)
+    seen = previous(rise)
+    first = rise & (seen[:, :-1] <= reset[:, :-1])
+    base = previous(first)
+    ok = base > previous(~pair)
+    return np.where(ok, np.take_along_axis(z, np.maximum(0, base-1), axis=1), np.inf), seen > reset
+
+
+def _terrace(z, valid):
+    """Include a shoulder below an adjacent higher step of the same crest.
+
+    Looking from each outer bank, keep the first rise until a new
+    ascent after a descent. At least one inward face must still be
+    ascending. This excludes a trough between two separate ridges.
+    """
+    left, up = _rise(z, valid)
+    right, down = _rise(z[:, ::-1], valid[:, ::-1])
+    return valid & (up | down[:, ::-1]) & (z > np.maximum(left, right[:, ::-1]) + ABOVE_M)
+
+
+def _troughs(trough, chain, area, valid, z, min_cells):
+    """Support small basins by measured area as well as longitudinal span.
+
+    Missing bank returns can interrupt the transverse trough test on
+    fully measured water. Extend evidence at most one bank radius in
+    that neighbourhood. Every step needs a face and compatible heights.
+    """
+    observed = trough.copy()
+    if not valid.all() and trough.any():
+        domain = valid & area & nd.binary_dilation(~valid, iterations=EDGE_CELLS)
+        for _ in range(EDGE_CELLS):
+            known = trough.copy()
+            for dst, src, h in ((trough, known, z), (trough.T, known.T, z.T)):
+                link = np.abs(np.diff(h, axis=0)) <= ABOVE_M
+                dst[1:] |= src[:-1] & link
+                dst[:-1] |= src[1:] & link
+            trough &= domain | known
+    labels, _ = nd.label(trough)
+    viable = trough & (np.bincount(labels.ravel())[labels] >= min_cells)
+    # Even a subminimum channel must be counted as a fragment, not
+    # partly as a crest, if its own measured chain is unbroken.
+    continued = (trough & ~observed) & nd.binary_dilation(chain, iterations=EDGE_CELLS)
+    return viable, chain | viable | continued
+
+
+def _profiles(peaks, valid, z, measured):
     """Full peak and trough profiles need no fixed transverse width."""
-    peaks = _crest(z, valid)
     arc, long_arc = _interruptions(peaks, valid, z)
     missing = _opposite_sections(peaks, valid, measured)
     crest = (peaks | missing) & _sustained(peaks | arc | missing)
-    # A higher bank on both sides stands between this trough and any
-    # lower ground further away. A remote shoulder must not cross it.
-    valley = _sustained(_crest(-z, valid))
-    return crest, valley, arc, long_arc
+    # A lone step on a rough water surface is not an inclined crest.
+    crest |= _sustained(_terrace(z, valid) & ~peaks)
+    return crest, _crest(-z, valid), arc, long_arc
 
 
-def crest_cuts(area, valid, z):
+def crest_cuts(area, valid, z, min_cells):
     """Combine both orientations before deciding on a missing flank."""
     row, strong = _relief(z, valid)
     col, other = _relief(z.T, valid.T)
     witnessed = strong | other.T
     peaks = row | col.T
     measured = witnessed.copy()
-    straight, flank = _strip_ends(peaks, valid, z, witnessed, measured_cuts=measured)
-    end, side = _strip_ends(peaks.T, valid.T, z.T, witnessed.T, measured_cuts=measured.T)
+    high, ridge = _crest(z, valid), _crest(z.T, valid.T)
+    straight, flank = _strip_ends(peaks | high, valid, z, witnessed, measured_cuts=measured)
+    end, side = _strip_ends(peaks.T | ridge, valid.T, z.T, witnessed.T, measured_cuts=measured.T)
     gap = straight | end.T
-    top, low, arc, long_arc = _profiles(valid, z, measured)
-    peak, dip, turn, long_turn = _profiles(valid.T, z.T, measured.T)
+    top, low, arc, long_arc = _profiles(high, valid, z, measured)
+    peak, dip, turn, long_turn = _profiles(ridge, valid.T, z.T, measured.T)
     possible = ~(flank | side.T)
     local = measured | gap | ((arc | turn.T) & possible)
-    complete = top | peak.T
-    cut = area & (complete | (local & ~(low | dip.T)))
+    # A higher bank on both sides stands between this trough and
+    # any lower ground further away. Do not cross it for a shoulder.
+    chain = _sustained(low) | _sustained(dip).T
+    viable, valley = _troughs(area & (low | dip.T), chain, area, valid, z, min_cells)
+    rim = nd.binary_dilation(viable) & (high | ridge.T)
+    complete = top | peak.T | rim
+    cut = area & (complete | (local & ~valley))
     sustained = cut & ~valid & (gap | long_arc | long_turn.T)
     return cut, sustained

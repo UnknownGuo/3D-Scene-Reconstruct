@@ -102,7 +102,7 @@ def barriers(area, measured, z):
     heights = np.where(measured, z, 0.).astype(np.float64)
     profile = (_exposed_profile(area, measured, heights)
                | _exposed_profile(area.T, measured.T, heights.T).T)
-    ridge, gaps = crest_cuts(area, measured, heights)
+    ridge, gaps = crest_cuts(area, measured, heights, MIN_CELLS)
     ridge |= profile
     if not ridge.any():
         return ridge, profile

@@ -380,3 +380,127 @@ class Crests(unittest.TestCase):
         gap = ~(a | b) & (y == 3)
         z = np.where(a | b, 1.75*b, 4.+.8*(y % 2))
         self.check_grids(plane(z, good=~gap), a+2*b, [0., 1.75], gap)
+
+    def test_small_but_viable_high_pool_inside_ring_dam(self):
+        from scipy import ndimage as nd
+        y, x = np.indices((25, 25))
+        for rows, cols in ((4, 6), (5, 5), (6, 6), (6, 7)):
+            inside = (x >= 10) & (x < 10+cols) & (y >= 10) & (y < 10+rows)
+            dam = nd.binary_dilation(inside, np.ones((3, 3), bool)) & ~inside
+            outside = ~(inside | dam)
+            opening = (y == 12) & (x == 9)
+            for height in (0., 1.75):
+                for z in (4.*dam, dam*(4.+.8*(y % 2))):
+                    for vote in (None, ~dam | opening, ~dam):
+                        with self.subTest(shape=(rows, cols), high=height, all=vote is None):
+                            p = plane(z+height*inside, vote)
+                            self.check_grids(p, outside+2*inside, [0., height], np.zeros_like(dam))
+            self.check_grids(plane(4.*(dam & ~opening)), (~dam | opening).astype(int),
+                             [0.], np.zeros_like(dam))
+
+    def test_measured_water_beside_missing_crests(self):
+        for width, middle, y0 in ((1, 1, 12), (3, 2, 0)):
+            y, x = np.indices((25, 24 + width*2 + middle))
+            a, c = x < 12, x >= 12 + width*2 + middle
+            b = (x >= 12+width) & (x < 12+width+middle)
+            dam = ~(a | b | c)
+            hit = dam & (y == y0)
+            for h in (0., .5, 1.75):
+                for missing in (hit, hit & (x < 12+width)):
+                    for k in range(4):
+                        with self.subTest(w=width, height=h, miss=missing.sum(), turn=k):
+                            z = np.where(missing, np.nan, np.where(dam, 4., h*b))
+                            p = plane(z, ~dam | hit, ~missing)
+                            p['v'][dam & ~hit] = [8, 0, 8, 8, 0, 0, 0, 0]
+                            self.check_grids({n: np.rot90(v, k) for n, v in p.items()},
+                                             np.rot90(a+2*b+3*c, k), [0., h, 0.],
+                                             np.rot90(missing, k))
+            self.check_grids(plane(4.*(dam & ~hit)), (~dam | hit).astype(int), [0.],
+                             np.zeros_like(hit))
+
+    def test_crest_code_binds_screen_and_projection(self):
+        import water_consensus
+        from test_water_binding import BindingTests
+        from coreio import X, load, save, sha, fingerprint
+        from observation import persist
+        from water_guard import copy_inputs
+        case = BindingTests()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        name = 'scene_pipeline/water_crests.py'
+        digest = sha(X/name)
+        self.assertEqual(water_consensus.drivers()[name], digest)
+        record = case.dest/'record.json'
+        data = load(record)
+        self.assertEqual(data['drivers'][name], digest)
+        data['drivers'][name] = 'old'
+        save(record, data)
+        with self.assertRaises(ValueError):
+            case.plan()
+        persist(case.source/'semantic_votes.npz', scores=case.parts[3]['vote'])
+        save(case.source/'domain.json', {})
+        save(case.source/'evidence.json', {})
+        save(case.root/'source.json', dict(files=[], digest=fingerprint([])))
+        save(case.base/'qa.json', {})
+        (case.base/'Scene.blend').write_bytes(b'test')
+        child = case.work/'variant'
+        child.mkdir()
+        copy_inputs(case.root, child)
+        file = child/'variant.json'
+        data = load(file)
+        self.assertEqual(data['crests'], digest)
+        save(file, dict(data, crests='old'))
+        with self.assertRaises(ValueError):
+            copy_inputs(case.root, child)
+
+    def test_terraced_crest_and_uninterrupted_slope(self):
+        for width in (6, 12, 13):
+            y, x = np.indices((25, 25+width))
+            a, b = x < 12, x >= width+13
+            dam = ~(a | b)
+            for high in (4., 4.3, 4.6):
+                z = np.where(a | b, b*1.75, np.where(x == 12+width, high, 4.))
+                for k in range(4):
+                    with self.subTest(width=width, turn=k, high=high):
+                        self.check_grids(plane(np.rot90(z, k)), np.rot90(a+2*b, k),
+                                         [0., 1.75], np.zeros_like(np.rot90(a, k)))
+            z = .3*(x >= 12)+.15*b
+            self.check_grids(plane(z), np.ones_like(x), [.3], np.zeros_like(a))
+
+    def test_missing_bank_does_not_change_channel_area_rule_or_child_receipt(self):
+        import water_review as review
+        from test_water_pools import project
+        for length in (23, 24, 25):
+            y, x = np.indices((length, 25))
+            left, middle, right = x < 9, x == 10, x > 11
+            dam = ~(left | middle | right)
+            gap = (x == 9) & (y == 12)
+            for both in (False, True):
+                with self.subTest(length=length, both=both):
+                    z = np.where(dam, 4., 1.75*middle)
+                    z[gap] = 0.
+                    p = plane(z, ~dam | gap | ((y == 12) & both), ~gap)
+                    p['v'][dam & (y != 12)] = [8, 0, 8, 8, 0, 0, 0, 0]
+                    w, receipt = screen(*initial(p), p)
+                    check_screen(w, receipt, p)
+                    wet = (middle & (length >= 24)) | left | right
+                    np.testing.assert_array_equal(w['w'] > 0, wet)
+                    small = sum(r['cells'] for r in receipt['rejected']
+                                if r['reason'] == 'small component')
+                    self.assertEqual(small, length if length < 24 else 0)
+                    land = np.where(wet, np.nan, 0.).astype('f')
+                    a = dict(w=w['w'], level=w['level'], ambig=w['un'], src=(~wet).astype('u1'),
+                             h=land, a=land, cls=wet*6)
+                    no = np.zeros_like(wet)
+                    votes = np.zeros(wet.shape+(7,), 'f')
+                    grid = dict(num=12+no, agree=12+no, vote=votes)
+                    ctx = a, w, p, grid, no, no
+                    raw, refs = project(ctx)
+                    delta, items = review.classify(*ctx, raw, refs)
+                    self.assertFalse(delta['add'].any())
+                    _, child, _ = review.update(a, w, dict(direct=no, reason=no.astype('u1')),
+                                                p, grid, dict(scores=votes), delta)
+                    ledger = review.body_records(w, receipt, child, delta, items, raw['groups'])
+                    np.testing.assert_array_equal(child['body'], w['body'])
+                    np.testing.assert_array_equal(child['level'], w['level'])
+                    self.assertEqual(len(ledger), 3 if length >= 24 else 2)
