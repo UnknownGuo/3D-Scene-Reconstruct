@@ -285,43 +285,37 @@ def check_assembly(root):
     require_same(corrected, arrays(base/'plane.npz'), 'assembly derivation')
 
 
-def check_screen(water, ledger, plane):
-    """A raw projection can be studied but may not authorize a screened edit."""
+def check_screen(water, ledger, plane, *, preview=False):
+    """Require a reproducible current partition for every production write."""
     from water_guard import screen
+    from scene_pipeline.water_regions import ABOVE_M, voted_water
     require('disputed' in water and 'disputed_cells' in ledger and 'before' in ledger,
             'water review requires a screened parent')
-    from scene_pipeline.water_regions import initial_water, voted_water
-    require(not ((water['w'] > 0) & ~voted_water(plane['v'])).any(),
-            'stale parent water observations')
-    # Native W1 rows carry the interior estimate. Rebuild even rejected
-    # pools to catch a displaced veto with the same total area.
-    provenance_fields = {'inside_support','edge_support','positive_views','sam2','ade2','height_fit'}
-    native = 'partition' in ledger or 'rejection' in water or 'initial_body' in water
-    if native or ledger['disputed_cells'] or any(provenance_fields.intersection(row) for row in ledger['bodies']):
-        initial, records = initial_water(plane)
-        rebuilt, receipt = screen(initial, records, plane)
-        require_same(rebuilt, water, 'water parent does not reproduce')
-        for key in ('partition', 'candidates', 'blocked', 'before', 'rejected'):
-            require(receipt.get(key) == ledger.get(key), 'parent W1 ledger drift ' + key)
-        # Fitted descriptive statistics are not authorization inputs. Check
-        # the actual per-body observations, elevations and source identities.
-        def evidence_rows(doc):
-            fields = provenance_fields | {'level','source','cells','shore','sectors',
-                                          'coincident','consistent_shore'}
-            return {r['id']:{key:r.get(key) for key in fields} for r in doc['bodies']}
-        require(evidence_rows(receipt) == evidence_rows(ledger), 'parent body evidence drift')
+    wet = water['w'] > 0
+    require(not (wet & ~voted_water(plane['v'])).any(), 'stale parent water observations')
+    if 'partition' not in ledger:
+        # Only the observation planner can display historical proposals.
+        # A partial native record cannot fall back to this read-only route.
+        native = {'inside_support', 'edge_support', 'positive_views', 'sam2', 'ade2', 'height_fit'}
+        require(preview and not ({'candidates', 'blocked'} & ledger.keys())
+                and not ({'initial_body', 'rejection'} & water.keys())
+                and not ledger['disputed_cells'] and not ledger['rejected']
+                and not any(native.intersection(r) for r in ledger['bodies'])
+                and np.all(water['w'][wet] == 4) and plane['good'][wet].all()
+                and np.all(np.abs(plane['z'][wet]-water['level'][wet]) <= ABOVE_M),
+                'missing W1 partition, read-only observations')
     approved, evidence = screen(water, ledger, plane)
     require_same(approved, water, 'parent failed repeated screen')
     require(evidence['cells'] == ledger['cells'], 'screened water changed')
 
 
-def check_projection(root, raw, index):
+def check_projection(root, raw, index, *, preview=False):
     """Rebuild the exact per-body domains before trusting projected votes."""
     source = root/'map'
     water = arrays(source/'water.npz')
     counts = {}
     plane = arrays(source/'plane.npz')
-    check_screen(water, load(source/'water.json'), plane)
+    check_screen(water, load(source/'water.json'), plane, preview=preview)
     groups, z, refs = water_consensus.footprint(plane, water, audit=counts)
     require(index['groups'] == refs and index.get('accounting') == counts
             and np.array_equal(raw['groups'], groups) and np.array_equal(raw['level'], z, equal_nan=True),
@@ -341,7 +335,7 @@ def check_projection(root, raw, index):
             and np.all(raw['count'][:,0] <= len(names)), 'observation counts not bound to cameras')
 
 
-def provenance(root,tag):
+def provenance(root,tag,for_write=True):
     path_for(root.parent.name,tag)
     where=X/'checks'/root.parent.name/tag
     require(where.resolve()==where,'invalid evidence path')
@@ -354,7 +348,7 @@ def provenance(root,tag):
     require(index['contract']==sha(X/'SURFACE_REVIEW.md'),'protocol drift')
     check_assembly(root)
     raw=arrays(where/'observation.npz')
-    check_projection(root,raw,index)
+    check_projection(root,raw,index,preview=not for_write)
     return raw,index,sha(where/'record.json')
 
 
@@ -370,6 +364,8 @@ def body_records(w, old, water, changes, items, groups):
         else:
             records[row['id']] = row.copy()
     seq = max((row['id'] for row in old['bodies']), default=0)
+    if 'initial_body' in w:
+        seq = max(seq, int(w['initial_body'].max(initial=0)))
     for item in items:
         mask = changes['add'] & (groups == item['group'])
         count = int(mask.sum())
@@ -408,9 +404,10 @@ def body_records(w, old, water, changes, items, groups):
     return rows
 
 
-def plan(root,tag):
+def plan(root,tag,for_write=False):
+    """Preview legacy plans without granting publication rights."""
     r=root/'assembly'
-    raw,proof,ref=provenance(root,tag)
+    raw,proof,ref=provenance(root,tag,for_write)
     a,w,p,g,mat=[arrays(r/(n+'.npz')) for n in ['land','water','plane','grid','materials']]
     logbook=load(r/'water.json')
     check_body_ledger(w,logbook['bodies'],logbook['cells'],'plan')
@@ -422,7 +419,7 @@ def plan(root,tag):
 def run(root,dest,tag):
     require(not dest.exists(),'new output directory required')
     mutable(dest)
-    changes,items,ref,parts,raw=plan(root,tag)
+    changes,items,ref,parts,raw=plan(root,tag,for_write=True)
     base=root/'assembly'
     a,w,p,g,mat=parts
     old=load(base/'water.json')

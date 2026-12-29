@@ -8,8 +8,43 @@ from scene_pipeline.water_regions import EDGE_CELLS, MIN_STABLE_SUPPORT, MODEL_S
 from scene_pipeline.water_shores import MIN_GROUPS, shore_evidence, visible_dry
 
 
-def screen(codes,log0,p):
+def _verify_native(codes, ledger, expected, receipt, screened):
+    """Rebuild W1 from the submitted vote plane before publishing a screen."""
+    require(set(codes) == set(expected) and set(ledger) == set(receipt), 'W1 partition fields')
+    for key, values in expected.items():
+        require(values.dtype == codes[key].dtype and np.array_equal(values, codes[key], equal_nan=True),
+                'W1 partition does not reproduce ' + key)
+    # An initial shore cache is diagnostic, and is always recomputed below.
+    # Earlier producers stored margin medians for an inferred water body.
+    # On re-screen the actual opposed banks must match. Fitted display-only
+    # slope statistics can differ across numerical libraries.
+    ignore = {'points', 'tilt', 'vertical_span', 'residual'} if screened else {'shore', 'sectors'}
+
+    def rows(items):
+        return [{k:v for k, v in item.items() if k not in ignore} for item in items]
+
+    for key, value in receipt.items():
+        if key in ('bodies', 'rejected'):
+            require(rows(ledger[key]) == rows(value), 'W1 evidence drift ' + key)
+        else:
+            require(ledger[key] == value, 'W1 receipt drift ' + key)
+
+
+def screen(codes, log0, p):
     check_body_ledger(codes, log0.get('bodies'), log0.get('cells'), 'before screen')
+    candidate = voted_water(p['v'])
+    history = check_partition(codes, log0, candidate)
+    if history:
+        raw, receipt = initial_water(p)
+        if 'disputed' in codes:
+            approved, ledger = _screen(raw, receipt, p, candidate, history)
+            _verify_native(codes, log0, approved, ledger, True)
+            return approved, ledger
+        _verify_native(codes, log0, raw, receipt, False)
+    return _screen(codes, log0, p, candidate, history)
+
+
+def _screen(codes, log0, p, candidate, history):
     ans={k:v.copy() for k,v in codes.items()}
     discarded=np.zeros(codes['w'].shape,bool)
     records=[];weak=[]
@@ -19,8 +54,6 @@ def screen(codes,log0,p):
             and int(previous.sum()) == log0.get('disputed_cells', 0)
             and log0.get('before', log0['cells']) == log0['cells'] + int(previous.sum()),
             'invalid disputed water history')
-    candidate = voted_water(p['v'])
-    history = check_partition(codes, log0, candidate)
     measured = p['good'] & np.isfinite(p['z'])
     exterior = ~candidate & (codes['w'] == 0)
     if 'barrier' in codes:
@@ -66,20 +99,21 @@ def screen(codes,log0,p):
             require(level_evidence and cached.size >= MIN_GROUPS
                     and np.array_equal(cached, expected_levels),
                     'invalid stable shore ' + str(idx))
-            # Count and median must belong to this exact interior. Reuse
-            # W1's own target selection including sparse and slope branches.
-            if reproduced is None:
-                recreated, report = initial_water(p)
-                reproduced = {b['id']: b for b in report['bodies']}
-            keys = np.unique(recreated['body'][used])
-            require(len(keys) == 1 and keys[0] in reproduced
-                    and np.array_equal(recreated['body'] == keys[0], used),
-                    'stable interior changed')
-            evidence = reproduced[keys[0]]
             inside = entry.get('inside_support')
-            require(evidence['source'] == 'inferred' and evidence['inside_support'] == inside
-                    and np.array_equal(recreated['level'][used], codes['level'][used]),
-                    'stable interior level or count changed')
+            if not history:
+                # An unversioned inferred body needs the same measurements
+                # and support to remain displayable. No new W2 grant.
+                if reproduced is None:
+                    recreated, report = initial_water(p)
+                    reproduced = {b['id']: b for b in report['bodies']}
+                keys = np.unique(recreated['body'][used])
+                require(len(keys) == 1 and keys[0] in reproduced
+                        and np.array_equal(recreated['body'] == keys[0], used),
+                        'stable interior changed')
+                evidence = reproduced[keys[0]]
+                require(evidence['source'] == 'inferred' and evidence['inside_support'] == inside
+                        and np.array_equal(recreated['level'][used], codes['level'][used]),
+                        'stable interior level or count changed')
             require(type(inside) is int and MIN_STABLE_SUPPORT <= inside <= len(x)
                     and first.mean() > MODEL_SHARE and second.mean() > MODEL_SHARE,
                     'invalid stable water support ' + str(idx))

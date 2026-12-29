@@ -160,20 +160,22 @@ def _dry_margin(use, dry, accessible):
     return nd.binary_dilation(use, CROSS, iterations=EDGE_CELLS, mask=accessible) & dry
 
 
-def _bank_limited(near, adjacent):
-    """Count measured inliers spanning visible margins at the proposed cap.
+def _bank_limited(near, domain, adjacent):
+    """Support an upper constraint only across a coherent candidate strip.
 
-    This is an eligibility check on the proposed height support. The
-    separate, stronger shore test still controls confidence after clipping.
+    Missing samples inside the same wet component can interrupt the
+    readings but are never measurements. A conflicting return, a gap in
+    membership or an island breaks the run. Count each crossing once.
     """
-    for samples, banks in ((near, adjacent), (near.T, adjacent.T)):
-        runs = np.diff(np.pad(samples.astype(np.int8), ((0, 0), (1, 1))), axis=1)
+    for strip, measured, banks in ((domain, near, adjacent), (domain.T, near.T, adjacent.T)):
+        runs = np.diff(np.pad(strip.astype(np.int8), ((0, 0), (1, 1))), axis=1)
         y, x = np.nonzero(runs > 0)
         end = np.nonzero(runs < 0)[1]
-        valid = (x > 0) & (end < samples.shape[1])
+        valid = (x > 0) & (end < strip.shape[1])
         y, x, end = y[valid], x[valid], end[valid]
         spans = banks[y, x-1] & banks[y, end]
-        if spans.sum() >= MIN_TARGETS:
+        count = np.pad(measured.cumsum(axis=1), ((0, 0), (1, 0)))
+        if np.count_nonzero(spans & (count[y, end] > count[y, x])) >= MIN_TARGETS:
             return True
     return False
 
@@ -196,7 +198,7 @@ def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
     if edge.any() and h > ceiling+ABOVE_M:
         near = inside & (z <= ceiling+ABOVE_M) & (np.abs(z-ceiling) < SUPPORT_M)
         banks = dry & (np.abs(z-ceiling) < SHORE_CONTACT_M)
-        if (near.sum() >= MIN_TARGETS and _bank_limited(near, banks)
+        if (near.sum() >= MIN_TARGETS and _bank_limited(near, near | (use & ~valid), banks)
                 and shore_evidence(use, dry, z, ceiling, accessible, valid)[0]['pairs']):
             h = float(np.median(z[near]))
             targets = near

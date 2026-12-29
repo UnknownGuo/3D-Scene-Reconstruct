@@ -17,7 +17,7 @@ def check_levels(level, delta):
 
 
 def replay(root, out, proof, delta, new, materials):
-    expected, items, ref, parts, raw = review.plan(root, proof['tag'])
+    expected, items, ref, parts, raw = review.plan(root, proof['tag'], for_write=True)
     require(ref == proof['record'] and items == proof['detail'], 'observation ledger changed')
     review.require_same(expected, delta, 'unreproducible water decision')
     a, w, p, g, mat = parts

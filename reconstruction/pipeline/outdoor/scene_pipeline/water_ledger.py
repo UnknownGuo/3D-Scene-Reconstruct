@@ -83,16 +83,20 @@ def check_partition(water, report, candidate):
             'invalid W1 history grids')
     wet = water['w'] > 0
     disputed = water.get('disputed', np.zeros_like(wet))
-    require(np.array_equal(ids > 0, wet | disputed) and np.array_equal(ids[wet], water['body'][wet])
+    require(disputed.shape == candidate.shape and disputed.dtype == bool and not (wet & disputed).any()
+            and np.array_equal(ids > 0, wet | disputed) and np.array_equal(ids[wet], water['body'][wet])
             and np.array_equal(reasons > 0, candidate & (ids == 0))
             and not ((ids > 0) & ~candidate).any(), 'W1 disposition mismatch')
     veto = np.isin(reasons, [REASONS.index(name) for name in BARRIER_REASONS])
-    require(np.array_equal(veto, water['barrier']) and report.get('blocked') == int(veto.sum())
+    require(type(report.get('blocked')) is int and type(report.get('candidates')) is int
+            and water['barrier'].dtype == bool and np.array_equal(veto, water['barrier'])
+            and report.get('blocked') == int(veto.sum())
             and report.get('candidates') == int(candidate.sum()), 'W1 rejection or candidate drift')
     counts = np.bincount(reasons.ravel(), minlength=len(REASONS))
     counts[0] = 0
     lost, sizes = np.unique(ids[disputed], return_counts=True)
     pending = dict(zip(lost.tolist(), sizes.tolist()))
+    require(not pending.keys() & {r['id'] for r in report['bodies']}, 'active and disputed W1 ID')
     for row in report['rejected']:
         why = row.get('reason')
         size = row.get('cells')
@@ -101,6 +105,6 @@ def check_partition(water, report, candidate):
             counts[REASONS.index(why)] -= size
         else:
             require(why == 'no corroborated water or opposing shores'
-                    and pending.pop(row.get('id'), None) == size, 'disputed body mismatch')
+                    and type(row.get('id')) is int and pending.pop(row['id'], None) == size, 'disputed body mismatch')
     require(not counts.any() and not pending, 'incomplete W1 dispositions')
     return dict(partition=partition_schema(), candidates=report['candidates'], blocked=report['blocked'])
