@@ -15,7 +15,7 @@ def drivers():
              'scene_pipeline/water_authorization.py', 'scene_pipeline/water_rays.py',
              'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py', 'water_guard.py',
              'scene_pipeline/calibration.py', 'scene_pipeline/stereo.py',
-             'scene_pipeline/receipts.py', 'semantic.py',
+             'scene_pipeline/receipts.py', 'scene_pipeline/buildings/handoff.py', 'semantic.py',
              'coreio.py', 'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
     return {name: sha(X/name) for name in files}
 

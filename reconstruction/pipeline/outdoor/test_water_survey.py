@@ -52,10 +52,10 @@ class Survey(unittest.TestCase):
         save(root/'map/domain.json', dict(extent=[0, 1, 0, .5], total=2, views=[self.name],
                                           grid=sha(root/'map/grid.npz'), plane=sha(root/'map/plane.npz')))
 
-    def fuse(self):
+    def fuse(self, points=1):
         model = self.root/'mvs'
         publish_fusion(self.root, params=sha(self.root/'dense_plan.json'), inputs=dense_sources(self.root),
-                       execution=dict(exit=0), points=1, cloud=sha(model/'fused.ply'),
+                       execution=dict(exit=0), points=points, cloud=sha(model/'fused.ply'),
                        selection=fusion_selection(model, [self.name]))
 
     def pose(self, y):
@@ -300,3 +300,102 @@ class Survey(unittest.TestCase):
                 review.check_assembly(self.root)
             (out/key).write_bytes(data)
         review.check_assembly(self.root)
+
+    def child(self):
+        from scene_pipeline.buildings.handoff import SHARED_INPUTS, input_links
+        import shutil
+        directory = TemporaryDirectory(dir=self.root.parent)
+        self.addCleanup(directory.cleanup)
+        child = Path(directory.name)
+        base = self.root/'assembly'
+        shutil.copytree(self.root/'map', base)
+        for name in ('land.npz', 'materials.npz', 'water_evidence.npz', 'Scene.blend'):
+            (base/name).touch()
+        for name in SHARED_INPUTS:
+            if not (self.root/name).exists():
+                (self.root/name).touch()
+        (self.root/'mvs/images').mkdir()
+        save(base/'qa.json', dict(errors=[], sha=sha(base/'Scene.blend')))
+        input_links(self.root, child)
+        shutil.copytree(base, child/'assembly')
+        save(child/'surface.json', dict(parent=self.root.name))
+        return child
+
+    def test_the_child_must_keep_every_original_link(self):
+        from scene_pipeline.buildings.handoff import SHARED_INPUTS
+        import water_review as review
+        child = self.child()
+        out = child/'assembly'
+        before = review.artifacts(out)
+        self.assertIn('survey', before)
+        for name in SHARED_INPUTS:
+            link = child/name
+            other = child/('another_' + name)
+            other.symlink_to(self.root/name)
+            link.unlink()
+            with self.subTest(missing=name), self.assertRaisesRegex(ValueError, 'handoff'):
+                try:
+                    review.artifacts(out)
+                except OSError as ex:
+                    self.fail(f'file access before handoff check: {ex}')
+            link.symlink_to(other)
+            self.assertTrue(link.samefile(self.root/name))
+            with self.subTest(indirect=name), self.assertRaisesRegex(ValueError, 'handoff'):
+                review.artifacts(out)
+            link.unlink()
+            link.symlink_to(self.root/name)
+        self.assertEqual(review.artifacts(out), before)
+        for name in ('..', str(self.root), 'other/batch', None):
+            save(child/'surface.json', dict(parent=name))
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'parent name'):
+                review.artifacts(out)
+
+    def test_unchanged_links_do_not_hide_updated_survey_files(self):
+        import water_review as review
+        import coarse_reader
+        from coreio import X
+        child = self.child()
+        path = child/'surface.json'
+        out = child/'assembly'
+        proof = dict(load(path), code=sha(X/'water_review.py'))
+        save(path, proof)
+        save(out/'water.json', dict(review=proof))
+        receipt = dict(site=child.parent.name, parent=self.root.name, child=child.name, sha='model',
+                       source=sha(path), checker=sha(X/'check_water_review.py'), artifacts=review.artifacts(out))
+        audit = child/'diagnostics/water_checked.json'
+        save(audit, receipt)
+        self.assertEqual(coarse_reader.water_receipts(child, 'model'), (proof, receipt))
+        for key in ('site', 'parent', 'child'):
+            save(audit, dict(receipt, **{key:'another'}))
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'handoff'):
+                coarse_reader.water_receipts(child, 'model')
+        save(audit, receipt)
+        for name in ('depth.json', 'semantic.json', 'undistorted.json', 'dense_plan.json',
+                     'source.json', 'alignment.json', 'masks/binding.json', 'mvs/sparse/images.txt',
+                     'map/water.json', 'map/water.npz', 'models.json', 'matches.json', 'features.json'):
+            f = self.root/name
+            data = f.read_bytes()
+            f.write_bytes(data+b' ')
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                coarse_reader.water_receipts(child, 'model')
+            f.write_bytes(data)
+        self.assertEqual(coarse_reader.water_receipts(child, 'model'), (proof, receipt))
+
+    def test_crop_is_a_real_partition_of_the_input_cloud(self):
+        path = self.root/'geometry/extent.json'
+        extent = load(path)
+        self.fuse(points=38)
+        save(path, dict(extent, points=38, excluded=37))
+        try:
+            consensus.projection_binding(self.root)
+        except ValueError as ex:
+            self.fail(f'valid crop rejected: {ex}')
+        self.fuse()
+        grid = self.root/'map/grid.npz'
+        domain = self.root/'map/domain.json'
+        for crop in (-1, 1):
+            save(path, dict(extent, excluded=crop))
+            np.savez(grid, num=np.array([[0, 1-crop]], 'i'), agree=np.ones((1, 2), 'u2'))
+            save(domain, dict(load(domain), grid=sha(grid)))
+            with self.subTest(crop=crop), self.assertRaisesRegex(ValueError, 'point count'):
+                consensus.projection_binding(self.root)

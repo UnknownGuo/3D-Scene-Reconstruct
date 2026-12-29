@@ -34,6 +34,10 @@ def water_receipts(root, model):
             and audit['checker'] == sha(X/'check_water_review.py')
             and survey['code'] == sha(X/'water_review.py'), 'water audit expired')
     require(audit['sha'] == model and audit['source'] == sha(paths[0]), 'invalid water release')
+    if 'parent' in survey:
+        require(audit.get('site') == root.parent.name and audit.get('child') == root.name
+                and audit.get('parent') == survey['parent'],
+                'wrong water handoff')
     return survey, audit
 
 
@@ -71,6 +75,8 @@ def prepare(key, record, output):
     mapping = load(root/'alignment.json')
     qa = load(root/'assembly/qa.json')
     receipts = water_receipts(root,qa['sha'])
+    if receipts is not None:
+        require('survey' in receipts[1]['artifacts'], 'water handoff requires a mapped survey')
     cfg = load(root/'diagnostics/health.json')
     cloud = load(root/'fusion.json')
     brief = load(U/key/'SOURCE.json')

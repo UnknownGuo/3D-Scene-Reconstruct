@@ -267,6 +267,25 @@ def counts(land, water):
                 disputed=int(np.count_nonzero(water.get('disputed', False))))
 
 
+def _verify_links(parent, child):
+    """All shared inputs come directly from the named parent, including the map."""
+    from scene_pipeline.buildings.handoff import SHARED_INPUTS
+    require(child != parent and child.parent == parent.parent
+            and parent.resolve() == parent and child.resolve() == child, 'invalid water handoff')
+    for name in SHARED_INPUTS:
+        link = child/name
+        require(link.is_symlink() and link.parent/link.readlink() == parent/name
+                and (parent/name).exists(), 'broken water handoff ' + name)
+
+
+def _shared_survey(parent, child):
+    _verify_links(parent, child)
+    binding = water_consensus.projection_binding(child)
+    for name in ('masks/binding.json', 'models.json', 'matches.json', 'features.json'):
+        binding[name] = sha(child/name)
+    return binding
+
+
 def artifacts(out):
     bound = {key:sha(out/key) for key in ('water.npz','water.json','land.npz','materials.npz',
                                           'water_evidence.npz','plane.npz','grid.npz')}
@@ -275,6 +294,18 @@ def artifacts(out):
                  'map/semantic_votes.npz'):
         if (out.parent/name).is_file():
             bound[name] = sha(out.parent/name)
+    root = out.parent
+    if (root/'surface.json').is_file():
+        proof = load(root/'surface.json')
+        if 'parent' in proof:
+            name = proof['parent']
+            require(type(name) is str and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}', name),
+                    'invalid water parent name')
+            parent = root.parent/name
+            # A native W2 plan requires a mapped survey. A detached
+            # ledger can be inspected but cannot acquire this binding.
+            if (parent/'map/domain.json').is_file():
+                bound['survey'] = _shared_survey(parent, root)
     bound['drivers'] = water_consensus.drivers()
     bound['contract'] = sha(X/'SURFACE_REVIEW.md')
     return bound
@@ -502,6 +533,8 @@ def run(root,dest,tag):
                 require_same(expected,written,'written '+name)
         saved = dict(bodies=records, rejected=old['rejected'], cells=stats0['new_water'], review=stats0)
         require(same_record(load(out/'water.json'), saved), 'written water records')
+        if (root/'map/domain.json').is_file():
+            _verify_links(root, dest)
         save(dest/'surface.json',stats0)
         log('scene prepared',stats0['new_water'],'changed anchors retained in',root.name)
 
