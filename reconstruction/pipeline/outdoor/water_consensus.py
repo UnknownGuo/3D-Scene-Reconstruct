@@ -6,7 +6,7 @@ from coreio import *
 from scene_pipeline import calibration
 from scene_pipeline.water_ledger import check_body_ledger
 from scene_pipeline.water_pools import footprint
-from scene_pipeline import water_rays
+from scene_pipeline import water_authorization, water_rays
 
 
 def drivers():
@@ -14,9 +14,55 @@ def drivers():
              'scene_pipeline/water_regions.py', 'scene_pipeline/water_ledger.py',
              'scene_pipeline/water_authorization.py', 'scene_pipeline/water_rays.py',
              'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py', 'water_guard.py',
-             'scene_pipeline/calibration.py', 'scene_pipeline/stereo.py', 'semantic.py',
+             'scene_pipeline/calibration.py', 'scene_pipeline/stereo.py',
+             'scene_pipeline/receipts.py', 'semantic.py',
              'coreio.py', 'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
     return {name: sha(X/name) for name in files}
+
+
+def _survey_domain(root, source, names):
+    """Bind the pixel origin and sampling interval to W1, including equal-size shifts."""
+    metric = load(root/'alignment.json')
+    extent = load(root/'geometry/extent.json')
+    origin = source.get('origin')
+    require(source.get('key') == root.parent.name and metric.get('source') == source['digest']
+            and origin is not None and metric.get('projection') == origin == extent.get('metric'),
+            'water survey extent or reference mismatch')
+    files = source['files']
+    model = {row['name'] for row in files if row['role'] == 'model'}
+    require(len({row['name'] for row in files}) == len(files) and set(names) <= model,
+            'ambiguous modelling frames')
+    path = root/'map/domain.json'
+    require(path.is_file(), 'missing water map domain')
+    domain = load(path)
+    x0, x1, y0, y1 = extent['bounds']
+    size = extent.get('shape')
+    require(domain.get('views') == names and domain.get('extent') == extent['bounds']
+            and extent.get('spacing') == .5 and size == [2*(y1-y0), 2*(x1-x0)]
+            and all(type(n) is int and n > 0 for n in size)
+            and domain.get('total') == size[0]*size[1], 'water grid extent or views mismatch')
+    require(domain.get('grid') == sha(root/'map/grid.npz')
+            and domain.get('plane') == sha(root/'map/plane.npz'), 'stale water map domain')
+    return tuple(size)
+
+
+def _survey_support(root, size, frames):
+    """Reconcile grid occupancy and the semantic pass with the two producers."""
+    path = root/'map/evidence.json'
+    require(path.is_file(), 'missing water vote evidence')
+    votes = load(path)
+    require(votes.get('binding') == sha(root/'semantic.json')
+            and type(votes.get('frames')) is int and votes['frames'] == frames,
+            'water vote source changed')
+    extent = load(root/'geometry/extent.json')
+    total, crop = extent.get('points'), extent.get('excluded')
+    with np.load(root/'map/grid.npz', allow_pickle=False) as archive:
+        grid = {k:archive[k] for k in ('num', 'cnt', 'agree') if k in archive.files}
+    water_authorization.check_density(size, grid)
+    counts = grid['num']
+    require(type(total) is int and type(crop) is int and 0 <= crop < total
+            and total == load(root/'fusion.json')['points']
+            and int(counts.sum(dtype=np.int64)) + crop == total, 'water survey point count changed')
 
 
 def checked_depth(root, *, cameras=None, shape=None):
@@ -36,14 +82,17 @@ def checked_depth(root, *, cameras=None, shape=None):
     require(source['digest'] == fingerprint(source['files']) == plan['source']
             and plan['alignment'] == sha(root/'alignment.json')
             and plan['images'] == sorted(images), 'water survey plan mismatch')
+    extent = _survey_domain(root, source, plan['images'])
+    require((root/'fusion.json').is_file(), 'missing water fusion record')
+    calibration.verify_fusion(root, load(root/'fusion.json'))
+    _survey_support(root, extent, len(plan['images']))
     if cameras is not None:
         rows = frame_index(data['frames'], cameras, 'depth.json')
         for name, frame in cameras.items():
             size = rows[name].get('size')
             require(size == list(frame[-2:]) and all(type(n) is int for n in size),
                     'depth ledger differs from camera')
-        x0, x1, y0, y1 = load(root/'geometry/extent.json')['bounds']
-        require((2*(y1-y0), 2*(x1-x0)) == shape, 'water grid extent mismatch')
+        require(extent == shape, 'water grid extent mismatch')
     return data
 
 
@@ -152,6 +201,9 @@ def bind(root):
     checked_depth(root)
     names=['source.json','semantic.json','depth.json','undistorted.json','dense_plan.json','geometry/extent.json',
            'map/plane.npz','map/water.npz','map/water.json']
+    for record in ('map/domain.json', 'fusion.json', 'map/evidence.json', 'map/semantic_votes.npz'):
+        if (root/record).is_file():
+            names.append(record)
     return {n:sha(root/n)for n in names}
 
 

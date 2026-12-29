@@ -270,6 +270,11 @@ def counts(land, water):
 def artifacts(out):
     bound = {key:sha(out/key) for key in ('water.npz','water.json','land.npz','materials.npz',
                                           'water_evidence.npz','plane.npz','grid.npz')}
+    for name in ('assembly/domain.json', 'geometry/extent.json', 'map/domain.json', 'fusion.json',
+                 'assembly/evidence.json', 'assembly/semantic_votes.npz', 'map/evidence.json',
+                 'map/semantic_votes.npz'):
+        if (out.parent/name).is_file():
+            bound[name] = sha(out.parent/name)
     bound['drivers'] = water_consensus.drivers()
     bound['contract'] = sha(X/'SURFACE_REVIEW.md')
     return bound
@@ -287,6 +292,16 @@ def check_assembly(root):
     base, source = root/'assembly', root/'map'
     for name in ('grid.npz', 'water.npz', 'water.json'):
         require(sha(source/name) == sha(base/name), 'assembly changed ' + name)
+    if (source/'domain.json').is_file():
+        require((base/'domain.json').is_file(), 'missing assembly domain')
+        for name in ('evidence.json', 'semantic_votes.npz'):
+            require((source/name).is_file() and (base/name).is_file()
+                    and sha(source/name) == sha(base/name), 'assembly changed ' + name)
+        mapped, assembled = load(source/'domain.json'), load(base/'domain.json')
+        # The roof correction changes only the stored plane and its provenance.
+        expected = dict(mapped, plane=sha(base/'plane.npz'))
+        require(same_record({k:v for k, v in assembled.items() if k != 'roof_guard'}, expected),
+                'assembly domain changed')
     if sha(source/'plane.npz') == sha(base/'plane.npz'):
         return
     domain = load(base/'domain.json')
