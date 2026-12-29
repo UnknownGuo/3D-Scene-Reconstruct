@@ -230,3 +230,82 @@ class Crests(unittest.TestCase):
                         z[gap] = np.nan
                         p = plane(np.rot90(z, k), good=np.rot90(~gap, k))
                         self.check_grids(p, np.rot90(a+2*b, k), [0., .3], np.rot90(dam & gap, k))
+
+    def test_two_high_shoulders_and_unrelated_dropouts(self):
+        y, x = np.indices((25, 25))
+        for left in (12, 6+y//2, y):
+            for width in (1, 3):
+                a, b = x < left, x >= left+width
+                dam = ~(a | b)
+                hit = dam & (y == 12)
+                for state in ('dry', 'missing', 'remote', 'open', 'alternating'):
+                    h = 0. if state == 'open' else 1.75 if state == 'remote' else .30
+                    high = 4. + .6*(abs(y-12) == 1)
+                    gap = np.zeros_like(dam)
+                    if state == 'remote':
+                        high = 4. + .6*(y == 12)
+                        gap = (y == 12) & ((x == 6) | (x == 9))
+                    if state in ('missing', 'alternating'):
+                        gap = hit
+                    if state == 'alternating':
+                        high = 4. + .8*(y % 2)
+                    data = np.where(dam, high, h*b)
+                    truth = a + 2*b
+                    if state == 'open':
+                        data[hit] = 0.
+                        truth = (~dam | hit).astype(int)
+                    data[gap] = np.nan
+                    for vote in (a | b | hit, None):
+                        with self.subTest(state=state, width=width, n=a.sum(), all=vote is None):
+                            self.check_grids(plane(data, vote, ~gap), truth, [0.] if state == 'open'
+                                             else [0., h], gap & dam)
+
+    def test_w2_gap_between_elevated_sections(self):
+        import water_review as review
+        from test_water_pools import project
+        y, x = np.indices((25, 25))
+        a, b = x < 12, x > 12
+        gap = (x == 12) & (y == 12)
+        no = np.zeros_like(a)
+        for state in ('bump', 'dip', 'alternating', 'low'):
+            with self.subTest(state=state):
+                h = 0. if state == 'low' else .3
+                crest = 4.+(-.6 if state == 'dip' else .6)*(abs(y-12) == 1)
+                if state == 'alternating':
+                    crest = 4.+.8*(y % 2)
+                z = np.where(a | b, h*b, crest)
+                z[gap] = 0. if state == 'low' else np.nan
+                p = plane(z, a, np.isfinite(z))
+                p['v'][gap | b] = [12, 0, 12, 12, 8, 2, 8, 8]
+                w, log = screen(*initial(p), p)
+                check_screen(w, log, p)
+                land = np.where(a, np.nan, 0.).astype('f')
+                mesh = dict(w=w['w'], level=w['level'], ambig=w['un'], src=(~a).astype('u1'),
+                            h=land, a=land, cls=a*6)
+                votes = np.zeros(a.shape+(7,), 'f')
+                grid = dict(num=12+no, agree=12+no, vote=votes)
+                ctx = mesh, w, p, grid, no, no
+                raw, refs = project(ctx)
+                added = gap | b if state == 'low' else no
+                np.testing.assert_array_equal(raw['groups'] > 0, a | added)
+                delta, items = review.classify(*ctx, raw, refs)
+                np.testing.assert_array_equal(delta['add'], added)
+                _, child, _ = review.update(mesh, w, dict(direct=no, reason=no.astype('u1')),
+                                            p, grid, dict(scores=votes), delta)
+                ledger = review.body_records(w, log, child, delta, items, raw['groups'])
+                np.testing.assert_array_equal(child['body'], (a | added).astype(int))
+                np.testing.assert_array_equal(child['level'][a | added], 0.)
+                self.assertEqual(ledger[0]['cells'], int((a | added).sum()))
+
+    def test_missing_water_shoulders_do_not_widen_a_slanted_crest(self):
+        y, x = np.indices((25, 25))
+        rng = np.random.default_rng(404)
+        for width in (1, 3):
+            a, b = x < y, x >= y+width
+            dam = ~(a | b)
+            gaps = (np.random.default_rng(404).random(x.shape) < .4) & ~dam
+            for high in (4.+.6*(abs(y-12) == 1), rng.uniform(3.3, 4.7, x.shape)):
+                for missing in ((dam & (y == 12)), dam & (y == 24), dam & (y == 0)):
+                    z = np.where(dam, high, 1.75*b)
+                    z[gaps | missing] = np.nan
+                    self.check_grids(plane(z, good=np.isfinite(z)), a+2*b, [0., 1.75], missing)
