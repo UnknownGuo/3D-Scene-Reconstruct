@@ -135,6 +135,11 @@ def _location(z, valid, row, h, nominal, previous, width, direction):
         use = valid[row, lo:hi]
         if np.any(z[row, lo:hi][use] < h-ABOVE_M):
             continue
+        # An unsupported sideways shift cannot dodge a measured low.
+        if pos != nominal and not use.any():
+            exact = slice(max(0, nominal), min(cols, nominal+width))
+            if np.all(valid[row, exact] & (z[row, exact] < h-ABOVE_M)):
+                continue
         sides = [c for c in (lo-1, hi) if 0 <= c < cols]
         if any(valid[row, c] and z[row, c] >= h-ABOVE_M for c in sides):
             continue
@@ -149,7 +154,7 @@ def _location(z, valid, row, h, nominal, previous, width, direction):
         return pos, lo, hi, sides
 
 
-def _follow(x, width, h, valid, z, coverage, flank):
+def _follow(x, width, h, valid, z, coverage, flank, opening):
     line = _straight_end(x)
     if line is None:
         return
@@ -161,6 +166,13 @@ def _follow(x, width, h, valid, z, coverage, flank):
         nominal = (centre + 2*row*rise + run) // (2*run)
         loc = _location(z, valid, row, h, nominal, previous, width, direction)
         if loc is None:
+            # Preserve a measured opening spanning the full section.
+            # The one-cell flanks are alternative digital steps, so
+            # they cannot also be inferred as continuations here.
+            if 0 <= nominal and nominal+width <= z.shape[1]:
+                strip = slice(nominal, nominal+width)
+                if (valid[row, strip] & (z[row, strip] < h-ABOVE_M)).all():
+                    opening[row, max(0, nominal-1):nominal+width+1] = True
             break
         previous, lo, hi, sides = loc
         use = valid[row, lo:hi]
@@ -200,7 +212,7 @@ def _spans(peaks):
                 yield rows, x+cols.start, width
 
 
-def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None):
+def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None, opening=None):
     """Return voids and flanks. Add verified high returns to measured_cuts.
 
     An absolute change along a sustained strip is acceptable with
@@ -209,6 +221,8 @@ def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None):
     """
     coverage = np.zeros_like(valid)
     flank = np.zeros_like(valid)
+    if opening is None:
+        opening = np.zeros_like(valid)
     if not peaks.any() or valid.all():
         return coverage, flank
     for rows, x, width in _spans(peaks):
@@ -224,7 +238,7 @@ def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None):
             flank[row, max(0, col-SPAN):col] = True
             flank[row, col+width:col+width+SPAN] = True
         for step, sl in ((1, slice(rows.stop, None)), (-1, slice(rows.start))):
-            _follow(x[::step], width, h, *(a[sl][::step] for a in (valid, z, coverage, flank)))
+            _follow(x[::step], width, h, *(a[sl][::step] for a in (valid, z, coverage, flank, opening)))
     if measured_cuts is not None:
         measured_cuts |= coverage & valid
     return coverage & ~valid, flank
@@ -349,6 +363,12 @@ def _terrace(z, valid):
     return valid & (up | down[:, ::-1]) & (z > np.maximum(left, right[:, ::-1]) + ABOVE_M)
 
 
+def _floor(z, valid):
+    near = nd.minimum_filter(np.where(valid, z, np.inf),
+                             footprint=nd.generate_binary_structure(2, 1))
+    return valid & (z <= near+ABOVE_M)
+
+
 def _troughs(trough, chain, area, valid, z, min_cells):
     """Support small basins by measured area as well as longitudinal span.
 
@@ -366,6 +386,11 @@ def _troughs(trough, chain, area, valid, z, min_cells):
                 dst[1:] |= src[:-1] & link
                 dst[:-1] |= src[1:] & link
             trough &= domain | known
+    # A local saddle may look like a transverse trough, even when
+    # it drains immediately through a lower measured face.
+    floor = _floor(z, valid)
+    trough &= floor
+    chain &= floor
     labels, _ = nd.label(trough)
     viable = trough & (np.bincount(labels.ravel())[labels] >= min_cells)
     # Even a subminimum channel must be counted as a fragment, not
@@ -421,9 +446,7 @@ def _basin_floor(reference, ridge, z, valid, wet, min_cells):
         return reference
     # Take the entire measured floor at a turn. A trough can change
     # axis in a corner where neither complete cross section exists.
-    floor = nd.minimum_filter(np.where(valid, z, np.inf),
-                              footprint=nd.generate_binary_structure(2, 1))
-    bottom = wet & valid & ~ridge & (z <= floor+ABOVE_M)
+    bottom = wet & ~ridge & _floor(z, valid)
     # Unsupported cells can separate two observed parts of a
     # narrow turn. Only allow the same unresolved pass as the physical
     # grid, and never treat it as an extra measured return.
@@ -588,6 +611,27 @@ def _dry_continuation(dry, measured, z):
     return nd.binary_propagation(touch, mask=dry)
 
 
+def _hole(measured, valid):
+    """Connect two sections across one absent return on a sustained ridge.
+
+    Prefer the same column, then a diagonal whose midpoint is unique.
+    Only consider both digital phases if neither is established.
+    """
+    gap = np.zeros_like(valid)
+    if valid.all() or len(valid) < 3 or not measured.any():
+        return gap
+    upper, lower = measured[:-2], measured[2:]
+    mid = gap[1:-1]
+    mid[:] = upper & lower
+    cross = (upper[:, :-2] & lower[:, 2:]) | (lower[:, :-2] & upper[:, 2:])
+    mid[:, 1:-1] |= cross & ~nd.maximum_filter1d(mid, 3, axis=1)[:, 1:-1]
+    neighbours = nd.maximum_filter1d(measured, 3, axis=1)
+    step = (neighbours[:-2] & lower) | (neighbours[2:] & upper)
+    mid |= step & ~nd.maximum_filter1d(mid, 3, axis=1)
+    gap &= ~valid & ~neighbours
+    return gap & _sustained(gap | measured)
+
+
 def crest_cuts(area, valid, z, min_cells):
     """Combine both orientations before deciding on a missing flank."""
     row, strong = _relief(z, valid)
@@ -596,12 +640,32 @@ def crest_cuts(area, valid, z, min_cells):
     peaks = row | col.T
     measured = witnessed.copy()
     high, ridge = _crest(z, valid), _crest(z.T, valid.T)
-    straight, flank = _strip_ends(peaks | high, valid, z, witnessed, measured_cuts=measured)
-    end, side = _strip_ends(peaks.T | ridge, valid.T, z.T, witnessed.T, measured_cuts=measured.T)
+    opening = np.zeros_like(valid)
+    straight, flank = _strip_ends(peaks | high, valid, z, witnessed,
+                                  measured_cuts=measured, opening=opening)
+    end, side = _strip_ends(peaks.T | ridge, valid.T, z.T, witnessed.T,
+                            measured_cuts=measured.T, opening=opening.T)
+    # Do not move an opening onto the end of an independently
+    # observed straight crest, even when the next return is absent.
+    for line, holes, known in ((high, opening, valid), (ridge, opening.T, valid.T)):
+        if len(line) > EDGE_CELLS:
+            for step in (1, -1):
+                run = line[::step]
+                n = len(run)-EDGE_CELLS
+                aligned = np.logical_and.reduce([run[i:i+n] for i in range(EDGE_CELLS)])
+                # A measured low on the far side ends this column.
+                # A void or a second high cross section does not.
+                aligned[:-1] &= (line | ~known)[::step][EDGE_CELLS+1:]
+                holes[::step][EDGE_CELLS:] &= ~aligned
     gap = straight | end.T
     top, low, arc, long_arc = _profiles(high, valid, z, measured, strong)
     peak, dip, turn, long_turn = _profiles(ridge, valid.T, z.T, measured.T, other)
-    possible = ~(flank | side.T)
+    vlink = _hole(strong, valid) & ~nd.maximum_filter1d(gap, 3, axis=1)
+    hlink = _hole(other, valid.T) & ~nd.maximum_filter1d(gap.T, 3, axis=1)
+    top |= vlink & ~opening
+    peak |= hlink & ~opening.T
+    gap &= ~opening
+    possible = ~(flank | side.T | opening)
     local = measured | gap | ((arc | turn.T) & possible)
     # A higher bank on both sides stands between this trough and
     # any lower ground further away. Do not cross it for a shoulder.
@@ -609,11 +673,21 @@ def crest_cuts(area, valid, z, min_cells):
     viable, valley, reference = _troughs(area & (low | dip.T), chain, area, valid, z, min_cells)
     rim = nd.binary_dilation(viable) & ~reference & (high | ridge.T)
     corner = _corner_void(top | (rim & high), peak.T | (rim & ridge.T), z, valid)
-    complete = top | peak.T | rim | corner
+    complete = (top | peak.T | rim | corner) & (valid | ~opening)
     # Include supported steps at a crossing. Protect measured local
     # basins before considering the shared top between two raised arms.
     joint = _junctions(top & valid, z, valid) | _junctions(peak & valid.T, z.T, valid.T).T
     basin = _basin_floor(low | dip.T, complete | (local & ~valid), z, valid, area, min_cells)
+    if basin.any():
+        # A measured rim with a missing outer shoulder must touch a
+        # supported floor and stand above every nearby measured basin.
+        tall = nd.maximum_filter(np.where(basin, z, -np.inf), 2*EDGE_CELLS+1)
+        complete |= area & peaks & nd.binary_dilation(basin) & (z > tall+ABOVE_M)
+        # A pair of measured trough cells in the same direction
+        # supports the floor through a single missing return here.
+        floor = basin & valley
+        for cuts, bridge, bank in ((complete, vlink, floor), (complete.T, hlink, floor.T)):
+            cuts[1:-1] &= ~(bridge[1:-1] & bank[:-2] & bank[2:])
     surface = complete | (((local & ~valley) | joint) & ~basin)
     cut = area & (surface | _interior_tops(surface & valid, z, valid))
     sustained = cut & ~valid & (gap | long_arc | long_turn.T | corner)
