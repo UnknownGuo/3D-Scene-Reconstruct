@@ -29,6 +29,8 @@ def screen(codes,log0,p):
                 'invalid shore sectors ' + str(idx))
         level_evidence = (shore.size >= 3 and np.ptp(shore) <= SHORE_SPAN_M
                           and np.all(np.abs(shore - entry['level']) < SHORE_CONTACT_M))
+        if entry['source'] == 'inferred' and (shore.size or 'inside_support' in entry):
+            require(level_evidence, 'invalid stable shore ' + str(idx))
         both=int(double.sum())>=max(4,int(np.ceil(.15*entry['cells'])))
         record.update(coincident=int(double.sum()),consistent_shore=bool(level_evidence))
         if entry['source']=='temporary' and not (level_evidence or both):

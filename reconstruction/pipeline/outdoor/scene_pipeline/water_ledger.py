@@ -12,7 +12,10 @@ SHORE_SPAN_M = 0.45
 
 def check_body_ledger(water, records, total, stage):
     """Check JSON records against the grid without allocating up to the largest ID."""
-    body, level, wet = water['body'], water['level'], water['w'] > 0
+    body, level, code = water['body'], water['level'], water['w']
+    require(code.ndim == 2 and code.dtype.kind in 'iu' and np.isin(code, [0, 2, 4]).all(),
+            stage + ' invalid water code')
+    wet = code > 0
     require(body.shape == level.shape == wet.shape and body.dtype.kind in 'iu',
             stage + ' water grid shape or ID type')
     require((body >= 0).all() and np.array_equal(body > 0, wet),
@@ -35,6 +38,19 @@ def check_body_ledger(water, records, total, stage):
         require(by_id[key]['cells'] == count, stage + ' water cell count ' + str(key))
     # The producer stores a float level per body in JSON and casts it into the grid.
     require(level.dtype.kind == 'f', stage + ' water level dtype')
+    require(np.isnan(level[~wet]).all(), stage + ' dry water level')
+    codes = code[wet]
+    if keys:
+        low = np.full(len(keys), 4, dtype='u1')
+        high = np.zeros(len(keys), dtype='u1')
+        np.minimum.at(low, inverse.ravel(), codes)
+        np.maximum.at(high, inverse.ravel(), codes)
+        require(np.array_equal(low, high), stage + ' mixed water codes')
+        for key, value in zip(keys, low.tolist()):
+            record = by_id[key]
+            if 'source' in record:
+                require(record['source'] == ('inferred' if value == 2 else 'temporary'),
+                        stage + ' water source mismatch ' + str(key))
     heights = np.array([by_id[key]['level'] for key in keys], dtype=level.dtype)
     z = level[wet]
     require(np.isfinite(z).all() and np.array_equal(z, heights[inverse.ravel()]),

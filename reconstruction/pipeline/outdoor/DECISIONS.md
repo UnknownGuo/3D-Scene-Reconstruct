@@ -183,3 +183,9 @@
 [COLMAP 数据库格式](https://colmap.github.io/database.html#keypoints-and-descriptors)及 [4.2.1 版读入器](https://github.com/colmap/colmap/blob/4.2.1/src/colmap/scene/database_sqlite.cc)（BSD-3-Clause）允许关键点 2、4、6 列，每项 float32 占 4 字节。本流程的 [SIFT](https://github.com/colmap/colmap/blob/4.2.1/src/colmap/feature/types.h) 类型为 0，描述子固定 128 个 uint8。本机原生提取有纹理图 692 行分别为 16608 和 88576 字节，空白图两表零行均为 NULL。只针对既有提取器，不推及其他特征类型。
 
 比较用 [SQLite typeof 与 length](https://www.sqlite.org/lang_corefunc.html#length)（公有领域）加查布局，及在当前 Python 逐行取出的字节上检查类型和长度（PSF）。采用后者。原来已读全行做摘要，增加每帧常数次校验，不额外扫描数据库。空 BLOB 或 NULL 只对零行合法。空或截短的正行数据曾在 SQLite 完整性正常时获得回执并进入匹配入口，修改后首发与重试均在签发前拒绝。历史 446 帧只读复核计数一致。结构检查无法判断字节数相同而首签前语义已损坏的任意内容。
+
+### CP03.1 · W1 初始水域记录 [通用规则]
+
+冻结版先发编号再扣坝，干坝两边共用高度。编号若混合稳定与暂定格，后续无法逐池核对。先恢复封存实验的账表防线。只允许干地码 0 且水位为空，水格码 2 或 4，逐号核对类别、来源和水位。对有岸段记录或新支持字段的稳定池验证既有岸段约束。旧版无岸段的锁定记录继续可读。未改变复核写回、扇区数或双证据比例。合成反例先失败，记录修复后 52 项通过。
+
+[四邻域标记](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.label.html)与[稀疏无向分量](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.connected_components.html)均可使用项目已有的 [SciPy，BSD-3-Clause](https://github.com/scipy/scipy/blob/main/LICENSE.txt)。前者用掩膜直接分区，后者要显式建边，适于独立的禁跨边。当前输入仅有栅格，采用前者，后者可作独立核查。普通[开运算](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_opening.html)会侵蚀实证窄口。[标记分水岭](https://scikit-image.org/docs/stable/auto_examples/segmentation/plot_watershed.html)需要可靠种子并引入竞争边界，额外标定易把相通水面切开，本轮不引入（[scikit-image 许可清单](https://github.com/scikit-image/scikit-image/blob/main/LICENSE.txt)，主体 BSD-3-Clause）。三版封存实验中，前两版额外制造 46、2 处内部干区，第三版恢复原数但误投与真开口仍会丢失整池。后续以全量同源重放复核。
