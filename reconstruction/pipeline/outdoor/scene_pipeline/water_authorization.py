@@ -45,9 +45,13 @@ def check_camera_counts(plane, grid, registered):
     require(v.shape == shape+(8,) and v.dtype == np.uint16 and (v <= registered).all(),
             'parent votes exceed registered views')
     total, hidden, seen, near, wet, conflict, first, second = np.moveaxis(v, -1, 0)
+    # Parent detectors include positive returns on conflicted frames,
+    # unlike the W2 projection. Every source hit is in one of these
+    # two disjoint sets and every wet frame has at least one source.
+    classified = wet.astype(np.int32) + conflict
     require(np.array_equal(total, hidden.astype(np.int32)+seen)
-            and (near <= seen).all() and (wet.astype(np.int32)+conflict <= seen).all()
-            and (first <= seen).all() and (second <= seen).all()
+            and (near <= seen).all() and (classified <= seen).all()
+            and (first <= classified).all() and (second <= classified).all()
             and (wet <= first.astype(np.int32)+second).all(),
             'inconsistent parent vote counts')
 

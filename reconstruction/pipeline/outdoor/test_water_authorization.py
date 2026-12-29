@@ -560,3 +560,42 @@ class Densities(unittest.TestCase):
         cnt[0, 7] = 11
         with self.assertRaisesRegex(ValueError, 'exceeds depth views'):
             review.auth.check_measurements(p, dict(g, cnt=cnt))
+
+    def test_parent_classifications_must_be_realisable_frame_by_frame(self):
+        from itertools import product
+        from scene_pipeline.water_authorization import check_camera_counts
+        from scene_pipeline.water_shores import review_candidate
+
+        blank = np.zeros((1, 1), int)
+        grid = dict(num=blank, agree=blank)
+
+        def check(n, row):
+            votes = np.array([[[n, 0, n, 0, *row]]], 'u2')
+            check_camera_counts(dict(good=blank > 0, v=votes), grid, n)
+            return bool(review_candidate(votes)[0, 0])
+
+        # Rebuild the parent's rule from individual binary detections.
+        # Unlike the W2 vote, each positive source can coexist with a clash.
+        states = [(int((a or b) and not bad), bad, a, b)
+                  for a, b, bad in product(range(2), repeat=3)]
+        possible = {(0, 0, 0, 0)}
+        for n in range(1, 5):
+            possible = {tuple(x+y for x, y in zip(prev, frame))
+                        for prev in possible for frame in states}
+            for row in product(range(n+1), repeat=4):
+                if row in possible:
+                    check(n, row)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'parent vote counts'):
+                        check(n, row)
+
+        # One impossible extra detection would authorize the next column.
+        self.assertFalse(check(14, (7, 2, 9, 0)))
+        self.assertTrue(check(14, (8, 2, 10, 0)))
+        self.assertTrue(check(14, (7, 2, 7, 9)))
+        for row in ((7, 2, 10, 0), (7, 2, 7, 10)):
+            with self.assertRaises(ValueError):
+                check(14, row)
+        self.assertTrue(check(65534, (65532, 2, 65534, 65534)))
+        with self.assertRaises(ValueError):
+            check(65534, (65533, 2, 65534, 65534))
