@@ -850,3 +850,16 @@ class Crests(unittest.TestCase):
                 p['v'][~(wet | tip)] = [8, 0, 8, 8, 0, 0, 0, 0]
                 expected = np.where(floor, 4, outside)*(wet | tip)
                 self.check_grids(p, expected, [0., 0., 0., 4.], np.zeros_like(tip))
+
+    def test_remote_missing_height_does_not_turn_a_measured_opening_into_a_gap(self):
+        from scene_pipeline.water_crests import _corner_void
+        y, x = np.indices((7, 7))
+        upright = (x == 3) & (y < 3)
+        across = (y == 3) & (x < 3)
+        high = 6.*(upright | across)
+        valid = (x != 6) | (y != 6)
+        for k in range(4):
+            observed = [np.rot90(a, k) for a in (upright, across, high, valid)]
+            if k % 2:
+                observed[:2] = observed[1::-1]
+            self.assertFalse(_corner_void(*observed).any())
