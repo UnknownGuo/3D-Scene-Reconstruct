@@ -55,3 +55,52 @@ def check_body_ledger(water, records, total, stage):
     z = level[wet]
     require(np.isfinite(z).all() and np.array_equal(z, heights[inverse.ravel()]),
             stage + ' mixed water levels')
+
+
+# Versioned W1 provenance. Index zero means no W1 rejection, even for a
+# later disputed body. The independent barrier field remains authoritative.
+REASONS = ('', 'elevated barrier', 'unknown crest gap', 'inconsistent level',
+           'small component', 'no interior height support', 'non-finite level',
+           'no remaining interior height support', 'shore conflicts with sparse interior')
+BARRIER_REASONS = ('elevated barrier', 'unknown crest gap', 'inconsistent level')
+PARTITION_VERSION = 2
+
+
+def partition_schema():
+    return dict(version=PARTITION_VERSION, reasons=list(REASONS))
+
+
+def check_partition(water, report, candidate):
+    """Validate W1 history before screening or re-screening. Never upgrade an old file."""
+    if not ({'rejection', 'initial_body'} & water.keys() or 'partition' in report):
+        return {}
+    require(report.get('partition') == partition_schema()
+            and {'initial_body', 'rejection', 'barrier'} <= water.keys(),
+            'incomplete W1 partition')
+    ids, reasons = water['initial_body'], water['rejection']
+    require(ids.shape == reasons.shape == candidate.shape and ids.dtype == np.int32
+            and (ids >= 0).all() and reasons.dtype == np.uint8 and (reasons < len(REASONS)).all(),
+            'invalid W1 history grids')
+    wet = water['w'] > 0
+    disputed = water.get('disputed', np.zeros_like(wet))
+    require(np.array_equal(ids > 0, wet | disputed) and np.array_equal(ids[wet], water['body'][wet])
+            and np.array_equal(reasons > 0, candidate & (ids == 0))
+            and not ((ids > 0) & ~candidate).any(), 'W1 disposition mismatch')
+    veto = np.isin(reasons, [REASONS.index(name) for name in BARRIER_REASONS])
+    require(np.array_equal(veto, water['barrier']) and report.get('blocked') == int(veto.sum())
+            and report.get('candidates') == int(candidate.sum()), 'W1 rejection or candidate drift')
+    counts = np.bincount(reasons.ravel(), minlength=len(REASONS))
+    counts[0] = 0
+    lost, sizes = np.unique(ids[disputed], return_counts=True)
+    pending = dict(zip(lost.tolist(), sizes.tolist()))
+    for row in report['rejected']:
+        why = row.get('reason')
+        size = row.get('cells')
+        require(type(size) is int and size > 0, 'invalid W1 rejection count')
+        if why in REASONS[1:]:
+            counts[REASONS.index(why)] -= size
+        else:
+            require(why == 'no corroborated water or opposing shores'
+                    and pending.pop(row.get('id'), None) == size, 'disputed body mismatch')
+    require(not counts.any() and not pending, 'incomplete W1 dispositions')
+    return dict(partition=partition_schema(), candidates=report['candidates'], blocked=report['blocked'])

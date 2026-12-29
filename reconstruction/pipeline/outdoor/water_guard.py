@@ -3,7 +3,7 @@ keep the rejected masks, and never remove measured ground solely because of one 
 from continuity import *
 import continuity
 from scipy import ndimage as nd
-from scene_pipeline.water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M, check_body_ledger
+from scene_pipeline.water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M, check_body_ledger, check_partition
 from scene_pipeline.water_regions import EDGE_CELLS, MIN_STABLE_SUPPORT, MODEL_SHARE, initial_water, voted_water
 from scene_pipeline.water_shores import MIN_GROUPS, shore_evidence, visible_dry
 
@@ -20,6 +20,7 @@ def screen(codes,log0,p):
             and log0.get('before', log0['cells']) == log0['cells'] + int(previous.sum()),
             'invalid disputed water history')
     candidate = voted_water(p['v'])
+    history = check_partition(codes, log0, candidate)
     measured = p['good'] & np.isfinite(p['z'])
     exterior = ~candidate & (codes['w'] == 0)
     if 'barrier' in codes:
@@ -105,8 +106,13 @@ def screen(codes,log0,p):
     require(np.all(ans['w'][prior]==2) and np.array_equal(ans['level'][prior],codes['level'][prior]),'previous stable water changed')
     total = int((ans['w'] > 0).sum())
     check_body_ledger(ans, records, total, 'after screen')
-    return ans, dict(bodies=records, rejected=log0['rejected'] + weak, cells=total,
-                     disputed_cells=int(ans['disputed'].sum()), before=log0.get('before', log0['cells']))
+    receipt = dict(bodies=records, rejected=log0['rejected'] + weak, cells=total,
+                   disputed_cells=int(ans['disputed'].sum()), before=log0.get('before', log0['cells']),
+                   **history)
+    check_partition(ans, receipt, candidate)
+    return ans, receipt
+
+
 def copy_inputs(root,newroot):
     require(root!=newroot and not (newroot/'freeze.json').exists() and not (newroot/'evaluation').exists(),'invalid new run')
     require((root/'assembly/qa.json').exists(),'missing first assembly')

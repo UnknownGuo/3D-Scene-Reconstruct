@@ -7,7 +7,7 @@ from scipy import ndimage as nd
 
 from coreio import require, stats
 from .water_crests import ABOVE_M, EDGE_CELLS, crest_cuts
-from .water_ledger import check_body_ledger
+from .water_ledger import REASONS, SHORE_CONTACT_M, check_body_ledger, check_partition, partition_schema
 from .water_shores import shore_evidence, visible_dry
 
 # Existing votes.water limits in metres / cells. Distances are on the half-metre grid.
@@ -155,6 +155,87 @@ def voted_water(votes):
             & (occ <= np.maximum(seen, 2)) & ((sam >= 2) | (ade >= 2)))
 
 
+def _dry_margin(use, dry, accessible):
+    """The visible neighbouring ground is context, never a water reading."""
+    return nd.binary_dilation(use, CROSS, iterations=EDGE_CELLS, mask=accessible) & dry
+
+
+def _bank_limited(near, adjacent):
+    """Count measured inliers spanning visible margins at the proposed cap.
+
+    This is an eligibility check on the proposed height support. The
+    separate, stronger shore test still controls confidence after clipping.
+    """
+    for samples, banks in ((near, adjacent), (near.T, adjacent.T)):
+        runs = np.diff(np.pad(samples.astype(np.int8), ((0, 0), (1, 1))), axis=1)
+        y, x = np.nonzero(runs > 0)
+        end = np.nonzero(runs < 0)[1]
+        valid = (x > 0) & (end < samples.shape[1])
+        y, x, end = y[valid], x[valid], end[valid]
+        spans = banks[y, x-1] & banks[y, end]
+        if spans.sum() >= MIN_TARGETS:
+            return True
+    return False
+
+
+def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
+    """Find one centre for clipping. Do not pull a supported pool up to its dry bank."""
+    centre = np.median(z[inside])
+    ceiling = np.percentile(z[edge], EDGE_PERCENTILE) if edge.any() else centre
+    targets = inside & (np.abs(z-ceiling) < SUPPORT_M)
+    at_slope = (nd.binary_dilation(use, CROSS) & profiles).any()
+    base = ceiling
+    if inside.sum() >= MIN_TARGETS and (targets.sum() < MIN_TARGETS or at_slope or ceiling >= centre):
+        base = centre
+        targets = inside & (np.abs(z-base) < SUPPORT_M)
+    h = float(np.median(z[targets])) if targets.sum() >= MIN_TARGETS else float(base)
+    # A centre above both observed banks can lie between two groups.
+    # Only interior samples provide a replacement. The lower group must
+    # reach the actual margin of this pool, not just a low inland patch.
+    bounded = False
+    if edge.any() and h > ceiling+ABOVE_M:
+        near = inside & (z <= ceiling+ABOVE_M) & (np.abs(z-ceiling) < SUPPORT_M)
+        banks = dry & (np.abs(z-ceiling) < SHORE_CONTACT_M)
+        if (near.sum() >= MIN_TARGETS and _bank_limited(near, banks)
+                and shore_evidence(use, dry, z, ceiling, accessible, valid)[0]['pairs']):
+            h = float(np.median(z[near]))
+            targets = near
+            bounded = True
+    return h, targets, bounded
+
+
+def _retained_level(values):
+    """Constrained L1 estimate from the fixed retained observations only.
+
+    A retained return z bounds the level to [z-ABOVE_M, z+BELOW_M].
+    Intersect these intervals to account for asymmetric censoring. Do
+    not let one extreme shift the median by more than the observed MAD.
+    An unsupported fit remains provisional and never triggers another cut.
+    """
+    centre = float(np.median(values))
+    mad = float(np.median(np.abs(values-centre)))
+    low = float(values.max())-ABOVE_M
+    high = float(values.min())+BELOW_M
+    fit = float(np.clip(centre, low, high))
+    conflict = low > high or abs(fit-centre) > mad
+    if conflict:
+        fit = centre
+    # Store a level on the accepted side of a tight bound also after the
+    # float32 grid conversion. This changes no physical tolerance.
+    # The finite, representable proposal bounded every input above.
+    stored = np.float32(fit)
+    if not conflict and (float(stored) < low or float(stored) > high):
+        toward = np.float32(np.inf if float(stored) < low else -np.inf)
+        other = float(np.nextafter(stored, toward))
+        if low <= other <= high:
+            fit = other
+    actual = float(np.float32(fit))
+    outside = int(np.count_nonzero((values > actual+ABOVE_M) | (values < actual-BELOW_M)))
+    evidence = dict(kind='interior_grid', observations=int(values.size),
+                    median_m=centre, mad_m=mad, outside=outside, conflict=bool(conflict or outside))
+    return fit, evidence
+
+
 def initial_water(p):
     """Evaluate every surviving component after each removal, including its own level."""
     good, heights, votes = p['good'], p['z'], p['v']
@@ -171,10 +252,14 @@ def initial_water(p):
     level = np.full(wet.shape, np.nan, 'f')
     body = np.zeros(wet.shape, 'i')
     records, rejected = [], []
+    rejection = np.zeros(wet.shape, 'u1')
 
-    def reject(area, why):
+    def reject(area, why, region=Ellipsis):
         size = int(area.sum())
         if size:
+            target = rejection[region]
+            require(not target[area].any(), 'duplicate W1 rejection')
+            target[area] = REASONS.index(why)
             rejected.append(dict(cells=size, reason=why))
 
     reject(blocked & measured, 'elevated barrier')
@@ -184,47 +269,40 @@ def initial_water(p):
         origin, local = pending.popleft()
         n = int(local.sum())
         if n < MIN_CELLS:
-            reject(local, 'small component')
+            bounds = tuple(slice(a, a+m) for a, m in zip(origin, local.shape))
+            reject(local, 'small component', bounds)
             continue
         box, use = _window(origin, local, wet.shape)
         z, valid = heights[box].astype(float), measured[box]
         inside = use & valid
         # Never borrow a neighbouring pool or a cut crest as independent shore.
         accessible = use | ~candidate[box]
-        edge = nd.binary_dilation(use, CROSS, iterations=EDGE_CELLS, mask=accessible)
-        edge &= ~use & valid
         if not inside.any():
-            reject(use, 'non-finite level' if (use & good[box]).any() else 'no interior height support')
+            why = 'non-finite level' if (use & good[box]).any() else 'no interior height support'
+            reject(use, why, box)
             continue
-        base = np.percentile(z[edge], EDGE_PERCENTILE) if edge.any() else np.median(z[inside])
-        targets = inside & (np.abs(z-base) < SUPPORT_M)
-        # A dry crest may be the only exterior sample. Its height cannot
-        # replace a supported interior. On a continuing slope the window is
-        # asymmetric, so centre it on this pool's own observations as well.
-        at_slope = (nd.binary_dilation(use, CROSS) & profiles[box]).any()
-        if inside.sum() >= MIN_TARGETS and (targets.sum() < MIN_TARGETS or at_slope):
-            base = np.median(z[inside])
-            targets = inside & (np.abs(z-base) < SUPPORT_M)
-        h = float(np.median(z[targets])) if targets.sum() >= MIN_TARGETS else float(base)
+        dry = visible_dry(valid, candidate[box], votes[box])
+        edge = _dry_margin(use, dry, accessible)
+        h, targets, bounded = _proposal(use, inside, edge, z, profiles[box], dry, accessible, valid)
         if not (np.isfinite(h) and abs(h) <= float(np.finfo(level.dtype).max)):
-            reject(use, 'non-finite level')
+            reject(use, 'non-finite level', box)
             continue
         remove = inside & ((z > h+ABOVE_M) | (z < h-BELOW_M))
         if remove.any():
-            reject(remove, 'inconsistent level')
+            reject(remove, 'inconsistent level', box)
             blocked[box] |= remove
-            # Only a split requires new levels. Repeatedly clipping one noisy
-            # surface would shift the median and progressively erode the shoreline.
+            # A true split restarts selection per piece. A surviving single
+            # piece keeps its mask and has its level refitted once below.
             use &= ~remove
             n = int(use.sum())
             if n < MIN_CELLS:
-                reject(use, 'small component')
+                reject(use, 'small component', box)
                 continue
             parts, count = nd.label(use, CROSS)
             if count > 1:
                 sizes = np.bincount(parts.ravel())
                 small = use & (sizes[parts] < MIN_CELLS)
-                reject(small, 'small component')
+                reject(small, 'small component', box)
                 use &= ~small
                 n = int(use.sum())
                 if not n:
@@ -233,7 +311,7 @@ def initial_water(p):
                     pending.extend(components(use, tuple(s.start for s in box)))
                     continue
             if not (inside & use).any():
-                reject(use, 'no remaining interior height support')
+                reject(use, 'no remaining interior height support', box)
                 continue
             targets &= use
         # An external percentile cannot by itself establish a water
@@ -242,12 +320,18 @@ def initial_water(p):
         if targets.sum() < MIN_TARGETS and edge.any():
             centre = np.median(z[inside & use])
             if not targets.any() or abs(h-centre) > ABOVE_M:
-                reject(use, 'shore conflicts with sparse interior')
+                reject(use, 'shore conflicts with sparse interior', box)
                 continue
-        dry = visible_dry(valid, candidate[box], votes[box])
-        shore, sectors = shore_evidence(use, dry, z, h, use | ~candidate[box], valid)
+        # Always derive the signed level from measured survivors. Neither
+        # excluded points nor their count may vote for this value.
+        h, fit = _retained_level(z[inside & use])
+        fit['bank_bound_used'] = bounded
+        targets = inside & use & (np.abs(z-h) < SUPPORT_M)
+        accessible = use | ~candidate[box]
+        edge = _dry_margin(use, dry, accessible)
+        shore, sectors = shore_evidence(use, dry, z, h, accessible, valid)
         first, second = sam[box][use] >= 2, ade[box][use] >= 2
-        stable = bool(shore['pairs']
+        stable = bool(shore['pairs'] and not fit['conflict']
                       and targets.sum() >= MIN_STABLE_SUPPORT
                       and first.mean() > MODEL_SHARE and second.mean() > MODEL_SHARE)
         key = len(records) + 1
@@ -257,12 +341,14 @@ def initial_water(p):
         records.append(dict(id=key, level=h, cells=n, source='inferred' if stable else 'temporary',
                             shore=shore, sectors=sectors, sam2=int(first.sum()), ade2=int(second.sum()),
                             positive_views=stats(wet[box][use]), inside_support=int(targets.sum()),
-                            edge_support=int(edge.sum())))
+                            edge_support=int(edge.sum()), height_fit=fit))
     un = (wet >= 1) & (wet*3 >= seen) & ~measured & (code == 0)
-    data = dict(w=code, body=body, level=level, un=un, barrier=blocked)
+    data = dict(w=code, body=body, level=level, un=un, barrier=blocked,
+                initial_body=body.copy(), rejection=rejection)
     report = dict(bodies=records, rejected=rejected, cells=int((code > 0).sum()),
-                  candidates=int(candidate.sum()), blocked=int(blocked.sum()))
+                  candidates=int(candidate.sum()), blocked=int(blocked.sum()), partition=partition_schema())
     require(report['cells'] + sum(r['cells'] for r in rejected) == report['candidates'],
             'water candidate accounting')
+    check_partition(data, report, candidate)
     check_body_ledger(data, records, report['cells'], 'initial')
     return data, report
