@@ -79,10 +79,11 @@ def verify_maps(root, names):
 
 def verify_completed(root):
     """Reopen a managed stage without launching a solver or replacing any receipts."""
-    names, _, _ = verify_dense_inputs(root)
+    names, metric, sparse = verify_dense_inputs(root)
     verify_images(root, names)
     verify_maps(root, names)
     verify_fusion(root, load(root / "fusion.json"))
+    return metric, sparse
 
 
 def run(root,maxdim=1440,numsrc=10,steps=3,samples=12):

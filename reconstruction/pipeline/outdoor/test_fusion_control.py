@@ -949,3 +949,44 @@ class FusionHandoff(unittest.TestCase):
                         freeze.unlink()
             finally:
                 self.assertTrue(case.doCleanups())
+
+    def test_freeze_binds_all_dense_inputs_on_both_paths(self):
+        import dense
+        import lock_scene
+        for mapped in (False, True):
+            case = FusionScope()
+            try:
+                case.setUp()
+                run = case.managed_geometry(mapped=mapped)
+                root = case.root
+                release_files(root)
+                marker = root / "freeze.json"
+                original = lock_scene.lock(root)
+                name = case.fixture.names[0]
+                for rel, reason in (("sparse/images.bin", "calibration"),
+                                    ("images/" + name, "changed image"),
+                                    ("stereo/depth_maps/" + name + ".geometric.bin", "depth_maps"),
+                                    ("stereo/normal_maps/" + name + ".geometric.bin", "normal_maps")):
+                    path = root / "mvs" / rel
+                    content = path.read_bytes()
+                    path.write_bytes(content + b"drift")
+                    with self.subTest(mapped=mapped, rel=rel):
+                        try:
+                            with self.assertRaisesRegex(ValueError, reason):
+                                dense.verify_completed(root)
+                            with self.subTest(mode="existing"), self.assertRaisesRegex(ValueError, reason):
+                                lock_scene.verify(root)
+                            self.assertEqual(load(marker), original)
+                            marker.unlink()
+                            with self.subTest(mode="first"), self.assertRaisesRegex(ValueError, reason):
+                                lock_scene.lock(root)
+                            self.assertFalse(marker.exists())
+                        finally:
+                            marker.unlink(missing_ok=True)
+                            path.write_bytes(content)
+                            save(marker, original)
+                        self.assertEqual(lock_scene.verify(root), original)
+                marker.unlink()
+                self.assertEqual(run(), 0)
+            finally:
+                self.assertTrue(case.doCleanups())
