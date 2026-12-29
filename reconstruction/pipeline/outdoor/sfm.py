@@ -2,7 +2,7 @@ from ingest import *
 import shutil
 from tempfile import TemporaryDirectory
 import pycolmap as pc
-from cameragroups import extract_new, verify_features
+from cameragroups import extract_new, image_groups, verify_features
 from scipy.spatial import cKDTree
 from scene_pipeline.match_store import (
     feature_digest, local_output, match_counts, require_unsigned, require_unpublished,
@@ -97,6 +97,12 @@ def extract(root,src):
             record = load(path)
             require(isinstance(record, dict) and record.get("source") == src["digest"], "stale output")
             prior[name] = record
+    # Preflight signs the source, not the transient feature receipt. Either
+    # workflow marker still distinguishes a managed batch from standalone SfM.
+    managed = os.path.lexists(root / "workflow.json") or os.path.lexists(root / "receipts/intrinsics.json")
+    by_group = managed and len(image_groups(seq)) > 1
+    if by_group and "features" in prior:
+        require(prior["features"].get("camera") == "grouped", "wrong managed intrinsics mode")
     match_receipt = prior.get("matches")
     if "models" in prior:
         return read_sparse(root, src["digest"])[0]
@@ -107,7 +113,7 @@ def extract(root,src):
         verify_features(db, seq, prior["features"])
     t0=time.time()
     if "features" not in prior:
-        features = extract_new(db, photos, seq)
+        features = extract_new(db, photos, seq, by_group=by_group)
         save(root / "features.json", dict(features, source=src["digest"], sec=time.time()-t0))
     if match_receipt is None:
         require_unsigned(db)
