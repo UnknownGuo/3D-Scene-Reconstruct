@@ -63,6 +63,22 @@ def _survey_support(root, size, frames):
             and int(counts.sum(dtype=np.int64)) + crop == total, 'water survey point count changed')
 
 
+def _replay_frames(root, images, depth):
+    """Verify files used in the vote, without decoding the models again."""
+    from semantic import signed_frames, sidecar
+    batch, masks = signed_frames(root, images)
+    depths = frame_index(depth['frames'], images, 'depth.json')
+    for name, row in masks.items():
+        require(Path(name).name == name, 'invalid water camera name')
+        mask = root/'masks'/(Path(name).stem+'.npz')
+        surface = root/'mvs/stereo/depth_maps'/(name+'.geometric.bin')
+        sidecar(mask, name, batch['source'], images[name], row['sha256'])
+        require(mask.is_file() and not mask.is_symlink() and sha(mask) == row['sha256'],
+                'water mask changed ' + name)
+        require(surface.is_file() and not surface.is_symlink() and sha(surface) == depths[name]['z_sha'],
+                'water depth changed ' + name)
+
+
 def checked_depth(root, *, cameras=None, shape=None):
     """A staged depth ledger can be checked before the cameras arrive.
 
@@ -85,7 +101,9 @@ def checked_depth(root, *, cameras=None, shape=None):
     calibration.verify_fusion(root, load(root/'fusion.json'))
     _survey_support(root, extent, len(plan['images']))
     water_survey.verify(root, load(root/'map/domain.json'))
-    if cameras is not None:
+    if cameras is None:
+        _replay_frames(root, images, data)
+    else:
         rows = frame_index(data['frames'], cameras, 'depth.json')
         for name, frame in cameras.items():
             size = rows[name].get('size')

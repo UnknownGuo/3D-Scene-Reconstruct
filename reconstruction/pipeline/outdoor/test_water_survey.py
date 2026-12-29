@@ -350,7 +350,17 @@ class Survey(unittest.TestCase):
         save(base/'qa.json', dict(errors=[], sha=sha(base/'Scene.blend')))
         input_links(self.root, child)
         shutil.copytree(base, child/'assembly')
-        save(child/'surface.json', dict(parent=self.root.name))
+        import water_review
+        record = self.root/'observations'
+        self.enterContext(patch.object(water_review, '_observation_dir', return_value=record))
+        save(record/'record.json', dict(site='test'))
+        (record/'observation.npz').touch()
+        for name in ('built.npy', 'solids.npz', 'inventory.json'):
+            (base/name).touch()
+            (child/'assembly'/name).touch()
+        save(child/'surface.json', dict(parent=self.root.name, tag='views',
+                                        record=sha(record/'record.json'),
+                                        inputs=water_review.parent_inputs(self.root, 'views')))
         return child
 
     def test_the_child_must_keep_every_original_link(self):
@@ -832,3 +842,131 @@ class Survey(unittest.TestCase):
         with patch.object(observation.pc, 'Reconstruction', side_effect=expired):
             with self.assertRaisesRegex(ValueError, 'stale camera inputs'):
                 Scene(self.root)
+
+    def test_signed_frames_must_still_belong_to_the_measurement(self):
+        root = self.root
+        binding = root/'masks/binding.json'
+        valid = load(binding)
+        for wrong in (dict(names={'other.jpg':'other'}), dict(valid, method='unrelated')):
+            save(binding, wrong)
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, 'semantic cache'):
+                consensus.projection_binding(root)
+        save(binding, valid)
+        mask = root/'masks/view.npz'
+        note = mask.with_suffix('.npz.receipt.json')
+        record = load(note)
+        save(note, dict(record, sha256='other'))
+        with self.assertRaisesRegex(ValueError, 'mask receipt'):
+            consensus.projection_binding(root)
+        save(note, record)
+        initial = consensus.projection_binding(root)
+        for file in (mask, self.depth):
+            before = file.read_bytes()
+            file.unlink()
+            with self.subTest(file=file), self.assertRaisesRegex(ValueError, 'water (mask|depth)'):
+                consensus.projection_binding(root)
+            file.write_bytes(before[:-1] + bytes([before[-1] ^ 1]))
+            with self.subTest(file=file), self.assertRaisesRegex(ValueError, 'water (mask|depth)'):
+                consensus.projection_binding(root)
+            copy = self.root/'copy'
+            copy.write_bytes(before)
+            file.unlink()
+            file.symlink_to(copy)
+            with self.subTest(file=file), self.assertRaisesRegex(ValueError, 'water (mask|depth)'):
+                consensus.projection_binding(root)
+            file.unlink()
+            copy.replace(file)
+            self.assertEqual(consensus.projection_binding(root), initial)
+
+    def test_local_receipt_cannot_enter_the_scene_index_without_its_survey(self):
+        import coarse_reader as reader
+        import shutil
+        import water_review
+        from coreio import X
+        key = self.root.parent.name
+        source = load(self.root/'source.json')
+        save(self.root/'source.json', dict(source, resolutions=['24x16']))
+        save(self.root/'models.json', dict(source=source['digest'], total=1, registered=1))
+        self.grid()
+        child = self.child()
+        base = child/'assembly'
+        work = self.root/'test_index'
+        for script in ('water_review.py', 'check_water_review.py'):
+            work.mkdir(exist_ok=True)
+            shutil.copyfile(X/script, work/script)
+        save(work/key/'SOURCE.json', dict(sha256='archive', count=1, license='CC BY 4.0'))
+        save(work/'sources.json', {key:['synthetic', '', '', '', 'archive', '', 'synthetic']})
+        cloud = load(child/'fusion.json')
+        proof = work/'checks'/key/'point01'
+        save(proof/'quality.json', dict(cloud=cloud['cloud'], points=1,
+                                        summary=dict(registered=1), view=dict(points=1, excluded=0)))
+        for path in (proof/'support.png', base/'scene.png', base/'overhead.png',
+                     base/'Scene0.png', child/'diagnostics/source.png'):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        model = sha(base/'Scene.blend')
+        save(base/'qa.json', dict(sha=model, errors=[], size=0))
+        health = dict(sha=model, registered=1, unused=0, layers={'0':1, '1':2}, visible=0,
+                      ref=0, camera_fit=dict(xyz=0), area_m2=1, fill_share=0, source=0,
+                      candidates=[], step_gt1=0, no_nearby_anchor=0, wheel_gt20cm=0,
+                      missing_contacts=0, unclassified_active=0, water=1, water_provisional=1)
+        save(child/'diagnostics/health.json', health)
+        page = work/'reading/view/场景检查.html'
+        page.parent.mkdir(parents=True)
+        page.write_text('const SC={"scene":"' + model + '","full":1,"engineer":2,"faces":4}')
+        surface = child/'surface.json'
+        survey = dict(load(surface), code=sha(X/'water_review.py'), new_water=1,
+                      added=1, returned_bed=0, former_ground=0, shifted=0, direct_preserved=0,
+                      old_disputed=0, new_disputed=0, old_ambiguous=1, new_ambiguous=0,
+                      detail=[dict(add=1, minimum_directions=3)])
+        save(surface, survey)
+        save(base/'water.json', dict(review=survey))
+        record = dict(batch=child.name, folder='view', existing=True, caption='test')
+
+        def sign():
+            audit = dict(site=key, parent=self.root.name, child=child.name, sha=model,
+                         provisional=1, checker=sha(X/'check_water_review.py'),
+                         source=sha(surface), artifacts=water_review.artifacts(base))
+            save(child/'diagnostics/water_checked.json', audit)
+            self.assertEqual(reader.water_receipts(child, model), (survey, audit))
+            return audit
+
+        with patch.multiple(reader, X=work, U=work, path_for=lambda *_:child):
+            self.assertIn('survey', sign()['artifacts'])
+            scene = reader.prepare(key, record, work/'valid')
+            self.assertEqual(scene['review']['added'], 1)
+            (self.root/'map/domain.json').unlink()
+            self.assertNotIn('survey', sign()['artifacts'])
+            with self.assertRaisesRegex(ValueError, 'mapped survey'):
+                reader.prepare(key, record, work/'invalid')
+            self.assertFalse((work/'invalid').exists())
+
+    def test_evidence_and_protection_layers_expire_independently(self):
+        import water_review
+        child = self.child()
+        proof = load(child/'surface.json')
+        expected = {'built.npy', 'inventory.json', 'solids.npz', 'grid.npz', 'plane.npz',
+                    'evidence.json', 'domain.json', 'semantic_votes.npz'}
+        primary = {'land.npz', 'materials.npz', 'water.npz', 'water.json', 'Scene.blend'}
+        self.assertEqual(set(proof['inputs']['parent']), expected | primary)
+        self.assertEqual(set(proof['inputs']), {'version', 'parent', 'record', 'rays'})
+        out = child/'assembly'
+        verified = water_review.artifacts(out)
+        for root, names, reason in [(self.root/'assembly', expected | primary, 'parent assembly'),
+                                    (out, expected, 'changed water input'),
+                                    (self.root/'observations', ['record.json', 'observation.npz'], 'evidence')]:
+            for name in sorted(names):
+                path = root/name
+                obj = path.read_bytes()
+                path.write_bytes(obj+b' ')
+                with self.subTest(batch=root, layer=name), self.assertRaisesRegex(ValueError, reason):
+                    water_review.artifacts(out)
+                path.write_bytes(obj)
+        for wrong in (dict(parent=self.root.name), dict(proof, tag=False),
+                      dict(proof, record='stale'), dict(proof, inputs=None),
+                      dict(proof, inputs=dict(proof['inputs'], version=True))):
+            save(child/'surface.json', wrong)
+            with self.assertRaisesRegex(ValueError, 'evidence'):
+                water_review.artifacts(out)
+        save(child/'surface.json', proof)
+        self.assertEqual(water_review.artifacts(out), verified)

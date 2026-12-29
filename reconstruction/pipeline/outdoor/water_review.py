@@ -267,6 +267,36 @@ def counts(land, water):
                 disputed=int(np.count_nonzero(water.get('disputed', False))))
 
 
+# Terrain and occupants can legitimately change after a projection.
+# Lock the state used by this write, not the earlier schedule.
+SHARED_LAYERS = ('built.npy', 'inventory.json', 'solids.npz', 'plane.npz',
+                 'grid.npz', 'domain.json', 'semantic_votes.npz', 'evidence.json')
+
+
+def _observation_dir(root, tag):
+    path_for(root.parent.name, tag)
+    where = X/'checks'/root.parent.name/tag
+    require(where.resolve() == where, 'invalid evidence path')
+    return where
+
+
+def parent_inputs(root, tag):
+    where = _observation_dir(root, tag)
+    layers = (*SHARED_LAYERS, 'land.npz', 'materials.npz', 'water.npz', 'water.json', 'Scene.blend')
+    return dict(version=1, parent={k:sha(root/'assembly'/k) for k in layers},
+                record=sha(where/'record.json'), rays=sha(where/'observation.npz'))
+
+
+def _verify_inputs(parent, out, proof):
+    require(type(proof.get('tag')) is str and type(proof.get('record')) is str,
+            'missing water evidence identity')
+    current = parent_inputs(parent, proof['tag'])
+    require(current['record'] == proof['record'] and same_record(current, proof.get('inputs')),
+            'water evidence or parent assembly changed')
+    for name in SHARED_LAYERS:
+        require(sha(out/name) == current['parent'][name], 'changed water input ' + name)
+
+
 def _verify_links(parent, child):
     """All shared inputs come directly from the named parent, including the map."""
     from scene_pipeline.buildings.handoff import SHARED_INPUTS
@@ -306,6 +336,7 @@ def artifacts(out):
             # ledger can be inspected but cannot acquire this binding.
             if (parent/'map/domain.json').is_file():
                 bound['survey'] = _shared_survey(parent, root)
+                _verify_inputs(parent, out, proof)
     bound['drivers'] = water_consensus.drivers()
     bound['contract'] = sha(X/'SURFACE_REVIEW.md')
     return bound
@@ -406,13 +437,11 @@ def check_projection(root, raw, index, *, preview=False):
 
 
 def provenance(root,tag,for_write=True):
-    path_for(root.parent.name,tag)
-    where=X/'checks'/root.parent.name/tag
-    require(where.resolve()==where,'invalid evidence path')
+    where = _observation_dir(root, tag)
     index=load(where/'record.json')
     origin=path_for(root.parent.name,index['run'])
     require(index['site']==root.parent.name and water_consensus.projection_binding(origin)==index['binding']
-            and water_consensus.projection_binding(root)==index['binding'],'sources changed')
+            and (origin==root or water_consensus.projection_binding(root)==index['binding']),'sources changed')
     require(sha(where/'observation.npz')==index['data'] and sha(water_consensus.__file__)==index['driver']
             and index.get('drivers')==water_consensus.drivers(),'projection changed')
     require(index['contract']==sha(X/'SURFACE_REVIEW.md'),'protocol drift')
@@ -489,6 +518,8 @@ def plan(root,tag,for_write=False):
 def run(root,dest,tag):
     require(not dest.exists(),'new output directory required')
     mutable(dest)
+    mapped = (root/'map/domain.json').is_file()
+    inputs = parent_inputs(root, tag) if mapped else None
     changes,items,ref,parts,raw=plan(root,tag,for_write=True)
     base=root/'assembly'
     a,w,p,g,mat=parts
@@ -518,6 +549,8 @@ def run(root,dest,tag):
                     added=int(primary.sum()),returned_bed=int(bed.sum()),shifted=int(changes['adjust'].sum()),
                     former_ground=int(changes['prior_anchor'].sum()),retained_ground=int(np.isin(aft['src'],[1,3]).sum()),
                     direct_preserved=int(covered['direct'].sum()),evidence=sha(out/'water_evidence.npz'))
+        if mapped:
+            stats0['inputs'] = inputs
         require(stats0['new_water'] == stats0['old_water']+stats0['added']-stats0['returned_bed']
                 and stats0['old_disputed'] == stats0['new_disputed'], 'water balance')
         save(out/'water.json',dict(bodies=records,rejected=old['rejected'],cells=stats0['new_water'],review=stats0))
@@ -533,8 +566,12 @@ def run(root,dest,tag):
                 require_same(expected,written,'written '+name)
         saved = dict(bodies=records, rejected=old['rejected'], cells=stats0['new_water'], review=stats0)
         require(same_record(load(out/'water.json'), saved), 'written water records')
-        if (root/'map/domain.json').is_file():
+        if mapped:
             _verify_links(root, dest)
+            _verify_inputs(root, out, stats0)
+            index = load(_observation_dir(root, tag)/'record.json')
+            require(water_consensus.projection_binding(root) == index['binding'],
+                    'water observations changed during write')
         save(dest/'surface.json',stats0)
         log('scene prepared',stats0['new_water'],'changed anchors retained in',root.name)
 
