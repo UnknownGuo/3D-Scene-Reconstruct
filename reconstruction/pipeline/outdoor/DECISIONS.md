@@ -157,3 +157,5 @@
 - **BLAS 提示 [运行环境]**。基于 CP02 同代码真实 CPU 求解，原输出与保留原输出的诊断两组各 20、32 对进程，分别 1/40 和 1/64 见到 `Bad memory unallocation`，警告均在 OMP 设 1 的组。每次 12 个测试通过、注册 13/13。跟踪命中的那一次，格式串来自 PyCOLMAP 4.2.1 的原生扩展，在穷举配对开始之后、配对结束之前打印。扩展报告 BLAS 线程数 1。对照 [OpenBLAS 分配器](https://github.com/OpenMathLib/OpenBLAS/blob/v0.3.31/driver/others/memory.c#L2939-L2988)和[并发调用说明](https://www.openmathlib.org/OpenBLAS/docs/faq/)（BSD-3-Clause），线程数为 1 不能证明并发调用安全。上游版本仅供比对，未确认内嵌库编译选项或根因。
 - 方案一是维持运行时 BLAS 线程限制，用 [threadpoolctl](https://github.com/joblib/threadpoolctl#known-limitations)（BSD-3-Clause）和扩展自身线程查询相互核对，后者可发现前者未单列的库。方案二是减少 [COLMAP](https://github.com/colmap/colmap/blob/main/src/pycolmap/feature/matching.cc)（BSD-3-Clause）的匹配工作线程。同一份特征库只读留底，按轮交换顺序跑 36 对独立副本。单工人与十工人均 36/36 完整性检查通过，每次 78/78，均未复现警告。单工人用时中位数 3.359 秒、十工人 0.909 秒，原始匹配和几何内点逐对内容摘要种类分别 1/1 与 3/34。保留生产配置，未屏蔽告警。并行差异、提示和数值有效性分别记录，不能据此宣布根治或认定损坏。
 - **独评缺项 [验证环境]**。沿用既有编译入口、固定模板和解释器。旧安装目录的光栅库缺少 `raster_camera`，隔离留存后按当前源文件重建。原缺 7 个 RC5、8 个 V5p、2 个粗模方法只走固定离线命令，基线只读。评审交互环境仅看只读代码、测试产物和日志。
+
+- **T1-a / T1-b [通用规则]**。目标网格必须真实变化，无关网格需保持。校验器预期异常退出 4，其他非零码即使诊断文本相同也不合格。两个细分条件单独变异在旧用例未被发现。补充正式反例，保留原断言和外部程序实跑，不更改生产逻辑。

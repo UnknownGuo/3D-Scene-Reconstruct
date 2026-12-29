@@ -49,7 +49,8 @@ class ReleaseGuards(unittest.TestCase):
             save(folder / "blend_check.json", {"max_vertex_m": 0})
             (rt / "meshes").mkdir()
             for obj in ("First", "Second", "Oak", "Elm"):
-                changed = promoted and (obj == "First" or (obj == "Oak" and fault == "mesh"))
+                changed = promoted and ((obj == "First" and fault != "stale_first") or
+                                        (obj == "Oak" and fault == "mesh"))
                 (rt / "meshes" / (obj + ".ply")).write_bytes(b"new" if changed else b"base")
             return folder
 
@@ -60,7 +61,7 @@ class ReleaseGuards(unittest.TestCase):
                     return CompletedProcess(cmd, 0)
                 if fault == "stale_scale_report":
                     save(cmd[-1] / "blend_check.json", {})
-                code = 0 if fault == "scale_status" else 4
+                code = {"scale_status": 0, "other_status": 1}.get(fault, 4)
                 error = "different error" if fault == "scale_reason" else "vertex displacement"
                 return CompletedProcess(cmd, code, "", error)
             rt, report = cmd[-2:]
@@ -102,7 +103,8 @@ class ReleaseGuards(unittest.TestCase):
         for reason, faults in (
             ("terrain-only scope changed", ("terrain_status", "terrain_family", "terrain_removed",
                                             "terrain_remaining")),
-            ("evidence-only scale drift accepted", ("scale_status", "scale_reason", "stale_scale_report")),
+            ("evidence-only scale drift accepted", ("scale_status", "other_status",
+                                                   "scale_reason", "stale_scale_report")),
         ):
             for fault in faults:
                 with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, reason):
@@ -118,6 +120,10 @@ class ReleaseGuards(unittest.TestCase):
         ):
             with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, reason):
                 self.exercise(fault)
+
+    def test_updated_mesh_must_really_change(self):
+        with self.assertRaisesRegex(ValueError, "unexpected mesh change: First"):
+            self.exercise("stale_first")
 
     def test_empty_family_requires_specific_failure(self):
         for fault in ("empty_status", "empty_reason", "stale_family_report"):
