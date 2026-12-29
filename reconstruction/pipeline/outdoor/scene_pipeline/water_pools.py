@@ -57,6 +57,12 @@ def footprint(plane, water, *, audit=None, protected=None):
     levels = np.full(wet.shape, np.nan, 'f')
     records, skipped = [], []
     contested = np.zeros_like(wet)
+    def reachable(start, h):
+        eligible = free
+        if 'good' in plane:
+            eligible = free & ~incompatible(plane, h)
+        return nd.binary_propagation(start, CROSS, mask=start | eligible) & eligible
+
     for key in np.unique(owners[wet]).tolist():
         seed = owners == key
         n = int(seed.sum())
@@ -67,13 +73,10 @@ def footprint(plane, water, *, audit=None, protected=None):
             continue
         code = len(records) + 1
         h = float(heights[0])
-        eligible = free
-        if 'good' in plane:
-            eligible = free & ~incompatible(plane, h)
         # Track competing claims before selecting any additions. Processing
         # order must not decide which pool receives an ambiguous channel.
         start = seed & ~blocked
-        reach = nd.binary_propagation(start, CROSS, mask=start | eligible) & eligible
+        reach = reachable(start, h)
         contested |= reach & (assigned > 0)
         assigned[seed | reach] = code
         records.append(dict(id=code, seed=n, initial=[key], level=h,
@@ -90,9 +93,15 @@ def footprint(plane, water, *, audit=None, protected=None):
             origin = (owners == ref['initial'][0]) & ~blocked
             if not origin.any():
                 continue
+            # A nearer but unreachable marker cannot spend another
+            # component's observation budget. Recompute instead of storing
+            # a full grid per body for the uncommon overlap case.
+            claim = contested & reachable(origin, ref['level'])
+            if not claim.any():
+                continue
             dist = nd.distance_transform_cdt(~origin, metric='taxicab')
-            closer = contested & (dist < best)
-            ties |= contested & (dist == best)
+            closer = claim & (dist < best)
+            ties |= claim & (dist == best)
             ties[closer] = False
             assigned[closer] = ref['id']
             best[closer] = dist[closer]

@@ -250,6 +250,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(len(refs),3)
         self.assertFalse(groups[:,8].any())
         self.assertEqual(refs[2]['support'],36)
+        self.assertEqual([r['support'] for r in refs],[48,48,36])
 
     def test_reject_relocated_disputes_and_stale_observed_interior(self):
         from test_water_regions import initial, plane
@@ -267,3 +268,40 @@ class EvidenceTests(unittest.TestCase):
         p['v'][:,:6,4:6] = [0,8]
         with self.assertRaises(ValueError):
             review.check_screen(water,ledger,p)
+
+    def test_unreachable_pool_cannot_steal_an_observation_slot(self):
+        from test_water_regions import initial, plane
+        from water_guard import screen
+        y,x = np.indices((13,25))
+        seed = (y < 6) & ((x < 6) | (x >= 19))
+        for third in (False,True):
+            p = plane(np.full(x.shape,2.), seed | (third & (y>=7) & (x>=9) & (x<15)))
+            p['v'][(y<6) & ~seed] = [12,0,12,12,10,2,10,10]
+            for k in range(4):
+                with self.subTest(third=third, rotation=k):
+                    q = {n:np.rot90(v,k) for n,v in p.items()}
+                    w,doc = initial(q)
+                    w,doc = screen(w,doc,q)
+                    review.check_screen(w,doc,q)
+                    a = dict(w=w['w'],level=w['level'],src=(w['w']==0).astype('u1'),ambig=w['un'])
+                    road = np.rot90((x==12)&(y<6),k)
+                    grid = dict(num=road*0+12,agree=road*0+12)
+                    parts = a,w,q,grid,road,road&False
+                    raw,proof = project(parts)
+                    delta,rows = review.classify(*parts,raw,proof)
+                    self.assertEqual(sorted(row['add'] for row in rows), [0,36,36] if third else [36,36])
+                    expected = np.rot90((y<6)&~seed&(x!=12),k)
+                    np.testing.assert_array_equal(delta['add'], expected)
+
+    def test_replay_checks_inherited_observation_fields(self):
+        from test_water_regions import initial, plane
+        from water_guard import screen
+        p = plane(np.full((12,12),2.))
+        w,ledger = screen(*initial(p),p)
+        review.check_screen(w,ledger,p)
+        for field,bad in [('inside_support',1000000),('coincident',9999),
+                          ('shore',dict(banks=2,pairs=1)),('sectors',[2.]*4)]:
+            with self.subTest(field=field):
+                record = dict(ledger['bodies'][0],**{field:bad})
+                with self.assertRaises(ValueError):
+                    review.check_screen(w,dict(ledger,bodies=[record]),p)
