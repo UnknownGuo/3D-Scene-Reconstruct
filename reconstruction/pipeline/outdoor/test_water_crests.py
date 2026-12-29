@@ -863,3 +863,32 @@ class Crests(unittest.TestCase):
             if k % 2:
                 observed[:2] = observed[1::-1]
             self.assertFalse(_corner_void(*observed).any())
+
+    def test_missing_flanks_do_not_make_a_high_saddle_part_of_the_pool_floor(self):
+        for k in range(4):
+            y, x = np.rot90(np.indices((25, 25)), k, axes=(1, 2))
+            for both in (False, True):
+                for vote_ridge in (False, True):
+                    with self.subTest(k=k, sides=both, votes=vote_ridge):
+                        dam = x == 12
+                        saddle = dam & (y == 12)
+                        higher = dam & (abs(y-12) == 1)
+                        missing = (y == 12) & ((x == 11) | ((x == 13) & both))
+                        z = np.where(dam, 4.+.6*higher, 1.75*(x > 12))
+                        z[missing] = np.nan
+                        votes = (~dam | saddle) | vote_ridge
+                        p = plane(z, votes, ~missing)
+                        self.check_grids(p, (x < 12)+2*(x > 12), [0., 1.75], np.zeros_like(dam))
+
+    def test_inferred_floor_gap_cannot_connect_different_measured_heights(self):
+        from scene_pipeline.water_crests import _basin_floor
+        y, x = np.indices((10, 25))
+        target = (x == 12) & (y == 4)
+        water = (x < 11) | target
+        water[4, 11] = True
+        valid = water.copy()
+        valid[4, 11] = False
+        floor = water & valid
+        for h in (0., .46, .48, 1.75):
+            actual = _basin_floor(target, ~water, h*target, valid, water, 24)
+            np.testing.assert_array_equal(actual, floor & (h <= .46))

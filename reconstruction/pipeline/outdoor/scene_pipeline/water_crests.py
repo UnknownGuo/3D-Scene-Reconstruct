@@ -427,7 +427,13 @@ def _basin_floor(reference, ridge, z, valid, wet, min_cells):
     # grid, and never treat it as an extra measured return.
     gap = wet & ~ridge & ~valid
     if gap.any():
-        gap &= nd.convolve(bottom.astype(np.int8), nd.generate_binary_structure(2, 1), mode='constant') >= 2
+        faces = nd.generate_binary_structure(2, 1)
+        gap &= nd.convolve(bottom.astype(np.int8), faces, mode='constant') >= 2
+        # A missing flank must not let an elevated saddle borrow a
+        # neighbouring floor. Apply the measured step limit to all its contacts.
+        lo = nd.minimum_filter(np.where(bottom, z, np.inf), footprint=faces)
+        hi = nd.maximum_filter(np.where(bottom, z, -np.inf), footprint=faces)
+        gap &= hi-lo <= ABOVE_M
     area, n = nd.label(bottom | gap)
     witnessed = np.bincount(area[reference], minlength=n+1) > 0
     enough = np.bincount(area[bottom], minlength=n+1) >= min_cells
