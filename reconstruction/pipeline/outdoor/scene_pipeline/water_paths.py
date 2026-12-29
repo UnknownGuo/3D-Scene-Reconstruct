@@ -75,24 +75,50 @@ def _reach(start, void, price, width=1):
     return distance, cost
 
 
-def _isolated(section):
-    """Corroborate a one-row gap with two real cross sections.
+def _ahead(track, width):
+    """Sections strictly to the right within one possible step."""
+    result = np.zeros_like(track)
+    for offset in range(1, width+1):
+        result[:, :-offset] |= track[:, offset:]
+    return result
 
-    Require a centred, crossing or consistently turning pair. Two high
-    cells on just one side of a missing flank are not a turn by themselves.
+
+def _isolated(section, width=1):
+    """Require real, aligned, crossing or continuing sections on both sides.
+
+    Two peaks displaced to the same side cannot establish a turn without
+    a measured continuation farther out on each arm.
     """
-    near = nd.maximum_filter1d(section, 3, axis=1)
+    near = nd.maximum_filter1d(section, 2*width+1, axis=1)
     both = np.zeros_like(section)
     both[1:-1] = near[:-2] & near[2:]
     middle = np.zeros_like(section)
     middle[1:-1] = section[:-2] | section[2:]
-    middle[1:-1, 1:-1] |= ((section[:-2, :-2] & section[2:, 2:])
-                           | (section[:-2, 2:] & section[2:, :-2]))
+    right = _ahead(section, width)
+    left = _ahead(section[:, ::-1], width)[:, ::-1]
+    middle[1:-1] |= (left[:-2] & right[2:]) | (right[:-2] & left[2:])
     for step in (1, -1):
         track = section[:, ::step]
-        middle[2:-2, ::step][:, :-2] |= (track[1:-3, 1:-1] & track[3:-1, 1:-1]
-                                         & track[:-4, 2:] & track[4:, 2:])
+        further = right if step == 1 else left[:, ::-1]
+        upper = _ahead(track[1:-3] & further[:-4], width)
+        lower = _ahead(track[3:-1] & further[4:], width)
+        middle[2:-2, ::step] |= upper & lower
     return both & middle
+
+
+def _anchored(anchor, exact, width):
+    """Carry support from a sustained measured arm along the section path."""
+    result = np.zeros_like(anchor)
+    if not anchor.any():
+        return result
+    for step in (1, -1):
+        front = anchor[::step]
+        for i in range(1, min(SPAN+1, len(front))):
+            front = exact[::step][i:] & nd.maximum_filter1d(front[:-1], 2*width+1, axis=1)
+            if not front.any():
+                break
+            result[::step][i:] |= front
+    return result
 
 
 def _flanks(void, valid, width):
@@ -111,7 +137,7 @@ def _links(section, start, void, seen, price, width=1):
     stable = _sustained(start | void, width)
     span = forward + back
     links = (forward > 0) & (back > 0) & (span <= SPAN+1) & stable
-    links &= (span > 2) | (seen & _isolated(section))
+    links &= (span > 2) | (seen & _isolated(section, width))
     # A final missing row can only continue a sustained crest one step.
     for end, distance in ((0, back), (-1, forward)):
         links[end] |= seen[end] & stable[end] & (distance[end] == 1)
@@ -155,9 +181,9 @@ def missing_ridge(peaks, known, valid, current, z):
     # measured chain spanning the two shore radii with a shared centre,
     # within longitudinal and transverse reach of the proposed gap.
     evidence = _sustained(peaks, required=2*EDGE_CELLS-1)
-    if not evidence.any():
+    if not evidence.any() and not _sustained(peaks, SPAN, 2*EDGE_CELLS-1).any():
         return cut
-    supported = nd.maximum_filter(evidence, (2*SPAN+1, 2*EDGE_CELLS+1))
+    nearby = nd.maximum_filter(evidence, (2*SPAN+1, 2*EDGE_CELLS+1))
     held = _starts(peaks | known)
     # A sampled ridge on the last column has only one visible drop.
     # Such tips still need the same longitudinal path as inner sections.
@@ -201,15 +227,31 @@ def missing_ridge(peaks, known, valid, current, z):
             continue
         seen = _flanks(void, valid, width)
         path = _links(observed, start, void, seen, fresh*_CELL_COST)
+        exact = (absent_width == width) & void
         if width > 1:
             # A steep bend may move more than one column. Accept it only
             # if the entire absent section has exactly the observed width.
             # Two such runs can shift by their width and still touch at
             # the corner. A larger shift would create a through path.
-            exact = (absent_width == width) & void
             if (exact & ~path).any():
                 path |= _links(observed, start, exact, seen & exact, fresh*_CELL_COST*width, width)
         path |= _above_opening(observed, seen, flat)
+        # Support of an interval must be invariant to which end is
+        # called its start. For larger shifts carry evidence along
+        # the actual path instead of increasing the search radius.
+        supported = nearby
+        if width > 1:
+            supported = nearby.copy()
+            supported[:, :1-width] &= nearby[:, width-1:]
+        if ((seen & exact & ~path) | (path & exact & ~supported)).any():
+            anchor = _sustained(observed, width, 2*EDGE_CELLS-1)
+            # A sharp turn can put both ends on one side. In that
+            # case require two individually sustained measured arms
+            # and a complete missing section with visible flanks.
+            near = nd.maximum_filter1d(anchor, 2*width+1, axis=1)
+            path[1:-1] |= near[:-2] & near[2:] & exact[1:-1] & seen[1:-1]
+            if width > 1:
+                supported |= _anchored(anchor, exact, width)
         path &= supported
         cut |= path
         for j in range(1, width):
