@@ -82,17 +82,33 @@ def _above_water(ridge, area, measured, z):
     # The minimum-area rule is applied after the veto. A tiny isolated
     # outlier cannot establish a reference level for a neighbouring crest.
     medians[np.bincount(parts.ravel(), minlength=count+1) < MIN_CELLS] = -np.inf
-    # Follow each continuous run all the way to its wet endpoints. A
-    # one-cell filter would leave a fictitious peak inside a wide opening.
-    bank = np.full(z.shape, -np.inf)
-    for path, labels, levels in ((ridge, parts, bank), (ridge.T, parts.T, bank.T)):
+    # A wet endpoint normally vetoes a crest at its own level, even
+    # across a wide opening. It cannot speak through a measured higher
+    # ridge for a different arm with two verified low shoulders.
+    reached = np.zeros_like(ridge)
+    veto = np.zeros_like(ridge)
+    paired = np.zeros_like(ridge)
+    for path, groups, height, known, visible, water, relief in (
+            (ridge, parts, z, measured, reached, veto, paired),
+            (ridge.T, parts.T, z.T, measured.T, reached.T, veto.T, paired.T)):
+        along = np.arange(path.shape[1])
+        both = path.copy()
+        heights = np.where(known, height, np.inf)
         for step in (1, -1):
             scan = path[:, ::step]
-            index = np.maximum.accumulate(np.where(scan, 0, np.arange(scan.shape[1])), axis=1)
-            ref = np.take_along_axis(labels[:, ::step], index, axis=1)
-            view = levels[:, ::step]
-            np.maximum(view, medians[ref], out=view)
-    return ridge & (~measured | (z > bank + ABOVE_M))
+            view = height[:, ::step]
+            index = np.maximum.accumulate(np.where(scan, 0, along), axis=1)
+            ref = medians[np.take_along_axis(groups[:, ::step], index, axis=1)]
+            end = np.take_along_axis(heights[:, ::step], index, axis=1)
+            both[:, ::step] &= np.isfinite(ref) & (view > np.maximum(end, ref) + ABOVE_M)
+            level = view <= ref + ABOVE_M
+            water[:, ::step] |= level
+            # A missing return can never be the higher obstruction.
+            stop = scan & known[:, ::step] & ~level
+            last = np.maximum.accumulate(np.where(stop, along+1, 0), axis=1)
+            visible[:, ::step] |= level & (last <= index)
+        relief |= both
+    return ridge & (~measured | ~veto | (paired & ~reached))
 
 
 def barriers(area, measured, z):

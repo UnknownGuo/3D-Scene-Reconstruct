@@ -167,12 +167,12 @@ def _follow(x, width, h, valid, z, coverage, flank, opening):
         loc = _location(z, valid, row, h, nominal, previous, width, direction)
         if loc is None:
             # Preserve a measured opening spanning the full section.
-            # The one-cell flanks are alternative digital steps, so
-            # they cannot also be inferred as continuations here.
+            # Mark its measured extent only. The other end may
+            # predict a different position one step away.
             if 0 <= nominal and nominal+width <= z.shape[1]:
                 strip = slice(nominal, nominal+width)
                 if (valid[row, strip] & (z[row, strip] < h-ABOVE_M)).all():
-                    opening[row, max(0, nominal-1):nominal+width+1] = True
+                    opening[row, strip] = True
             break
         previous, lo, hi, sides = loc
         use = valid[row, lo:hi]
@@ -212,7 +212,7 @@ def _spans(peaks):
                 yield rows, x+cols.start, width
 
 
-def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None, opening=None):
+def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None, opening=None, agreed=None):
     """Return voids and flanks. Add verified high returns to measured_cuts.
 
     An absolute change along a sustained strip is acceptable with
@@ -221,10 +221,10 @@ def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None, opening=
     """
     coverage = np.zeros_like(valid)
     flank = np.zeros_like(valid)
-    if opening is None:
-        opening = np.zeros_like(valid)
     if not peaks.any() or valid.all():
         return coverage, flank
+    first = np.zeros_like(valid)
+    second = np.zeros_like(valid)
     for rows, x, width in _spans(peaks):
         points = np.arange(rows.start, rows.stop)[:, None], x[:, None]+np.arange(width)
         heights = z[points]
@@ -237,8 +237,15 @@ def _strip_ends(peaks, valid, z, witnesses=None, *, measured_cuts=None, opening=
         for row, col in enumerate(x, rows.start):
             flank[row, max(0, col-SPAN):col] = True
             flank[row, col+width:col+width+SPAN] = True
-        for step, sl in ((1, slice(rows.stop, None)), (-1, slice(rows.start))):
-            _follow(x[::step], width, h, *(a[sl][::step] for a in (valid, z, coverage, flank, opening)))
+        for step, sl, seen in ((1, slice(rows.stop, None), first), (-1, slice(rows.start), second)):
+            _follow(x[::step], width, h, *(a[sl][::step] for a in (valid, z, coverage, flank, seen)))
+    # A measured pass can protect its immediate lateral alternatives.
+    # Only overlapping measurements from both ends can overrule an
+    # independently supported break in the adjacent column.
+    if opening is not None:
+        opening |= nd.maximum_filter1d(first | second, 3, axis=1)
+    if agreed is not None:
+        agreed |= nd.maximum_filter1d(first & second, 3, axis=1)
     if measured_cuts is not None:
         measured_cuts |= coverage & valid
     return coverage & ~valid, flank
@@ -611,7 +618,7 @@ def _dry_continuation(dry, measured, z):
     return nd.binary_propagation(touch, mask=dry)
 
 
-def _hole(measured, valid):
+def _hole(measured, valid, fitted):
     """Connect two sections across one absent return on a sustained ridge.
 
     Prefer the same column, then a diagonal whose midpoint is unique.
@@ -629,7 +636,31 @@ def _hole(measured, valid):
     step = (neighbours[:-2] & lower) | (neighbours[2:] & upper)
     mid |= step & ~nd.maximum_filter1d(mid, 3, axis=1)
     gap &= ~valid & ~neighbours
-    return gap & _sustained(gap | measured)
+    # When a gap has two possible positions, prefer the fitted end.
+    # A two-column step in two rows has only one digital midpoint.
+    allowed = ~nd.maximum_filter1d(fitted, 3, axis=1)
+    allowed[1:-1, 1:-1] |= cross
+    return gap & _sustained(gap | measured) & allowed
+
+
+def _low_pass(peaks, valid, z):
+    """A full measured opening across two aligned sections.
+
+    Accept or reject the union of both runs together. Otherwise a
+    partial descent could incorrectly reopen a higher adjacent step.
+    The clearance protects lateral voids only from unanchored guesses.
+    """
+    clear = np.zeros_like(valid)
+    if len(z) < 3 or valid.all():
+        return clear
+    before, after = peaks[:-2], peaks[2:]
+    span = before | after
+    below = (before & after & valid[1:-1]
+             & (z[1:-1] + ABOVE_M < np.minimum(z[:-2], z[2:])))
+    if below.any():
+        blocked = nd.binary_propagation(span & ~below, mask=span, structure=np.ones((1, 3), bool))
+        clear[1:-1] = nd.maximum_filter1d(below & ~blocked, 2*EDGE_CELLS+1, axis=1)
+    return clear
 
 
 def crest_cuts(area, valid, z, min_cells):
@@ -641,10 +672,14 @@ def crest_cuts(area, valid, z, min_cells):
     measured = witnessed.copy()
     high, ridge = _crest(z, valid), _crest(z.T, valid.T)
     opening = np.zeros_like(valid)
-    straight, flank = _strip_ends(peaks | high, valid, z, witnessed,
-                                  measured_cuts=measured, opening=opening)
-    end, side = _strip_ends(peaks.T | ridge, valid.T, z.T, witnessed.T,
-                            measured_cuts=measured.T, opening=opening.T)
+    # A transverse profile may be on the floor of the higher pool.
+    # Require a visible drop before adding it to this direction.
+    extra = peaks & ~_floor(z, valid)
+    agreed = np.zeros_like(valid)
+    straight, flank = _strip_ends(row | high | extra, valid, z, witnessed,
+                                  measured_cuts=measured, opening=opening, agreed=agreed)
+    end, side = _strip_ends(col | ridge | extra.T, valid.T, z.T, witnessed.T,
+                            measured_cuts=measured.T, opening=opening.T, agreed=agreed.T)
     # Do not move an opening onto the end of an independently
     # observed straight crest, even when the next return is absent.
     for line, holes, known in ((high, opening, valid), (ridge, opening.T, valid.T)):
@@ -657,11 +692,20 @@ def crest_cuts(area, valid, z, min_cells):
                 # A void or a second high cross section does not.
                 aligned[:-1] &= (line | ~known)[::step][EDGE_CELLS+1:]
                 holes[::step][EDGE_CELLS:] &= ~aligned
+    # Do not extend a turn into the flank of a measured continuation
+    # crossing its path. The whole three-section contact must be present.
+    for end_mask, wall, adjacent in ((end.T, row, flank), (straight.T, col, side)):
+        aligned = np.zeros_like(wall)
+        aligned[1:-1] = wall[:-2] & wall[1:-1] & wall[2:]
+        end_mask &= ~(adjacent & nd.maximum_filter1d(aligned, 3, axis=1))
     gap = straight | end.T
     top, low, arc, long_arc = _profiles(high, valid, z, measured, strong)
     peak, dip, turn, long_turn = _profiles(ridge, valid.T, z.T, measured.T, other)
-    vlink = _hole(strong, valid) & ~nd.maximum_filter1d(gap, 3, axis=1)
-    hlink = _hole(other, valid.T) & ~nd.maximum_filter1d(gap.T, 3, axis=1)
+    vlink = _hole(strong, valid, gap)
+    hlink = _hole(other, valid.T, gap.T)
+    opening |= _low_pass(strong, valid, z) | _low_pass(other, valid.T, z.T).T
+    opening &= ~(gap | vlink | hlink.T)
+    opening |= agreed
     top |= vlink & ~opening
     peak |= hlink & ~opening.T
     gap &= ~opening
