@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import pycolmap as pc,sqlite3
 from scipy.spatial import cKDTree
 from scene_pipeline.match_store import (
-    feature_digest, match_counts, require_unsigned, require_unpublished, verify_matches,
+    feature_digest, match_counts, require_unsigned, require_unpublished, verify_match_inputs, verify_matches,
 )
 def pairs(seq):
     world=np.array([[t.get('x',np.nan),t.get('y',np.nan)] for t in seq])
@@ -29,7 +29,7 @@ def pairs(seq):
     return [(seq[i]['name'],seq[j]['name']) for i,j in sorted(edge)]
 
 
-def map_snapshot(root, photos, sparse, options, receipt):
+def map_snapshot(root, photos, sparse, options, receipt, matches_sha):
     """Let the native mapper open a private copy, never the signed match store."""
     # PyCOLMAP may update SQLite's change counter even when all rows are
     # untouched. Keep the full file digest and the closed-store checks.
@@ -38,8 +38,7 @@ def map_snapshot(root, photos, sparse, options, receipt):
         shutil.copyfile(root / "matches.db", snapshot)
         require(sha(snapshot) == receipt["database"], "incomplete mapper copy")
         models = pc.incremental_mapping(snapshot, photos, sparse, options=options)
-    require(load(root / "matches.json") == receipt, "changed match receipt during mapping")
-    verify_matches(root, receipt["source"], receipt)
+    verify_match_inputs(root, receipt["source"], matches_sha)
     return models
 
 
@@ -101,7 +100,7 @@ def extract(root,src):
             opts.ba_global_frames_ratio=1.25;opts.ba_global_points_ratio=1.25
         t0=time.time()
         sp=root/'sparse';sp.mkdir(exist_ok=True)
-        models = map_snapshot(root, photos, sp, opts, match_receipt)
+        models = map_snapshot(root, photos, sp, opts, match_receipt, matches_sha)
         sizes={i:model.num_reg_images() for i,model in models.items()}
         if not sizes:
             save(root/'failure.json',dict(stage='sparse',source=src['digest'],model_counts=sizes));raise ValueError('no reconstructed model')

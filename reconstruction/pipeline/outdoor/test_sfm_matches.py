@@ -193,6 +193,42 @@ class MatchReceipts(unittest.TestCase):
             self.extract(self.root, self.src)
         self.pc.incremental_mapping.assert_called_once()
 
+    def test_mapper_must_leave_typed_match_and_feature_receipts_intact(self):
+        self.valid_pair()
+        with self.assertRaises(InterruptedError):
+            self.extract(self.root, self.src)
+        features = self.root / "features.json"
+        original = self.receipt.read_bytes()
+        original_features = features.read_bytes()
+        values = load(self.receipt)
+        self.assertEqual(values["tested"], 1)
+
+        def change(*args, **kwargs):
+            if kind == "features":
+                save(features, dict(load(features), changed=True))
+            elif kind == "bytes":
+                self.receipt.write_bytes(original + b" ")
+            elif kind == "removed":
+                self.receipt.unlink()
+            elif kind == "linked":
+                other = self.root / "other.json"
+                self.receipt.rename(other)
+                self.receipt.symlink_to(other)
+            else:
+                save(self.receipt, dict(values, tested=kind))
+            return {}
+
+        self.pc.incremental_mapping.side_effect = change
+        for kind in (1.0, True, 2, "features", "bytes", "removed", "linked"):
+            self.receipt.unlink(missing_ok=True)
+            self.receipt.write_bytes(original)
+            features.write_bytes(original_features)
+            with self.subTest(kind=kind):
+                with self.assertRaisesRegex(ValueError, "receipt"):
+                    self.extract(self.root, self.src)
+                self.assertFalse((self.root / "models.json").exists())
+                self.assertFalse((self.root / "failure.json").exists())
+
 
 class RealMapper(unittest.TestCase):
     def test_pycolmap_writer_and_stage_reopen_share_the_original_match_receipt(self):

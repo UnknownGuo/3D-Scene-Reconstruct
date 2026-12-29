@@ -135,3 +135,5 @@
 - **M3 补充 [通用规则]**。离线评审用双相机分组预检绕过单入口保护，还复现跨批次链接指向已签库。独立负例确认原生写入发生在旧版后置拒绝之前。对照 [Python 文件状态](https://docs.python.org/3/library/os.html#os.stat_result) 与 [路径解析](https://docs.python.org/3/library/pathlib.html#pathlib.Path.resolve)（PSF）。只解引用路径无法识别硬链接。三个原生写入点统一先检查工作目录、普通文件、单一链接及下游凭证，成本为文件状态查询。多相机和跨批次链接均入正式回归，保留原生分组参数与原库验证。
 
 - **M1 [通用规则]**。移走匹配回执后，旧实现能对修改过一对几何的数据库重新签发并复用旧模型，达标对数从 78 变为 77。比较 [Python 文件摘要](https://docs.python.org/3/library/hashlib.html#file-hashing)（PSF）与 [SQLite 备份](https://www.sqlite.org/backup.html)（公有领域）。复制或重新计算当前库无法证明旧模型输入。匹配回执增加特征回执的摘要，模型增加匹配回执的摘要，原数据库仍整文件验证。缺失匹配且出现孤立模型、外层或对齐回执时保持原件并拒签。允许无下游结果的匹配中断、空目录及已签匹配后的求解重试。旧结果不自动补签，已有工作流版本检查不变。每次检查多读小型回执，未改变匹配阈值和相机分组。
+
+- **CP02f-m1 [通用规则]**。求解过程中把 tested 的整数改成同值浮点，Python 对象相等检查未挡住内层模型发布。对比 [Python 数值比较](https://docs.python.org/3/library/stdtypes.html#comparisons) 与[文件摘要](https://docs.python.org/3/library/hashlib.html#file-hashing)（PSF）。保留原有整数、SQL、配对与完整数据库断言，求解后重读实际磁盘回执，按进入求解时的原始字节摘要核对，同时检查父特征凭证。仅改空白也保守拒绝，不增加模型超参数。

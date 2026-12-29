@@ -389,3 +389,27 @@ class SparseRecovery(unittest.TestCase):
                 sfm.extract(root, self.src)
         self.assertEqual(load(root / "matches.json")["database"], sha(root / "matches.db"))
         self.assertFalse((root / "models.json").exists())
+
+    def test_same_value_float_written_by_real_mapper_cannot_publish_inner_model(self):
+        root = self.root
+        shutil.rmtree(root / "sparse")
+        (root / "models.json").unlink()
+        before = sha(root / "matches.db")
+        native = sfm.pc.incremental_mapping
+
+        def drift(*args, **kwargs):
+            models = native(*args, **kwargs)
+            self.assertEqual(max(m.num_reg_images() for m in models.values()), self.count)
+            path = root / "matches.json"
+            record = load(path)
+            save(path, dict(record, tested=float(record["tested"])))
+            return models
+
+        with patch.object(sfm.pc, "incremental_mapping", side_effect=drift):
+            with self.assertRaisesRegex(ValueError, "match"):
+                self.stage(root)
+        self.assertFalse((root / "models.json").exists())
+        self.assertFalse(self.outer.exists())
+        self.assertEqual(sha(root / "matches.db"), before)
+        with self.assertRaises(ValueError):
+            sfm.extract(root, self.src)

@@ -3,7 +3,7 @@ import contextlib
 import os
 import sqlite3
 
-from coreio import require, sha
+from coreio import load, require, sha
 
 
 def require_unpublished(root):
@@ -30,6 +30,16 @@ def feature_digest(root):
     path = root / "features.json"
     require(path.is_file() and not path.is_symlink(), "missing or linked feature receipt")
     return sha(path)
+
+
+def verify_match_inputs(root, source, digest):
+    """Validate the on-disk receipt, including JSON number types, against the solver input."""
+    path = root / "matches.json"
+    require(path.is_file() and not path.is_symlink() and sha(path) == digest,
+            "changed match receipt")
+    receipt = load(path)
+    verify_matches(root, source, receipt)
+    require(feature_digest(root) == receipt.get("features_sha"), "changed feature receipt")
 
 
 def match_counts(db):
@@ -71,7 +81,7 @@ def match_counts(db):
 
 
 def verify_matches(root, source, receipt):
-    require(receipt.get("source") == source, "foreign match source")
+    require(isinstance(receipt, dict) and receipt.get("source") == source, "foreign match source")
     db = root / "matches.db"
     count = receipt.get("verified15")
     require(type(count) is int and count > 0, "no matches in cached receipt")
