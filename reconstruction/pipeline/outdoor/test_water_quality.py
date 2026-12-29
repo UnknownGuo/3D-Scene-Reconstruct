@@ -257,6 +257,12 @@ class Baseline(unittest.TestCase):
             water_state.quality(self.dest, model, land)
 
     def test_final_road_check_keeps_a_disjoint_exhaustive_partition(self):
+        self._check_road_partition(overlap=True)
+
+    def test_final_road_check_rejects_a_missing_late_road(self):
+        self._check_road_partition(overlap=False)
+
+    def _check_road_partition(self, overlap):
         _, mat, road = self.f.parent()
         extra = np.roll(road, 5, axis=0)
         persist(self.f.out/'materials.npz', **dict(mat, direct=road | extra))
@@ -268,8 +274,8 @@ class Baseline(unittest.TestCase):
             delta['late_protection'][:] = wrong
             return result
 
-        for wrong in (road | extra, np.zeros_like(road)):
-            with self.subTest(total=wrong.sum()), patch.object(check, 'replay', side_effect=inconsistent):
-                with self.assertRaisesRegex(ValueError, 'changed road support'):
-                    self.inspect()
-                self.assertFalse(self.approved.exists())
+        wrong = road | extra if overlap else np.zeros_like(road)
+        with patch.object(check, 'replay', side_effect=inconsistent):
+            with self.assertRaisesRegex(ValueError, 'changed road support'):
+                self.inspect()
+            self.assertFalse(self.approved.exists())
