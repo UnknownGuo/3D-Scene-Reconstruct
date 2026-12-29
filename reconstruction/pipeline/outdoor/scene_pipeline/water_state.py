@@ -48,7 +48,57 @@ def terrain_result(out, height):
     return receipt
 
 
-def terrain_source(root, height):
+def revision_layers(parent, work):
+    """Record each layer from the exact bytes consumed by the revision."""
+    from .layers import read_layers
+
+    inputs = dict(version=1)
+
+    def observe(file):
+        data, digest = read_layer(file)
+        inputs[file.name] = digest
+        return data
+
+    layers = read_layers(parent, observe)
+    for key in ('grid.npz', 'plane.npz'):
+        require(inputs[key] == sha(work/key), 'changed revision input ' + key)
+    if (parent/'materials.npz').is_file():
+        materials = observe(parent/'materials.npz')
+        check_parent(parent, layers[2], inputs['land.npz'], materials)
+    return layers, inputs
+
+
+def _revision_proof(record, before, out, protection):
+    """A later rebuild of the parent cannot change the inputs used earlier."""
+    revision = record.get('assembly')
+    require(isinstance(revision, dict), 'assembly revision inputs missing')
+    proof = revision.get('water_parent')
+    materials, digest = read_layer(before/'materials.npz')
+    expected = {'version': 1, 'materials.npz': digest}
+    for key in ('grid.npz', 'plane.npz', 'land.npz'):
+        expected[key] = sha(before/key)
+    require(isinstance(proof, dict) and type(proof.get('version')) is int
+            and proof == expected, 'assembly revision inputs changed')
+    for key in ('grid.npz', 'plane.npz'):
+        require(sha(out/key) == expected[key], 'assembly revision layer changed')
+    if protection is not None:
+        direct = materials['direct']
+        require(direct.dtype == bool and direct.shape == protection.shape,
+                'assembly protection layout')
+        protection |= direct
+    return expected['land.npz']
+
+
+def road_limits(root, height, direct):
+    """Keep ancestor road vetoes without adding them to the measured materials."""
+    if not (root/'structure.json').is_file():
+        return direct
+    protected = direct.copy()
+    terrain_source(root, height, protection=protected)
+    return protected
+
+
+def terrain_source(root, height, *, protection=None):
     """Follow documented structure passes back to the measured assembly.
 
     An unchanged pass shares a directory. A changed pass records the
@@ -59,6 +109,7 @@ def terrain_source(root, height):
     while (root/'structure.json').is_file():
         require(root.name not in trail, 'cyclic assembly lineage')
         record, digest = read_layer(root/'structure.json')
+        require(isinstance(record, dict), 'assembly revision record')
         name = record.get('parent')
         require(type(name) is str and name not in ('', '.', '..')
                 and '/' not in name and root.resolve() == root, 'assembly parent name')
@@ -69,15 +120,20 @@ def terrain_source(root, height):
                 and link.is_symlink() and root/link.readlink() == parent/'map'
                 and record.get('old_scene') == sha(before/'Scene.blend')
                 and sha(out/'domain.json') == sha(before/'domain.json'), 'assembly input changed')
+        prior = None
         if record.get('applied') is True:
             require(not out.is_symlink() and height == record.get('ground')
                     and sha(out/'section_evidence.npz') == record.get('demotion_map'),
                     'assembly surface revision changed')
+            # A layer-only diagnostic can predate a completed assembly.
+            # Every published revision and every W2 decision needs the proof.
+            if protection is not None or 'assembly' in record or (out/'coarse.json').is_file():
+                prior = _revision_proof(record, before, out, protection)
         else:
             require(record.get('applied') is False and out.is_symlink()
                     and root/out.readlink() == before, 'assembly shared output changed')
         trail[root.name] = digest
-        height = sha(before/'land.npz')
+        height = prior or sha(before/'land.npz')
         root = parent
     return terrain_result(root/'assembly', height), trail
 

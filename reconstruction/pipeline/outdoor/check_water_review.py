@@ -17,6 +17,24 @@ def check_levels(level, delta):
             and np.array_equal(level[used], target[used]), 'wrong provisional level')
 
 
+def road_history(root, direct):
+    """Independently reconstruct the union from the actual material layers."""
+    road = direct.copy()
+    seen = set()
+    while (root/'structure.json').is_file():
+        require(root not in seen, 'cyclic road history')
+        seen.add(root)
+        record = load(root/'structure.json')
+        parent = root.parent/record['parent']
+        require(parent.parent == root.parent and parent == parent.resolve(), 'invalid road history')
+        if record['applied']:
+            previous = arrays(parent/'assembly/materials.npz')['direct']
+            require(previous.dtype == bool and previous.shape == road.shape, 'invalid former road')
+            road[previous] = True
+        root = parent
+    return road
+
+
 def check_occupants(built, solid, a, b):
     require(not np.any(built & (a | b)),'new overlap with building')
     require(not np.any(solid & (a | b)), 'changed surface at protected object')
@@ -98,7 +116,7 @@ def inspect(site,parent,child):
     ext=~(a|b|c)
     for k in ['level','cls','src','w','a','h','ambig']:
         require(np.array_equal(new[k][ext],old[k][ext],equal_nan=True),'unrelated grid change '+k)
-    road=oldm['direct']
+    road = road_history(r, oldm['direct'])
     late = d.get('late_protection', False)
     require(np.array_equal(road, newm['direct'] | late) and not np.any(newm['direct'] & late)
             and not np.any((a|b|c)&road), 'changed road support')

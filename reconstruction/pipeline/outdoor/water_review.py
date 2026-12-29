@@ -551,10 +551,11 @@ def plan(root,tag,for_write=False):
     observed = water_state.check_parent(r, a, height, mat)
     logbook=load(r/'water.json')
     check_body_ledger(w,logbook['bodies'],logbook['cells'],'plan')
-    delta,items=classify(a,w,p,g,mat['direct'],active_solid(r),raw,proof,from_disk=True)
+    protected = water_state.road_limits(root, height, mat['direct'])
+    delta,items=classify(a,w,p,g,protected,active_solid(r),raw,proof,from_disk=True)
     # A late keep-out constrains reachability and writing, but cannot
     # relabel bare ground as an observed road in the exported materials.
-    extra = mat['direct'] & ~observed
+    extra = protected & ~observed
     if extra.any():
         mat = dict(mat, direct=observed)
         delta.update(direct=observed, late_protection=extra)

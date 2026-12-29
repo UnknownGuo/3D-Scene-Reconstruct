@@ -4,7 +4,8 @@ import numpy as np
 
 from coreio import X, load, log, require, save, sha
 from lock_scene import mutable
-from ..layers import assign_materials, read_layers
+from ..layers import assign_materials
+from ..water_state import revision_layers
 from scene_pipeline.revisions import package_hashes
 from .handoff import input_links, share_outputs, start_assembly
 from .inventory import combine, footprint, objects_away_from_roofs
@@ -21,13 +22,13 @@ def _reproject(scene, work, revised, grid):
 
 def _rebuild(scene, parent, work, groups):
     from builders import floor_test, objects
-    from observation import arrays, persist
+    from observation import persist
 
     start_assembly(parent, work)
-    grid, plane, land = read_layers(parent, arrays)
+    (grid, plane, land), source = revision_layers(parent, work)
     revised, evidence, controls = revise_surface(land, plane, groups)
     buildings, report = combine(load(parent / "buildings.json"), groups, plane)
-    report.update(controls)
+    report.update(controls, water_parent=source)
     built = objects.raster(footprint(buildings), scene.shape)
     require(not (built & (land["w"] > 0)).any(), "proposed building crosses water")
     save(work / "buildings.json", buildings)
