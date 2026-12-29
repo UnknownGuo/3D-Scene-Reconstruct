@@ -177,3 +177,9 @@
 ### CP02.2 · V21-R2-M1 受管混合相机 [通用规则]
 
 实测预检后缺特征回执仍可从 7+6 变成逐帧 13 组，注册数不变。[COLMAP 的相机关系](https://colmap.github.io/database.html#cameras-and-images)与[读取器分组策略](https://github.com/colmap/colmap/blob/4.2.1/src/colmap/controllers/image_reader.cc)（BSD-3-Clause）分别支持组内共享和每帧独立。比较两种恢复策略。预检把临时特征摘要一并签死可拒绝丢失，但丢失后即使尚无匹配也需另开批次。采用现有分组提取器，按受管批次中已索引的建模帧分组，只有未签且未发布时隔离残库并重提，代价为一次重新提取和一份旧库空间。工作流记录或内参预检回执均表明批次受管，不授权非分组回执。单组仍用 SINGLE，独立混合输入仍用 PER_IMAGE。合成 13 帧实跑两次恢复，原件正常和丢失回执均保持两组与 13 帧注册，不依赖注册数判定分组。无新增算法阈值。
+
+### CP02.2 · V21-R2-m1 特征实物长度 [通用规则]
+
+[COLMAP 数据库格式](https://colmap.github.io/database.html#keypoints-and-descriptors)及 [4.2.1 版读入器](https://github.com/colmap/colmap/blob/4.2.1/src/colmap/scene/database_sqlite.cc)（BSD-3-Clause）允许关键点 2、4、6 列，每项 float32 占 4 字节。本流程的 [SIFT](https://github.com/colmap/colmap/blob/4.2.1/src/colmap/feature/types.h) 类型为 0，描述子固定 128 个 uint8。本机原生提取有纹理图 692 行分别为 16608 和 88576 字节，空白图两表零行均为 NULL。只针对既有提取器，不推及其他特征类型。
+
+比较用 [SQLite typeof 与 length](https://www.sqlite.org/lang_corefunc.html#length)（公有领域）加查布局，及在当前 Python 逐行取出的字节上检查类型和长度（PSF）。采用后者。原来已读全行做摘要，增加每帧常数次校验，不额外扫描数据库。空 BLOB 或 NULL 只对零行合法。空或截短的正行数据曾在 SQLite 完整性正常时获得回执并进入匹配入口，修改后首发与重试均在签发前拒绝。历史 446 帧只读复核计数一致。结构检查无法判断字节数相同而首签前语义已损坏的任意内容。

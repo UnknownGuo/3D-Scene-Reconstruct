@@ -25,6 +25,20 @@ def begin_features(db):
             path.rename(archive / path.name)
 
 
+def check_payloads(row):
+    """Validate COLMAP's SQLite wire format before hashing or calling the matcher."""
+    count, key_cols, keys, kind, _, desc_cols, descriptors = row[8:]
+    # COLMAP reads XY, similarity or affine keypoints as row-major float32.
+    # The pinned SIFT extractor emits type 0 with 128 uint8 values per row.
+    require(key_cols in (2, 4, 6), "invalid keypoint feature payload layout")
+    require(kind == 0 and desc_cols == 128, "invalid SIFT feature payload layout")
+    for data, stride in ((keys, key_cols * 4), (descriptors, desc_cols)):
+        # Native blank images use SQL NULL. An empty BLOB also represents zero rows.
+        require((count == 0 and data is None) or
+                (isinstance(data, bytes) and len(data) == count * stride),
+                "invalid feature payload length")
+
+
 def feature_tables(db):
     """Digest stable COLMAP inputs, excluding match results and SQLite bookkeeping."""
     # A regular nonempty WAL must be read through SQLite during a matching retry.
@@ -49,6 +63,7 @@ def feature_tables(db):
                 require(None not in (width, height, row[8], row[12]), "incomplete features")
                 require(type(row[8]) is int and type(row[12]) is int
                         and row[8] == row[12] >= 0, "inconsistent feature counts")
+                check_payloads(row)
                 cameras[name] = (camera, width, height)
                 frames[name] = row[8]
                 # Hash each BLOB immediately. Do not build a second database in memory.
