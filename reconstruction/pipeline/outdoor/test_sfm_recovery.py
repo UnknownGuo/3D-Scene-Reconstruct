@@ -140,3 +140,88 @@ class SparseRecovery(unittest.TestCase):
                     sfm.extract(root, self.src)
                 write.assert_not_called()
                 self.assertEqual(self.snapshot(root), before)
+
+    def test_mixed_intrinsics_preflight_cannot_rewrite_matches(self):
+        import runpy
+        main = runpy.run_path(str(sfm.X / "preflight.py"))["main"]
+
+        root = self.work / "mixed"
+        root.mkdir()
+        (root / "photos").symlink_to(self.images)
+        self.src = load(self.seed / "source.json")
+        for i, row in enumerate(self.src["files"]):
+            row["camera"] = i % 2
+        self.src["digest"] = fingerprint(self.src["files"])
+        save(root / "source.json", self.src)
+
+        def preflight_groups(batch):
+            args = ["preflight.py", "test", "resume", str(self.images), "--features"]
+            with patch.dict(main.__globals__, path_for=lambda *_: batch), patch("sys.argv", args):
+                main()
+
+        preflight_groups(root)
+        self.assertEqual(len(load(root / "features.json")["group_to_camera"]), 2)
+        self.assertEqual(sfm.extract(root, self.src).num_reg_images(), self.count)
+        preflight_groups(root)
+        for publish in (False, True):
+            batch = shutil.copytree(root, self.work / str(publish), symlinks=True)
+            if publish:
+                self.assertFalse(self.stage(batch))
+            (batch / "features.json").unlink()
+            before = self.snapshot(batch)
+            with self.subTest(outer=publish):
+                try:
+                    with self.assertRaises(ValueError):
+                        preflight_groups(batch)
+                finally:
+                    self.assertEqual(sha(batch / "matches.db"), before["matches.db"])
+                    self.assertEqual(self.snapshot(batch), before)
+
+    def test_feature_writer_does_not_follow_another_batch_database(self):
+        for alias in ("hard", "symbolic", "broken", "directory"):
+            root = self.work / alias
+            root.mkdir()
+            db = root / "matches.db"
+            target = self.root / "matches.db"
+            if alias == "hard":
+                db.hardlink_to(target)
+            elif alias == "directory":
+                db.mkdir()
+            else:
+                db.symlink_to(target if alias == "symbolic" else root / "missing")
+            with self.subTest(alias=alias), patch.object(sfm.pc, "extract_features") as write:
+                with self.assertRaises(ValueError):
+                    sfm.extract(root, self.src)
+                write.assert_not_called()
+
+    def test_matching_cannot_write_through_feature_batch_aliases(self):
+        import cameragroups
+
+        for kind in ("match", "grouped"):
+            for link in ("hard", "symbolic"):
+                owner = self.clone(kind + link)
+                root = self.work / ("other-" + kind + link)
+                root.mkdir()
+                (root / "photos").symlink_to(self.images)
+                db = root / "matches.db"
+                target = owner / "matches.db"
+                if link == "hard":
+                    db.hardlink_to(target)
+                else:
+                    db.symlink_to(target)
+                if kind == "match":
+                    shutil.copyfile(owner / "features.json", root / "features.json")
+                before = self.snapshot(owner)
+                with self.subTest(route=kind, link=link), \
+                        patch.object(sfm.pc, "match_exhaustive", wraps=sfm.pc.match_exhaustive) as match, \
+                        patch.object(sfm.pc, "extract_features", wraps=sfm.pc.extract_features) as extract:
+                    try:
+                        with self.assertRaises(ValueError):
+                            if kind == "match":
+                                sfm.extract(root, self.src)
+                            else:
+                                cameragroups.grouped(db, root / "photos", self.src["files"])
+                    finally:
+                        self.assertEqual(self.snapshot(owner), before)
+                        match.assert_not_called()
+                        extract.assert_not_called()

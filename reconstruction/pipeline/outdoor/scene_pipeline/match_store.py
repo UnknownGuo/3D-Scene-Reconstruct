@@ -1,8 +1,20 @@
 """One database contract for direct matching and orchestrated stage reuse."""
 import contextlib
+import os
 import sqlite3
 
 from coreio import require, sha
+
+
+def require_unsigned(db):
+    """Only an unshared, unpublished local store may be opened for writing."""
+    root = db.parent
+    require(root.resolve() == root and not db.is_symlink()
+            and (not db.exists() or (db.is_file() and db.stat().st_nlink == 1)),
+            "unsafe writable match database")
+    require(not any(os.path.lexists(root / name) for name in
+                    ("matches.json", "models.json", "receipts/sparse.json")),
+            "missing predecessor receipt for existing matches or sparse results")
 
 
 def match_counts(db):

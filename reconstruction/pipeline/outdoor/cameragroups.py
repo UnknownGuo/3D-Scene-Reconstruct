@@ -2,8 +2,10 @@
 from coreio import *
 from collections import defaultdict
 import sqlite3
+from scene_pipeline.match_store import require_unsigned
 def grouped(db,photos,seq):
     import pycolmap as pc
+    require_unsigned(db)
     groups=defaultdict(list)
     for row in seq:groups[row['camera']].append(row['name'])
     op=pc.FeatureExtractionOptions(num_threads=8,max_image_size=1600)

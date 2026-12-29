@@ -4,7 +4,7 @@ import shutil
 from tempfile import TemporaryDirectory
 import pycolmap as pc,sqlite3
 from scipy.spatial import cKDTree
-from scene_pipeline.match_store import match_counts, verify_matches
+from scene_pipeline.match_store import match_counts, require_unsigned, verify_matches
 def pairs(seq):
     world=np.array([[t.get('x',np.nan),t.get('y',np.nan)] for t in seq])
     footprints=world.copy()
@@ -62,14 +62,14 @@ def extract(root,src):
         verify_matches(root, src["digest"], match_receipt)
     t0=time.time()
     if "features" not in prior:
-        require(not prior and not os.path.lexists(root / "receipts/sparse.json"),
-                "missing feature receipt for existing sparse job")
+        require_unsigned(db)
         op=pc.FeatureExtractionOptions(num_threads=8,max_image_size=1600);op.sift.max_num_features=3200
         pc.extract_features(db,photos,camera_mode=camera,extraction_options=op,device=pc.Device.cpu)
         with contextlib.closing(sqlite3.connect(db)) as c: k=dict(c.execute('select images.name,keypoints.rows from images join keypoints using(image_id)'))
         require(set(k)==set(t['name'] for t in seq),'incomplete features')
         save(root/'features.json',dict(source=src['digest'],frames=k,sec=time.time()-t0,pycolmap=pc.__version__,camera=str(camera)))
     if match_receipt is None:
+        require_unsigned(db)
         t0=time.time();matching=pc.FeatureMatchingOptions(num_threads=10)
         if len(seq)<=180:
             method='exhaustive';n=len(seq)*(len(seq)-1)//2
