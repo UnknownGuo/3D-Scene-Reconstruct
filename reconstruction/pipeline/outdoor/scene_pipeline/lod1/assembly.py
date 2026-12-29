@@ -3,10 +3,12 @@
 from collections import Counter
 import shutil
 
+import numpy as np
+
 from coreio import load, log, require, save, sha
 from scene_pipeline.contracts import MAP_INPUTS
 from .ground import lower_under_roofs
-from .. import water_survey
+from .. import water_state, water_survey
 from .placement import assign_materials, envelopes, reseat_vehicles
 
 
@@ -67,9 +69,8 @@ def _revise_grade(out, store):
     plane, changes = lower_under_roofs(grid, store.arrays(out / "plane.npz"))
     store.persist(out / "plane.npz", **plane)
     domain = load(out / "domain.json")
-    require('terrain_votes' not in domain, 'map cannot declare assembly votes')
-    domain.update(plane=sha(out / "plane.npz"), roof_guard=changes,
-                  terrain_votes=water_survey.GRID_VOTES)
+    require(not {'terrain_votes', 'terrain_land'} & domain.keys(), 'map cannot declare assembly votes')
+    domain.update(plane=sha(out / "plane.npz"), roof_guard=changes)
     save(out / "domain.json", domain)
     return grid, plane, changes
 
@@ -90,10 +91,22 @@ def assemble(scene, *, inputs, scope, store, floor_test, fill, seat, materials):
     built = envelopes(scene.key, out, grid, operators, seat)
     assign_materials(scene, out, land, grid, materials)
     floor_test(scene, out)
+    written, height = water_state.read_layer(out / "land.npz")
+    require(set(written) == set(land) and all(
+        written[k].dtype == a.dtype and np.array_equal(written[k], a, equal_nan=True)
+        for k, a in land.items()), "assembly changed measured terrain")
+    del written
     reseat_vehicles(scene.key, out, land, built, operators.transport)
 
     water_survey.check_evidence(scene.root)
     active = _statuses(out)
+    # Bind the actual post-material surface only after both workspaces
+    # completed. An input declaration alone could be copied from a clean
+    # sibling onto a different, previously assembled surface.
+    require(height == sha(out / "land.npz"), "assembly ground changed during placement")
+    domain = load(out / "domain.json")
+    domain.update(terrain_votes=water_survey.GRID_VOTES, terrain_land=water_state.terrain_result(out, height))
+    save(out / "domain.json", domain)
     save(
         out / "pre_mesh.json",
         dict(

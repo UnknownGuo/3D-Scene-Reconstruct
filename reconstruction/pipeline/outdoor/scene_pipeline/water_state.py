@@ -30,6 +30,58 @@ def materials_signature(layers):
     return dict(version=1, materials=digest.hexdigest())
 
 
+def original_roads(land, materials):
+    return (land['src'] == 1) & (land['cls'] == 2) & (materials['reason'] == 1)
+
+
+def terrain_result(out, height):
+    """Bind the delivered surface and V5 source choice, excluding late vetoes."""
+    choice = out/'vehicle_audit.json'
+    receipt = dict(version=1, height=height)
+    if choice.is_file():
+        receipt['operators'] = sha(choice)
+    if (out/'materials.json').is_file():
+        land, digest = read_layer(out/'land.npz')
+        require(height == digest, 'assembly terrain changed during verification')
+        layers, _ = read_layer(out/'materials.npz')
+        receipt['roads'] = materials_signature(dict(layers, direct=original_roads(land, layers)))
+    return receipt
+
+
+def terrain_source(root, height):
+    """Follow documented structure passes back to the measured assembly.
+
+    An unchanged pass shares a directory. A changed pass records the
+    output ground, demotions, and original model. Both preserve the
+    original vote domain. Never infer lineage from equal dimensions.
+    """
+    trail = {}
+    while (root/'structure.json').is_file():
+        require(root.name not in trail, 'cyclic assembly lineage')
+        record, digest = read_layer(root/'structure.json')
+        name = record.get('parent')
+        require(type(name) is str and name not in ('', '.', '..')
+                and '/' not in name and root.resolve() == root, 'assembly parent name')
+        parent = root.parent/name
+        out, before = root/'assembly', parent/'assembly'
+        link = root/'map'
+        require(parent.resolve() == parent and parent != root
+                and link.is_symlink() and root/link.readlink() == parent/'map'
+                and record.get('old_scene') == sha(before/'Scene.blend')
+                and sha(out/'domain.json') == sha(before/'domain.json'), 'assembly input changed')
+        if record.get('applied') is True:
+            require(not out.is_symlink() and height == record.get('ground')
+                    and sha(out/'section_evidence.npz') == record.get('demotion_map'),
+                    'assembly surface revision changed')
+        else:
+            require(record.get('applied') is False and out.is_symlink()
+                    and root/out.readlink() == before, 'assembly shared output changed')
+        trail[root.name] = digest
+        height = sha(before/'land.npz')
+        root = parent
+    return terrain_result(root/'assembly', height), trail
+
+
 def check_parent(out, land, height, materials):
     # A minimal projection preview can predate the first solid assembly.
     # A complete coarse scene always has a height and a material record.
@@ -47,7 +99,7 @@ def check_parent(out, land, height, materials):
     if complete:
         # The post-assembly protection can grow. It may not remove the
         # original direct road, or substitute a different material layer.
-        original = (land['src'] == 1) & (land['cls'] == 2) & (materials['reason'] == 1)
+        original = original_roads(land, materials)
         proof = coarse.get('water_inputs')
         require(isinstance(proof, dict) and type(proof.get('version')) is int
                 and proof == materials_signature(dict(materials, direct=original)),
