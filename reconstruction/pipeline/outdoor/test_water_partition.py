@@ -244,3 +244,30 @@ class Partition(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'water candidate accounting'):
                     water(q, p)
             self.assertEqual(list(q.out.iterdir()), [])
+
+    def test_dam_end_and_adjacent_dropouts(self):
+        for width in (1, 3):
+            y, x = np.indices((10, 24+width))
+            a, b = x < 12, x >= 12+width
+            for col in (11, 12, 12+width):
+                for h in (.3, 1.75):
+                    for k in range(4):
+                        with self.subTest(width=width, col=col, h=h, rotation=k):
+                            z = np.where(a, 0., np.where(b, h, 4.))
+                            z[0, col] = np.nan
+                            p = plane(np.rot90(z, k), good=np.rot90(np.isfinite(z), k))
+                            c, _ = self.run_pair(p, np.rot90(a + 2*b, k), [0., h])
+                            self.assertEqual(int(c['un'].sum()), int(col == 12))
+
+    def test_long_measured_opening_with_low_entrances(self):
+        for width in (3, 4, 6):
+            y, x = np.indices((11, 24+width))
+            for row in (0, 5, 10):
+                wet = (x < 12) | (x >= 12+width) | (y == row)
+                z = np.where(wet, 0., 4.)
+                z[row, 11] = z[row, 12+width] = -.5
+                for vote in (None, wet):
+                    for k in range(4):
+                        with self.subTest(width=width, row=row, all_votes=vote is None, rotation=k):
+                            p = plane(np.rot90(z, k), None if vote is None else np.rot90(vote, k))
+                            self.run_pair(p, np.rot90(wet, k), [0.])

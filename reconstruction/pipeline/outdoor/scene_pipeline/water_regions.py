@@ -49,31 +49,49 @@ def _crest(z, active):
             & (z > np.maximum(z[row, before], z[row, after]) + ABOVE_M))
 
 
-def _exposed_profile(area, valid, z):
-    """Find narrow strips that continue a measured bank without any channel cut.
+def _margin(area, valid, z):
+    """Look back along dry cells only, stopping at the first observation."""
+    observed = valid & ~area
+    height = z.copy()
+    for _ in range(EDGE_CELLS - 1):
+        step = ~area[1:] & ~observed[1:] & observed[:-1]
+        height[1:][step] = height[:-1][step]
+        observed[1:] |= step
+    return observed, height
 
-    Look across up to the existing shore-search radius, not across an entire pool.
-    Every intervening cell must have height support consistent with both dry
-    margins within the existing relief tolerance. Flat banks alone cannot demonstrate a dividing ridge.
+
+def _exposed_profile(area, valid, z):
+    """A narrow voted strip that continues the relief of both exposed banks.
+
+    Require direct support in each crossing and check every valid sample
+    against both dry margins. A flat strip alone cannot establish a ridge.
     """
     continuation = np.zeros_like(area)
-    dry = valid & ~area
+    if not (area.any() and (~area & valid).any()):
+        return continuation
+    before, h0 = _margin(area, valid, z)
+    after, h1 = _margin(area[::-1], valid[::-1], z[::-1])
+    after, h1 = after[::-1], h1[::-1]
     for width in range(1, min(EDGE_CELLS, area.shape[0]-2)+1):
-        ends = dry[:-width-1] & dry[width+1:]
+        ends = before[:-width-1] & after[width+1:]
         if not ends.any():
             continue
-        lo = np.maximum(z[:-width-1], z[width+1:]) - ABOVE_M
-        hi = np.minimum(z[:-width-1], z[width+1:]) + ABOVE_M
+        lo = np.maximum(h0[:-width-1], h1[width+1:]) - ABOVE_M
+        hi = np.minimum(h0[:-width-1], h1[width+1:]) + ABOVE_M
+        supported = np.zeros_like(ends)
         for j in range(1, width+1):
             sl = slice(j, j+len(ends))
-            ends &= area[sl] & valid[sl] & (z[sl] >= lo) & (z[sl] <= hi)
+            supported |= valid[sl]
+            ends &= area[sl] & (~valid[sl] | ((z[sl] >= lo) & (z[sl] <= hi)))
         for j in range(1, width+1):
-            continuation[j:j+len(ends)] |= ends
+            continuation[j:j+len(ends)] |= ends & supported
     labels, count = nd.label(continuation, CROSS)
     if not count:
         return continuation
     ids = np.arange(1, count+1)
-    span = nd.maximum(z, labels, ids) - nd.minimum(z, labels, ids)
+    samples = continuation & valid
+    span = (nd.maximum(z[samples], labels[samples], ids)
+            - nd.minimum(z[samples], labels[samples], ids))
     return np.r_[False, span > ABOVE_M][labels]
 
 
@@ -95,6 +113,15 @@ def _across(area, valid, z):
             ends &= ~valid[sl] | (z[sl] >= low)
         for j in range(1, width+1):
             cut[j:j+len(ends)] |= ends
+    # A clipped grid may end before the second witness. Only extend an
+    # observed run of crest (not a solitary spike), within the same radius.
+    # A measured depression anywhere on that path terminates propagation.
+    for peaks, ok, h, out in ((ridge, valid, z, cut),
+                              (ridge[::-1], valid[::-1], z[::-1], cut[::-1])):
+        active = peaks[:-1] & peaks[1:]
+        for j in range(1, min(EDGE_CELLS, len(area)-2)+1):
+            active = active[:-1] & (~ok[1+j:] | (h[1+j:] >= h[1:-j]-ABOVE_M))
+            out[1+j:] |= active
     return area & cut
 
 
@@ -111,7 +138,16 @@ def _above_water(ridge, area, measured, z):
     # The minimum-area rule is applied after the veto. A tiny isolated
     # outlier cannot establish a reference level for a neighbouring crest.
     medians[np.bincount(parts.ravel(), minlength=count+1) < MIN_CELLS] = -np.inf
-    bank = nd.maximum_filter(medians[parts], footprint=CROSS, mode='constant', cval=-np.inf)
+    # Follow each continuous run all the way to its wet endpoints. A
+    # one-cell filter would leave a fictitious peak inside a wide opening.
+    bank = np.full(z.shape, -np.inf)
+    for path, labels, levels in ((ridge, parts, bank), (ridge.T, parts.T, bank.T)):
+        for step in (1, -1):
+            scan = path[:, ::step]
+            index = np.maximum.accumulate(np.where(scan, 0, np.arange(scan.shape[1])), axis=1)
+            ref = np.take_along_axis(labels[:, ::step], index, axis=1)
+            view = levels[:, ::step]
+            np.maximum(view, medians[ref], out=view)
     return ridge & (~measured | (z > bank + ABOVE_M))
 
 
