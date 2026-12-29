@@ -192,6 +192,25 @@ def _bank_support(near, domain, adjacent):
     return near & (paired & supported)[labels]
 
 
+def _bank_below(use, dry, z, h, accessible, valid):
+    """Test a bank limit at the surface itself, not at a distant percentile.
+
+    The dry band can guide a trial level but cannot hide contradictory
+    contacts. Ask for an actual opposed pair before using any upper bound.
+    """
+    low = dry & (z < h-ABOVE_M) & nd.binary_dilation(use, CROSS)
+    if not low.any():
+        return None
+    low &= ~nd.binary_fill_holes(use, nd.generate_binary_structure(2, 2))
+    if not low.any():
+        return None
+    trial = np.percentile(z[low], EDGE_PERCENTILE)
+    bank, _ = shore_evidence(use, dry, z, trial, accessible, valid)
+    if bank['pairs'] and max(bank['levels']) < h-ABOVE_M:
+        return max(bank['levels'])
+    return None
+
+
 def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
     """Find one centre for clipping. Do not pull a supported pool up to its dry bank."""
     centre = np.median(z[inside])
@@ -207,18 +226,18 @@ def _proposal(use, inside, edge, z, profiles, dry, accessible, valid):
     # Only interior samples provide a replacement. The lower group must
     # reach the actual margin of this pool, not just a low inland patch.
     bounded = conflict = False
-    if edge.any() and h > ceiling+ABOVE_M:
-        near = inside & (z <= ceiling+ABOVE_M) & (np.abs(z-ceiling) < SUPPORT_M)
-        banks = dry & (np.abs(z-ceiling) < SHORE_CONTACT_M)
-        if shore_evidence(use, dry, z, ceiling, accessible, valid)[0]['pairs']:
-            banks &= ~nd.binary_fill_holes(use, nd.generate_binary_structure(2, 2))
-            support = _bank_support(near, near | (use & ~valid), banks)
-            if support.any():
-                h = float(np.median(z[support]))
-                targets = support
-                bounded = True
-            else:
-                conflict = True
+    upper = _bank_below(use, dry, z, h, accessible, valid)
+    if upper is not None:
+        near = inside & (z <= upper+ABOVE_M) & (np.abs(z-upper) < SUPPORT_M)
+        banks = dry & (np.abs(z-upper) < SHORE_CONTACT_M)
+        banks &= ~nd.binary_fill_holes(use, nd.generate_binary_structure(2, 2))
+        support = _bank_support(near, near | (use & ~valid), banks)
+        if support.any():
+            h = float(np.median(z[support]))
+            targets = support
+            bounded = True
+        else:
+            conflict = True
     return h, targets, bounded, conflict
 
 
@@ -255,7 +274,7 @@ def _retained_level(values):
     separated = False
     if len(values) >= 2*MIN_TARGETS and np.ptp(values) > ABOVE_M:
         gaps = np.diff(np.sort(values))
-        separated = bool((gaps[MIN_TARGETS-1:len(values)-MIN_TARGETS+1] > ABOVE_M).any())
+        separated = bool((gaps[MIN_TARGETS-1:len(values)-MIN_TARGETS] > ABOVE_M).any())
     evidence = dict(kind='interior_grid', observations=int(values.size),
                     median_m=centre, mad_m=mad, outside=outside, separated=separated,
                     conflict=bool(conflict or outside or separated))
@@ -358,6 +377,9 @@ def initial_water(p):
         accessible = use | ~candidate[box]
         edge = _dry_margin(use, dry, accessible)
         shore, sectors = shore_evidence(use, dry, z, h, accessible, valid)
+        if shore['pairs'] and (h > max(shore['levels'])+ABOVE_M or
+                               _bank_below(use, dry, z, h, accessible, valid) is not None):
+            fit['bank_conflict'] = fit['conflict'] = True
         first, second = sam[box][use] >= 2, ade[box][use] >= 2
         stable = bool(shore['pairs'] and not fit['conflict']
                       and targets.sum() >= MIN_STABLE_SUPPORT

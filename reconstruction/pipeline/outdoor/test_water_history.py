@@ -346,3 +346,91 @@ class RegionalFit(unittest.TestCase):
             self.assertFalse(row['height_fit']['bank_bound_used'])
             np.testing.assert_array_equal(g['w'], 4*(left | right))
             np.testing.assert_array_equal(g['level'][left | right], np.float32(h))
+
+    def test_near_contact_cannot_be_drowned_out_by_higher_terrain(self):
+        for k in range(4):
+            for high, cap, background in ((.98, .47, 1.75), (1., .49, 2.), (.95, 0., 1.25)):
+                for source in ('absent', 'full', 'low'):
+                    with self.subTest(k=k, h=high, cap=cap, z=background, sample=source):
+                        p, left, right = split_pool(high)
+                        wet = left | right
+                        p['good'][~wet] = True
+                        p['z'][~wet] = background
+                        p['z'][[4, 45], 5:45] = cap
+                        if source == 'absent':
+                            p['good'][left] = False
+                        if source == 'full':
+                            p['z'][left] = high
+                        q = {key:np.rot90(value, k) for key, value in p.items()}
+                        w, report = screen(*initial(q), q)
+                        review.check_screen(w, report, q)
+                        b, = report['bodies']
+                        if source == 'low':
+                            np.testing.assert_array_equal(w['w'] > 0, np.rot90(left, k))
+                            self.assertEqual(b['level'], 0.)
+                        else:
+                            self.assertTrue(b['height_fit']['bank_conflict'])
+                            self.assertEqual(b['source'], 'temporary')
+                            np.testing.assert_array_equal(w['w'], 4*np.rot90(wet, k))
+                            np.testing.assert_array_equal(w['level'][w['w'] > 0], np.float32(high))
+
+    def test_a_measurement_group_needs_twelve_on_each_side_of_the_gap(self):
+        from scene_pipeline.water_regions import _retained_level
+        for n in (10, 11, 12, 13):
+            for k in (n, 32-n):
+                _, evidence = _retained_level(np.r_[np.zeros(k), np.ones(32-k)])
+                self.assertEqual(evidence['separated'], n >= 12)
+            p, left, right = split_pool(.98)
+            p['good'][left | right] = False
+            p['z'][~(left | right)] = .2
+            p['good'][15, 5:45] = True
+            p['z'][15, 5:45] = np.r_[np.zeros(10), np.full(10, .08),
+                                     np.full(n, .56), np.ones(20-n)]
+            w, doc = screen(*initial(p), p)
+            review.check_screen(w, doc, p)
+            row, = doc['bodies']
+            self.assertEqual(row['height_fit']['observations'], 20+n)
+            self.assertEqual(row['height_fit']['separated'], n >= 12)
+            self.assertAlmostEqual(row['level'], .09, places=6)
+            self.assertEqual(row['source'], 'temporary' if n >= 12 else 'inferred')
+
+    def test_supported_strip_needs_measurements_near_both_margins(self):
+        p, left, right = split_pool(.98)
+        p['good'][left] = False
+        p['z'][~(left | right)] = .47
+        p['good'][5:17, 15] = True
+        w, doc = screen(*initial(p), p)
+        row, = doc['bodies']
+        self.assertFalse(row['height_fit']['bank_bound_used'])
+        np.testing.assert_array_equal(w['w'], 4*(left | right))
+
+    def test_subminimum_strip_cannot_discard_the_rest_of_the_surface(self):
+        y, x = np.indices((30, 50))
+        wet = (x >= 5) & (x < 45) & (y >= 5) & (y < 25)
+        banks = (x >= 5) & (x < 45) & ((y == 4) | (y == 25))
+        p = plane(np.where(wet, .98*(x != 5), .47), wet, wet | banks)
+        w, doc = screen(*initial(p), p)
+        self.assertEqual(len(doc["bodies"]), 1)
+        row, = doc['bodies']
+        self.assertFalse(row['height_fit']['bank_bound_used'])
+        np.testing.assert_array_equal(w['w'], 4*wet)
+
+    def test_more_background_cannot_erase_a_supported_cropped_side(self):
+        for h, cap in ((.98, 0.), (.98, .47), (1., .49)):
+            for extra in (False, True):
+                for k in range(4):
+                    p, left, right = split_pool(h)
+                    wet = left | right
+                    p['z'][~wet] = 1.75
+                    if extra:
+                        p['good'][~wet] = True
+                    p['z'][[4, 45], 5:45] = cap
+                    p['good'][35, 19] = False
+                    if cap:
+                        p['z'][10:12, 15] = [.33, .66]
+                        left[11, 15] = False
+                    q = {key:np.rot90(value, k) for key, value in p.items()}
+                    w, doc = screen(*initial(q), q)
+                    review.check_screen(w, doc, q)
+                    np.testing.assert_array_equal(w['w'] > 0, np.rot90(left, k))
+                    np.testing.assert_array_equal(w['level'][w['w'] > 0], 0.)
