@@ -53,7 +53,7 @@ def measure(d,p,wet):
 def run(s):
  out=folder(s);d=dict(np.load(out/'grid.npz'));p=dict(np.load(out/'plane.npz'));o,shape=properties(rect(s))
  w,level,bodies,un=waterbody(s,p,d);wet=w>0
- if (out/'evidence.npz').exists():d['vote']=np.load(out/'evidence.npz')['per']/np.maximum(d['num'][:,:,None],1)
+ if legacy_evidence(out):d['vote']=np.load(out/'evidence.npz')['per']/np.maximum(d['num'][:,:,None],1)
  a,veg=measure(d,p,wet|un);known=np.isfinite(a)
  z=p['z'];g=p['grade'];v=p['v'];edge=np.zeros(shape,bool);edge[[0,-1]]=True;edge[:,[0,-1]]=True
  dist=ndi.distance_transform_edt(~known)*.5

@@ -16,6 +16,8 @@ def drivers():
              'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py', 'water_guard.py',
              'scene_pipeline/calibration.py', 'scene_pipeline/stereo.py', 'scene_pipeline/water_survey.py',
              'scene_pipeline/receipts.py', 'scene_pipeline/buildings/handoff.py', 'semantic.py',
+             'continuity.py', 'builders.py', 'scene_pipeline/lod1/assembly.py', 'scene_pipeline/lod1/v5.py',
+             '../src/v5/core.py', '../src/v5/terrain.py', '../src/v5/objects.py', '../src/v5/cars.py',
              'coreio.py', 'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
     return {name: sha(X/name) for name in files}
 
@@ -236,6 +238,7 @@ def bind(root):
 
 
 def projection_binding(root):
+    water_survey.check_evidence(root)
     # bind() also serves depth-only preflight, before the grid and camera
     # bundle are staged. A collected observation always needs the full set.
     names = ['alignment.json','map/grid.npz']

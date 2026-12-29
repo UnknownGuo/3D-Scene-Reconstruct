@@ -6,6 +6,7 @@ import shutil
 from coreio import load, log, require, save, sha
 from scene_pipeline.contracts import MAP_INPUTS
 from .ground import lower_under_roofs
+from .. import water_survey
 from .placement import assign_materials, envelopes, reseat_vehicles
 
 
@@ -19,6 +20,12 @@ def map_inputs(scene):
 def _snapshot(scene, expected):
     """Check the copies that will actually enter both terrain operators."""
     base, out = scene.root / "base", scene.root / "assembly"
+    # Check both targets before touching either copy. A shared structure
+    # pass may legitimately expose a read-only link to another assembly.
+    water_survey.check_evidence(scene.root)
+    for folder in (base, out):
+        require(not folder.is_symlink() and not any((folder/n).is_symlink() for n in MAP_INPUTS),
+                'linked map destination')
     for folder in (base, out):
         folder.mkdir(exist_ok=True)
         for name in MAP_INPUTS:
@@ -26,6 +33,7 @@ def _snapshot(scene, expected):
     for name in MAP_INPUTS:
         require(sha(base/name) == sha(out/name) == expected[name],
                 'map snapshot changed during assembly: ' + name)
+    water_survey.check_evidence(scene.root)
     return base, out
 
 
@@ -59,7 +67,9 @@ def _revise_grade(out, store):
     plane, changes = lower_under_roofs(grid, store.arrays(out / "plane.npz"))
     store.persist(out / "plane.npz", **plane)
     domain = load(out / "domain.json")
-    domain.update(plane=sha(out / "plane.npz"), roof_guard=changes)
+    require('terrain_votes' not in domain, 'map cannot declare assembly votes')
+    domain.update(plane=sha(out / "plane.npz"), roof_guard=changes,
+                  terrain_votes=water_survey.GRID_VOTES)
     save(out / "domain.json", domain)
     return grid, plane, changes
 
@@ -82,6 +92,7 @@ def assemble(scene, *, inputs, scope, store, floor_test, fill, seat, materials):
     floor_test(scene, out)
     reseat_vehicles(scene.key, out, land, built, operators.transport)
 
+    water_survey.check_evidence(scene.root)
     active = _statuses(out)
     save(
         out / "pre_mesh.json",

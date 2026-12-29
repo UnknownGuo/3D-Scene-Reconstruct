@@ -2,6 +2,7 @@
 keep the rejected masks, and never remove measured ground solely because of one segmenter."""
 from continuity import *
 import continuity
+from scene_pipeline import water_survey
 from scipy import ndimage as nd
 from scene_pipeline.water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M, check_body_ledger, check_partition
 from scene_pipeline.water_regions import EDGE_CELLS, MIN_STABLE_SUPPORT, MODEL_SHARE, initial_water, voted_water
@@ -226,6 +227,8 @@ def copy_inputs(root,newroot):
         if not dest.exists():dest.symlink_to(src)
         require(dest.resolve()==src.resolve(),'changed evidence')
 def operate(root,newroot):
+    water_survey.check_evidence(root)
+    water_survey.check_evidence(newroot)
     # Verify the source before creating links or a derived scene.
     old = arrays(root/'map/water.npz')
     ledger = load(root/'map/water.json')

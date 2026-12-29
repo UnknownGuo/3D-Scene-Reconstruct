@@ -4,6 +4,7 @@ from types import FunctionType, SimpleNamespace
 
 from coreio import require
 from ..layers import read_layers
+from ..water_survey import reject_legacy_evidence
 
 
 def clone(module, **deps):
@@ -38,6 +39,7 @@ def bind(scene, folder, *, arrays, objects, modules):
         geo=scene.geo,
         inputs=inputs,
         dets=scene.dets,
+        legacy_evidence=reject_legacy_evidence,
         sites=(scene.key,),
     )
     ob = clone(objects, **deps)

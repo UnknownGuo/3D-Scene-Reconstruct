@@ -36,7 +36,7 @@ def close(a,r):
 def data(s):
  out=folder(s);d=dict(np.load(out/'grid.npz'));land=dict(np.load(out/'land.npz'));r=land['r']
  aux=d['aux']/255.;vt=d['vote']
- if (out/'evidence.npz').exists():
+ if legacy_evidence(out):
   vt=np.load(out/'evidence.npz')['per']/np.maximum(d['num'][:,:,None],1)
  return d,land,np.maximum(aux,vt)
 def buildings(s,d,a,m):

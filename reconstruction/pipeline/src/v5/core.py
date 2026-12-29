@@ -12,6 +12,11 @@ from skimage.segmentation import watershed
 from skimage.feature import peak_local_max
 import shapely as sh
 sites=('b_block','village_farm','reservoir')
+def legacy_evidence(out):
+    """Standalone V5 may opt into its own per-point semantic archive."""
+    return (out/'evidence.npz').exists()
+
+
 def folder(s):return base(s)/'v5-01'
 def geo(s):
  d,mp,c,dp=dense(s,work(s));rows=load(work(s)/'geometry.json')['frames']

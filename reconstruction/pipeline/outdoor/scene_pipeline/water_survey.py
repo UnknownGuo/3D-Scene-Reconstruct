@@ -7,6 +7,25 @@ import numpy as np
 from coreio import fingerprint, load, require, sha
 
 
+# Written only by the mapped assembly. Older V5 operators could silently
+# replace grid votes with a local archive, even on an otherwise exact copy.
+GRID_VOTES = 'grid.npz:vote/v1'
+
+
+def reject_legacy_evidence(folder):
+    """The mapped V5 operators never opt into the standalone V5 archive."""
+    try:
+        (folder/'evidence.npz').lstat()
+    except FileNotFoundError:
+        return False
+    raise ValueError('unbound V5 evidence in ' + folder.name)
+
+
+def check_evidence(root):
+    for name in ('base', 'assembly'):
+        reject_legacy_evidence(root/name)
+
+
 def inputs(root, *, extent=True):
     """The geometry producer has already checked this fusion and its depth inputs."""
     names = ['fusion.json', 'depth.json', 'undistorted.json', 'alignment.json',

@@ -60,7 +60,7 @@ def plane_support(a,c):
  phi=np.arctan2(A[use,1],A[use,0]);gap=np.diff(np.r_[np.sort(phi),phi.min()+2*np.pi]).max()
  return fit,bool(gap<np.pi and use.sum()>=24),int(use.sum())
 def run(s):
- out=folder(s);d,a,m=data(s);root,mp,_,dp,fs=geo(s);o,shape=properties(rect(s));new=(out/'evidence.npz').exists()
+ out=folder(s);d,a,m=data(s);root,mp,_,dp,fs=geo(s);o,shape=properties(rect(s));new=legacy_evidence(out)
  boxes,cnt=propose(s,a,fs,new);save(out/'silhouettes.json',boxes)
  built=np.load(out/'built.npy');lib=P/'assets/vehicles';opts=load(lib/'library.json')['choices'];choices=[];reject=Counter()
  for ctr,yaw,group in clusters(boxes):

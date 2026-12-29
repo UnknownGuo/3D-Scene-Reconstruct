@@ -8,7 +8,7 @@ from lock_scene import mutable
 import water_consensus
 from scipy import ndimage as nd
 from scene_pipeline.water_pools import footprint, veto, incompatible
-from scene_pipeline import water_state
+from scene_pipeline import water_state, water_survey
 from scene_pipeline.water_regions import CROSS
 from scene_pipeline import water_authorization as auth
 from scene_pipeline.water_authorization import characterize, grow, solid_bed
@@ -282,6 +282,7 @@ def _observation_dir(root, tag):
 
 
 def parent_inputs(root, tag):
+    water_survey.check_evidence(root)
     where = _observation_dir(root, tag)
     layers = (*SHARED_LAYERS, 'land.npz', 'materials.npz', 'water.npz', 'water.json', 'Scene.blend')
     if (root/'assembly/coarse.json').is_file():
@@ -324,6 +325,7 @@ def _shared_survey(parent, child):
 
 
 def artifacts(out):
+    water_survey.check_evidence(out.parent)
     bound = {key:sha(out/key) for key in ('water.npz','water.json','land.npz','materials.npz',
                                           'water_evidence.npz','plane.npz','grid.npz')}
     for name in ('assembly/coarse.json', 'assembly/Scene.blend', 'assembly/qa.json',
@@ -357,7 +359,7 @@ def require_same(expected, actual, label):
                 and np.array_equal(value, actual[key], equal_nan=True), label + ' ' + key)
 
 
-def check_assembly(root):
+def check_assembly(root, *, for_write=False):
     """Accept an identical map or the documented, reproducible grade derivation."""
     base, source = root/'assembly', root/'map'
     for name in ('grid.npz', 'water.npz', 'water.json'):
@@ -369,7 +371,10 @@ def check_assembly(root):
                     and sha(source/name) == sha(base/name), 'assembly changed ' + name)
         mapped, assembled = load(source/'domain.json'), load(base/'domain.json')
         # The roof correction changes only the stored plane and its provenance.
+        require('terrain_votes' not in mapped, 'map cannot declare assembly votes')
         expected = dict(mapped, plane=sha(base/'plane.npz'))
+        if for_write or 'terrain_votes' in assembled:
+            expected['terrain_votes'] = water_survey.GRID_VOTES
         require(same_record({k:v for k, v in assembled.items() if k != 'roof_guard'}, expected),
                 'assembly domain changed')
     if sha(source/'plane.npz') == sha(base/'plane.npz'):
@@ -453,7 +458,7 @@ def provenance(root,tag,for_write=True):
     require(sha(where/'observation.npz')==index['data'] and sha(water_consensus.__file__)==index['driver']
             and index.get('drivers')==water_consensus.drivers(),'projection changed')
     require(index['contract']==sha(X/'SURFACE_REVIEW.md'),'protocol drift')
-    check_assembly(root)
+    check_assembly(root, for_write=for_write)
     raw=arrays(where/'observation.npz')
     check_projection(root,raw,index,preview=not for_write)
     return raw,index,sha(where/'record.json')
@@ -597,6 +602,7 @@ def run(root,dest,tag):
             index = load(_observation_dir(root, tag)/'record.json')
             require(water_consensus.projection_binding(root) == index['binding'],
                     'water observations changed during write')
+        water_survey.check_evidence(dest)
         save(dest/'surface.json',stats0)
         log('scene prepared',stats0['new_water'],'changed anchors retained in',root.name)
 

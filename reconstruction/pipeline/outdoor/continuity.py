@@ -4,6 +4,9 @@ No assumption that an observed vegetated surface is bare earth.
 """
 from builders import *
 import builders
+from scene_pipeline import water_survey
+
+
 def flood(z,seed,can,step=.255,rounds=112):
     # Trigger only through directly adjacent measured cells with a bounded step and local gradient.
     reach=seed.copy();view=can&~seed
@@ -100,9 +103,12 @@ def updated(q,out):
             info['restored_anchors'] = recovered
             save(out/'continuity.json',info);log('measured continuity',info)
             return a,v
-        S.terrain=clone(terrain,rect=lambda s:q.bounds,folder=lambda s:out,measure=measure,sites=(q.key,))
+        S.terrain=clone(terrain,rect=lambda s:q.bounds,folder=lambda s:out,measure=measure,
+                        legacy_evidence=water_survey.reject_legacy_evidence,sites=(q.key,))
     return S
 def development(root,newroot):
+    water_survey.check_evidence(root)
+    water_survey.check_evidence(newroot)
     require(root!=newroot and not (newroot/'freeze.json').exists() and not (newroot/'evaluation').exists(),'protected development copy')
     require((root/'assembly/qa.json').exists(),'run original version first')
     src=load(root/'source.json')
