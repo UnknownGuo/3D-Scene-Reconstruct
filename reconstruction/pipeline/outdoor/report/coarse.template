@@ -122,10 +122,7 @@ function change(x,remember){
  list('under',[['原始照片 / 留出',fmt(x.total)+' / '+fmt(x.held)],['未注册的建模照片',fmt(x.train-x.located)],['相机位置偏差中位数',fmt(x.residual.p50,2)+' m'],['相机位置偏差 P90',fmt(x.residual.p90,2)+' m'],['每个点的支持照片数中位数',fmt(x.observations.median)+' 张'],['完整浏览三角面数',fmt(x.faces)]]);
  list('checks',[['建筑周边缺少直接地面参照',fmt(x.no_ground)+' 个'],['车轮支撑高差超 20 cm',fmt(x.wheel20)+' 点'],['缺少支撑参照',fmt(x.missing_contacts)+' 点'],['地形相邻高差超 1 m',fmt(x.steps)+' 处'],['未判材质',fmt(x.cells)+' 格'],['水面格数（含临时水面）',fmt(x.water)+' 格'],['其中临时水面',fmt(x.provisional)+' 格']]);
  get('review').hidden=!x.review;
- if(x.review){
-  const d=x.review;
-  put('review','本轮对照　水域附近未决的半米格从 '+fmt(d.old_disputed)+' 个降至 '+fmt(d.new_disputed)+' 个。新增的 '+fmt(d.added)+' 个临时水面格均有至少 '+fmt(d.min_angles)+' 个方位的照片支持，其中 '+fmt(d.former_ground)+' 格原先按地面处理。另有 '+fmt(d.shifted)+' 格临时水面沿用相邻水面的标高，'+fmt(d.returned_bed)+' 格撤回误判并恢复坡面。原有的 '+fmt(d.direct_preserved)+' 格直接路面参照全部保留。水面与岸线尚无测量真值。');
- }else put('review','');
+ put('review',x.review ? x.review.text : '');
  const code=el('code');code.textContent=x.digest;get('file').replaceChildren('批次 '+x.batch+'　·　Blender 文件 SHA-256　',code);
  const link=el('a');link.href=x.url;link.rel='noopener';link.target='_blank';link.textContent='数据集';
  const license=el('a');license.href='https://creativecommons.org/licenses/by/4.0/';license.rel='noopener';license.target='_blank';license.textContent=x.license;

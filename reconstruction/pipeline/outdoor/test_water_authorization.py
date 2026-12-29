@@ -163,6 +163,56 @@ class HeightSupport(unittest.TestCase):
 
 
 class Lineage(unittest.TestCase):
+    def test_a_withdrawal_never_coexists_with_an_extension(self):
+        from unittest.mock import patch
+        parts = pools(30)
+        parts[2]['z'] += np.arange(30)[:, None] * .05
+        raw, refs = project(parts)
+        ids = raw['indices'] % 17 < 6
+        raw['count'][ids] = [8, 8, 0, 0, 0, 0, 8, 8, 0]
+        raw['yes'][ids] = 0
+        fit = review.auth.local_support
+
+        def inconsistent(seed, candidates, *args):
+            label, measured, _, records = fit(seed, candidates, *args)
+            return label, measured, candidates, records
+
+        with patch.object(review.auth, 'local_support', side_effect=inconsistent):
+            with self.assertRaisesRegex(ValueError, 'conflicting withdrawal'):
+                review.classify(*parts, raw, refs)
+
+    def test_published_receipts_expire_with_the_whole_observation_contract(self):
+        from unittest.mock import patch
+        import coarse_reader
+        import test_water_binding as binding
+        import water_consensus as consensus
+        from coreio import load, save, sha, X
+        from observation import persist
+
+        f = binding.BindingTests('test_collect_and_plan')
+        self.addCleanup(f.doCleanups)
+        f.setUp()
+        proof = dict(code=sha(X/'water_review.py'))
+        save(f.base/'water.json', dict(load(f.base/'water.json'), review=proof))
+        save(f.root/'surface.json', proof)
+        persist(f.base/'water_evidence.npz', wet=f.parts[1]['w'])
+        audit = dict(sha='model', source=sha(f.root/'surface.json'), checker=sha(X/'check_water_review.py'),
+                     artifacts=review.artifacts(f.base))
+        save(f.root/'diagnostics/water_checked.json', audit)
+        read = lambda: coarse_reader.water_receipts(f.root, 'model')
+        self.assertEqual(read(), (proof, audit))
+        drivers = consensus.drivers()
+        self.assertTrue({'scene_pipeline/water_authorization.py', 'scene_pipeline/water_regions.py',
+                         'scene_pipeline/water_ledger.py', 'water_consensus.py'} <= set(drivers))
+        for name in drivers:
+            new = dict(drivers, **{name:'modified'})
+            with self.subTest(driver=name), patch.object(consensus, 'drivers', return_value=new):
+                with self.assertRaisesRegex(ValueError, 'audit expired'):
+                    read()
+        (f.work/'SURFACE_REVIEW.md').write_text('modified')
+        with self.assertRaisesRegex(ValueError, 'audit expired'):
+            read()
+
     def test_vote_identity_is_order_independent_but_binds_each_parent_and_frame(self):
         from water_consensus import vote_identity
         binding = {'map/water.npz':'a', 'map/water.json':'b'}
@@ -261,6 +311,20 @@ class Lineage(unittest.TestCase):
             save(where/'repeat/record.json', corrupt)
             with self.assertRaises(ValueError):
                 review.plan(f.root, 'repeat', for_write=True)
+        # The planner can fail after writing arrays. A rejected transaction
+        # must never be signed even when the number of changed cells is right.
+        original_counts = review.counts
+        for field in ('water', 'disputed'):
+            wrong = original_counts(a, w)
+            wrong[field] += 1
+            dest = f.root.parent/('bad_'+field)
+            with patch.object(review, 'input_links'), patch.object(review, 'counts',
+                    side_effect=[wrong, dict(original_counts(a, w), water=144)]):
+                with self.assertRaisesRegex(ValueError, 'water balance'):
+                    review.run(f.root, dest, 'one')
+            self.assertFalse((dest/'surface.json').exists())
+            self.assertFalse((dest/'diagnostics/water_checked.json').exists())
+
         child = f.root.parent/'child'
         with patch.object(review, 'input_links'):
             review.run(f.root, child, 'one')
@@ -287,6 +351,18 @@ class Lineage(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay()
             proof[key] = before
+        for branch in ('version', 'origin', 'shifted'):
+            edited = deepcopy(proof)
+            if branch == 'version':
+                edited['authorization']['version'] = True
+            elif branch == 'origin':
+                edited['detail'][0]['components'][0]['origin'] = True
+            else:
+                edited['shifted'] = False
+            self.assertEqual(edited, proof)  # Plain dict comparison cannot tell the types apart.
+            save(out/'water.json', dict(ledger, review=edited))
+            with self.assertRaises(ValueError):
+                checker.replay(f.root, out, edited, d, grid, materials)
         save(out/'water.json', ledger)
         # A second barrier now strands the only two measured columns.
         changed = solid.copy()
@@ -295,3 +371,124 @@ class Lineage(unittest.TestCase):
         with self.assertRaises(ValueError):
             replay()
         self.assertFalse(review.plan(f.root, 'one', for_write=True)[0]['add'].any())
+
+
+class Summary(unittest.TestCase):
+    def test_height_gate_is_checked_on_each_original_component(self):
+        parts, _, left, right = observation((4, 5), split=True)
+        for h in (-1., -1.01, -1.19):
+            parts[2]['z'][:, 4:6] = h
+            delta, rows = review.classify(*parts, *project(parts))
+            np.testing.assert_array_equal(delta['add'], left & (h == -1.))
+            self.assertEqual(rows[0]['components'][0]['measured'], 24)
+            self.assertEqual(rows[0]['components'][0]['reason'], 'supported' if h == -1. else 'height')
+
+    def test_review_distinguishes_unresolved_from_disputed_even_without_extensions(self):
+        from coreio import X
+        from coarse_reader import water_summary
+        row = dict(old_disputed=108, new_disputed=108, old_ambiguous=72, new_ambiguous=36,
+                   returned_bed=0, added=36, former_ground=20, direct_preserved=14, shifted=0,
+                   detail=[dict(add=12, minimum_directions=4), dict(add=24, minimum_directions=3)])
+        report = water_summary(row)
+        self.assertIn('未决格分别为 72 和 36 格', report['text'])
+        self.assertIn('争议格均为 108 格', report['text'])
+        self.assertIn('至少有 3 个方位', report['text'])
+        row.update(old_ambiguous=0, new_ambiguous=0, returned_bed=180, added=0, former_ground=0,
+                   detail=[dict(add=0, withdraw=180)])
+        report = water_summary(row)
+        self.assertIn('撤回 180 格', report['text'])
+        self.assertNotIn('方位', report['text'])
+        self.assertNotIn('新增', report['text'])
+        self.assertIn("put('review',x.review ? x.review.text : '')", (X/'report/coarse.template').read_text())
+        for error in ({'shifted':1}, {'new_disputed':0}, {'added':1}, {'former_ground':1},
+                      {'new_ambiguous':False}, {'old_disputed':-1}):
+            with self.assertRaises(ValueError):
+                water_summary(dict(row, **error))
+
+
+class Contacts(unittest.TestCase):
+    def test_old_frontier_needs_face_contact_and_positive_votes(self):
+        parts, _, _, right = observation((7, 8))
+        y, x = np.indices(right.shape)
+        target = (y == 4) & (x == 14)
+        for condition, votes, want in (
+                ('distant', x != 13, False),
+                ('diagonal', target | ((y == 3) & (x == 13)), False),
+                ('adjacent', target | ((y == 4) & (x == 13)), True)):
+            with self.subTest(contact=condition):
+                raw, refs = project(parts)
+                for key in ('count', 'azimuth', 'yes'):
+                    raw[key][~votes.flat[raw['indices']]] = 0
+                delta, _ = review.classify(*parts, raw, refs)
+                np.testing.assert_array_equal(delta['add'], target & want)
+                np.testing.assert_array_equal(delta['origin'][right], (target & want)[right])
+
+    def test_two_sources_touch_one_extension_choose_a_supported_witness(self):
+        parts, _, _, right = observation(range(4, 14))
+        y, x = np.indices(right.shape)
+        parts[5][:] = (y == 5) & (x < 14)
+        for votes, witness in ((x >= 4, 1), ((y > 5) | right, 2), ((y < 5) | right, 1)):
+            raw, refs = project(parts)
+            for key in ('count', 'azimuth', 'yes'):
+                raw[key][~votes.flat[raw['indices']]] = 0
+            delta, rows = review.classify(*parts, raw, refs)
+            np.testing.assert_array_equal(delta['add'], right)
+            np.testing.assert_array_equal(delta['origin'][right], witness)
+            self.assertEqual([e['added'] for e in rows[0]['components']], [24*(i == witness) for i in (1, 2)])
+
+
+class Densities(unittest.TestCase):
+    def test_density_requires_one_integer_per_cell(self):
+        parts, _, _, right = observation((7, 8))
+        a, w, p, grid, road, solid = parts
+        raw, refs = project(parts)
+        for key in ('num', 'agree'):
+            valid = grid[key]
+            for value in (valid[:1], valid[:, :1], valid.astype(float), valid.astype(bool),
+                          np.full_like(valid, -1), np.full_like(valid, 2**(31 if key == 'num' else 16)), None):
+                trial = dict(grid)
+                if value is None:
+                    del trial[key]
+                else:
+                    trial[key] = value
+                with self.assertRaisesRegex(ValueError, 'density'):
+                    review.classify(a, w, p, trial, road, solid, raw, refs)
+        with self.assertRaisesRegex(ValueError, 'density'):
+            review.classify(a, w, p, dict(grid, cnt=grid['agree']-1), road, solid, raw, refs)
+        with self.assertRaisesRegex(ValueError, 'density'):
+            review.classify(a, w, p, dict(grid, cnt=np.full_like(grid['agree'], 65536)), road, solid, raw, refs)
+        sparse = dict(grid, num=np.zeros_like(grid['num']), agree=np.zeros_like(grid['agree']))
+        with self.assertRaisesRegex(ValueError, 'unsupported height'):
+            review.classify(a, w, p, sparse, road, solid, raw, refs)
+        # Point counts and agreeing depth views have separate denominators.
+        for key in ('num', 'agree'):
+            other = dict(grid)
+            other[key] = np.zeros_like(grid[key])
+            delta, _ = review.classify(a, w, p, other, road, solid, raw, refs)
+            np.testing.assert_array_equal(delta['add'], right)
+
+    def test_native_height_must_follow_the_original_observations(self):
+        parts, _, _, _ = observation((7, 8))
+        p, g = parts[2:4]
+        z = p['z']
+        a = np.stack([z, z, z])
+        n = np.zeros_like(g['num'])
+        for grid in (dict(g, f=a), dict(g, mid=z), dict(g, num=n, agree=n),
+                     dict(g, num=n, f=a, mid=z+.01), dict(g, f=a+.01, mid=z),
+                     dict(g, f=a[:, :1], mid=z), dict(g, f=a, mid=z[:1]),
+                     dict(g, f=a.astype(int), mid=z), dict(g, f=a, mid=z.astype(int))):
+            with self.assertRaises(ValueError):
+                review.auth.check_measurements(p, grid)
+        review.auth.check_measurements(p, dict(g, num=n, f=a+.01, mid=z))
+        review.auth.check_measurements(p, dict(g, agree=n, f=a, mid=z+.01))
+        # The compact record has no quantiles. Its support must still be possible.
+        review.auth.check_measurements(p, g)
+        with self.assertRaises(ValueError):
+            review.auth.check_measurements(dict(p, z=np.full_like(z, np.nan)), g)
+
+    def test_pure_fit_never_broadcasts_one_row(self):
+        parts, _, _, _ = observation((7, 8))
+        _, w, p, grid = parts[:4]
+        rays = dict(observations=grid['num'], auxiliary=grid['agree'])
+        with self.assertRaises(ValueError):
+            review.characterize(w['w'] > 0, p, dict(grid, num=grid['num'][:1]), rays)

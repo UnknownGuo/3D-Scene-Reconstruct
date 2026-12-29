@@ -19,7 +19,7 @@ def check_levels(level, delta):
 def replay(root, out, proof, delta, new, materials):
     require(not delta['adjust'].any(), 'adjustment disabled')
     expected, items, ref, parts, raw = review.plan(root, proof['tag'], for_write=True)
-    require(ref == proof['record'] and items == proof['detail'], 'observation ledger changed')
+    require(ref == proof['record'] and review.same_record(items, proof['detail']), 'observation ledger changed')
     review.require_same(expected, delta, 'unreproducible water decision')
     a, w, p, g, mat = parts
     land, water, covered = review.update(a,w,mat,p,g,arrays(out/'semantic_votes.npz'),expected)
@@ -31,9 +31,9 @@ def replay(root, out, proof, delta, new, materials):
     review.require_same(water, actual, 'reopened water')
     review.require_same(land, new, 'reopened land')
     review.require_same(covered, materials, 'reopened materials')
-    require(ledger == dict(review=proof, bodies=rows, cells=proof['new_water'], rejected=old['rejected']),
-            'reopened pool records changed')
-    require(proof.get('authorization') == review.authorization(old), 'water authorization changed')
+    expected_book = dict(review=proof, bodies=rows, cells=proof['new_water'], rejected=old['rejected'])
+    require(review.same_record(ledger, expected_book), 'reopened pool records changed')
+    require(review.same_record(proof.get('authorization'), review.authorization(old)), 'water authorization changed')
     totals = dict(**{'old_'+k:v for k, v in review.counts(a, w).items()},
                   **{'new_'+k:v for k, v in review.counts(new, actual).items()},
                   direct_preserved=int(mat['direct'].sum()),former_ground=int(delta['prior_anchor'].sum()),

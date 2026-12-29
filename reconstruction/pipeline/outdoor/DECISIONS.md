@@ -397,3 +397,11 @@
 提议阶段缩小了干岸范围，裁后冲突还在使用诊断宽带。仅加入一个隔空的远地点就能把 1597 格临时水全部撤掉。把参与估高的岸带定义移至调用方。少于 12 个内点时只取直接接触的外岸，其余允许沿连续实测干地向内陆再走两步。宽带样本量另作诊断。孤岛、缺测隔断后的干地均不能凭距离影响估高或触发稀疏冲突。
 
 比较 SciPy [全域传播](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_propagation.html)、[带掩膜的限步膨胀](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_dilation.html) 与 scikit-image 灰度重建（均 BSD-3-Clause）。限步传播只占局部布尔缓冲，沿用既有三格范围，无需额外依赖。384 对多层内点、远地与孤岛变形，冻结版改变 208 对，上次改变 144 对，只限制稀疏输入仍改变 48 对。只判断有没有直接岸和逐步限定连通的方案均为 0 对，另测有直接接触却隔空的第二条带，仅后者排除无关地面。补测正负两侧裁窗、内岛与真实低外岸并存、连接通路和远地不变性。回退 a0363bd 时须重算 W1 及下游，注意恢复旧版远岸影响。
+
+### CP03.2a · C 拒绝错误测量来源并核对复核摘要 [通用规则]
+
+旧拟合允许单行密度通过 [NumPy 广播](https://numpy.org/doc/stable/user/basics.broadcasting.html) 充当整池实测，18 行共 180 格被撤回且复开通过。仅查形状还会接受同形全零计数并授权 36 格。要求每个格都有独立存储位置，按原生产者的计数范围和测高来源复核。点数和深度同意次数各用各自分母，保留历史整数宽度及纯拟合数组入口。原生含分位数的格网按 domain.grade 的已选来源[逐格相等](https://numpy.org/doc/stable/reference/generated/numpy.array_equal.html)核对，紧凑测试件只能核必要条件。两种方案均用现有 NumPy（BSD-3-Clause），增量为顺序扫描和短期数组。
+
+参考 [SLSA 的输入依赖清单](https://slsa.dev/spec/v1.1/provenance) 及 [Reproducible Builds 环境记录](https://reproducible-builds.org/docs/recording/)，只借鉴方法，未引入工具或代码，不宣称通过外部认证。仅记录环境或顶层脚本会漏掉上游实现变更。复开签收与摘要发布改用同一驱动清单及协议摘要，旧回执失效。沿用 Python [JSON](https://docs.python.org/3/library/json.html) 按键排序区分布尔和整数编号，成本为小型记录序列化。未决和争议独立显示，纯撤回不显示新增依据。
+
+20 组错误密度或来源不能写出成功回执，保留合法撤回。当前签收通过，逐项改动驱动、协议、复核或检查脚本后均禁止沿用旧签收。新增对角接触、同一父池多个可用来源、实测支持下界、授权与守恒故障测试，12 种单独变异均检出。5280 组授权、48 组合成写读与历史盘流同口径。网页用三组盘流重放，争议均为 108，未决分别从 72 到 36、72 到 0、0 到 0。回退 43c3783 时须重新采票，旧版本缺少上述核查，禁止发布其未验证摘要。

@@ -29,12 +29,37 @@ def water_receipts(root, model):
         return None
     require(all(p.is_file() and not p.is_symlink() for p in paths), 'incomplete water review')
     survey, audit = load(paths[0]), load(paths[1])
-    from water_review import artifacts
-    require(ledger.get('review') == survey and audit.get('artifacts') == artifacts(out)
+    from water_review import artifacts, same_record
+    require(same_record(ledger.get('review'), survey) and audit.get('artifacts') == artifacts(out)
             and audit['checker'] == sha(X/'check_water_review.py')
             and survey['code'] == sha(X/'water_review.py'), 'water audit expired')
     require(audit['sha'] == model and audit['source'] == sha(paths[0]), 'invalid water release')
     return survey, audit
+
+
+def water_summary(survey):
+    """Use separate denominators for screened disputes and unresolved cells."""
+    columns = ('added', 'returned_bed', 'former_ground', 'old_disputed', 'new_disputed',
+               'old_ambiguous', 'new_ambiguous', 'direct_preserved', 'shifted')
+    require(all(type(survey.get(k)) is int and survey[k] >= 0 for k in columns),
+            'invalid water summary')
+    row = {k:survey[k] for k in columns}
+    changed = [item for item in survey['detail'] if item['add']]
+    require(row['shifted'] == 0 and sum(item['add'] for item in changed) == row['added']
+            and row['former_ground'] <= row['added'] and row['old_disputed'] == row['new_disputed'],
+            'inconsistent water summary')
+    row['min_angles'] = min((item['minimum_directions'] for item in changed), default=0)
+    lines = [f"复核前后，未决格分别为 {row['old_ambiguous']:,} 和 {row['new_ambiguous']:,} 格。",
+             f"争议格均为 {row['old_disputed']:,} 格。"]
+    if row['added']:
+        lines.append(f"新增 {row['added']:,} 格临时水面，每格至少有 {row['min_angles']} 个方位的分类票，"
+                     f"其中 {row['former_ground']:,} 格原按地面处理。")
+    if row['returned_bed']:
+        lines.append(f"撤回 {row['returned_bed']:,} 格临时水面，恢复的坡面仅用于显示。")
+    lines.append(f"保留全部 {row['direct_preserved']:,} 格直接路面参照。未调整原池标高。"
+                 "水面与岸线尚无测量真值。")
+    row['text'] = ''.join(lines)
+    return row
 
 
 def prepare(key, record, output):
@@ -108,9 +133,7 @@ def prepare(key, record, output):
     if receipts is not None:
         survey, audit = receipts
         require(survey['new_water']==rec['water'] and audit['provisional']==rec['provisional'],'water totals')
-        rec['review']={k:survey[k] for k in ['added','returned_bed','former_ground','old_disputed','new_disputed',
-                                           'old_ambiguous','new_ambiguous','direct_preserved','shifted']}
-        rec['review']['min_angles']=min((item['minimum_directions'] for item in survey['detail'] if item['add']),default=0)
+        rec['review'] = water_summary(survey)
     log(key,rec['digest'],rec['objects'],rec['points'],rec['fill'])
     return rec
 

@@ -3,6 +3,7 @@
 import numpy as np
 from scipy import ndimage as nd
 
+from coreio import require
 from .water_regions import CROSS, MIN_CELLS, SUPPORT_M
 
 # The original W2 planar slope gate (rise per metre on the half-metre grid).
@@ -15,8 +16,49 @@ DECISIONS = ('outside projection', 'original seed', 'excluded seed', 'protected'
              'no supported frontier', 'provisional addition', 'returned bed')
 
 
+def check_density(shape, grid):
+    """Cloud point counts and agreeing depth views are distinct populations."""
+    def check_count(key, maximum):
+        a = grid.get(key)
+        require(isinstance(a, np.ndarray) and a.shape == shape and a.dtype.kind in 'iu'
+                and (a >= 0).all() and (a <= maximum).all(), 'invalid water density ' + key)
+
+    # observation.cloud_grid uses int32, observation.pile uses uint16.
+    # Older grids also store counts as int64. Retain the producer ranges.
+    check_count('num', np.iinfo(np.int32).max)
+    check_count('agree', np.iinfo(np.uint16).max)
+    if 'cnt' in grid:
+        check_count('cnt', np.iinfo(np.uint16).max)
+        require((grid['agree'] <= grid['cnt']).all(), 'water density exceeds depth views')
+
+
+def check_measurements(plane, grid, *, from_disk=True):
+    """Require support for every claimed observation before accepting a disk plan."""
+    good, z = plane['good'], plane['z']
+    require(good.ndim == 2 and good.dtype == bool and z.shape == good.shape
+            and z.dtype.kind == 'f', 'invalid measured heights')
+    if from_disk:
+        require(np.isfinite(z[good]).all(), 'non-finite measured heights')
+    check_density(good.shape, grid)
+    # Match domain.grade before its additional outlier filters. Measurements
+    # need two source points or two agreeing depth views. Neither implies the other.
+    points = grid['num'] >= 2
+    require(not (good & ~points & (grid['agree'] < 2)).any(), 'unsupported height')
+    if 'f' in grid or 'mid' in grid:
+        require('f' in grid and 'mid' in grid, 'incomplete height references')
+        f, mid = grid['f'], grid['mid']
+        require(f.shape == (3,) + z.shape and mid.shape == z.shape
+                and f.dtype.kind == mid.dtype.kind == 'f', 'invalid height references')
+        require(np.array_equal(z[good], np.where(points, f[1], mid)[good]),
+                'measured height disagrees with source')
+
+
 def characterize(group, plane, grid, evidence):
     """Fit a specified domain. Classification counts are never elevation samples."""
+    fields = (plane['good'], plane['z'], grid['num'], grid['agree'],
+              evidence['auxiliary'], evidence['observations'])
+    require(group.ndim == 2 and group.dtype == bool and all(a.shape == group.shape for a in fields),
+            'expected one sample per water cell')
     valid = group & plane['good'] & np.isfinite(plane['z'])
     y, x = np.where(valid)
     if len(x) < MIN_CELLS:

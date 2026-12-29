@@ -128,8 +128,9 @@ def _owner(seed, part, w, ref, level):
     return int(ids[0])
 
 
-def classify(a,w,p,g,direct,blocked,raw,report):
+def classify(a,w,p,g,direct,blocked,raw,report, *, from_disk=False):
     old=a['w']>0
+    auth.check_measurements(p, g, from_disk=from_disk)
     groups, plane = raw['groups'], raw['level']
     ev=link_gate(old.shape,raw,plane)
     _check_groups(a,w,raw,report['groups'])
@@ -248,6 +249,13 @@ def update(a,water,materials,p,g,semantics,delta):
     return a,w,m
 
 
+def same_record(left, right):
+    """JSON booleans must not replace numeric IDs, counts or version numbers."""
+    def encode(value):
+        return json.dumps(value, sort_keys=True, default=conv, allow_nan=False)
+    return encode(left) == encode(right)
+
+
 def authorization(parent):
     return dict(version=1, partition=parent.get('partition'), decisions=list(auth.DECISIONS),
                 observations='classification at parent level', height='eligible measured parent cells',
@@ -262,7 +270,8 @@ def counts(land, water):
 def artifacts(out):
     bound = {key:sha(out/key) for key in ('water.npz','water.json','land.npz','materials.npz',
                                           'water_evidence.npz','plane.npz','grid.npz')}
-    bound['authorization'] = sha(Path(auth.__file__))
+    bound['drivers'] = water_consensus.drivers()
+    bound['contract'] = sha(X/'SURFACE_REVIEW.md')
     return bound
 
 
@@ -321,11 +330,11 @@ def check_projection(root, raw, index, *, preview=False):
     plane = arrays(source/'plane.npz')
     check_screen(water, load(source/'water.json'), plane, preview=preview)
     groups, z, refs = water_consensus.footprint(plane, water, audit=counts)
-    require(index['groups'] == refs and index.get('accounting') == counts
+    require(same_record(index['groups'], refs) and same_record(index.get('accounting'), counts)
             and np.array_equal(raw['groups'], groups) and np.array_equal(raw['level'], z, equal_nan=True),
             'stale water footprint')
     check_vote_packet(groups.shape, raw)
-    require(index.get('pools') == water_consensus.pool_observations(groups,refs,raw),
+    require(same_record(index.get('pools'), water_consensus.pool_observations(groups,refs,raw)),
             'observation assignment changed')
     views = index['views']
     names = [row[0] for row in views]
@@ -335,7 +344,7 @@ def check_projection(root, raw, index, *, preview=False):
     require(all(len(row) == 4 and all(type(n) is int for n in row[1:])
                 and 0 <= row[3] <= row[2] <= row[1] <= len(raw['indices']) for row in views),
             'invalid observation totals')
-    require(index.get('identity') == water_consensus.vote_identity(index['binding'], views, index['pools']),
+    require(same_record(index.get('identity'), water_consensus.vote_identity(index['binding'], views, index['pools'])),
             'water vote identity changed')
     require([sum(row[k] for row in views) for k in (1,2,3)] == raw['count'][:,:3].sum(axis=0).tolist()
             and np.all(raw['count'][:,0] <= len(names)), 'observation counts not bound to cameras')
@@ -417,7 +426,7 @@ def plan(root,tag,for_write=False):
     a,w,p,g,mat=[arrays(r/(n+'.npz')) for n in ['land','water','plane','grid','materials']]
     logbook=load(r/'water.json')
     check_body_ledger(w,logbook['bodies'],logbook['cells'],'plan')
-    delta,items=classify(a,w,p,g,mat['direct'],active_solid(r),raw,proof)
+    delta,items=classify(a,w,p,g,mat['direct'],active_solid(r),raw,proof,from_disk=True)
     log(root.parent.name,[(v['group'],v['action'],v['before'],v['add'],v['withdraw'],v['shift']) for v in items])
     return delta,items,ref,(a,w,p,g,mat),raw
 
@@ -467,8 +476,8 @@ def run(root,dest,tag):
         for name, expected in [('water',water),('land',aft),('materials',covered),('water_evidence',changes)]:
             with np.load(out/(name+'.npz'),allow_pickle=False) as written:
                 require_same(expected,written,'written '+name)
-        require(load(out/'water.json')==dict(bodies=records,rejected=old['rejected'],
-                                           cells=stats0['new_water'],review=stats0),'written water records')
+        saved = dict(bodies=records, rejected=old['rejected'], cells=stats0['new_water'], review=stats0)
+        require(same_record(load(out/'water.json'), saved), 'written water records')
         save(dest/'surface.json',stats0)
         log('scene prepared',stats0['new_water'],'changed anchors retained in',root.name)
 
