@@ -290,6 +290,16 @@ class Lineage(unittest.TestCase):
         drivers = consensus.drivers()
         with patch.object(consensus, 'X', f.work), patch.object(consensus, 'drivers', return_value=drivers), \
                 patch.object(consensus, 'Scene'), patch.object(consensus, 'projected', return_value=(readings, frames)):
+            # The original synthetic packet has eight model cameras but
+            # claims twelve views of the parent. It can no longer grant edits.
+            consensus.collect('site', 'base', 'short')
+            with self.assertRaisesRegex(ValueError, 'registered views'):
+                review.plan(f.root, 'short', for_write=True)
+            # Additional registered views can support the original height
+            # even if only eight frames project onto the review footprint.
+            cameras = f.names+[str(i) for i in range(8, 12)]
+            save(f.root/'source.json', dict(files=[dict(name=n, role='model') for n in cameras]))
+            save(f.root/'undistorted.json', dict(images={n:'registered' for n in cameras}))
             for tag in ('one', 'repeat'):
                 consensus.collect('site', 'base', tag)
         where = f.work/'checks/site'
@@ -302,6 +312,18 @@ class Lineage(unittest.TestCase):
         self.assertEqual(items[0]['vote_set'], first['identity']['digest'])
         self.assertEqual(items[0]['observation'], first['pools'][0]['digest'])
         np.testing.assert_array_equal(delta['add'], left)
+        for field in ('identity', 'pools', 'groups'):
+            edited = deepcopy(first)
+            if field == 'identity':
+                edited[field]['version'] = True
+            elif field == 'pools':
+                edited[field][0]['body'] = True
+            else:
+                edited[field][0]['id'] = True
+            self.assertEqual(edited, first)
+            save(where/'repeat/record.json', edited)
+            with self.assertRaises(ValueError):
+                review.plan(f.root, 'repeat', for_write=True)
         for key in ('identity', 'views'):
             corrupt = deepcopy(first)
             if key == 'identity':
@@ -351,6 +373,11 @@ class Lineage(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay()
             proof[key] = before
+        damaged = deepcopy(ledger)
+        damaged['review']['authorization']['version'] = True
+        save(out/'water.json', damaged)
+        with self.assertRaisesRegex(ValueError, 'reopened pool records'):
+            replay()
         for branch in ('version', 'origin', 'shifted'):
             edited = deepcopy(proof)
             if branch == 'version':
@@ -492,3 +519,44 @@ class Densities(unittest.TestCase):
         rays = dict(observations=grid['num'], auxiliary=grid['agree'])
         with self.assertRaises(ValueError):
             review.characterize(w['w'] > 0, p, dict(grid, num=grid['num'][:1]), rays)
+
+    def test_cloud_samples_do_not_count_as_registered_views(self):
+        from scene_pipeline.water_authorization import check_camera_counts
+        parts, _, _, _ = observation((7, 8))
+        plane, grid = parts[2:4]
+        g = dict(grid, num=np.full(plane['z'].shape, 1000), cnt=np.full(plane['z'].shape, 12))
+        check_camera_counts(plane, g, 12)
+        for key in ('cnt', 'agree'):
+            bad = dict(g)
+            if key == 'agree':
+                del bad['cnt']
+            bad[key] = bad[key].copy()
+            bad[key][0, 0] = 13
+            with self.assertRaisesRegex(ValueError, 'depth support'):
+                check_camera_counts(plane, bad, 12)
+        for counts in ([13, 1, 12, 12, 12, 0, 12, 12], [8, 1, 8, 8, 8, 0, 8, 0],
+                       [8, 0, 8, 9, 0, 0, 0, 0], [8, 0, 8, 8, 7, 2, 7, 7],
+                       [8, 0, 8, 8, 0, 0, 9, 0], [8, 0, 8, 8, 0, 0, 0, 9],
+                       [8, 0, 8, 8, 8, 0, 4, 3]):
+            v = plane['v'].copy()
+            v[0, 0] = counts
+            with self.assertRaises(ValueError):
+                check_camera_counts(dict(plane, v=v), g, 12)
+
+    def test_either_source_needs_two_returns_and_agreement_cannot_exceed_total(self):
+        parts, _, _, _ = observation((7, 8))
+        p, g = parts[2:4]
+        for n, agree in ((0, 1), (1, 0), (1, 1), (2, 0), (0, 2)):
+            trial = dict(g)
+            trial['num'] = np.full_like(g['num'], n)
+            trial['agree'] = np.full_like(g['agree'], agree)
+            trial['cnt'] = trial['agree'].copy()
+            if max(n, agree) < 2:
+                with self.assertRaisesRegex(ValueError, 'unsupported height'):
+                    review.auth.check_measurements(p, trial)
+            else:
+                review.auth.check_measurements(p, trial)
+        cnt = g['agree'].copy()
+        cnt[0, 7] = 11
+        with self.assertRaisesRegex(ValueError, 'exceeds depth views'):
+            review.auth.check_measurements(p, dict(g, cnt=cnt))

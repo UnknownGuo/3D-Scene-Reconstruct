@@ -341,6 +341,11 @@ def check_projection(root, raw, index, *, preview=False):
     model = {row['name'] for row in load(root/'source.json')['files'] if row['role']=='model'}
     registered = set(load(root/'undistorted.json')['images'])
     require(len(names) == len(set(names)) and set(names) <= (model & registered), 'invalid observation views')
+    if not preview:
+        require(registered <= model, 'registered camera outside model set')
+        with np.load(source/'grid.npz', allow_pickle=False) as grid:
+            counts = {key:grid[key] for key in ('num', 'agree', 'cnt') if key in grid.files}
+            auth.check_camera_counts(plane, counts, len(registered))
     require(all(len(row) == 4 and all(type(n) is int for n in row[1:])
                 and 0 <= row[3] <= row[2] <= row[1] <= len(raw['indices']) for row in views),
             'invalid observation totals')

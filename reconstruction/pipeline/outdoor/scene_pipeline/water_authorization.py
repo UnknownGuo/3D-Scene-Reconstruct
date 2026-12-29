@@ -32,6 +32,26 @@ def check_density(shape, grid):
         require((grid['agree'] <= grid['cnt']).all(), 'water density exceeds depth views')
 
 
+def check_camera_counts(plane, grid, registered):
+    """Upper bound W1 support by registered model images, including non-projecting views."""
+    shape = plane['good'].shape
+    check_density(shape, grid)
+    require((grid['agree'] <= registered).all()
+            and ('cnt' not in grid or (grid['cnt'] <= registered).all()),
+            'depth support exceeds registered views')
+    # Each frame contributes a single classification per cell in votes.
+    # The fused point count is independent of this bound.
+    v = plane['v']
+    require(v.shape == shape+(8,) and v.dtype == np.uint16 and (v <= registered).all(),
+            'parent votes exceed registered views')
+    total, hidden, seen, near, wet, conflict, first, second = np.moveaxis(v, -1, 0)
+    require(np.array_equal(total, hidden.astype(np.int32)+seen)
+            and (near <= seen).all() and (wet.astype(np.int32)+conflict <= seen).all()
+            and (first <= seen).all() and (second <= seen).all()
+            and (wet <= first.astype(np.int32)+second).all(),
+            'inconsistent parent vote counts')
+
+
 def check_measurements(plane, grid, *, from_disk=True):
     """Require support for every claimed observation before accepting a disk plan."""
     good, z = plane['good'], plane['z']
