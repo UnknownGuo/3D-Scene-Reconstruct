@@ -1,7 +1,7 @@
 """Memory-bounded views of the DSM and ground. One vote per image per cell, independent of source resolution."""
 from observation import *
 from domain import grade
-from scene_pipeline.water_ledger import SHORE_CONTACT_M, SHORE_SPAN_M
+from scene_pipeline.water_regions import initial_water
 from surface_classes import labelling
 from scipy.interpolate import LinearNDInterpolator
 from collections import Counter
@@ -107,41 +107,12 @@ def fuse(q):
     img(q.out/'diagnostic.png',np.hstack([d['rgb'],d['aux'][:,:,[0,2,5]],clip8(d['vote'][:,:,[0,2,5]]*255)]))
     return d,p
 def water(q,p):
-    v,occ,seen,n,wet,bad,sam,ade=p['v'].astype('i').transpose(2,0,1)
-    good=p['good'];z=p['z'];g=p['grade']
-    ys=(wet>=2)&(wet*2>=seen)&(bad<2)&(occ<=np.maximum(seen,2))&((sam>=2)|(ade>=2))
-    ys=keep(ys,24)
-    nn,L=compact(ys)
-    code=np.zeros(q.shape,'u1');level=np.full(q.shape,np.nan,'f');body=np.zeros(q.shape,'i')
-    records=[];rejected=[]
-    for id0 in range(1,nn):
-        a=L==id0
-        if a.sum()<24:continue
-        inside=a&good;edge=nd.binary_dilation(a,iterations=3)&~a&good
-        if not edge.any() and not inside.any():rejected.append(dict(cells=a.sum(),reason='no height support'));continue
-        base_z=np.percentile(z[edge],18) if edge.any() else np.median(z[inside])
-        targets=inside&(np.abs(z-base_z)<1.0)
-        h=float(np.median(z[targets])) if targets.sum()>=12 else float(base_z)
-        if not np.isfinite(h):
-            rejected.append(dict(cells=a.sum(),reason='non-finite level'))
-            continue
-        can=a&~(good&((z>h+.47)|(z<h-1.2)))
-        can=keep(can,24)
-        if not can.any():rejected.append(dict(cells=a.sum(),reason='inconsistent level'));continue
-        # Check opposing shoreline sectors independently. Unsupported water stays provisional.
-        contacts=nd.binary_dilation(can,iterations=2)&~can&good&(np.abs(z-h)<SHORE_CONTACT_M)
-        y,x=np.where(contacts);sector=[]
-        if len(x):
-            theta=np.arctan2(y-y.mean(),x-x.mean())
-            sectors=np.floor((theta+np.pi)*4/np.pi).astype(int)%8
-            sector=[np.median(z[y[sectors==t],x[sectors==t]]) for t in range(8) if (sectors==t).sum()>=8]
-        stable=len(sector)>=3 and np.ptp(sector)<=SHORE_SPAN_M and targets.sum()>=30 and (sam[can]>=2).mean()>.15 and (ade[can]>=2).mean()>.15
-        code[can]=2 if stable else 4;level[can]=h;body[can]=len(records)+1
-        records.append(dict(id=len(records)+1,level=h,cells=int(can.sum()),source='inferred' if stable else 'temporary',sectors=sector,sam2=int((sam[can]>=2).sum()),ade2=int((ade[can]>=2).sum()),positive_views=stats(wet[can])))
-    un=(wet>=1)&(wet*3>=seen)&~good&(code==0)
-    persist(q.out/'water.npz',w=code,level=level,body=body,un=un)
-    save(q.out/'water.json',dict(bodies=records,rejected=rejected,cells=int((code>0).sum())))
-    log('water',len(records),'surfaces',int((code>0).sum()),'cells')
+    data, report = initial_water(p)
+    require(data['w'].shape == q.shape, 'water grid shape')
+    persist(q.out/'water.npz', **data)
+    save(q.out/'water.json', report)
+    log('water', len(report['bodies']), 'surfaces', report['cells'], 'cells')
+
 def materials(q,a,d):
     check_vote_capacity(q)
     rays=Rays(q,a['h'],a['src']>0)

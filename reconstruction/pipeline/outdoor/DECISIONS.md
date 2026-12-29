@@ -189,3 +189,11 @@
 冻结版先发编号再扣坝，干坝两边共用高度。编号若混合稳定与暂定格，后续无法逐池核对。先恢复封存实验的账表防线。只允许干地码 0 且水位为空，水格码 2 或 4，逐号核对类别、来源和水位。对有岸段记录或新支持字段的稳定池验证既有岸段约束。旧版无岸段的锁定记录继续可读。未改变复核写回、扇区数或双证据比例。合成反例先失败，记录修复后 52 项通过。
 
 [四邻域标记](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.label.html)与[稀疏无向分量](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.connected_components.html)均可使用项目已有的 [SciPy，BSD-3-Clause](https://github.com/scipy/scipy/blob/main/LICENSE.txt)。前者用掩膜直接分区，后者要显式建边，适于独立的禁跨边。当前输入仅有栅格，采用前者，后者可作独立核查。普通[开运算](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_opening.html)会侵蚀实证窄口。[标记分水岭](https://scikit-image.org/docs/stable/auto_examples/segmentation/plot_watershed.html)需要可靠种子并引入竞争边界，额外标定易把相通水面切开，本轮不引入（[scikit-image 许可清单](https://github.com/scikit-image/scikit-image/blob/main/LICENSE.txt)，主体 BSD-3-Clause）。三版封存实验中，前两版额外制造 46、2 处内部干区，第三版恢复原数但误投与真开口仍会丢失整池。后续以全量同源重放复核。
+
+### CP03.1 · W1 #89 先断坝再估高 [通用规则]
+
+保留原全部水票门槛、24 格下限、上下 0.47/1.2 米、18 分位、1 米内 12 点、边带和稳定判据。先找两端实测落差的脊，再检查短误票带是否延续坡面。只在两边都能独立成池时预切，之后逐次剔除异常格，四连通重分区并在分裂时重估。子池不借相邻池高程，已剔除格不能再作为本池岸证。无池内高程或仅剩被剔除点的区域拒绝签发。原记录只剩坝顶作岸高时会把水池整片删除或抬高，有足够内部观测时改用独立内点定基准。明细分别记录未知、争议和拒绝原因，水位均属推断。
+
+复查[二值闭运算](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_closing.html)与[掩膜传播](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_propagation.html)后保留定向的有界扫描，加[分区中位数](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.median.html)否决局部凹槽造成的假峰，均沿用 SciPy 的 BSD-3-Clause 依赖。全局填隙会封住真开口，无界传播会沿噪点绕行。窄误票剖面复用 3 格岸带，双向脊证之间每格距至少一端不超过 3 格，最多横跨 6 格缺口。用原 0.47 米容差而非逐点相等判坡面连续。以上为半米网格的经验约束，不能判定不可见涵洞或推断超过支持范围的断线，未新增实测水尺。
+
+原版、封存第三版、单纯四邻、开运算、旧筛后重号、重号并重估及本版按相同 136 例逐格判断，分别通过 32、80、28、32、40、80、120 例。其余 16 例是原始极小池，拓扑单测保留，生产门槛未降。噪声与缺高双池 72 例中，前两版均为 0，本版 72 例满足独立双池、误差和干坝条件，仍缺 78696 / 691200 个真值水格。早期候选被 1 毫米落差击穿，修正后另测 216 次误票带微扰。固定模型输入上共号断池由 1 降至 0，最大水域湿格增删均为 0，原稳定水格未丢失。争议区继续按旧证据门槛拒绝，保留争议掩膜。无投票的另一路只复核原生结果。实景水位、对岸真实性、可选复核与写回均不在本次结论内。

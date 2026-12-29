@@ -15,7 +15,7 @@ def screen(codes,log0,p):
         expected = {'temporary': 4, 'inferred': 2}.get(entry.get('source'))
         require(expected is not None and np.all(codes['w'][used] == expected),
                 'water source mismatch ' + str(idx))
-        y,x=np.where(used&p['good'])
+        y,x=np.where(used & p['good'] & np.isfinite(p['z']))
         record=dict(entry)
         if len(x)>=12:
             D=np.stack([.5*(x-x.mean()),.5*(y-y.mean()),np.ones(len(x))],1)
