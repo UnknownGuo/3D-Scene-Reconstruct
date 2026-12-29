@@ -340,7 +340,9 @@ def check_projection(root, raw, index, *, preview=False):
     names = [row[0] for row in views]
     model = {row['name'] for row in load(root/'source.json')['files'] if row['role']=='model'}
     registered = set(load(root/'undistorted.json')['images'])
-    require(len(names) == len(set(names)) and set(names) <= (model & registered), 'invalid observation views')
+    require(len(names) < 65535 and all(type(n) is str for n in names)
+            and len(names) == len(set(names)) and set(names) <= (model & registered),
+            'invalid observation views')
     if not preview:
         require(registered <= model, 'registered camera outside model set')
         with np.load(source/'grid.npz', allow_pickle=False) as grid:
@@ -349,7 +351,9 @@ def check_projection(root, raw, index, *, preview=False):
     require(all(len(row) == 4 and all(type(n) is int for n in row[1:])
                 and 0 <= row[3] <= row[2] <= row[1] <= len(raw['indices']) for row in views),
             'invalid observation totals')
-    require(same_record(index.get('identity'), water_consensus.vote_identity(index['binding'], views, index['pools'])),
+    rays = water_consensus.water_rays.verify(raw, views)
+    identity = water_consensus.vote_identity(index['binding'], views, index['pools'], rays=rays)
+    require(same_record(index.get('identity'), identity),
             'water vote identity changed')
     require([sum(row[k] for row in views) for k in (1,2,3)] == raw['count'][:,:3].sum(axis=0).tolist()
             and np.all(raw['count'][:,0] <= len(names)), 'observation counts not bound to cameras')

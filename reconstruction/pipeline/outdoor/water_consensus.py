@@ -6,12 +6,13 @@ from coreio import *
 from scene_pipeline.calibration import checked_depth
 from scene_pipeline.water_ledger import check_body_ledger
 from scene_pipeline.water_pools import footprint
+from scene_pipeline import water_rays
 
 
 def drivers():
     files = ('water_consensus.py', 'scene_pipeline/water_pools.py',
              'scene_pipeline/water_regions.py', 'scene_pipeline/water_ledger.py',
-             'scene_pipeline/water_authorization.py',
+             'scene_pipeline/water_authorization.py', 'scene_pipeline/water_rays.py',
              'scene_pipeline/water_shores.py', 'scene_pipeline/water_crests.py', 'water_guard.py',
              'observation.py', '../src/rc5/geometry.py', '../src/rc5/vote3d.py')
     return {name: sha(X/name) for name in files}
@@ -38,6 +39,7 @@ def projected(scene, footprint, height):
     pos=np.zeros((len(ids),8),'u2')
     sectors=np.zeros_like(pos)
     logbook=[]
+    rays={}
     if len(ids):
         require(len(scene.names)<65535 and np.isfinite(points).all(),'unsupported projection dimensions')
         rows = frame_index(checked_depth(scene.root)['frames'], scene.fs, 'depth.json')
@@ -65,7 +67,8 @@ def projected(scene, footprint, height):
             counters[valid,1]+=1
             counters[valid,2:7]+=attrs.astype('i4')
             # Two additional channels retain observed depth near the surface and severe foreground density.
-            counters[valid,7]+=((observed[keep]>0)&(abs(observed[keep]-z[valid])<.55)).astype('i4')
+            near=(observed[keep]>0)&(abs(observed[keep]-z[valid])<.55)
+            counters[valid,7]+=near
             counters[ix[~keep],8]+=1
             # Avoid counting tiny translations directly overhead as multiple view directions.
             usable=horizontal[valid]>=.08**2*vec[valid,2]**2
@@ -74,10 +77,11 @@ def projected(scene, footprint, height):
             sectors[ii,q]+=1
             k=attrs[usable,0]
             pos[ii[k],q[k]]+=1
+            rays[name]=water_rays.encode(ix,keep,attrs,near,usable,q)
             logbook.append([name,len(ix),len(valid),int(attrs[:,0].sum())])
             if len(logbook)%60==0:log('reprojected',len(logbook),'registered views')
     require((counters[:,0]==counters[:,1]+counters[:,8]).all() and (pos<=sectors).all(),'vote accounting')
-    return dict(indices=ids,count=counters,azimuth=sectors,yes=pos),logbook
+    return dict(indices=ids,count=counters,azimuth=sectors,yes=pos,**water_rays.pack(rays)),logbook
 
 
 def pool_observations(groups, refs, raw):
@@ -101,14 +105,14 @@ def pool_observations(groups, refs, raw):
     return records
 
 
-def vote_identity(binding, frames, pools):
+def vote_identity(binding, frames, pools, *, rays=None):
     """A camera group casts classification votes at one parent's proposed heights.
 
     Acquisition epoch is not present in these counters. The collection time
     is deliberately excluded so repeating a projection does not add evidence.
     """
-    source = dict(inputs=binding, frames=sorted(frames), pools=sorted(pools, key=lambda p:p['body']))
-    return dict(version=1, kind='classification', scope='screened parent footprint',
+    source = dict(inputs=binding, frames=sorted(frames), pools=sorted(pools, key=lambda p:p['body']), rays=rays)
+    return dict(version=1, rays=rays, kind='classification', scope='screened parent footprint',
                 frame_count=len(frames), digest=fingerprint(source))
 
 
@@ -147,12 +151,13 @@ def collect(site,batch,tag):
         log('groups',refs)
         reads,frames=projected(Scene(root,check=False),groups,z)
         require(projection_binding(root)==manifest,'changed inputs')
+        proof=water_rays.verify(reads,frames)
         output=dest/'observation.npz'
         persist(output,**reads,groups=groups,level=z)
         pools = pool_observations(groups, refs, reads)
         save(dest/'record.json',dict(time=stamp(),site=site,run=batch,binding=manifest,groups=refs,views=frames,
              accounting=audit,drivers=drivers(),pools=pools,
-             identity=vote_identity(manifest, frames, pools),
+             identity=vote_identity(manifest, frames, pools, rays=proof),
              data=sha(output),driver=sha(__file__),contract=sha(X/'SURFACE_REVIEW.md')))
         log('groups',len(refs),'view count',len(frames),'projected cells',len(reads['indices']))
 

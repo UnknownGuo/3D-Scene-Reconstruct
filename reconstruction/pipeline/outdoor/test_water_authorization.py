@@ -599,3 +599,70 @@ class Densities(unittest.TestCase):
         self.assertTrue(check(65534, (65532, 2, 65534, 65534)))
         with self.assertRaises(ValueError):
             check(65534, (65533, 2, 65534, 65534))
+
+    def test_camera_bounds_require_exact_parent_shape_and_wide_arithmetic(self):
+        check = review.auth.check_camera_counts
+        parts, _, _, _ = observation((7, 8))
+        plane, grid = parts[2:4]
+        v = plane['v']
+        for bad in (v[:1], v.astype(np.int32)):
+            with self.assertRaises(ValueError):
+                check(dict(plane, v=bad), grid, 65534)
+        plane['v'][0, 0] = (65534, 0, 65534, 3, 50000, 0, 40000, 40000)
+        try:
+            check(plane, grid, 65534)
+        except ValueError as error:
+            self.fail(f'valid overlapping large counts rejected: {error}')
+        plane['v'][0, 0] = (65534, 0, 65534, 3, 60000, 40000, 30000, 30000)
+        with self.assertRaises(ValueError):
+            check(plane, grid, 65534)
+        plane['v'][0, 0] = (14464, 40000, 40000, 3, 0, 0, 0, 0)
+        with self.assertRaises(ValueError):
+            check(plane, grid, 65534)
+
+    def test_unused_registered_frame_cannot_supply_parent_if_outside_model(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from coreio import save
+        from observation import persist
+        import water_consensus as consensus
+        parts, ledger, _, _ = observation((7, 8))
+        a, w, p, g = parts[:4]
+        raw, _ = project(parts)
+        counts = {}
+        _, _, refs = consensus.footprint(p, w, audit=counts)
+        views = [[str(i)] + [len(raw['count'])]*3 for i in range(8)]
+        pools = consensus.pool_observations(raw['groups'], refs, raw)
+        names = [str(i) for i in range(12)]
+        record = dict(groups=refs, accounting=counts, pools=pools, views=views, binding={})
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root/'map'
+            source.mkdir()
+            for key, data in (('water', w), ('grid', g), ('plane', p)):
+                persist(source/(key+'.npz'), **data)
+            save(source/'water.json', ledger)
+            save(root/'undistorted.json', dict(images=names))
+            save(root/'source.json', dict(files=[dict(name=n, role='model' if i < 11 else 'check')
+                                                 for i, n in enumerate(names)]))
+            with self.assertRaisesRegex(ValueError, 'registered camera outside model'):
+                review.check_projection(root, raw, record)
+            record['identity'] = consensus.vote_identity({}, views, pools,
+                                                         rays=consensus.water_rays.verify(raw, views))
+            save(root/'source.json', dict(files=[dict(name=n, role='model') for n in names]))
+            review.check_projection(root, raw, record)
+
+    def test_parent_detector_on_one_entry_cell_cannot_unlock_the_row(self):
+        from scene_pipeline.water_pools import footprint
+        parts, _, _, _ = observation((7, 8))
+        _, water, plane, grid = parts[:4]
+        for first, wet, expected in ((9, 7, 0), (10, 7, None), (10, 8, 13)):
+            plane['v'][:, 14] = (14, 0, 14, 0, 7, 2, 9, 0)
+            plane['v'][6, 14, [4, 6]] = wet, first
+            if expected is None:
+                with self.assertRaises(ValueError):
+                    review.auth.check_camera_counts(plane, grid, 14)
+            else:
+                review.auth.check_camera_counts(plane, grid, 14)
+                groups, _, _ = footprint(plane, water)
+                self.assertEqual(np.count_nonzero(groups[:, 14:16]), expected)
