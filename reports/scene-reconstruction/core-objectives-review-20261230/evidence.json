@@ -1,0 +1,1538 @@
+{
+  "reviewed_commit": "fbdc44f9580959e61d337cd8cb5da0fc1c41b3eb",
+  "code_equivalent_commit": "a2261d8660c344655096b99e58c4de991521f160",
+  "camera_alignment": {
+    "industrial/first": {
+      "model_counts": {
+        "0": 473
+      },
+      "model_total": 473,
+      "registered": 473,
+      "mean_reprojection_px": 1.2583169177376416,
+      "camera_tag_rtk": {
+        "50.0": 473
+      },
+      "alignment_holdout_count": 119,
+      "tag_residuals_m": {
+        "x": {
+          "n": 119,
+          "p50": 0.08073237688072865,
+          "p90": 0.16369673950543345,
+          "max": 0.2958745581912474
+        },
+        "y": {
+          "n": 119,
+          "p50": 0.07630345144916362,
+          "p90": 0.18906559051934838,
+          "max": 0.2919432416869938
+        },
+        "z": {
+          "n": 119,
+          "p50": 0.040545432364755385,
+          "p90": 0.09109046273240012,
+          "max": 0.1485533331199278
+        },
+        "xy": {
+          "n": 119,
+          "p50": 0.12878461988917217,
+          "p90": 0.2456655788241284,
+          "max": 0.3335023308048059
+        },
+        "xyz": {
+          "n": 119,
+          "p50": 0.14022732874464178,
+          "p90": 0.2459685681820718,
+          "max": 0.33361212312836047
+        }
+      },
+      "span_m": 229.55645525866257,
+      "positive_depth_fraction": 0.7778568845813566,
+      "fused_points": 13603932,
+      "height_reference_span_m": null,
+      "height_reference_comparison_m": {
+        "abs_alt": {
+          "n": 119,
+          "p50": 0.13700376398399478,
+          "p90": 0.2463970505841076,
+          "max": 0.3335421795508916
+        },
+        "rel_alt": {
+          "n": 119,
+          "p50": 0.14022732874466165,
+          "p90": 0.24596856818211985,
+          "max": 0.3336121231283279
+        }
+      }
+    },
+    "plymouth/first": {
+      "model_counts": {
+        "0": 1327
+      },
+      "model_total": 1337,
+      "registered": 1327,
+      "mean_reprojection_px": 1.2576769634609493,
+      "camera_tag_rtk": {
+        "None": 1337
+      },
+      "alignment_holdout_count": 332,
+      "tag_residuals_m": {
+        "x": {
+          "n": 332,
+          "p50": 1.5468885259505216,
+          "p90": 3.03091974315404,
+          "max": 5.433714624574641
+        },
+        "y": {
+          "n": 332,
+          "p50": 1.3219713682015346,
+          "p90": 3.118858144300629,
+          "max": 5.140488623668581
+        },
+        "z": {
+          "n": 332,
+          "p50": 2.5605311156740207,
+          "p90": 4.389684546662499,
+          "max": 9.550436262296579
+        },
+        "xy": {
+          "n": 332,
+          "p50": 2.2385203567836163,
+          "p90": 4.137976620118828,
+          "max": 5.6625939346329615
+        },
+        "xyz": {
+          "n": 332,
+          "p50": 3.7198772595872254,
+          "p90": 5.656238900812132,
+          "max": 9.733393847769955
+        }
+      },
+      "span_m": 603.0611644870256,
+      "positive_depth_fraction": 0.730205890692983,
+      "fused_points": 28903710,
+      "height_reference_span_m": 18.884000000000015,
+      "height_reference_comparison_m": {
+        "abs_alt": {
+          "n": 332,
+          "p50": 9.174530726262159,
+          "p90": 14.900019395353873,
+          "max": 23.397655024502207
+        },
+        "rel_alt": {
+          "n": 332,
+          "p50": 3.7198772595877068,
+          "p90": 5.656238900811627,
+          "max": 9.7333938477696
+        }
+      }
+    },
+    "vineyard/first": {
+      "model_counts": {
+        "0": 69
+      },
+      "model_total": 69,
+      "registered": 69,
+      "mean_reprojection_px": 1.262565605339805,
+      "camera_tag_rtk": {
+        "50.0": 69
+      },
+      "alignment_holdout_count": 18,
+      "tag_residuals_m": {
+        "x": {
+          "n": 18,
+          "p50": 0.15832313432710776,
+          "p90": 0.4098452302199427,
+          "max": 0.6167043064861772
+        },
+        "y": {
+          "n": 18,
+          "p50": 0.15873747157795148,
+          "p90": 0.2802420798706859,
+          "max": 0.31910953874541637
+        },
+        "z": {
+          "n": 18,
+          "p50": 0.5395677039133808,
+          "p90": 0.9702698232559706,
+          "max": 1.0179629495165798
+        },
+        "xy": {
+          "n": 18,
+          "p50": 0.2503079806344001,
+          "p90": 0.4588700246880465,
+          "max": 0.6746774479548768
+        },
+        "xyz": {
+          "n": 18,
+          "p50": 0.5835985217073963,
+          "p90": 1.0379755655033254,
+          "max": 1.2212445395445584
+        }
+      },
+      "span_m": 93.82264411161324,
+      "positive_depth_fraction": 0.8780747508693318,
+      "fused_points": 2323014,
+      "height_reference_span_m": null,
+      "height_reference_comparison_m": {
+        "abs_alt": {
+          "n": 18,
+          "p50": 0.5905662494878229,
+          "p90": 1.032015032461327,
+          "max": 1.2256737653533203
+        },
+        "rel_alt": {
+          "n": 18,
+          "p50": 0.5835985217073951,
+          "p90": 1.0379755655033258,
+          "max": 1.2212445395445188
+        }
+      }
+    },
+    "mixed_demo/w03": {
+      "model_counts": {
+        "0": 65
+      },
+      "model_total": 65,
+      "registered": 65,
+      "mean_reprojection_px": 0.9012761093542829,
+      "camera_tag_rtk": {
+        "50.0": 65
+      },
+      "alignment_holdout_count": 17,
+      "tag_residuals_m": {
+        "x": {
+          "n": 17,
+          "p50": 0.18101883950215125,
+          "p90": 0.5019789406316918,
+          "max": 0.7282349828663115
+        },
+        "y": {
+          "n": 17,
+          "p50": 0.13848112833342618,
+          "p90": 0.24801339398513558,
+          "max": 0.3121747829612538
+        },
+        "z": {
+          "n": 17,
+          "p50": 0.6006114271703282,
+          "p90": 1.0663453381850587,
+          "max": 1.1289045342493154
+        },
+        "xy": {
+          "n": 17,
+          "p50": 0.24011097426155253,
+          "p90": 0.5328436725630107,
+          "max": 0.7722318877384384
+        },
+        "xyz": {
+          "n": 17,
+          "p50": 0.6228831294994147,
+          "p90": 1.1501752518156942,
+          "max": 1.3677600432417727
+        }
+      },
+      "span_m": 93.82264072743978,
+      "positive_depth_fraction": 0.8764813369668442,
+      "fused_points": 2197338,
+      "height_reference_span_m": null,
+      "height_reference_comparison_m": {
+        "abs_alt": {
+          "n": 17,
+          "p50": 0.6308937849458582,
+          "p90": 1.145254638829626,
+          "max": 1.3730896373221382
+        },
+        "rel_alt": {
+          "n": 17,
+          "p50": 0.622883129499404,
+          "p90": 1.150175251815716,
+          "max": 1.367760043241761
+        }
+      },
+      "photo_holdout": {
+        "tested": 4,
+        "located": 4,
+        "reference": "RTK",
+        "geotag_residual_m": {
+          "x": {
+            "n": 4,
+            "p50": 0.16958415714750963,
+            "p90": 0.1892725054899705,
+            "max": 0.19646814218312159
+          },
+          "y": {
+            "n": 4,
+            "p50": 0.134641452077927,
+            "p90": 0.2948782986435564,
+            "max": 0.35554234923167005
+          },
+          "z": {
+            "n": 4,
+            "p50": 0.8402223870631644,
+            "p90": 0.9591868632072448,
+            "max": 1.00291932655513
+          },
+          "xy": {
+            "n": 4,
+            "p50": 0.22613402583822328,
+            "p90": 0.3283432625584697,
+            "max": 0.3622542142389675
+          },
+          "xyz": {
+            "n": 4,
+            "p50": 0.8889595417765895,
+            "p90": 0.9954525611449673,
+            "max": 1.023267617676875
+          }
+        },
+        "median_inlier_residual_px": {
+          "n": 4,
+          "p50": 1.2942615810028282,
+          "p90": 1.641095542913825,
+          "max": 1.646984288785363
+        }
+      }
+    }
+  },
+  "w1_version_order": [
+    "1bd46eb",
+    "f1a8c3a",
+    "a2261d8"
+  ],
+  "w1_screening": {
+    "b_block": {
+      "versions": [
+        {
+          "raw": 0,
+          "retained": 0,
+          "stable": 0,
+          "provisional": 0,
+          "disputed": 0,
+          "retained_pools": 0
+        },
+        {
+          "raw": 0,
+          "retained": 0,
+          "stable": 0,
+          "provisional": 0,
+          "disputed": 0,
+          "retained_pools": 0
+        },
+        {
+          "raw": 0,
+          "retained": 0,
+          "stable": 0,
+          "provisional": 0,
+          "disputed": 0,
+          "retained_pools": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "old": 0,
+          "new": 1,
+          "add": 0,
+          "lost": 0,
+          "common": 0,
+          "common_disputed": 0,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": null
+        },
+        {
+          "old": 1,
+          "new": 2,
+          "add": 0,
+          "lost": 0,
+          "common": 0,
+          "common_disputed": 0,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": null
+        }
+      ]
+    },
+    "industrial": {
+      "versions": [
+        {
+          "raw": 0,
+          "retained": 0,
+          "stable": 0,
+          "provisional": 0,
+          "disputed": 0,
+          "retained_pools": 0
+        },
+        {
+          "raw": 0,
+          "retained": 0,
+          "stable": 0,
+          "provisional": 0,
+          "disputed": 0,
+          "retained_pools": 0
+        },
+        {
+          "raw": 0,
+          "retained": 0,
+          "stable": 0,
+          "provisional": 0,
+          "disputed": 0,
+          "retained_pools": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "old": 0,
+          "new": 1,
+          "add": 0,
+          "lost": 0,
+          "common": 0,
+          "common_disputed": 0,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": null
+        },
+        {
+          "old": 1,
+          "new": 2,
+          "add": 0,
+          "lost": 0,
+          "common": 0,
+          "common_disputed": 0,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": null
+        }
+      ]
+    },
+    "plymouth": {
+      "versions": [
+        {
+          "raw": 5549,
+          "retained": 5549,
+          "stable": 1172,
+          "provisional": 4377,
+          "disputed": 0,
+          "retained_pools": 5
+        },
+        {
+          "raw": 5567,
+          "retained": 5206,
+          "stable": 1257,
+          "provisional": 3949,
+          "disputed": 361,
+          "retained_pools": 5
+        },
+        {
+          "raw": 5567,
+          "retained": 5209,
+          "stable": 0,
+          "provisional": 5209,
+          "disputed": 358,
+          "retained_pools": 5
+        }
+      ],
+      "comparisons": [
+        {
+          "old": 0,
+          "new": 1,
+          "add": 16,
+          "lost": 359,
+          "common": 5190,
+          "common_disputed": 0,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": 0.3853635787963867
+        },
+        {
+          "old": 1,
+          "new": 2,
+          "add": 3,
+          "lost": 0,
+          "common": 5206,
+          "common_disputed": 357,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": 0.037957191467285156
+        }
+      ]
+    },
+    "reservoir": {
+      "versions": [
+        {
+          "raw": 58074,
+          "retained": 58074,
+          "stable": 108,
+          "provisional": 57966,
+          "disputed": 0,
+          "retained_pools": 4
+        },
+        {
+          "raw": 58074,
+          "retained": 58074,
+          "stable": 108,
+          "provisional": 57966,
+          "disputed": 0,
+          "retained_pools": 4
+        },
+        {
+          "raw": 58074,
+          "retained": 58074,
+          "stable": 0,
+          "provisional": 58074,
+          "disputed": 0,
+          "retained_pools": 4
+        }
+      ],
+      "comparisons": [
+        {
+          "old": 0,
+          "new": 1,
+          "add": 0,
+          "lost": 0,
+          "common": 58074,
+          "common_disputed": 0,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": 2.384185791015625e-06
+        },
+        {
+          "old": 1,
+          "new": 2,
+          "add": 0,
+          "lost": 0,
+          "common": 58074,
+          "common_disputed": 0,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": 0.04306983947753906
+        }
+      ]
+    },
+    "village_farm": {
+      "versions": [
+        {
+          "raw": 321,
+          "retained": 321,
+          "stable": 296,
+          "provisional": 25,
+          "disputed": 0,
+          "retained_pools": 2
+        },
+        {
+          "raw": 321,
+          "retained": 321,
+          "stable": 296,
+          "provisional": 25,
+          "disputed": 0,
+          "retained_pools": 2
+        },
+        {
+          "raw": 321,
+          "retained": 321,
+          "stable": 0,
+          "provisional": 321,
+          "disputed": 0,
+          "retained_pools": 2
+        }
+      ],
+      "comparisons": [
+        {
+          "old": 0,
+          "new": 1,
+          "add": 0,
+          "lost": 0,
+          "common": 321,
+          "common_disputed": 0,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": 0.0
+        },
+        {
+          "old": 1,
+          "new": 2,
+          "add": 0,
+          "lost": 0,
+          "common": 321,
+          "common_disputed": 0,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": 0.001888275146484375
+        }
+      ]
+    },
+    "vineyard": {
+      "versions": [
+        {
+          "raw": 24,
+          "retained": 0,
+          "stable": 0,
+          "provisional": 0,
+          "disputed": 24,
+          "retained_pools": 0
+        },
+        {
+          "raw": 24,
+          "retained": 0,
+          "stable": 0,
+          "provisional": 0,
+          "disputed": 24,
+          "retained_pools": 0
+        },
+        {
+          "raw": 24,
+          "retained": 0,
+          "stable": 0,
+          "provisional": 0,
+          "disputed": 24,
+          "retained_pools": 0
+        }
+      ],
+      "comparisons": [
+        {
+          "old": 0,
+          "new": 1,
+          "add": 0,
+          "lost": 0,
+          "common": 0,
+          "common_disputed": 24,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": null
+        },
+        {
+          "old": 1,
+          "new": 2,
+          "add": 0,
+          "lost": 0,
+          "common": 0,
+          "common_disputed": 24,
+          "discarded_disputed_rewrote_as_wet": 0,
+          "same_water_max_delta_m": null
+        }
+      ]
+    }
+  },
+  "plymouth_surface_comparison": {
+    "Fland": {
+      "w2_add": 673,
+      "prior_src": [
+        102,
+        362,
+        0,
+        59,
+        150
+      ],
+      "lost_water": 0,
+      "same_water_z": true,
+      "roads": {
+        "cells": 126263,
+        "mask_difference": 0,
+        "cell_changed": 0,
+        "center_diff_m": [
+          0.0,
+          0.0
+        ],
+        "corner_changed": 41,
+        "corner_diff_m": [
+          -0.12154030799865723,
+          0.0966176986694336
+        ]
+      },
+      "grid_cell_height_difference_m": 0.055453662326423014,
+      "blender_surface_height_difference_m": 0.01605224609375,
+      "export_triangles": {
+        "vertices": 592102,
+        "triangles": 1177102,
+        "total_open": 7674,
+        "more_than_two": 32
+      },
+      "rendered_road_cell_center_changes": 26,
+      "rendered_road_center_difference_m": [
+        -0.06077003479003906,
+        0.04485130310058594
+      ],
+      "land_water_common_edges": 1920,
+      "shore_edges_crossing_water_level": 91
+    },
+    "C21": {
+      "w2_add": 673,
+      "prior_src": [
+        102,
+        362,
+        0,
+        59,
+        150
+      ],
+      "lost_water": 0,
+      "same_water_z": true,
+      "roads": {
+        "cells": 126263,
+        "mask_difference": 0,
+        "cell_changed": 0,
+        "center_diff_m": [
+          0.0,
+          0.0
+        ],
+        "corner_changed": 41,
+        "corner_diff_m": [
+          -0.12154030799865723,
+          0.0966176986694336
+        ]
+      },
+      "grid_cell_height_difference_m": 1.4929685592651367,
+      "blender_surface_height_difference_m": 0.5822906494140625,
+      "export_triangles": {
+        "vertices": 592093,
+        "triangles": 1177094,
+        "total_open": 7644,
+        "more_than_two": 32
+      },
+      "rendered_road_cell_center_changes": 26,
+      "rendered_road_center_difference_m": [
+        -0.06077003479003906,
+        0.04485130310058594
+      ],
+      "land_water_common_edges": 1916,
+      "shore_edges_crossing_water_level": 86
+    }
+  },
+  "welded_delivery": {
+    "a_full": {
+      "buildings": 78,
+      "promoted": 55,
+      "rt_building_materials": {
+        "concrete": 78
+      },
+      "building_open_edges": 0,
+      "terrain_area_by_provenance": {
+        "observed": 0.2935161902864029,
+        "inferred": 0.21608521044098336,
+        "placeholder": 0.4903985992726137,
+        "unknown": 0.0
+      },
+      "vehicle_support_status": "UNVERIFIED",
+      "wheel_positions_expected": 1616,
+      "wheel_positions_covered": 1604
+    },
+    "b_block": {
+      "buildings": 14,
+      "promoted": 10,
+      "rt_building_materials": {
+        "concrete": 14
+      },
+      "building_open_edges": 0,
+      "terrain_area_by_provenance": {
+        "observed": 0.23245478996178529,
+        "inferred": 0.29523327888673334,
+        "placeholder": 0.4723119311514813,
+        "unknown": 0.0
+      },
+      "vehicle_support_status": "UNVERIFIED",
+      "wheel_positions_expected": 352,
+      "wheel_positions_covered": 352
+    },
+    "industrial": {
+      "buildings": 10,
+      "promoted": 9,
+      "rt_building_materials": {
+        "concrete": 10
+      },
+      "building_open_edges": 0,
+      "terrain_area_by_provenance": {
+        "observed": 0.46873807345328766,
+        "inferred": 0.14813237950687247,
+        "placeholder": 0.3831295470398398,
+        "unknown": 0.0
+      },
+      "vehicle_support_status": "UNVERIFIED",
+      "wheel_positions_expected": 28,
+      "wheel_positions_covered": 28
+    },
+    "plymouth": {
+      "buildings": 87,
+      "promoted": 84,
+      "rt_building_materials": {
+        "concrete": 87
+      },
+      "building_open_edges": 0,
+      "terrain_area_by_provenance": {
+        "observed": 0.28803395706516455,
+        "inferred": 0.3252436029863094,
+        "placeholder": 0.386722439948526,
+        "unknown": 0.0
+      },
+      "vehicle_support_status": "UNVERIFIED",
+      "wheel_positions_expected": 304,
+      "wheel_positions_covered": 304
+    },
+    "reservoir": {
+      "buildings": 0,
+      "promoted": 0,
+      "rt_building_materials": {},
+      "building_open_edges": 0,
+      "terrain_area_by_provenance": {
+        "observed": 0.0964871031095167,
+        "inferred": 0.6302156320185504,
+        "placeholder": 0.273297264871933,
+        "unknown": 0.0
+      },
+      "vehicle_support_status": "N/A",
+      "wheel_positions_expected": 0,
+      "wheel_positions_covered": 0
+    },
+    "village_farm": {
+      "buildings": 68,
+      "promoted": 60,
+      "rt_building_materials": {
+        "concrete": 68
+      },
+      "building_open_edges": 0,
+      "terrain_area_by_provenance": {
+        "observed": 0.10202477745160628,
+        "inferred": 0.3067697362783947,
+        "placeholder": 0.591205486269999,
+        "unknown": 0.0
+      },
+      "vehicle_support_status": "UNVERIFIED",
+      "wheel_positions_expected": 4,
+      "wheel_positions_covered": 4
+    },
+    "vineyard": {
+      "buildings": 1,
+      "promoted": 1,
+      "rt_building_materials": {
+        "concrete": 1
+      },
+      "building_open_edges": 0,
+      "terrain_area_by_provenance": {
+        "observed": 0.135061610273686,
+        "inferred": 0.5919069425219698,
+        "placeholder": 0.27303144720434425,
+        "unknown": 0.0
+      },
+      "vehicle_support_status": "UNVERIFIED",
+      "wheel_positions_expected": 4,
+      "wheel_positions_covered": 4
+    }
+  },
+  "rt_solver": {
+    "sionna_rt": "2.2.0",
+    "mitsuba": "3.9.1",
+    "backend": "llvm_ad_mono_polarized",
+    "main_frequency_GHz": 3.5,
+    "main_max_depth": 1,
+    "main_samples": 1000000,
+    "antennas": "1x1 vertically polarized isotropic",
+    "seeds": [
+      42,
+      73
+    ],
+    "main_refraction": false,
+    "main_diffuse": false,
+    "main_diffraction": true,
+    "edge_diffraction": false,
+    "note": "路径在重建场景上计算，现场射频验证待完成。"
+  },
+  "fixed_station_rt": [
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 1,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 38
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 3
+      },
+      "strongest_target_path": {
+        "gain_db": -77.708,
+        "time_ns": 12.7232,
+        "type": [
+          "DIFFRACTION"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 1,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 33
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 3
+      },
+      "strongest_target_path": {
+        "gain_db": -77.708,
+        "time_ns": 12.7232,
+        "type": [
+          "DIFFRACTION"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 2,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 30
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 3
+      },
+      "strongest_target_path": {
+        "gain_db": -78.769,
+        "time_ns": 13.1095,
+        "type": [
+          "DIFFRACTION"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 2,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 26
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 3
+      },
+      "strongest_target_path": {
+        "gain_db": -78.769,
+        "time_ns": 13.1095,
+        "type": [
+          "DIFFRACTION"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 3,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "DIFFRACTION": 10
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 1
+      },
+      "strongest_target_path": {
+        "gain_db": -74.232,
+        "time_ns": 18.5073,
+        "type": [
+          "DIFFRACTION"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 3,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "DIFFRACTION": 8
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 1
+      },
+      "strongest_target_path": {
+        "gain_db": -74.232,
+        "time_ns": 18.5073,
+        "type": [
+          "DIFFRACTION"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 4,
+      "seed": 42,
+      "test": "ground",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 43,
+        "SPECULAR": 3
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 36,
+        "SPECULAR": 3
+      },
+      "strongest_target_path": {
+        "gain_db": -67.945,
+        "time_ns": 19.441,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 4,
+      "seed": 73,
+      "test": "ground",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 45,
+        "SPECULAR": 3
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 39,
+        "SPECULAR": 3
+      },
+      "strongest_target_path": {
+        "gain_db": -67.945,
+        "time_ns": 19.441,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 5,
+      "seed": 42,
+      "test": "wall",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "SPECULAR": 223,
+        "DIFFRACTION": 33
+      },
+      "target_paths_by_interaction": {
+        "SPECULAR": 212,
+        "DIFFRACTION": 1
+      },
+      "strongest_target_path": {
+        "gain_db": -65.5,
+        "time_ns": 19.4499,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "station_index": 5,
+      "seed": 73,
+      "test": "wall",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "SPECULAR": 223,
+        "DIFFRACTION": 36
+      },
+      "target_paths_by_interaction": {
+        "SPECULAR": 212,
+        "DIFFRACTION": 1
+      },
+      "strongest_target_path": {
+        "gain_db": -65.5,
+        "time_ns": 19.4499,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 1,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "DIFFRACTION": 18
+      },
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 1,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "DIFFRACTION": 15
+      },
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 2,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "DIFFRACTION": 9
+      },
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 2,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "DIFFRACTION": 7
+      },
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 3,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "DIFFRACTION": 7
+      },
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 3,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {
+        "DIFFRACTION": 6
+      },
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 4,
+      "seed": 42,
+      "test": "ground",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 43,
+        "SPECULAR": 3
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 36,
+        "SPECULAR": 3
+      },
+      "strongest_target_path": {
+        "gain_db": -67.945,
+        "time_ns": 19.441,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 4,
+      "seed": 73,
+      "test": "ground",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 45,
+        "SPECULAR": 3
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 39,
+        "SPECULAR": 3
+      },
+      "strongest_target_path": {
+        "gain_db": -67.945,
+        "time_ns": 19.441,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 5,
+      "seed": 42,
+      "test": "wall",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "SPECULAR": 13,
+        "DIFFRACTION": 33
+      },
+      "target_paths_by_interaction": {
+        "SPECULAR": 2,
+        "DIFFRACTION": 1
+      },
+      "strongest_target_path": {
+        "gain_db": -65.503,
+        "time_ns": 19.4499,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 5,
+      "seed": 73,
+      "test": "wall",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "SPECULAR": 13,
+        "DIFFRACTION": 37
+      },
+      "target_paths_by_interaction": {
+        "SPECULAR": 2,
+        "DIFFRACTION": 2
+      },
+      "strongest_target_path": {
+        "gain_db": -65.503,
+        "time_ns": 19.4499,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 1,
+      "seed": 42,
+      "test": "water_surface_reflection",
+      "paths_by_interaction": {
+        "LOS": 1
+      },
+      "target_paths_by_interaction": {},
+      "case": "remove_target"
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 2,
+      "seed": 42,
+      "test": "water_surface_reflection",
+      "paths_by_interaction": {
+        "LOS": 1
+      },
+      "target_paths_by_interaction": {},
+      "case": "remove_target"
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "station_index": 3,
+      "seed": 42,
+      "test": "water_surface_reflection",
+      "paths_by_interaction": {
+        "LOS": 1
+      },
+      "target_paths_by_interaction": {},
+      "case": "remove_target"
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 1,
+      "station_index": 1,
+      "seed": 42,
+      "test": "specular",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 116,
+        "SPECULAR": 2
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 2
+      },
+      "strongest_target_path": {
+        "gain_db": -84.892,
+        "time_ns": 51.8063,
+        "type": [
+          "DIFFRACTION"
+        ]
+      }
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 1,
+      "station_index": 1,
+      "seed": 73,
+      "test": "specular",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "DIFFRACTION": 106,
+        "SPECULAR": 2
+      },
+      "target_paths_by_interaction": {
+        "DIFFRACTION": 2
+      },
+      "strongest_target_path": {
+        "gain_db": -84.892,
+        "time_ns": 51.8063,
+        "type": [
+          "DIFFRACTION"
+        ]
+      }
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 1,
+      "station_index": 2,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 1,
+      "station_index": 2,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 1,
+      "station_index": 3,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 1,
+      "station_index": 3,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 2,
+      "station_index": 1,
+      "seed": 42,
+      "test": "specular",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "SPECULAR": 7,
+        "DIFFRACTION": 114
+      },
+      "target_paths_by_interaction": {
+        "SPECULAR": 6,
+        "DIFFRACTION": 5
+      },
+      "strongest_target_path": {
+        "gain_db": -89.089,
+        "time_ns": 57.1031,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 2,
+      "station_index": 1,
+      "seed": 73,
+      "test": "specular",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "SPECULAR": 7,
+        "DIFFRACTION": 104
+      },
+      "target_paths_by_interaction": {
+        "SPECULAR": 6,
+        "DIFFRACTION": 5
+      },
+      "strongest_target_path": {
+        "gain_db": -89.089,
+        "time_ns": 57.1031,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 2,
+      "station_index": 2,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 2,
+      "station_index": 2,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 2,
+      "station_index": 3,
+      "seed": 42,
+      "test": "diffraction",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 2,
+      "station_index": 3,
+      "seed": 73,
+      "test": "diffraction",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {}
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 2,
+      "station_index": 2,
+      "seed": 42,
+      "test": "water_surface_reflection",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {},
+      "case": "remove_target"
+    },
+    {
+      "scene": "plymouth",
+      "lod_stage": 2,
+      "station_index": 3,
+      "seed": 42,
+      "test": "water_surface_reflection",
+      "paths_by_interaction": {},
+      "target_paths_by_interaction": {},
+      "case": "remove_target"
+    },
+    {
+      "scene": "reservoir",
+      "lod_stage": 2,
+      "station_index": 1,
+      "seed": 42,
+      "test": "water_surface_reflection",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "SPECULAR": 2,
+        "DIFFRACTION": 8
+      },
+      "target_paths_by_interaction": {
+        "SPECULAR": 2
+      },
+      "material_case": "water",
+      "strongest_target_path": {
+        "gain_db": -71.564,
+        "time_ns": 53.7856,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    },
+    {
+      "scene": "reservoir",
+      "lod_stage": 2,
+      "station_index": 1,
+      "seed": 42,
+      "test": "water_surface_reflection",
+      "paths_by_interaction": {
+        "LOS": 1,
+        "SPECULAR": 2,
+        "DIFFRACTION": 8
+      },
+      "target_paths_by_interaction": {
+        "SPECULAR": 2
+      },
+      "material_case": "dry_soil_in_memory",
+      "strongest_target_path": {
+        "gain_db": -93.294,
+        "time_ns": 53.7856,
+        "type": [
+          "SPECULAR"
+        ]
+      }
+    }
+  ],
+  "first_hit_and_vegetation_controls": [
+    {
+      "scene": "industrial",
+      "lod_stage": 1,
+      "test": "first_hit_on_corner_station",
+      "intersects_target_building": false
+    },
+    {
+      "scene": "industrial",
+      "lod_stage": 2,
+      "test": "first_hit_on_corner_station",
+      "intersects_target_building": true
+    },
+    {
+      "scene": "vineyard",
+      "test": "canopy_transmission",
+      "case": "block",
+      "paths": []
+    },
+    {
+      "scene": "vineyard",
+      "test": "canopy_transmission",
+      "case": "refraction",
+      "paths": [
+        {
+          "type": [
+            "REFRACTION",
+            "REFRACTION"
+          ],
+          "time_ns": 19.0242,
+          "gain_db": -83.013
+        }
+      ]
+    },
+    {
+      "scene": "vineyard",
+      "test": "canopy_transmission",
+      "case": "excluded",
+      "paths": [
+        {
+          "type": [
+            "LOS"
+          ],
+          "time_ns": 19.0242,
+          "gain_db": -58.452
+        }
+      ]
+    },
+    {
+      "scene": "village_farm",
+      "test": "bridge_deck_and_water_below",
+      "bridge_deck_hit_local_z_m": -8.2825,
+      "water_hit_local_z_m": -9.439
+    }
+  ],
+  "historical_building_comparison": {
+    "scope": "冻结交付，固定建模观测，非独立现场真值",
+    "registered_buildings": 258,
+    "promoted_buildings": 219,
+    "retained_buildings": 39,
+    "roof_mean_error_m_before": 0.24484,
+    "roof_mean_error_m_after": 0.13813,
+    "wall_mean_error_m_before": 0.35608,
+    "wall_mean_error_m_after": 0.35673,
+    "promoted_buildings_with_lower_30cm_hit_count": 52
+  },
+  "historical_vehicle_support": {
+    "scope": "工业区历史原片冷跑与接续试验，独立于本次冻结装配",
+    "vehicles": 7,
+    "wheel_positions": 28,
+    "negative_clearance_cold_run": 16,
+    "negative_clearance_continuation": 13
+  }
+}
